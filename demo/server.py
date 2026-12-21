@@ -80,8 +80,13 @@ def _product_only_turn(turn: str, products: list[str], reason) -> bool:
 
 
 def resolve_followup_question(question: str, state, engine) -> str:
-    """Apply the pending-question rule shared by clarify and inferred replies."""
-    if not isinstance(state, dict) or not isinstance(state.get("pending"), str):
+    """Apply the pending-question rule shared by clarify and inferred replies. state["last"]: the question before this
+    one in the same conversation, as it was asked of the engine; a short follow-up takes it along when nothing is pending."""
+    if not isinstance(state, dict):
+        return question
+    if not state.get("pending") and isinstance(state.get("last"), str) and state["last"].strip():
+        return asked.follow_up(question, state["last"].strip()) or question
+    if not isinstance(state.get("pending"), str):
         return question
     pending = state["pending"].strip()
     if not pending or (state.get("inferred") is not True and asked.new_question(question, pending)):
@@ -91,7 +96,7 @@ def resolve_followup_question(question: str, state, engine) -> str:
         products = reason.named_products(question, engine)
         if products and _product_only_turn(question, products, reason):
             return f"{question} {pending}"
-        return question
+        return asked.follow_up(question, pending) or question
     merged = f"{question} {pending}"
     if not _series_followup(state):
         return merged
@@ -337,14 +342,15 @@ class DemoEngine:
         route = self.rule.route(question)
         if not route:
             return [], [], []
-        qk = retrieve.emb_key("query", question)
+        text = asked.searched(question)
+        qk = retrieve.emb_key("query", text)
         names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
         with self.lock:
             previous_route = self.forced[0]
             self.forced[0] = question_search_route(route, question)
             try:
-                qd, qc = self.enc(question)
+                qd, qc = self.enc(text)
                 self.dense.store[qk] = qd
                 if self.colb_vecs is not None:
                     s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
@@ -353,7 +359,7 @@ class DemoEngine:
                     self.colb.scores[qk] = self.stored_colb[qk]
                 else:
                     self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-                hits = self.ix.search(question, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
+                hits = self.ix.search(text, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
             finally:
                 self.forced[0] = previous_route
                 self.dense.store.pop(qk, None)
@@ -415,11 +421,12 @@ class DemoEngine:
                 self._route_local.products = previous
 
     def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
-        qk = retrieve.emb_key("query", question)
+        text = asked.searched(question)
+        qk = retrieve.emb_key("query", text)
         with self.lock:
             try:
-                self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, question)
-                hits = self.ix.search(question, 10)
+                self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
+                hits = self.ix.search(text, 10)
             finally:
                 self.dense.store.pop(qk, None)
                 self.colb.scores.pop(qk, None)
@@ -696,7 +703,7 @@ def make_handler(engine: DemoEngine):
                 if handoff is not None:
                     self._send_json(HTTPStatus.OK, handoff)
                     return
-                question = resolve_followup_question(question, payload.get("state"), engine)
+                typed, question = question, resolve_followup_question(question, payload.get("state"), engine)
                 if len(question) > MAX_QUESTION_CHARS:
                     self._send_json(
                         HTTPStatus.BAD_REQUEST,
@@ -708,7 +715,7 @@ def make_handler(engine: DemoEngine):
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
                 return
             self._send_json(HTTPStatus.OK, {**res, "question": question}
-                            if res.get("status") == "clarify" and payload.get("state") else res)
+                            if res.get("status") == "clarify" and payload.get("state") or question != typed else res)
 
     return DemoHandler
 

@@ -24,6 +24,7 @@ import re
 import sys
 from pathlib import Path
 
+import asked
 import mvp3_gpu as m3  # exits without DEXRAG_MVP=3
 import mvp_index
 import retrieve
@@ -71,7 +72,8 @@ SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)
 
 
 def lang(text: str) -> str:
-    return "zh" if re.search(r"[一-鿿]", text) else "en"
+    """The language of the reply to a question: the one it asks for, else the one it is written in."""
+    return asked.language(text)[0] or ("zh" if re.search(r"[一-鿿]", text) else "en")
 
 
 def questions(path: Path) -> list[dict]:
@@ -459,6 +461,26 @@ def block(i: int, c: dict, tags: list[str | None] | None = None) -> str:
     return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
 
+MEANS = {"motor speed": "the speed of the motor (r/min)", "bus speed": "the communication speed of the bus or interface (bit rate, baud rate)",
+         "supply voltage": "the power supply voltage of the drive", "signal voltage": "the voltage of the input / output signals",
+         "rated": "the rated (continuous) value", "peak": "the peak (maximum) value"}  # asked.Reading.key
+
+
+def told(question: str) -> str:
+    """What the model is told under a question with a word of two readings (asked.meant) or a follow-up (asked.follow_up);
+    empty for every other question, whose prompt stays as it was."""
+    means, out = [MEANS[r.key] for r in asked.meant(question)], ""
+    if len(means) == 1:
+        out += f"\n(The question asks for {means[0]}. A value of something else does not answer it.)"
+    elif means:
+        out += (f"\n(The question can mean {means[0]} or {means[1]}. Look for both: give one claim for each that the passages "
+                "print, and say in the claim which of the two it is.)")
+    if asked.about(question):
+        out += ("\n(The previous question only tells what the new, short question is about: answer the new question, "
+                "not the previous one.)")
+    return out
+
+
 def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict]:
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them."""
@@ -469,7 +491,7 @@ def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict
     return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
              + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
-             .replace("{{QUESTION}}", question).replace("{{PASSAGES}}", passages)}]
+             .replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)}]
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
@@ -1080,6 +1102,96 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
     return max(hit, key=lambda p: (score(p), -hit.index(p)))
 
 
+# a question that wants every item of a list, and the word that names a list of features
+WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|\b(?:list|every|all|which|what are)\b", re.I)
+FEATURES = re.compile(r"特[點点色]|\bfeatures?\b", re.I)
+# all a question for a whole table says beside the model: the kind of thing listed, never which of them
+WHOLE_TABLE = re.compile(
+    r"哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
+    r"系列|驅動器|產品|手冊|規格書|型號|編碼|碼|欄位|項目|清單|列表|表格?|連接器|接頭|端子台?|接腳|腳位|針腳|腳|預設|定義|名稱|說明|功能|特[點点色]|警報碼?|警报|參數|参数|原因|"
+    r"\b(?:can|could|you|please|me|list|show|give|tell|every|all|each|which|what|are|is|does|do|have|has|for|stand|mean|the|of|on|in|a|an|and|its|it|them|there|"
+    r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
+    r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
+LIST_MAX = 24  # items of one list or table
+
+
+def _lists(text: str) -> list[list[tuple[str, str, str]]]:
+    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)]."""
+    import lookup_v3
+    out, run, head = [], [], None
+    lines = text.split("\n") + [""]
+    for i, line in enumerate(lines):
+        bullet = re.match(r"\s*[-•*]\s+(?=\S)", line)
+        row = line.lstrip().startswith("|")
+        if run and (not (bullet or row) or bool(row) != run[0][0].lstrip().startswith("|")):
+            out.append(run)
+            run = []
+        if not row:
+            head = None
+        if bullet:
+            run.append((line.strip(), TAG_RX.sub("", line[bullet.end():]).strip(), ""))
+        elif row and not TABLE_SEPARATOR.match(line.strip()):
+            cells = lookup_v3.cells(line)
+            if head is None and TABLE_SEPARATOR.match(lines[i + 1].strip()):
+                head = cells
+            else:
+                named = zip(head if head and len(head) == len(cells) else [""] * len(cells), cells)
+                said = "; ".join(f"{h}: {v}" if h else v for h, v in named if v.strip())
+                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", TAG_RX.sub("", said)).strip(), cells[0] if cells else ""))
+    return out
+
+
+# 哪些腳位有預設功能, which pins are IO: a condition made of the words a table is named with
+CONDITION = re.compile(r"(?:哪些|哪幾|哪几)[^，,。？?；;有是]+(?:有|是)|\bwhich\b[^?.,;]*\b(?:are|is|have|has)\s+\w", re.I)
+
+
+def whole_table(question: str, title: str) -> bool:
+    """Whether the question is for the whole list or table: a model, the table's name, and nothing else. Any other word
+    may choose among the rows (可以用 ALM-RST 重置, 數位輸入, 保留), and then nothing is added."""
+    text = asked.names(asked.plain(question))
+    if CONDITION.search(text) or not (WHOLE_LIST.search(text) or FEATURES.search(text)):
+        return False
+    name = re.sub(r"^[\d.\s]+", "", title).strip()
+    if name:
+        text = re.sub(re.escape(name), " ", text, flags=re.I)
+    return not re.sub(r"[\W_]+", "", WHOLE_TABLE.sub(" ", asked._models().sub(" ", text)))
+
+
+def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
+    """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
+    whole list (whole_table) and all four claims quote items of one list, its other items are added as the manual prints them, each
+    through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
+    own), or the question must ask for the features and the section be the features. A list printed in another language than
+    the reply's is left as the model gave it."""
+    if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
+            or not whole_table(question, chunks[kept[0]["passage"] - 1].get("section_title") or ""):
+        return kept
+    n = kept[0]["passage"]
+    c = chunks[n - 1]
+    if any(not isinstance(cl.get("quote"), str) for cl in kept):
+        return kept
+    zh = lang(question) == "zh"
+    for items in _lists(c["text"]):
+        at = [next((i for i, (line, *_) in enumerate(items) if has(mvp_index.ws(cl["quote"]), mvp_index.ws(line))), None) for cl in kept]
+        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX:
+            continue
+        if sorted(at) != list(range(len(at))) and not (FEATURES.search(question) and FEATURES.search(c.get("section_title") or "")):
+            return kept
+        printed = " | ".join(said for _, said, _ in items)
+        if bool(re.search(r"[一-鿿]", printed)) != zh and (not zh or re.search(r"\b[a-z]{3,} [a-z]{3,}\b", printed, re.I)):
+            return kept  # printed in the other language: nothing here translates it
+        whole = dict(zip(at, kept))
+        first = [x for *_, x in items]
+        grouped = len(set(first)) < len(first)  # rows of one case under each other: only those of the cases quoted
+        for i, (line, said, case) in enumerate(items):
+            if i not in whole and not (grouped and case not in {first[j] for j in at}):
+                cl = {"text": said, "passage": n, "quote": line}
+                if not isinstance(r := check(cl, chunks, question, route="fact"), str):
+                    whole[i] = cl | {"cite": list(r)}
+        return [whole[i] for i in sorted(whole)]
+    return kept
+
+
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
     """S1 compares groups by checked sentences and calls with route='s1'."""
     lg = lang(q["question"])
@@ -1094,6 +1206,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     for cl in claims:
         r = check(cl, chunks, q["question"], route=route)
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
+    if route == "fact":
+        kept = rest_of_list(q["question"], claims, kept, chunks)
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
     if not kept:

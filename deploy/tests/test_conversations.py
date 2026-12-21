@@ -3,12 +3,16 @@ shown, follow-up questions, removal; the isolation of accounts on all four. Fake
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import threading
 import unittest
 from unittest import mock
 
 from deploy import app as A
 from deploy import conversations, logstore
+from deploy.config import REPO
 from deploy.tests import helpers as H
 from deploy.tests.test_desk_service import ON, DeskEngine
 from deploy.tests.test_t48 import FLOW_REASON, fake_resolve
@@ -95,6 +99,16 @@ class TestReplay(Base):
         self.assertIsNone(self.ask(" ", code=400)["conversation_id"])
         self.restarted()
         self.assertEqual(self.items(), {"items": [], "next": None})
+
+
+class TestFollowUp(unittest.TestCase):
+    def test_follow_ups_in_their_own_process(self):
+        """deploy/tests/followup_t48.py: the real asked.follow_up; retrieve picks its index from DEXRAG_MVP at import, so it
+        cannot share this process with the search tests (as engine_t48)."""
+        p = subprocess.run([sys.executable, "-m", "unittest", "deploy.tests.followup_t48", "-v"], cwd=str(REPO),
+                           env=os.environ | {"DEXRAG_MVP": "3"}, capture_output=True, text=True, timeout=300)
+        self.assertEqual(p.returncode, 0, p.stderr[-3000:])
+        self.assertIn("OK", p.stderr.strip().splitlines()[-1])
 
 
 class TestList(Base):

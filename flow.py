@@ -20,6 +20,7 @@ import time
 import re
 from pathlib import Path
 
+import asked
 import mvp4
 import reason
 
@@ -50,7 +51,7 @@ def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
     claims = "\n".join(
         f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
         for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
-    user = (f"Question: {question}\nFact route status: {fact.get('status')}\n"
+    user = (f"Question: {asked.plain(question)}\nFact route status: {fact.get('status')}\n"
             f"Fact route reply:\n{(fact.get('reply') or '')[:1500]}\nVerified claims:\n{claims}")
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 

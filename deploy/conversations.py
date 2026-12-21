@@ -57,12 +57,16 @@ class Conversations:
                 who = rec["user"]["username"]
                 if cid not in self.c:
                     self.c[cid] = {"id": cid, "owner": who, "title": " ".join(rec["question"].split())[:TITLE_MAX],
-                                   "ts": rec["ts_start"], "level": rec["record_level"], "removed": False, "at": []}
+                                   "ts": rec["ts_start"], "level": rec["record_level"], "removed": False, "at": [], "last": ("", None)}
                     self.of.setdefault(who, []).append(cid)
                 x = self.c[cid]
                 x["ts"] = max(x["ts"], rec["ts_start"])
                 x["level"] = max(x["level"], rec["record_level"], key=level_rank)
                 x["at"].append((segment, rec["seq"]))
+                # the question a short follow-up leans on (asked.follow_up): not small talk, not one that failed (it is retried)
+                if rec.get("status") == "ok" and rec.get("question_asked") and not str(rec.get("route_kind") or "").startswith("desk_") \
+                        and rec["ts_start"] >= x["last"][0]:
+                    x["last"] = (rec["ts_start"], rec["question_asked"])
 
     def load(self, logs) -> None:
         for sg in logstore.segments(logs):

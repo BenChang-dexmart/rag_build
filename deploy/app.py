@@ -424,7 +424,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         """Item 3: null, or an object with only the engine's keys and types (reason.py:1105, 1155, 1332, 1338), <= 2 KB."""
         if st is None:
             return True
-        types = {"pending": str, "candidates": list, "inferred": bool}
+        types = {"pending": str, "candidates": list, "inferred": bool, "last": str}  # last: the question before this one
         return (isinstance(st, dict) and all(k in types and isinstance(v, types[k]) for k, v in st.items())
                 and all(isinstance(c, str) for c in st.get("candidates", []))
                 and len(json.dumps(st, ensure_ascii=False).encode("utf-8")) <= t48c["state_max_bytes"])
@@ -473,7 +473,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
         cid = data.get("conversation_id") if talks is not None else None
-        if cid is not None and talks.mine(u, cid) is None:
+        talk = talks.mine(u, cid) if cid is not None else None
+        if cid is not None and talk is None:
             if taken != "danger":
                 return 404, base | conversations.NOT_FOUND | {"status": "not_found", "message": MSG["conversation"]}, {}
             cid = None  # an accident is answered all the same, in a conversation of its own
@@ -510,10 +511,14 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             body = front_door(rec, taken, q, st)
         else:
             budget = t48c["budget_s"][mode]
+            ask_st = desk.joined(q, st) if desk_c is not None else st
+            if talks is not None and not (ask_st or {}).get("pending"):
+                last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
+                ask_st = {"last": last} if last else None
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
                 # once `deadline` has passed (review fix 1)
                 resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
-                                                  "state": desk.joined(q, st) if desk_c is not None else st,
+                                                  "state": ask_st,
                                                   "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10)
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
@@ -527,7 +532,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     "error_class": resp.get("error_class")}
             if s_ == "ok":
                 reply = resp["reply"]
-                rec |= {"question_asked": resp["question"], "route_kind": reply.get("route"), "outcome": outcome(reply),
+                rec |= {"question_asked": resp["question"], "pii_flag": rec["pii_flag"] or inputs.pii_flag(inputs.nfkc(resp["question"])),
+                        "route_kind": reply.get("route"), "outcome": outcome(reply),
                         "reply": reply.get("reply"),
                         "claims": [{k: c.get(k) for k in ("text", "doc_id", "pages", "quote")} for c in reply.get("claims") or []],
                         "dropped_claims": resp.get("dropped_claims"), "chunk_ids": resp.get("chunk_ids"),
