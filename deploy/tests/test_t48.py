@@ -851,7 +851,7 @@ askService({ question: "q" }).then(function (out) {
         for gone in ("mode-switch", "mode-option", "dexmart-demo-mode", "localStorage", "思考", "mode:", "selectedMode"):
             self.assertNotIn(gone, html)
         self.assertIn("正在查閱手冊", html)
-        self.assertIn("（複雜問題可能需要 1–2 分鐘）", html)
+        self.assertIn("，已等待 ", html)  # the seconds so far, no promised time (demo 2026-12-21)
         self.assertEqual(html.count("已進一步分析"), 1)
         self.assertIn('next === "selection" || next === "sizing" || next === "diagnosis"', html)
 

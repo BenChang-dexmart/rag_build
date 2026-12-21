@@ -129,6 +129,18 @@ def test_an_answer_keeps_every_claim_note_and_page_and_the_reply():
     assert re.findall("【(.*?)】", out["text"]) == ["答案", "說明", "出處", "下一步"] and "（第 1 項）注意" in out["text"]
 
 
+def test_the_customer_never_sees_the_inference_mark_and_the_reply_keeps_it():
+    import infer_scope
+    for lg, page in (("zh", "第 3 頁"), ("en", "p. 3")):
+        for scope, gate in (("dev", "product"), ("canopen", "protocol")):
+            lead = infer_scope.lead(scope, gate, lg)
+            r = reply(text=f"{lead}\n甲（BVP 手冊，{page}）", claims=[claim("甲")])
+            out = desk.layout(r, "電流" if lg == "zh" else "current")
+            said = lead.removeprefix("（推論）").removeprefix("(Inferred) ")
+            assert said != lead and out["sections"]["notes"] == [{"text": said, "item": None}]
+            assert lead not in out["text"] and said in out["text"] and r["reply"].startswith(lead)
+
+
 def test_sections_without_content_are_left_out():
     out = desk.layout(reply(text="It is 5 A.（BVP Manual，p. 3）", claims=[claim("It is 5 A.", "BVP Manual")]), "How many A?")
     assert re.findall(r"(?m)^\[([A-Z].*?)\]$", out["text"]) == ["Answer", "Sources", "Next step"]
