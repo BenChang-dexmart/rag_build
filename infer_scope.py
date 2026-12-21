@@ -162,7 +162,7 @@ def s1_families() -> tuple[list[str], list[str]]:
 def s1_group(sc: frozenset) -> frozenset:
     """The group a passage counts for in the decision (PM 2026-12-08): by product family. A series chapter of the
     shared manual whose registry entry maps to exactly one family ({'series:DEV', 'dev'}) is that family's group
-    ({'dev'}, the product manual's own); a series with no family or several (M0X) stays its own group; general stays
+    ({'dev'}, the product manual's own); a series with no family or several (OMSX) stays its own group; general stays
     general."""
     fams = {x for x in sc if not x.startswith("series:")}
     return frozenset(fams) if len(fams) == 1 and len(sc) > len(fams) else sc

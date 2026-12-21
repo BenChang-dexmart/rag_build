@@ -290,8 +290,12 @@ class Batch1SharedManual(unittest.TestCase):
         self.assertTrue(scope.in_scope(DEV_OD, scope.named("DEV 的心跳？", ["dev"])))
         self.assertFalse(scope.in_scope(DEV_OD, scope.named("EV 的心跳？", ["ev"])))
         self.assertTrue(scope.in_scope(OMSX_OD, scope.named("OMS1 的心跳？", ["oms1"])))
-        self.assertFalse(scope.in_scope(OMSX_OD, scope.named("OMS2 的心跳？", ["oms2"])))  # OMSX -> oms2 is not printed: UNKNOWN
-        self.assertFalse(scope.in_scope(M0X_OD, scope.named("M1 的心跳？", ["m1"])))
+        # operator 2026-12-21: OMSX = OMS1 and OMS2, M0X = M1
+        self.assertTrue(scope.in_scope(OMSX_OD, scope.named("OMS2 的心跳？", ["oms2"])))
+        self.assertTrue(scope.in_scope(M0X_OD, scope.named("M1 的心跳？", ["m1"])))
+        for od, others in ((OMSX_OD, ("m1", "dev", "bvp", "omj1e", "rms1")), (M0X_OD, ("oms1", "oms2", "dev", "bvp", "ev"))):
+            for f in others:
+                self.assertFalse(scope.in_scope(od, scope.named("心跳？", [f])), f)
         self.assertTrue(scope.in_scope(sdo, scope.named("EV 的 SDO？", ["ev"])))
         # Simplify-1: a protocol named beside the product no longer opens the whole manual
         self.assertFalse(scope.in_scope(DEV_OD, scope.named("EV 的 CANopen 心跳？", ["canopen", "ev"])))
@@ -468,13 +472,42 @@ class FactTable1Labels(unittest.TestCase):
         for k in ("dev", "bvp"):
             self.assertEqual(set(reg[k]["alias_sources"]), set(reg[k]["aliases"]))
 
-    def test_datafix1_cia402_chapters_never_list_series(self):
-        # DA-03: CANopen chapters 16.2, 16.3, 17 name no series; their label says so (registry unconfirmed_chapters)
+    def test_cia402_chapters_cite_the_spec_sheets(self):
+        # operator 2026-12-21, replacing DA-03's 適用系列待確認: the chapters name no series, the spec sheets do; a series
+        # whose spec sheet is silent is 未列, never 不支援, and still sees the chapters
         cia = [c for c in CHUNKS.values() if c["doc_id"].startswith("canopen")
-               and scope.unconfirmed(c) == "CiA 402"]
+               and scope.spec_sheet_chapter(c) == "CiA 402"]
         self.assertTrue(cia)
         for c in cia:
-            self.assertEqual(scope.label(c), "CANopen 手冊 CiA 402 章（適用系列待確認）")
+            self.assertEqual(scope.label(c), "CANopen 手冊 CiA 402 章（規格書列有 CiA 402：M1 p1 EtherCAT、OMJ1E p2 EtherCAT、"
+                             "OMS1 p2 CANBUS、OMS2 p2 CANBUS／EtherCAT、RMS1 p2 EtherCAT；其他系列規格書未列）")
+            self.assertTrue(scope.in_scope(c, frozenset({"dev"})))
+        entry = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]["canopen"]["spec_sheet_chapters"]["CiA 402"]
+        for x in entry["spec_sheets"]:  # each cited page prints CiA 402 beside each bus it is cited for
+            self.assertEqual(retrieve.doc_products()[x["doc_id"]], x["product"])
+            rows = [raw for page, _, raw in mvp4.src_lines(x["doc_id"]) if page == x["page"] and re.search("cia ?402", raw, re.I)]
+            for bus in x["bus"]:
+                self.assertTrue(any(bus.casefold() in raw.casefold() for raw in rows), (x, bus))
+        listed = {x["doc_id"] for x in entry["spec_sheets"]}
+        self.assertFalse({c["doc_id"] for c in CHUNKS.values() if re.search("cia ?402", c["text"], re.I)
+                          and retrieve.doc_products()[c["doc_id"]] not in scope.PROTOCOL_FAMILIES} - listed)
+
+    def test_omx_manual_applies_to_oms1_and_oms2(self):
+        # operator 2026-12-21: OMX = OMS1 and OMS2. Their questions search the MIT manual; another product's do not see
+        # it unless the question writes OMX itself (RMS1 is calibrated with the OMX tool)
+        from demo import server
+        omx = [c for c in CHUNKS.values() if c["doc_id"] == "omx-mit"]
+        for f in ("oms1", "oms2"):
+            self.assertEqual(server.search_route([f]), [f, "canopen", "omx"])
+            self.assertTrue(all(scope.in_scope(c, scope.named("05-30 的預設值？", [f])) for c in omx))
+        for f in ("dev", "m1", "omj1e", "rms1"):
+            self.assertEqual(server.search_route([f]), [f, "canopen"])
+            self.assertFalse(any(scope.in_scope(c, scope.named("支援 MIT 模式嗎？", ["omx", f])) for c in omx), f)
+            self.assertTrue(all(scope.in_scope(c, scope.named("OMX 校正工具怎麼用？", ["omx", f])) for c in omx), f)
+        self.assertEqual(scope.named("OMX 的 1600h？", ["omx"]), frozenset())
+        self.assertEqual(scope.label(omx[0]), "OMX 產品手冊（適用 OMS1、OMS2）")
+        rows = mvp4.exact("OMS2 的 05-30 預設值是多少？", server.search_route(["oms2"]), [], CHUNKS, series_first=True)
+        self.assertIn("omx-mit", {mvp4.passage(x, CHUNKS)["doc_id"] for x in rows})
         self.assertEqual(scope.label(SYNC), "CANopen 手冊通用章（DEV、BVP、M0X、OMSX）")
 
     def test_ft1_labels_from_the_registry_only(self):
@@ -482,7 +515,8 @@ class FactTable1Labels(unittest.TestCase):
                          "DEV 系列｜第 9 章 DEV OD")
         m0x = next(r for r, x in mvp4.lookup_recs().items() if x["doc_id"] == "canopen-en" and "100Ch" in x["key"]
                    and "series:M0X" in scope.passage_scope(mvp4.passage(r, CHUNKS)))
-        self.assertEqual(scope.label(mvp4.passage(m0x, CHUNKS), chapter=True), "M0X 系列（對應型號待確認）｜第 12 章 M0X OD")
+        self.assertEqual(scope.label(mvp4.passage(m0x, CHUNKS), chapter=True), "M0X 系列（M1）｜第 12 章 M0X OD")
+        self.assertEqual(scope.label(OMSX_OD), "OMSX 系列（OMS1、OMS2）")
         self.assertEqual(scope.label(OMS2), "OMS2 產品手冊")
         self.assertEqual(scope.label(SYNC), "CANopen 手冊通用章（DEV、BVP、M0X、OMSX）")
 
@@ -493,14 +527,15 @@ class FactTable1Labels(unittest.TestCase):
             if not scope.passage_scope(c):
                 by_doc.setdefault(c["doc_id"], scope.label(c))
         self.assertEqual(by_doc["cia402"], "CiA 402 協定手冊")
-        self.assertEqual(by_doc["omx-mit"], "OMX 產品手冊")
+        self.assertEqual(by_doc["omx-mit"], "OMX 產品手冊（適用 OMS1、OMS2）")
         self.assertEqual({by_doc["canopen-zh"], by_doc["canopen-en"]}, {"CANopen 手冊通用章（DEV、BVP、M0X、OMSX）"})
         self.assertFalse([d for d, x in by_doc.items() if "全部系列" in x])
 
 
 class ScopeProperty(unittest.TestCase):
     """Simplify-1 section 5.5, every chunk and every Lookup row: for each registry product F, in_scope(x, {F}) holds only
-    for F's own manual, a general chapter of a protocol manual, or a series chapter that maps to F; with nothing named,
+    for F's own manual, a general chapter of a protocol manual, a series chapter that maps to F, or a protocol manual that
+    applies to F (registry applies_to: the MIT manual, OMS1 and OMS2); with nothing named,
     only for the general chapters."""
 
     def test_every_passage(self):
@@ -518,12 +553,12 @@ class ScopeProperty(unittest.TestCase):
                                                                               and scope.passage_scope(x))
             self.assertEqual(scope.in_scope(x, frozenset()), general, x["chunk_id"])
             for f in families:
-                allowed = fam == f or general or (fam == "canopen" and (
+                allowed = fam == f or general and f in prods[fam].get("applies_to", [f]) or (fam == "canopen" and (
                     any(f in chapters[n] for n in series) or (x["chunk_id"].startswith("L") and f in scope.passage_scope(x))))
                 self.assertEqual(scope.in_scope(x, frozenset({f})), allowed, (x["chunk_id"], f))
                 counts[(f, fam == f, general)] += scope.in_scope(x, frozenset({f}))
         self.assertTrue(all(counts[(f, True, False)] > 0 for f in families))
-        self.assertEqual(sum(scope.in_scope(x, frozenset({"m1"})) and "series:M0X" in scope.passage_scope(x) for x in passages), 0)
+        self.assertTrue(any(scope.in_scope(x, frozenset({"m1"})) and "series:M0X" in scope.passage_scope(x) for x in passages))
 
     def test_a_lookup_row_takes_the_scope_of_its_page(self):
         for r in mvp4.lookup_recs():
@@ -647,10 +682,11 @@ class FactTable1SeriesCheck(unittest.TestCase):
         self.assertIn("[適用：CANopen 手冊各系列相同（DEV、M0X、BVP、OMSX）]", text)
         self.assertNotIn("applies", SYNC)
 
-    def test_ft3a_followup_series_reply_routes_by_family_and_m0x_hands_off(self):
-        # review 2026-11-25 (FactTable1 🟡, PM): after FT-3a's ask-back, a reply naming OMSX routes to its family (OMS1)
-        # from the registry; M0X (no family yet) never reaches infer_scope -- an engineering hand-off with no value, in
-        # the DEMO /ask and the deploy worker alike; a first question naming M0X is not affected
+    def test_ft3a_followup_series_reply_routes_by_family_and_unmapped_hands_off(self):
+        # review 2026-11-25 (FactTable1 🟡, PM): after FT-3a's ask-back, a reply naming OMSX or M0X routes to its families
+        # (operator 2026-12-21: OMS1 and OMS2; M1) from the registry; a series with no family (none now, M0X unmapped here)
+        # never reaches infer_scope -- an engineering hand-off with no value, in the DEMO /ask and the deploy worker
+        # alike; a first question naming it is not affected
         import threading
         from unittest import mock
         import infer_scope
@@ -669,18 +705,22 @@ class FactTable1SeriesCheck(unittest.TestCase):
         e.retrieve_chunks = lambda q: (e.rule.route(q), [], [SYNC])
         e.call_llm = lambda q, m: called.append(q) or server.INSUFFICIENT_JSON
         with mock.patch.object(infer_scope, "infer", side_effect=AssertionError("no inference after FT-3a")):
-            for turn in ("OMSX", "我用 OMSX 系列"):
+            for turn, route in (("OMSX", ["oms1", "oms2"]), ("我用 OMSX 系列", ["oms1", "oms2"]), ("M0X", ["m1"])):
                 with self.subTest(turn=turn):
                     self.assertIsNone(server.followup_handoff(turn, state, e))
                     q = server.resolve_followup_question(turn, state, e)
                     self.assertTrue(q.startswith(turn) and q.endswith(state["pending"]), q)
                     r = e._ask_fact(q)
-                    self.assertEqual(r["trace"]["route"], ["oms1"])
+                    self.assertEqual(r["trace"]["route"], route)
                     self.assertNotIn(r["trace"]["gate"], ("series_differs", "series_unmapped"))
                     self.assertEqual(called[-1], q)
         for turn in ("DEV", "BVP"):  # these route already: nothing is added
             self.assertIsNone(server.followup_handoff(turn, state, e))
             self.assertEqual(server.resolve_followup_question(turn, state, e), f"{turn} {state['pending']}")
+        unmapped = mock.patch.object(scope, "_chapters", lambda real=scope._chapters(): tuple(
+            (n, rx, frozenset() if n == "M0X" else fams) for n, rx, fams in real))
+        unmapped.start()
+        self.addCleanup(unmapped.stop)
         r = server.followup_handoff("M0X", state, e)
         self.assertEqual((r["status"], r["trace"]["gate"]), ("abstain", "series_unmapped"))
         self.assertIn("M0X", r["reply"])
