@@ -244,7 +244,7 @@ _CURRENT = r"(?:電流|电流|轉矩|转矩|扭矩|扭力|\btorque\b|\bcurrent\b
 
 
 # the bus is how the drive is run, not what is asked about: 用 RS485 控制, 透過 CAN 下速度命令
-_RUN_BY = re.compile(r"控制(?!器)|命令|指令|操作|設定|设定|運轉|运转|驅動(?!器)|透過|通过|經由|经由|藉由|(?:用|以)\s*(?=CAN|RS|UART|USB|Modbus|EtherCAT|通訊|通信)|"
+_RUN_BY = re.compile(r"控制(?!器)|命令|指令|操作|設定|设定|運轉|运转|驅動(?!器)|透過|通过|經由|经由|藉由|走|(?:用|以)\s*(?=CAN|RS|UART|USB|Modbus|EtherCAT|通訊|通信)|"
                      r"\b(?:control\w*|command\w*|operat\w+|driven?|via|over|through|using)\b(?!\s+(?:is|are)\b)", re.I)
 
 

@@ -95,7 +95,7 @@ class Language(unittest.TestCase):
 class Meaning(unittest.TestCase):
     ONE = [("DEV CAN 最高能跑多快", "bus speed"), ("BVP 的 RS485 最快可以多快？", "bus speed"), ("M1 UART 速度多少", "bus speed"),
            ("What is the top speed of the CAN bus on the DEV?", "bus speed"), ("How fast is RS-485 on the EV?", "bus speed"),
-           ("DEV 走 CANopen 速度最高多少", "bus speed"), ("EV Modbus 最大速度是多少", "bus speed"),
+           ("EV Modbus 最大速度是多少", "bus speed"),
            ("DEV 的 IO 電壓是多少？", "signal voltage"), ("LC1 數位輸入可以吃幾伏", "signal voltage"), ("What voltage do the digital inputs of the BVP take?", "signal voltage"),
            ("BVP 瞬間可以給多少電流", "peak"), ("EV 長時間運轉電流可以到多少", "rated")]
     BOTH = [("DEV 最高能跑多快", {"motor speed", "bus speed"}), ("BVP 速度最高多少", {"motor speed", "bus speed"}), ("How fast can the EV go?", {"motor speed", "bus speed"}),
@@ -103,8 +103,9 @@ class Meaning(unittest.TestCase):
             ("LC1 電流多少", {"rated", "peak"}), ("What is the torque of the OMS1?", {"rated", "peak"})]
     BOTH += [(q, {"motor speed", "bus speed"}) for q in (
         "EV 用 RS485 控制，最高可以多快", "DEV 透過 CAN 下速度命令，最快多少", "BVP 用 CAN 最快可以多快", "M1 以 Modbus 設定速度，最高速度多少",
-        "LC1 經由 RS485 操作最快多快", "How fast can the DEV go when controlled over CAN?", "What is the top speed of the EV with RS-485 commands?")]
-    NONE = ["DEV 用 CAN 控制時馬達最高轉速多少", "DEV 的 CAN 鮑率最高多少", "DEV 要用 CAN 讓馬達 1 做速度控制，參數怎麼設", "BVP 電源電壓範圍是多少？", "EV 的額定電流是多少",
+        "LC1 經由 RS485 操作最快多快", "How fast can the DEV go when controlled over CAN?", "What is the top speed of the EV with RS-485 commands?",
+        "M1 走 CANopen 時速度最高多少", "DEV 走 CANopen 速度最高多少")]
+    NONE = ["M1 走 CANopen 鮑率最高多少", "DEV 用 CAN 控制時馬達最高轉速多少", "DEV 的 CAN 鮑率最高多少", "DEV 要用 CAN 讓馬達 1 做速度控制，參數怎麼設", "BVP 電源電壓範圍是多少？", "EV 的額定電流是多少",
             "LC1 的峰值電流規格是多少？", "OMS1 低電壓保護是幾V", "04-01 的電壓預設值是多少", "DEV 的 CN7 第 13 腳是幾伏輸出？", "BVP 過電流警報要怎麼排除",
             "How fast can the AFS XH1 pulse input run?", "RS485 送指令後多快會回應", "DEV 用 CAN 時速度模式的加速度單位", "Can I run the DEV motor at top speed?",
             "6077h 扭矩實際值的單位是什麼", "BVP 的轉矩限制設多少", "EV 有什麼特色",
@@ -323,7 +324,8 @@ class WholeList(unittest.TestCase):
         c = self.EV | {"section_title": "CN5 數位輸入/輸出", "text": "| 腳位 | 名稱 | 說明 |\n|---|---|---|\n" + "\n".join(rows)}
         for q in ("EV 有哪些警報可以用 ALM-RST 重置？", "EV CN5 的數位輸入腳位有哪些？", "EV 哪些警報不能重置", "EV CN5 哪些腳位是保留的", "EV 有哪些保護功能",
                   "EV CN5 有哪些腳位可以接 24V", "Which EV alarms can be reset?", "List the digital input pins of the EV CN5", "EV 馬達不轉有哪些原因",
-                  "列出 EV 煞車相關的參數", "EV 有哪些高速輸入"):
+                  "列出 EV 煞車相關的參數", "EV 有哪些高速輸入", "EV CN5 哪些腳位有預設功能",
+                  "EV CN5 哪些腳位是 IO", "EV CN5 有哪幾個腳位是端子", "Which pins of the EV CN5 have functions?"):
             with self.subTest(q):
                 self.assertEqual(len(reply(q, c, rows[:4])["claims"]), 4)
         for q in ("EV CN5 的腳位有哪些？", "EV 有哪些警報？", "列出 EV CN5 所有腳位", "List all pins of the EV CN5 connector", "請問 EV CN5 IO 連接器有哪些腳位？預設功能是什麼"):

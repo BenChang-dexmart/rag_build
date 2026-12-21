@@ -1141,11 +1141,15 @@ def _lists(text: str) -> list[list[tuple[str, str, str]]]:
     return out
 
 
+# 哪些腳位有預設功能, which pins are IO: a condition made of the words a table is named with
+CONDITION = re.compile(r"(?:哪些|哪幾|哪几)[^，,。？?；;有是]+(?:有|是)|\bwhich\b[^?.,;]*\b(?:are|is|have|has)\s+\w", re.I)
+
+
 def whole_table(question: str, title: str) -> bool:
     """Whether the question is for the whole list or table: a model, the table's name, and nothing else. Any other word
     may choose among the rows (可以用 ALM-RST 重置, 數位輸入, 保留), and then nothing is added."""
     text = asked.names(asked.plain(question))
-    if not (WHOLE_LIST.search(text) or FEATURES.search(text)):
+    if CONDITION.search(text) or not (WHOLE_LIST.search(text) or FEATURES.search(text)):
         return False
     name = re.sub(r"^[\d.\s]+", "", title).strip()
     if name:
