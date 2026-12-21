@@ -300,7 +300,7 @@ class WholeList(unittest.TestCase):
     def test_a_table_of_cases_adds_only_the_rows_of_the_case_quoted(self):
         rows = [f"| no motion | cause {x} |" for x in "ABCDE"] + [f"| stops | cause {x} |" for x in "FGH"]
         c = self.EV | {"text": "| Case | Cause |\n|---|---|\n" + "\n".join(rows)}
-        self.assertEqual([x["quote"] for x in reply("the motor does not move, list the causes", c, rows[:4])["claims"]], rows[:5])
+        self.assertEqual([x["quote"] for x in reply("list all causes", c, rows[:4])["claims"]], rows[:5])
 
     def test_a_choice_of_the_model_stays_as_it_is(self):
         four = self.BULLETS[:4]
@@ -312,6 +312,18 @@ class WholeList(unittest.TestCase):
         for q, c, lines in same:
             with self.subTest(q):
                 self.assertEqual([x["quote"] for x in reply(q, c, lines)["claims"]], lines)
+
+    def test_a_condition_in_the_question_is_not_the_whole_table(self):
+        rows = [f"| {i} | S{i} | 訊號 {i} |" for i in range(1, 9)]
+        c = self.EV | {"section_title": "CN5 數位輸入/輸出", "text": "| 腳位 | 名稱 | 說明 |\n|---|---|---|\n" + "\n".join(rows)}
+        for q in ("EV 有哪些警報可以用 ALM-RST 重置？", "EV CN5 的數位輸入腳位有哪些？", "EV 哪些警報不能重置", "EV CN5 哪些腳位是保留的", "EV 有哪些保護功能",
+                  "EV CN5 有哪些腳位可以接 24V", "Which EV alarms can be reset?", "List the digital input pins of the EV CN5", "EV 馬達不轉有哪些原因",
+                  "列出 EV 煞車相關的參數", "EV 有哪些高速輸入"):
+            with self.subTest(q):
+                self.assertEqual(len(reply(q, c, rows[:4])["claims"]), 4)
+        for q in ("EV CN5 的腳位有哪些？", "EV 有哪些警報？", "列出 EV CN5 所有腳位", "List all pins of the EV CN5 connector", "請問 EV CN5 IO 連接器有哪些腳位？預設功能是什麼"):
+            with self.subTest(q):
+                self.assertEqual(len(reply(q, c, rows[:4])["claims"]), 8 if mvp4.lang(q) == "zh" else 4)
 
     def test_a_long_table_or_a_dropped_claim_adds_nothing(self):
         rows = [f"| {i} | S{i} |" for i in range(1, 40)]

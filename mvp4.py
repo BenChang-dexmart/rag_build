@@ -1105,7 +1105,13 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
 # a question that wants every item of a list, and the word that names a list of features
 WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|\b(?:list|every|all|which|what are)\b", re.I)
 FEATURES = re.compile(r"特[點点色]|\bfeatures?\b", re.I)
-PART = re.compile(r"\d\s*(?:-|~|～|到|至|to|through)\s*\d|前[幾\d一二三四]|\bfirst\b|\bbetween\b", re.I)  # pins 1 to 4
+# all a question for a whole table says beside the model: the kind of thing listed, never which of them
+WHOLE_TABLE = re.compile(
+    r"哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
+    r"系列|驅動器|產品|手冊|規格書|型號|編碼|碼|欄位|項目|清單|列表|表格?|連接器|接頭|端子台?|接腳|腳位|針腳|腳|預設|定義|名稱|說明|功能|特[點点色]|警報碼?|警报|參數|参数|原因|"
+    r"\b(?:can|could|you|please|me|list|show|give|tell|every|all|each|which|what|are|is|does|do|have|has|for|stand|mean|the|of|on|in|a|an|and|its|it|them|there|"
+    r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
+    r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
 LIST_MAX = 24  # items of one list or table
 
 
@@ -1135,14 +1141,26 @@ def _lists(text: str) -> list[list[tuple[str, str, str]]]:
     return out
 
 
+def whole_table(question: str, title: str) -> bool:
+    """Whether the question is for the whole list or table: a model, the table's name, and nothing else. Any other word
+    may choose among the rows (可以用 ALM-RST 重置, 數位輸入, 保留), and then nothing is added."""
+    text = asked.names(asked.plain(question))
+    if not (WHOLE_LIST.search(text) or FEATURES.search(text)):
+        return False
+    name = re.sub(r"^[\d.\s]+", "", title).strip()
+    if name:
+        text = re.sub(re.escape(name), " ", text, flags=re.I)
+    return not re.sub(r"[\W_]+", "", WHOLE_TABLE.sub(" ", asked._models().sub(" ", text)))
+
+
 def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
     """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
-    whole list and all four claims quote items of one list, its other items are added as the manual prints them, each
+    whole list (whole_table) and all four claims quote items of one list, its other items are added as the manual prints them, each
     through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
     own), or the question must ask for the features and the section be the features. A list printed in another language than
     the reply's is left as the model gave it."""
     if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
-            or PART.search(question) or not (WHOLE_LIST.search(question) or FEATURES.search(question)):
+            or not whole_table(question, chunks[kept[0]["passage"] - 1].get("section_title") or ""):
         return kept
     n = kept[0]["passage"]
     c = chunks[n - 1]
