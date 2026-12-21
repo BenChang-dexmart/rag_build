@@ -424,11 +424,15 @@ def _written(text: str) -> str | None:
     return "en" if re.search(r"[A-Za-z]{2,}", _models().sub(" ", text)) else None
 
 
+LONGEST = 500  # characters the service takes in one question (deploy/config.py max_chars, demo/server.py)
+
+
 def follow_up(turn: str, last: str) -> str | None:
     """The question a short turn asks when it leans on `last`, the customer's question before it in the same conversation;
-    None when the turn is a question of its own. Another model: the same question about that model. Another item: the turn
-    with the question before it beside it. A whole sentence about a new item (那保險絲要用多大) takes only the model along.
-    Never the answer to `last`, and never a question further back."""
+    None when the turn is a question of its own, or when the two together are longer than the service takes. Another
+    model: the same question about that model. Another item: the turn with the question before it beside it. A whole
+    sentence about a new item (那保險絲要用多大) takes only the model along. Never the answer to `last`, and never a
+    question further back."""
     import mvp_answer
     import scope
     wanted, text = language(turn)
@@ -437,9 +441,9 @@ def follow_up(turn: str, last: str) -> str | None:
     last = plain(last)
     out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES) if text.strip() else last
     want = wanted or _written(text) or _written(last)
-    if out is None or want in (None, _written(out)):
-        return out
-    return f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
+    if out is not None and want not in (None, _written(out)):
+        out = f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
+    return out if out is None or len(out) <= LONGEST else None
 
 
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
@@ -478,5 +482,4 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
                 return last
     root = about(last)
     last = root[1] if root else last
-    out = f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"
-    return out if len(out) <= 480 else None  # the service's limit is 500, with a language request
+    return f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"

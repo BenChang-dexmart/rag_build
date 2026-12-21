@@ -532,7 +532,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     "error_class": resp.get("error_class")}
             if s_ == "ok":
                 reply = resp["reply"]
-                rec |= {"question_asked": resp["question"], "route_kind": reply.get("route"), "outcome": outcome(reply),
+                rec |= {"question_asked": resp["question"], "pii_flag": rec["pii_flag"] or inputs.pii_flag(inputs.nfkc(resp["question"])),
+                        "route_kind": reply.get("route"), "outcome": outcome(reply),
                         "reply": reply.get("reply"),
                         "claims": [{k: c.get(k) for k in ("text", "doc_id", "pages", "quote")} for c in reply.get("claims") or []],
                         "dropped_claims": resp.get("dropped_claims"), "chunk_ids": resp.get("chunk_ids"),

@@ -3,15 +3,16 @@ shown, follow-up questions, removal; the isolation of accounts on all four. Fake
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import threading
-import time
 import unittest
 from unittest import mock
 
-import asked
-
 from deploy import app as A
 from deploy import conversations, logstore
+from deploy.config import REPO
 from deploy.tests import helpers as H
 from deploy.tests.test_desk_service import ON, DeskEngine
 from deploy.tests.test_t48 import FLOW_REASON, fake_resolve
@@ -100,78 +101,14 @@ class TestReplay(Base):
         self.assertEqual(self.items(), {"items": [], "next": None})
 
 
-class TestFollowUp(Base):
-    """A short follow-up leans on the question before it in its own conversation, as the log has it."""
-
-    def setUp(self):
-        super().setUp()
-        self.svc.close()
-        self.svc = H.T48Service(self.eng, resolve=self.resolve, t48=self.t48, accounts=ACCOUNTS)
-        self.c = self.svc.c
-
-    @staticmethod
-    def resolve(q, state, engine):
-        last = (state or {}).get("last")
-        return asked.follow_up(q, last) or q if last else fake_resolve(q, state, engine)
-
-    def said(self, q, cid=None, **kw):
-        self.svc.clock.advance(seconds=30)
-        body = self.ask(q, cid, **kw)
-        return body["conversation_id"], self.eng.calls[-1][0]
-
-    def test_it_is_the_question_of_this_conversation_not_of_the_other_one(self):
-        a, _ = self.said("CLAIMS DEV 的電源電壓範圍")
-        b, _ = self.said("CLAIMS BVP 的重量")
-        self.assertEqual(self.said("那 EV 呢", a)[1], "CLAIMS EV 的電源電壓範圍")
-        self.assertEqual(self.said("那 LC1 呢", b)[1], "CLAIMS LC1 的重量")
-        self.assertEqual(self.said("那 M1 呢", a)[1], "CLAIMS M1 的電源電壓範圍")
-
-    def test_after_a_restart_and_in_another_browser(self):
-        a, _ = self.said("CLAIMS DEV 的電源電壓範圍")
-        self.said("CLAIMS BVP 的重量")
-        self.assertEqual(self.said("那 EV 呢", a, client=self.svc.client("u0"))[1], "CLAIMS EV 的電源電壓範圍")
-        self.svc.store.close_day()
-        self.svc.clock.advance(days=1)
-        app = self.svc.app
-        self.restarted()
-        self.assertIsNot(app, self.svc.app)
-        self.assertEqual(self.said("那 LC1 呢", a)[1], "CLAIMS LC1 的電源電壓範圍")
-
-    def test_a_new_conversation_leans_on_nothing(self):
-        self.said("CLAIMS DEV 的電源電壓範圍")
-        self.assertEqual(self.said("CLAIMS 那 EV 呢")[1], "CLAIMS 那 EV 呢")
-        self.assertEqual(self.said("那 EV 呢")[1], "那 EV 呢")
-
-    def test_what_the_page_says_the_question_before_was_does_not_count(self):
-        a, _ = self.said("CLAIMS DEV 的電源電壓範圍")
-        b, _ = self.said("CLAIMS BVP 的重量")
-        self.assertEqual(self.said("那 EV 呢", b, state={"last": "CLAIMS DEV 的電源電壓範圍"})[1], "CLAIMS EV 的重量")
-        self.assertEqual(self.said("那 EV 呢", state={"last": "CLAIMS DEV 的電源電壓範圍"})[1], "那 EV 呢")
-
-    def test_an_answer_that_arrives_after_the_page_moved_on(self):
-        b, _ = self.said("CLAIMS BVP 的重量")
-        a, _ = self.said("CLAIMS M1 的保險絲")
-        self.svc.clock.advance(seconds=30)
-        late = threading.Thread(target=self.ask, args=("SLOW DEV 的電源電壓範圍", a))
-        late.start()
-        while len(self.eng.calls) < 3:
-            time.sleep(0.01)
-        self.eng.gate.set()
-        self.assertEqual(self.said("那 EV 呢", b)[1], "CLAIMS EV 的重量")
-        late.join()
-        self.assertEqual(self.said("那 EV 呢", a)[1], "SLOW EV 的電源電壓範圍")
-
-    def test_small_talk_and_a_failure_do_not_come_between_and_an_open_ask_back_goes_first(self):
-        a, _ = self.said("CLAIMS DEV 的電源電壓範圍")
-        self.ask("謝謝", a)
-        self.ask("HTTP500 重量", a, code=503)
-        self.assertEqual(self.said("那 EV 呢", a)[1], "CLAIMS EV 的電源電壓範圍")
-        self.assertEqual(self.said("BVP", a, state={"pending": "WHICH 重量", "candidates": [], "inferred": False})[1], "BVP WHICH 重量")
-
-    def test_another_account_gets_nothing_from_it(self):
-        a, _ = self.said("CLAIMS DEV 的電源電壓範圍")
-        self.ask("那 EV 呢", a, client=self.svc.client("u1"), code=404)
-        self.assertEqual(self.said("那 EV 呢", client=self.svc.client("u1"))[1], "那 EV 呢")
+class TestFollowUp(unittest.TestCase):
+    def test_follow_ups_in_their_own_process(self):
+        """deploy/tests/followup_t48.py: the real asked.follow_up; retrieve picks its index from DEXRAG_MVP at import, so it
+        cannot share this process with the search tests (as engine_t48)."""
+        p = subprocess.run([sys.executable, "-m", "unittest", "deploy.tests.followup_t48", "-v"], cwd=str(REPO),
+                           env=os.environ | {"DEXRAG_MVP": "3"}, capture_output=True, text=True, timeout=300)
+        self.assertEqual(p.returncode, 0, p.stderr[-3000:])
+        self.assertIn("OK", p.stderr.strip().splitlines()[-1])
 
 
 class TestList(Base):
