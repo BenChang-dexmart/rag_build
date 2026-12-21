@@ -1,9 +1,11 @@
 """Item 丁: the candidate list, the data file's format and the notice it adds. The entries are made up from ev-um 04-01,
 whose range starts at 1 on page 28 and at 2 on page 48; whether it is a misprint is for the two readers."""
 import json
+import re
 
 import pytest
 
+import lookup_v3
 import mvp4
 from eval.fixround import conflicts
 
@@ -53,6 +55,35 @@ def test_every_other_value_is_given_and_pages_with_one_value_are_joined(monkeypa
         "注意：04-01 的設定範圍，同手冊第 28、71 頁印的是「1 ~ 100 (1=0.1 s)」，第 60 頁印的是「3 ~ 100」。"
     assert mvp4.render("en", [cl]).split("\n")[1] == \
         'Note: for the setting range of 04-01, the same manual prints "1 ~ 100 (1=0.1 s)" on pages 28, 71, "3 ~ 100" on page 60.'
+
+
+def shipped_notes(lg, entry):
+    """The notices of a shipped entry, from a claim on each of its rows that states the row's value."""
+    out = []
+    for v in entry["values"]:
+        for p, _, raw in mvp4.src_lines(entry["doc_id"]):
+            if p == v["page"] and raw.startswith("|") and entry["parameter"] in lookup_v3.keys(lookup_v3.cells(raw)[0]):
+                cl = {"text": f"{entry['parameter']} {v['value']}", "quote": raw, "cite": [entry["doc_id"], p, p]}
+                field = mvp4.CONFLICT_FIELD[lg][entry["field"]]
+                out += [(p, n) for n in mvp4.conflict_notes(lg, cl) if entry["parameter"] in n and field in n]
+    return out
+
+
+@pytest.mark.parametrize("lg", ["zh", "en"])
+def test_no_shipped_notice_shows_a_tag_and_every_part_of_a_value_is_kept_apart(lg):
+    entries, broken = mvp4.page_conflicts(), 0
+    for e in entries:
+        notes = shipped_notes(lg, e)
+        assert notes, e
+        for page, note in notes:
+            assert not re.search(r"<[^>]*>", note), note
+            own = {mvp4.same_print(v["value"]) for v in e["values"] if v["page"] == page}
+            for v in e["values"]:
+                if mvp4.same_print(v["value"]) not in own:
+                    shown = " ".join(re.split(r"<br\s*/?>", v["value"]))
+                    assert (f"「{shown}」" if lg == "zh" else f'"{shown}"') in note
+        broken += any("<br" in v["value"] for v in e["values"])
+    assert broken == 4
 
 
 def test_the_notice_is_printed_once(listed):

@@ -1140,7 +1140,8 @@ def same_print(value: str) -> str:
 
 def conflict_notes(lg: str, claim: dict) -> list[str]:
     """One line for a claim that quotes the row of a listed parameter and states the value of that row: the other pages
-    of the manual that print another value, each with that value as the file has it."""
+    of the manual that print another value, each with that value as the file has it,
+    a line break in the cell (<br>) shown as a space."""
     import lookup_v3
     doc, a, b = claim["cite"]
     listed = [e for e in page_conflicts() if e["doc_id"] == doc]
@@ -1160,7 +1161,7 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
         others: dict = {}  # one value -> (as first printed, its pages)
         for v in sorted(e["values"], key=lambda v: v["page"]):
             if own and not own & by_page[v["page"]]:
-                others.setdefault(same_print(v["value"]), (v["value"], []))[1].append(str(v["page"]))
+                others.setdefault(same_print(v["value"]), (re.sub(r"<br\s*/?>", " ", v["value"]), []))[1].append(str(v["page"]))
         if others:
             prints = ("，".join(f"第 {'、'.join(pages)} 頁印的是「{value}」" for value, pages in others.values()) if lg == "zh" else
                       ", ".join(f'"{value}" on page{"s" * (len(pages) > 1)} {", ".join(pages)}' for value, pages in others.values()))
