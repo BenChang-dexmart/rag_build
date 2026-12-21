@@ -17,7 +17,7 @@ DESK_KEYS = {"desk", "lang", "sections", "text", "options"}
 
 
 class DeskEngine(FakeEngine):
-    nxt = {"MISS": ("abstain", "finish", None), "JUDGE": ("abstain", "handoff", None), "WHICH": ("clarify", "ask_product", None),
+    nxt = {"NOMODEL": ("abstain", "ask_product", None), "MISS": ("abstain", "finish", None), "JUDGE": ("abstain", "handoff", None), "WHICH": ("clarify", "ask_product", None),
            "PRICE": ("answer", "business", "business"), "BOTH": ("answer", "business", None)}
 
     def ask(self, q, mode=None):
@@ -26,7 +26,7 @@ class DeskEngine(FakeEngine):
                 self.calls.append((q, mode))
                 text = {"abstain": desk.ABSTAIN["zh"], "clarify": desk.CLARIFY["zh"]}.get(status, "合成回覆")
                 return {"status": status, "reply": text, "claims": [], "flow": {"next": nxt, "reason": "x"}, "model": "fake",
-                        "trace": {"route": ["bvp"]}} | ({"route": route} if route else {})
+                        "trace": {"route": [] if word == "NOMODEL" else ["bvp"]}} | ({"route": route} if route else {})
         if "TABLE" in q:
             self.calls.append((q, mode))
             return json.loads(json.dumps(HANDOFF))
@@ -110,6 +110,13 @@ class TestDesk(Base):
         self.assertEqual(self.svc.ask({"question": "？", "state": st})[1]["state"], st)
         self.svc.ask({"question": "BVP", "state": st})
         self.assertEqual(len(self.eng.calls), 1)
+
+    def test_a_model_after_not_found_without_one_joins_the_question(self):
+        body = self.svc.ask({"question": "NOMODEL 電流多少"})[1]
+        self.assertEqual((body["desk"], body["state"]["pending"]), ("model", "NOMODEL 電流多少"))
+        self.svc.ask({"question": "BVP", "state": body["state"]})
+        self.assertIn("BVP", self.eng.calls[-1][0])
+        self.assertIn("NOMODEL", self.eng.calls[-1][0])
 
     def test_contact_lines_come_from_the_release(self):
         self.assertEqual(t48_conf({})["contact"], dict.fromkeys(("phone", "email", "hours", "reply_time")))
