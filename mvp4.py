@@ -360,38 +360,6 @@ def pair_rows(quote: str, text: str) -> list[tuple[str, list[str], list[str]]]:
     return hits if len({ws(h[0]) for h in hits}) == 1 else []
 
 
-def column_rows(quote: str, text: str) -> tuple[str, list[str], list[str], list[str]] | None:
-    """A quote made of a column's name and cells of that column, in the order printed ('M1E | 16 A | 32 A'): (the source
-    rows from the first to the last of them, those rows alone, the cells quoted, every other cell of the table). None
-    unless the name heads one column of one table of the passage and each cell is, whole, one row's only: notes are not
-    part of a cell."""
-    import lookup_v3
-    ws, lines = mvp_index.ws, text.split("\n")
-    name, *want = [x for x in map(ws, lookup_v3.CELL.split(quote.replace("\\n", " "))) if x] or [""]
-    starts = [i for i in range(len(lines) - 1) if lines[i].startswith("|") and TABLE_SEPARATOR.match(lines[i + 1])]
-    heads = {i: [ws(x) for x in lookup_v3.cells(lines[i])] for i in starts}
-    named = [i for i, head in heads.items() for x in head if x == name]
-    if not want or len(named) != 1:
-        return None
-    start, col = named[0], heads[named[0]].index(name)
-    if any(at == start and {"embedded", "ordinal"} & set(flags) for at, flags, _, _ in evidence_tables(lines)):
-        return None  # a second header row below the first: the name alone does not say which cells are its
-    rows = {}
-    for k in range(start + 2, len(lines)):
-        if not lines[k].startswith("|"):
-            break
-        rows[k] = lookup_v3.cells(lines[k])
-    if any(len(row) != len(heads[start]) for row in rows.values()):
-        return None
-    at = [[k for k, row in rows.items() if ws(row[col]) == x] for x in want]
-    if any(len(ks) != 1 for ks in at) or (hit := [ks[0] for ks in at]) != sorted(set(hit)):
-        return None
-    clean = lambda k: retrieve.NOTE_RX.sub("", lines[k])  # notes() skips a note that the quote itself holds
-    other = [x for x in lookup_v3.cells(lines[start]) if ws(x) != name]
-    other += [x for k, row in rows.items() for j, x in enumerate(row) if j != col or k not in hit]
-    return "\n".join(map(clean, range(hit[0], hit[-1] + 1))), [clean(k) for k in hit], [name, *want], other
-
-
 def unquoted_number(claim: str, in_q: set[str], hits: list[tuple[str, list[str], list[str]]]) -> bool:
     """K1: a number of the claim, not stated by the question (in_q), is printed in a cell of the row the model did not
     quote, or in a column name, and in no cell it did quote. Hex literals compare by value, as check() reads them."""
@@ -619,57 +587,6 @@ def table_quote(raw: str, text: str) -> str:
         else:
             return line[a:i]
     return ""
-
-
-WRAPPED_RX = re.compile(r"([0-9A-Za-z]+-)\n(?=([0-9A-Za-z]+))")
-
-
-def wrapped_quote(quote: str, text: str, doc: str) -> list[str]:
-    """The pieces of the source span that reads as quote once the line ends inside a word are dropped ('STOP-' /
-    'MODE'); [] when none does. A line end is inside a word when it follows a hyphen and the joined word is printed
-    whole elsewhere in the manual: the pin names 'XH0-' / '21' are two words."""
-    def mark(m: re.Match) -> str:
-        word = re.compile(r"(?<![0-9A-Za-z-])" + re.escape(m[1] + m[2]) + r"(?![0-9A-Za-z-])")
-        return m[1] + ("\0" if any(word.search(p) for p in pages_of(doc).values()) else "\n")
-
-    marked = mvp_index.ws(WRAPPED_RX.sub(mark, text))
-    if "\0" not in marked:
-        return []
-    shown = [i for i, ch in enumerate(marked) if ch != "\0"]
-    spaces = {m.start() for m in CJK_SPACE.finditer("".join(marked[i] for i in shown))}  # as has()
-    shown = [i for n, i in enumerate(shown) if n not in spaces]
-    q = CJK_SPACE.sub("", quote)
-    at = "".join(marked[i] for i in shown).find(q)
-    return marked[shown[at]:shown[at + len(q) - 1] + 1].split("\0") if q and at >= 0 else []
-
-
-CODE_TOKEN_RX = re.compile(r"[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*")
-PARAMETER_RX = re.compile(r"\d{2}-\d{2}")
-
-
-def codes(text: str) -> set[str]:
-    """The letter-digit codes of a sentence (a model, a model code, a parameter number): a token without small letters
-    that has a capital, a hyphen part of that kind, or nn-nn. Plain numbers, and units after a number, are not codes:
-    the number check reads those."""
-    units = [m.span() for m in NUM_UNIT_I.finditer(text)]
-    out = set()
-    for m in CODE_TOKEN_RX.finditer(text):
-        if any(a <= m.start() and m.end() <= b for a, b in units):
-            continue
-        t = m[0]
-        if PARAMETER_RX.fullmatch(t) or re.search(r"[A-Z]", t) and not re.search(r"[a-z]", t):
-            out.add(t)
-        else:
-            out |= {x for x in t.split("-") if re.search(r"[A-Z]", x) and not re.search(r"[a-z]", x)}
-    return out
-
-
-def codes_bound(text: str, bound: str) -> bool:
-    """Fix round 2, 乙: every code of the sentence is printed in the bound rows or the column name cell: as a token, a
-    hyphen part of one, or the start of one ('M1' of 'M1E-N016RE'); a lone letter or a longer code is not."""
-    printed = {m[0] for m in CODE_TOKEN_RX.finditer(bound)}
-    parts = printed | {x for t in printed for x in t.split("-")}
-    return all(c in parts or any(t.startswith(c) and len(t) > len(c) > 1 for t in printed) for c in codes(text))
 
 
 def head_toks(quote: str, text: str) -> set[str]:
@@ -998,26 +915,14 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             claim["quote"] = quote  # the notes and the page lookup see the cells the model skipped
     if quote and not has(quote, mvp_index.ws(c["text"])) and (matched := table_quote(claim["quote"], c["text"])):
         quote = claim["quote"] = matched
-    if quote and not has(quote, mvp_index.ws(c["text"])) and (pieces := wrapped_quote(quote, c["text"], c["doc_id"])):
-        claim["quote_shown"], claim["quote_rows"] = claim["quote"], pieces
-        if not codes_bound(claim["text"], "".join(pieces) + " " + " ".join(pieces)):
-            return "code not in the bound rows"
-        quote = claim["quote"] = " ".join(pieces)  # as the source prints it: the page, the hand-off and the notes find it
     in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
-    cells = None  # a column quote: the column's name and the cells quoted, the only text its numbers may come from
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         hits = pair_rows(claim["quote"], chunks[claim["passage"] - 1]["text"]) if evquote() else []
-        source = hits[0][0] if hits else None  # K1: from here on the source row is the quote
-        if not hits and evquote() and (column := column_rows(claim["quote"], chunks[claim["passage"] - 1]["text"])):
-            source, claim["quote_rows"], quoted, other = column
-            hits, cells = [(source, quoted, other)], mvp_index.ws(" | ".join(quoted))
-            if not codes_bound(claim["text"], quoted[0] + "\n" + "\n".join(claim["quote_rows"])):
-                return "code not in the bound rows"
         if not hits:
             return "quote not in passage"
-        claim["quote_shown"], claim["quote"] = claim["quote"], source
+        claim["quote_shown"], claim["quote"] = claim["quote"], hits[0][0]  # K1: from here on the source row is the quote
         quote = mvp_index.ws(retrieve.opened(claim["quote"]))
         if unquoted_number(claim["text"], in_q, hits):
             return "number from an unquoted cell"
@@ -1038,8 +943,7 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             return row["doc"], *row["pages"]
     number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
                                 if FACT4_IDENTIFIER else (claim["text"], set()))
-    cells = cells or quote
-    in_quote = set(NUM_RX.findall(cells)) | {m[0] for m in HEX_RX.finditer(cells)}
+    in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
     head = head_toks(quote, c["text"])
     sect = section_numbers(c)
 
@@ -1051,7 +955,7 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             # Additive fallback: remove only whole hex literals supported by an equal hex value in the quote.
             # Re-tokenising the remainder keeps a decimal occurrence checked even when it shares a hex digit run.
             value = lambda t: int(t[:-1] if t[-1].lower() == "h" else t[2:], 16)
-            hex_values = {value(m[0]) for m in HEX_RX.finditer(cells)}
+            hex_values = {value(m[0]) for m in HEX_RX.finditer(quote)}
             remaining = HEX_RX.sub(lambda m: " " if value(m[0]) in hex_values else m[0], text)
             missing &= num_tokens(remaining)
         return want, missing
@@ -1501,9 +1405,9 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
             key = ("table_note", row["doc"], row["table"], note)
             pair_keys[note] = key
             notices.append(note)
-    else:  # a quote over several source lines (column_rows, wrapped_quote): the notes of each of them
-        notices = [n for q in cl.get("quote_rows") or [cl["quote"]] for n in notes(lg, cl | {"quote": q}, pair_keys)]
-    notices += dict.fromkeys(n for q in cl.get("quote_rows") or [cl["quote"]] for n in conflict_notes(lg, cl | {"quote": q}))
+    else:
+        notices = notes(lg, cl, pair_keys)
+    notices += conflict_notes(lg, cl)
     for entry in cl.get("revision_notices", []):
         if isinstance(entry, str):  # Historical stored replies used plain strings.
             notices.append(entry)
@@ -2014,7 +1918,7 @@ def _recheck(src: Path, out: Path, qfile: Path, full: bool) -> None:
         sys.exit(f"REFUSED: {out} exists")
     qs = {q["id"]: q for q in questions(qfile)}
     by_id = {c["chunk_id"]: c for c in retrieve.load_chunks()}
-    strip = ("reason", "cite", "quote_extra", "quote_rows", "revision_notices", "computed")
+    strip = ("reason", "cite", "quote_extra", "revision_notices", "computed")
     rows, changed, gained, lost = [], [], [], []
     for r in map(json.loads, src.read_text("utf-8").splitlines()):
         before = r
