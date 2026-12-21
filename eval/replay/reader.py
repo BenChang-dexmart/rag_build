@@ -22,9 +22,6 @@ URL = "http://127.0.0.1:8000"
 GATE = Path("/home/ubuntu/gate4")
 SETS = ("g3", "dev")
 G3_OUT = "/data/gate4-sealed/run/reader/v1-int4/"  # where gpu_value.sh --g3 fetches the replies and logs
-# --controller (docs/briefs/2026-12-21/fix-round.md, 甲): eval/fixround/controller.py instead of the reader replay; its rows
-# hold text of G5 questions
-CONTROLLER_OUT = "/data/gate5-sealed/run/fix/controller/"
 # --value (docs/briefs/2026-12-19/model-value-spec.md): dev only; v2 runs on a vLLM of its own, never on .venv-llm
 V2_BIN = "/home/ubuntu/value/.venv-v2/bin/"
 V2_VLLM = "0.35.0"
@@ -64,9 +61,6 @@ def serve(repo, revision, think, *, bin=BIN, lmo=False, extra=()):
 
 
 def replay_command(dataset, out, repo, think, deadline, *, group=None):
-    if dataset == "controller":
-        return [BIN+"python", "-m", "eval.fixround.controller", "run", "--input", "controller_input.jsonl", "--base-url", URL,
-                "--model", repo, "--deadline", str(deadline), "--out", str(out)]
     inputs = ([str(GATE/"out/g3_facts/matrix.jsonl"), "--questions", str(GATE/"sealed/facts.jsonl")]
               if dataset == "g3" else sorted(map(str, Path.cwd().glob("*/matrix.jsonl"))))
     prefix = ["env", "DEXRAG_EVCTX=1"] if group in ("e1", *VALUE) else []
@@ -279,12 +273,11 @@ def session(dry, deadline, *, e1=False):
             stop(pending)
 
 
-def value_session(dry, deadline, only=None, *, g3=False, controller=False):
-    """v1, then v2 (or only the named one), on the dev rows, or on the sealed g3 set with its logs beside the replies, or
-    the two controller prompts on the stored fact replies (controller), logs beside them too. Each candidate is prepared on its own: what fails skips that group only."""
+def value_session(dry, deadline, only=None, *, g3=False):
+    """v1, then v2 (or only the named one), on the dev rows, or on the sealed g3 set with its logs beside the replies. Each candidate is prepared on its own: what fails skips that group only."""
     groups, pending = {}, {}
     candidates = {only: VALUE[only]} if only else VALUE
-    dataset, private_root = ("g3", "g3") if g3 else ("controller", "controller") if controller else ("dev", "logs")
+    dataset, private_root = ("g3", "g3") if g3 else ("dev", "logs")
     if dry:
         for group, c in candidates.items():
             print(group, "prepare:", f"new venv {Path(c.bin).parent} with vllm=={V2_VLLM}," if c.bin != BIN else "",
@@ -334,20 +327,16 @@ if __name__ == "__main__":
         prepare(sys.argv[2])
     elif mode == "g3-out":
         print(G3_OUT)
-    elif mode == "controller-out":
-        print(CONTROLLER_OUT)
     elif "--value" in sys.argv[1:]:
         only = sys.argv[sys.argv.index("--value")+1:]
-        g3, controller = only[1:] == ["--g3"], only[1:] == ["--controller"]
-        if g3 or controller:
+        g3 = only[1:] == ["--g3"]
+        if g3:
             only.pop()
         if len(only) > 1 or only and only[0] not in VALUE:
             sys.exit(f"--value takes at most one of {', '.join(VALUE)}")
         if g3 and only != ["v1"]:
             sys.exit("--g3 takes v1 only")
-        if controller and only != ["v1"]:
-            sys.exit("--controller takes v1 only")
-        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode), *only, g3=g3, controller=controller)
+        value_session(mode == "--dry-run", "<epoch>" if mode == "--dry-run" else int(mode), *only, g3=g3)
     elif mode == "--dry-run":
         session(True, "<epoch>", e1=e1)
     else:

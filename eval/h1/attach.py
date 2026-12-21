@@ -37,7 +37,7 @@ def export(out):
         got = hr.render(t, 'zh')
         sl = mvp4.src_lines(doc)
         _, above, below = hr.surroundings(doc, table)
-        lines = lambda xs: [dict(source_line=i+1, page=sl[i][0], text=hr.unmarked(sl[i][2])) for i in xs]
+        lines = lambda xs: [dict(source_line=i+1, page=sl[i][0], text=hr.unmarked(sl[i][2], 'zh')) for i in xs]
         name = f'{doc}_{table:03}.txt'
         entry = dict(doc_id=doc, table=table, pdf=Path(docs[doc]['source_pdf']).name, pages=got['pages'], path=got['path'],
                      long=got['long'], rows=got['rows'], file=name, layout=(doc,table) in hr.LAYOUT,

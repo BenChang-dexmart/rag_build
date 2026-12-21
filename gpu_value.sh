@@ -3,10 +3,7 @@
 # reader.py --value on the dev rows of run 2. No sealed file is sent, read or written without --g3.
 # --g3 (docs/briefs/2026-12-20/g3-int4-tripwire.md): the sealed g3 set instead of the dev rows, once. Replies and all
 # logs go to reader.py's G3_OUT; only counts, timings, GPU memory and provenance go to gpu_job/value-g3.
-# --controller (docs/briefs/2026-12-21/fix-round.md, 甲): the two controller prompts on the stored fact replies instead of the
-# reader (eval/fixround/controller.py). Rows and logs go to reader.py's CONTROLLER_OUT; only counts, GPU memory and
-# provenance go to gpu_job/fix-round/controller.
-#   bash gpu_value.sh [--dry-run] [--only v1 [--g3 | --controller]] [HH:MM, 21:00] [cap minutes, 300]
+#   bash gpu_value.sh [--dry-run] [--only v1 [--g3]] [HH:MM, 21:00] [cap minutes, 300]
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
@@ -31,7 +28,7 @@ if [[ ${1:-} == --host ]]; then
   }
   trap 'finish "$@"' EXIT
   trap 'exit 1' TERM INT HUP
-  mkdir -p dev logs ${4:+"${4#--}"}
+  mkdir -p dev logs ${4:+g3}
   sha256sum -c inputs.sha256
   tar xzf engine.tgz
   tar xzf data.tgz
@@ -56,9 +53,8 @@ else
 fi
 only=
 g3=
-controller=
 private=
-logs=logs  # the host folder with the logs; with --g3 and --controller also the replies
+logs=logs  # the host folder with the logs; with --g3 also the replies
 disk="v1 25 GiB, v2 45 GiB"
 if [[ ${1:-} == --only ]]; then
   [[ ${2:-} == v1 ]] || { echo "--only takes v1" >&2; exit 2; }
@@ -72,12 +68,6 @@ if [[ ${1:-} == --only ]]; then
     dev=/data/Dexmart/rag/gpu_job/value-g3/
     private=$(/data/Dexmart/rag/.venv/bin/python -m eval.replay.reader g3-out)
     shift
-  elif [[ ${1:-} == --controller ]]; then
-    controller=--controller
-    logs=controller
-    dev=/data/Dexmart/rag/gpu_job/fix-round/controller/
-    private=$(/data/Dexmart/rag/.venv/bin/python -m eval.replay.reader controller-out)
-    shift
   fi
 fi
 private=${private:-${dev}logs/}
@@ -87,7 +77,7 @@ cap=${2:-300}
 echo "Taiwan $deadline cap ${cap}m; free on /: $disk, else that group is skipped"
 echo "fetch dev -> $dev ; logs -> $private ; self-stop sudo shutdown -h now"
 if (( dry )); then
-  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value ${only:+"$only"} ${g3:+"$g3"} ${controller:+"$controller"}
+  /data/Dexmart/rag/.venv/bin/python -m eval.replay.reader --dry-run --value ${only:+"$only"} ${g3:+"$g3"}
   exit
 fi
 end=$(TZ=UTC-8 date -d "today $deadline" +%s)
@@ -103,13 +93,6 @@ if [[ $g3 ]]; then
   once="test -z \"\$(find $root*/$logs -name matrix.jsonl -size +0 2>/dev/null)\" || exit 4;"
 else
   [[ ! -e ${dev}DONE ]] || { echo "results exist in $dev, move them away first" >&2; exit 2; }
-fi
-input=
-if [[ $controller ]]; then  # built before the host is touched: a stored row that does not replay stops the launch here
-  mkdir -p "$private"
-  rm -f "${private}controller_input.jsonl"
-  /data/Dexmart/rag/.venv/bin/python -m eval.fixround.controller input "${private}controller_input.jsonl"
-  input="-C $private controller_input.jsonl"
 fi
 # A finished run on the host is kept under the time of its DONE.
 # A timer survives loss of the tunnel or launcher, including during upload.
@@ -143,7 +126,7 @@ cp gpu_value.sh "$tmp/"
   cd /data/Dexmart/rag/gpu_job/run2/out
   matrices=(*/matrix.jsonl)
   [[ $(cat "${matrices[@]}" | wc -l) == 729 ]]
-  tar czf "$tmp/data.tgz" "${matrices[@]}" -C /data/tmp/dx/cand3 index/lookup_v3.jsonl index_mvp3/chunks.jsonl $input
+  tar czf "$tmp/data.tgz" "${matrices[@]}" -C /data/tmp/dx/cand3 index/lookup_v3.jsonl index_mvp3/chunks.jsonl
 )
 (
   cd "$tmp"
@@ -152,7 +135,7 @@ cp gpu_value.sh "$tmp/"
 )
 rm -rf "$tmp"
 mkdir -p "$dev" "$private"
-remote "cd $root && mkdir dev $logs && (setsid nohup bash gpu_value.sh --host $end $only $g3$controller </dev/null >$logs/driver.log 2>&1 &)"
+remote "cd $root && mkdir dev $logs && (setsid nohup bash gpu_value.sh --host $end $only $g3 </dev/null >$logs/driver.log 2>&1 &)"
 trap - EXIT
 # Pull again after DONE.
 fetch() {

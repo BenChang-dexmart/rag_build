@@ -120,7 +120,30 @@ def test_editor_marks_left_out():
     assert '| 5 | ENC-A+ | Differential encoder channel A+ |' in attached('ev-ss-en', 27)['text']
     assert '| <0x1403> | 2 | 1 | 254 | 0xFE |' in attached('canopen-en', 134)['text']
     assert '(導通電壓 2VDC 以下)<br>' in attached('ev-ss-zh', 5)['text']
-    assert hr.unmarked('9[原印 8，依同份 p3 表修正] [手冊不一致：p1]x[依新版規格書 p2：5 Ω]') == '9x'
+    assert hr.unmarked('9[原印 8，依同份 p3 表修正] [手冊不一致：p1]x[依新版規格書 p2：5 Ω]', 'zh') == '9x'
+    assert hr.unmarked('( -1 ~ 1 )[截圖印 Limit ±2；本頁 p3]', 'zh') == '( -1 ~ 1 )'
+
+
+def test_name_read_from_the_drawing():
+    """The editors' name for a value of a drawing is not shown as text of the page."""
+    for lg, row in (('zh', '| edge distance（依圖判讀，手冊未印名稱） | 60 |'),
+                    ('en', '| edge distance (read from the drawing; no name printed) | 60 |')):
+        assert hr.unmarked('| [判讀] edge distance | 60 |', lg) == row
+        assert row in hr.render(TABS['afs-ss-en',8], lg)['text'].splitlines()
+
+
+# Every bracket of the corpus that is not printed in a manual (listed from corpus_v3/src, 2026-12-21).
+EDITOR = re.compile(r'\[(?:圖|判讀)\]|\[(?:中英版不一致|手冊不一致|手冊疑似錯誤|來源遮擋|原印|截圖印|依新版規格書|待確認)')
+
+
+def test_no_editor_mark_in_any_attached_table():
+    corpus = {m[0] for p in hr.SRC.glob('*.md') for m in EDITOR.finditer(p.read_text())}
+    assert {'[圖]', '[判讀]', '[原印', '[截圖印', '[來源遮擋'} <= corpus
+    for key,t in TABS.items():
+        for lg in ('zh','en'):
+            got = hr.render(t, lg)
+            shown = '\n'.join([hr.caption(got,lg), got['title'], *got['path'], *got['above'], *got['below'], got['text']])
+            assert not EDITOR.search(shown), (key,lg)
 
 
 def test_every_registered_table():
@@ -128,7 +151,7 @@ def test_every_registered_table():
     for (doc,table),t in TABS.items():
         got = hr.render(t, 'zh')
         lines = got['text'].splitlines()
-        old = [hr.unmarked(x) for x in body(t)]
+        old = [hr.unmarked(x, 'zh') for x in body(t)]
         page = hr.LAYOUT.get((doc,table), {})
         if hr.picture(doc, table) != 'wiring' and not {'merge','rows','headerless'} & set(page):
             table_part = [x for x in lines if x.startswith('|')]
@@ -140,7 +163,7 @@ def test_every_registered_table():
         assert got['long'] == (old == [t['header']] and t['rows'] > 3)
         headings = {mvp4.shown_section(mvp4.mvp_index.ws(x[2].lstrip('#'))) for x in mvp4.src_lines(doc) if x[2].startswith('#')}
         assert got['path'] and set(got['path']) <= headings and not any('<!--' in x for x in lines)
-        raw = {hr.unmarked(x[2]) for x in mvp4.src_lines(doc)} | headings
+        raw = {hr.unmarked(x[2], 'zh') for x in mvp4.src_lines(doc)} | headings
         assert set(got['above']+got['below']) <= raw and not hr.MARK.search(got['text'])
         json.dumps(got)
         assert not re.search(r'\[圖\]', got['text'])
