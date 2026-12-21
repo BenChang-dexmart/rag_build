@@ -34,7 +34,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - G5 題組已轉開發題，標籤用 `/data/gate5-sealed/run/final_labels.json`；G3 續封存。
 - `docs/briefs/2026-12-21/fable-after-g5.md` 第一版計畫依停止規則作廢，交回 fable-planner 重訂。
 - **第二版裁決已採納**：`docs/briefs/2026-12-21/fable-after-g5-v2.md`。派工單 `fix-round.md`，在 `/data/tmp/dx/v1fast`（分支 v1fast，fd1471b 之後；考過的版本是 tag `v1-int4-freeze`）。02:10 起並行：實作一（附表呈現、系列閘門）、實作二（核對、反問、不一致提示）、開發題抽樣 150 題重讀（`gpu_job/dev-reread/`）。
-- **下一步**：88 張附表兩位對 PDF 頁圖（差異 0 才能凍結）→ reviewer 審 → 一場 GPU（約 1–1.5 小時）→ 驗收線 L0–L8 → 重新凍結 → 全新 400 題封存題。修完後一次過關估約 40 %（28–55 %，推論）；因直接作答錯誤再不過就不出第三組題。
+- **修正輪進度（12-21 08:10）**：五項已實作並 commit 在 v1fast（715215d）。reviewer 審：需修 2 點（`ask_condition` 沒帶 `state.pending`；附表露出內部標記）。開發題抽樣 150 題重讀 149 過、無新機制。乙放出 6 句，g4d-019 錯（L4 不過，需收窄）。丁 74 筆候選兩讀一致 32 筆（`gpu_job/fix-round/conflicts_agreed.jsonl`）。L0 四位讀完 88 張：數值錯誤 0；需修 11 張（canopen-zh_034 缺表後說明、canopen-en_134 缺識別，另 9 張排版／標記，PM 決定一律當成立修，不再第三位裁決），紀錄 `docs/briefs/2026-12-21/l0-read.md`。08:10 發唯一一次審後修正單 `docs/briefs/2026-12-21/fix-round-2.md`。upper_note（節首條件）不在 L0 範圍，列待辦。
+- **下一步**：修正完成 → 改過的附表兩位重讀、reviewer 複審 → 一場 GPU（約 1–1.5 小時）→ 驗收線 L1–L7 → 重新凍結 → L8 → 全新 400 題封存題。
 
 ## 斷點 2026-12-20（模型比較完成，準備 INT4 真主機量速度）
 - **性價比比較完成**：MiniCPM5 淘汰（抽樣 150 題確認事實錯誤 5）；**INT4 品質過線**：593／619、確認事實錯誤 2、新增高風險 0，獨立重算相同。判定 `docs/briefs/2026-12-20/model-value-verdict.md`，審核 `docs/reviews/2026-12-20-model-value.md`。GPU 兩場約 1.3 小時、約 US$4.2（估計），已確認 stopped。
