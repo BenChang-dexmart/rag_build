@@ -46,8 +46,8 @@ SCHEMA, SCHEMA_V3 = schema_of(CHOICES), schema_of(CHOICES_V3)
 # handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 # ask_condition: appended to the fact answer, which is not changed; no value, no model name
-CONDITION_LINE = {"zh": "以上內容只適用於文中所寫的型號、介面、接頭或模式，請問您使用的是哪一種？",
-                  "en": "The above applies only to the model, interface, connector or mode it names; which one are you using?"}
+CONDITION_LINE = {"zh": "以上內容只適用於文中所寫的型號、介面、接頭或模式，請把您所用的型號、介面、接頭或模式連同問題一起再問一次。",
+                  "en": "The above applies only to the model, interface, connector or mode it names; please ask the question again together with the one you are using."}
 
 
 def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
@@ -74,11 +74,7 @@ def fixed(choice: str, question: str, fact: dict) -> dict:
     adds the sales line as ask_live does, handoff adds HANDOFF_LINE, ask_condition adds CONDITION_LINE, ask_product
     keeps it as it is. ask_condition is for a fact answer only: any other fact reply is kept."""
     if choice == "ask_condition":
-        if fact.get("status") != "answer":
-            return fact
-        # the question waits for the case (as infer_scope's ask-back): the service joins the next turn to it
-        return {**fact, "reply": fact["reply"] + "\n" + CONDITION_LINE[mvp4.lang(question)],
-                "state": {"pending": question, "candidates": [], "inferred": False}}
+        return fact if fact.get("status") != "answer" else {**fact, "reply": fact["reply"] + "\n" + CONDITION_LINE[mvp4.lang(question)]}
     if choice == "business":
         line = reason.routing_reply(question)
         if fact.get("status") == "answer":
