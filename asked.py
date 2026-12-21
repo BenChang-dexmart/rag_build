@@ -37,8 +37,10 @@ def keys(question: str) -> list[str]:
 
 # --- shared by the rules below ---
 # a number followed by one of these is a quantity, not a parameter or an object
-_QUANTITY = (r"(?!\s*(?:rpm|r/min|k?hz|[kmu]?s(?:ec)?\b|m?a\b|m?v(?:dc|ac)?\b|k?w\b|mm|m\b|k?bps|kbit|bits?\b|%|pulses?|ppr|counts?|"
-             r"個|筆|次|組|台|顆|條|秒|年|版|伏|安|瓦|公尺|轉))")
+_LONG_UNIT = r"(?:rpm|r/min|k?hz|[kmu]s(?:ec)?|sec|ma|m?v(?:dc|ac)|mv|kw|mm|n[·.]?m|k?bps|kbit|bits?|pulses?|ppr|counts?)(?![A-Za-z])|°c|℃|%|度(?!數)"
+_SHORT_UNIT = r"[avwsm](?![A-Za-z])"
+_QUANTITY = (rf"(?!\s*(?:{_LONG_UNIT}|{_SHORT_UNIT}|個(?!別|人)|筆|次(?!數)|組(?!別|態|合)|台|顆|條(?!件)|秒(?!數)|分鐘|小時|天|月|年|頁(?!面)|腳(?!位)|"
+             r"版(?!本)|伏|安(?!全|裝|排)|瓦|公尺|轉(?!速|矩|向|換|成|子|人)))")
 _DASH = "\\-‐‑‒–—―−﹣－_＿"  # what stands for a hyphen
 _WIDE = {c + 0xFEE0: c for c in (*range(0x30, 0x3A), *range(0x41, 0x5B), *range(0x61, 0x7B))} | {0x3000: 0x20}
 
@@ -78,12 +80,16 @@ _JOINED_PARAM = re.compile(r"((?:參數|参数|\bparam(?:eter)?s?)\s*(?:編號|�
 _JOINED_BEFORE = re.compile(r"(?<![0-9A-Za-z.\-_:：/])(\d{2})(\d{2})(?=\s*(?:號|号|這個|这个)?\s*(?:參數|参数|parameter\b))", re.I)
 
 
+_QUANTITY_RANGE = re.compile(rf"(?<!參數)(?<!參數 )(?<![0-9.\-])(\d{{2}})-(\d{{2}})(?=\s*(?:{_LONG_UNIT})|{_SHORT_UNIT})", re.I)  # 04-20mA
+
+
 @NUMBERS.append
 def _parameters(q: str) -> str:
     """04_01 and 04–01 are 04-01 when the table has that parameter; 0401 only next to the word parameter, and only when
     a manual of the products the question names (of any product when it names none) prints 04-01."""
     import retrieve
     import scope
+    q = _QUANTITY_RANGE.sub(r"\1~\2", q)
     q = _SPLIT_PARAM.sub(lambda m: f"{m[1]}-{m[2]}" if f"{m[1]}-{m[2]}" in _printed() else m[0], q)
     if not (_JOINED_PARAM.search(q) or _JOINED_BEFORE.search(q)):
         return q
@@ -175,25 +181,40 @@ def can_bus(question: str) -> bool:
     return bool(_CAN.search(q) or _CAN_BUS.search(q))
 
 
-# --- item 5: D-EV is DEV, not EV ---
+# --- item 5: D-EV is DEV, not EV; D EV can be either ---
 @functools.cache
-def _split_names() -> tuple[tuple[re.Pattern, str], ...]:
-    """Registry names that end in another product's name (DEV, EV): in two parts they are the long name, never the short
-    one without a word. 3-D EV is not split from D-EV."""
+def _split_names() -> tuple[tuple[re.Pattern, re.Pattern, str, str], ...]:
+    """Registry names that end in another product's name (DEV, EV): (written with a hyphen, with a space, long, short).
+    3-D EV is neither."""
     of = {a.casefold(): (k, a) for k, v in _products().items() for a in v["aliases"]}
     out = []
     for low, (product, alias) in of.items():
         for i in range(1, len(low)):
             if low[i:] in of and of[low[i:]][0] != product:
-                out.append((re.compile(rf"(?<![0-9A-Za-z])(?<![0-9]-)"
-                                       rf"{re.escape(low[:i])}[\s{_DASH}]{re.escape(low[i:])}(?![0-9A-Za-z])", re.I), alias))
+                out.append((*(re.compile(rf"(?<![0-9A-Za-z])(?<![0-9]-){re.escape(low[:i])}{gap}{re.escape(low[i:])}(?![0-9A-Za-z])", re.I)
+                              for gap in (rf"[{_DASH}]", r"\s+")), alias, of[low[i:]][1]))
     return tuple(out)
+
+
+def _named_elsewhere(q: str, spaced: re.Pattern, *aliases: str) -> list[str]:
+    """Which of the two names the question also writes on its own, as after an ask-back (EV D EV 04-01)."""
+    rest = spaced.sub(" ", q)
+    return [a for a in aliases if re.search(rf"(?<![0-9A-Za-z]){re.escape(a)}(?![0-9A-Za-z])", rest, re.I)]
+
+
+def either(question: str) -> tuple[str, ...]:
+    """The two names a question may mean by D EV, when nothing else in it says which; else empty."""
+    q = question.translate(_WIDE)
+    return next(((long, short) for _, spaced, long, short in _split_names()
+                 if spaced.search(q) and not _named_elsewhere(q, spaced, long, short)), ())
 
 
 @NAMES.append
 def _long_names(q: str) -> str:
-    for rx, alias in _split_names():
-        q = rx.sub(alias, q)
+    for dashed, spaced, long, short in _split_names():
+        q = dashed.sub(long, q)
+        if spaced.search(q):
+            q = spaced.sub("／".join(_named_elsewhere(q, spaced, long, short) or (long, short)), q)
     return q
 
 
@@ -207,19 +228,34 @@ _NOT_SUBJECT = re.compile(
     r"預設值?|默认值?|參考值|數值|值|範圍|单位|單位|意思|位址|參數|物件|型號|韌體|版本|設定|設|這個|那個|這|那|此|它|我們|我|你|您|說|呢|吧|啊|的|是|為|在|有|用|還|也|要|會|可以|"
     r"\b(?:what|how|which|where|when|why|does|do|is|are|can|the|a|an|of|for|in|on|it|its|this|that|about|i|we|you|my|our|use|using|have|"
     r"default|value|range|unit|meaning|mean|address|parameter|object|sub-?index|model|series|drive|driver|and|or|please|tell|me|to|with)\b", re.I)
+# what a customer looks up: with a model in the turn, only one of these the pending question does not have is a new item
+_ITEM = re.compile(
+    r"電壓|電源|電流|功率|轉速|轉矩|扭矩|扭力|鮑率|波特率|通訊|通信|接線|配線|接腳|腳位|針腳|第 ?\d+ ?腳|端子|接頭|連接器|警報|異常|故障|錯誤|保護|燈|閃|時間|頻率|溫度|濕度|"
+    r"尺寸|重量|保險絲|煞車|剎車|編碼器|霍爾|站號|撥碼|終端電阻|模式|減速比|精度|解析度|增益|速度|位置|方向|訊號|信號|輸入|輸出|型號編碼|安裝|散熱|風扇|認證|防護|海拔|寄存器|暫存器|心跳|規格|電容|校正|校準|節點|狀態|功能|"
+    r"\b(?:voltage|power|current|speed|torque|baud|wiring|pins?|pinout|terminals?|connector|alarm|error|fault|protection|led|blink\w*|time|frequency|temperature|"
+    r"humidity|dimensions?|weight|fuse|brake|encoder|hall|station|dip|termination|mode|ratio|accuracy|resolution|gain|position|signals?|inputs?|outputs?|"
+    r"mounting|cooling|fan|certification|altitude|register|heartbeat|rs-?485|modbus|ethercat|nmt|sdo|[rt]?pdo\d?|mapping|node|capacit\w+|calibration|heatsink|cn\d+|kp|kd)\b", re.I)
+_THIS_ONE = re.compile(r"[^，,。？?；;]*?(?:那|這)(?:一)?(?:台|款|顆)")  # 直流電源那台: which one it is, not what is asked
+_KIND = re.compile(r"直流|交流|(?:那|這)(?:一)?(?:台|款|顆)|舊款|新款|\b(?:AC|DC)\b", re.I)
 
 
 def new_question(turn: str, pending: str) -> bool:
     """Whether the turn is a question of its own, not a reply to the ask-back on `pending`: it names another object or
     parameter than the pending one, or it asks (or says it changes the subject) and has a subject that is not a product,
-    a number or a word of the pending question. In doubt it is a reply (「我用 M1，電壓範圍呢？」)."""
+    a number or a word of the pending question. A turn that names a model or a kind is the reply asked for unless it
+    also has a new item to look up (_ITEM). In doubt it is a reply, joined as before the rule."""
     import mvp_answer
     mine, theirs = set(keys(turn)), set(keys(pending))
     if mine and theirs and not mine & theirs:
         return True
-    text = reading(turn)
-    switched = _SWITCH.search(text)
-    if not switched and not _ASKS.search(text):
+    text, known = reading(turn), pending.casefold()
+    switched, asks = _SWITCH.search(text), _ASKS.search(text)
+    if not switched and (_KIND.search(text) or _router().route(text) or re.search(r"M0X|OMSX", text)):
+        if mine:  # its own number, and the pending question has another subject
+            return bool(asks and not theirs and _ITEM.search(pending))
+        new = any(m[0].casefold() not in known for m in _ITEM.finditer(_THIS_ONE.sub(" ", text)))
+        return new and bool(asks or theirs)
+    if not switched and not asks:
         return False
     if switched and mine and not mine & theirs:
         return True
@@ -227,7 +263,6 @@ def new_question(turn: str, pending: str) -> bool:
     for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
         text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
     text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
-    known = pending.casefold()
     for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
         for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
             if word.casefold() not in known:
