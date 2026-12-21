@@ -182,6 +182,8 @@ def confirmed(question: str) -> tuple[dict, bool, bool] | None:
     if not (differ or named and ASK_COMM.search(t) or re.search(r"(?<![a-z0-9])oms[\s-]*2(?![0-9])", t, re.I) and
             CODE_WORD.search(t) and re.search(_LETTER, t, re.I) and (ASK_CODE.search(t) or ASK_COMM.search(t))):
         return None
+    if not named and re.search(r"警報|報警|故障|異常|螢幕|顯示|面板|燈|\b(?:alarm|error|fault|display|screen|panel|led)\b", t, re.I):
+        return None  # a letter the drive shows, not the one in its model code
     rest = t
     for rx in (ASK_DIFF, ASK_COMM, ASK_CODE, re.compile(OMS2_CE, re.I), _REST):
         rest = rx.sub(" ", rest)
@@ -341,6 +343,36 @@ def options(reply: dict) -> list[str]:
     return [n for k, n in _products().items() if k not in PROTOCOLS]
 
 
+# written as a model: letters and digits mixed (OMS1E, M0X), or capitals; not a unit, a code or an abbreviation of the trade
+MODELISH = re.compile(r"(?<![A-Za-z0-9-])(?:(?=[a-z0-9]*[0-9][a-z]|[a-z]{3,}[0-9])[a-z][a-z0-9]*|(?-i:[A-Z]{3,}))(?:-[a-z0-9]+)*(?![A-Za-z0-9])", re.I)
+NO_MODEL = re.compile(r"(?:CAN(?:BUS|OPEN)?|CIA\d*|DS\d+|RS\d+|IP\d*X?\d*|LED|MTBF|STO\d*|SIL\d*|[RT]?PDO\d*|SDO\d*|NMT|EMCY|LSS|PWM|PFM|USB|PLC|HMI|RPM|PID|FOC|"
+                      r"CS[PVT]|IO|COM|GND|VCC|VDC|VAC|EMC|EMI|ESD|ROHS|NPN|PNP|ABZ|SPI|TTL|MIT|OMX|ALM|BLDC|PMSM|EEPROM|EEP|ROM|RAM|STEP|PDF|CAD|DXF|IGES|"
+                      r"DWG|EDS|ESI|XML|FAQ|UDP|TCP|DHCP|ROS2?|JST|AWG|MAX|MIN|RMS|LCD|LSB|MSB|ASCII|CRC|RTU|MODBUS|ETHERCAT|ETHERNET|PROFINET|PROFIBUS|"
+                      r"[A-Z]+\d+[HV]|HTTPS?|WIFI|OEM|ODM|MOQ|SOP|URL|API|SDK|FD|AND|THE|WHAT|HOW)", re.I)
+
+
+def models(text: str) -> list[str]:
+    """What the text writes as a model: the registry's names and series, and anything that looks like one."""
+    reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
+    known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
+    t = unicodedata.normalize("NFKC", text)
+    return [w for w in re.findall(r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", t)
+            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w)]
+
+
+def joined(turn: str, state: dict | None) -> dict | None:
+    """The state the engine gets with this turn. The question kept by "not found without a model" (its candidates are every
+    product) is joined only by a turn that is a model and nothing else; any other turn is a new question."""
+    if not state or state.get("inferred") or state.get("candidates") != options({}):
+        return state
+    names, rest = models(turn), unicodedata.normalize("NFKC", turn)
+    for w in names:
+        rest = rest.replace(w, " ")
+    rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|\b(?:it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
+                  r"drive|driver|motor)\b", " ", rest, flags=re.I)
+    return state | {"candidates": []} if names and not _bare(rest) else None
+
+
 def _page(pages: list, lg: str) -> str:
     span = str(pages[0]) if pages[0] == pages[-1] else f"{pages[0]}–{pages[-1]}"
     return f"第 {span} 頁" if lg == "zh" else f"p. {span}"
@@ -416,16 +448,16 @@ JUDGE = re.compile(r"支援|相容|搭配|適合|建議|推薦|選[型用擇哪]
                    r"\bsupport|\bcompatib|\bsuit|\brecommend|\bshould\b|\breplac|\brepair|\bbroken|\bwhy\b|\bwrong\b|\bcertified", re.I)
 
 
-def layout(reply: dict, question: str) -> dict:
+def layout(reply: dict, question: str, again: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
+    `again`: the question already has the customer's reply to an ask-back, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
-    out = _layout(reply, question)
+    out = _layout(reply, question, again)
     if got := confirmed(question):
-        if reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
-            lg = out["lang"]  # the engine has no answer: the fact is one; what else was asked is still open
-            left = [] if got[1] else [searched(reply, lg) + ("，其他部分沒有找到答案。" if lg == "zh" else " and did not find the rest.")]
-            out = packed("confirmed", lg, [{"text": _fact_answer(got[0], question, lg), "refs": [1]}], left, [_confirmed_source(got[0], 1, lg)],
-                         ["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."] + ([TICKET[lg]] if left else []))
+        if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
+            lg = out["lang"]  # the engine has no answer and nothing else is asked: the fact is the answer
+            out = packed("confirmed", lg, [{"text": _fact_answer(got[0], question, lg), "refs": [1]}], sources=[_confirmed_source(got[0], 1, lg)],
+                         nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
     if danger(question) == "unsure":
@@ -440,7 +472,7 @@ def _with_fact(out: dict, fact: dict) -> dict:
                   [*s["sources"], _confirmed_source(fact, len(s["sources"]) + 1, lg)], s["next"], out["options"])
 
 
-def _layout(reply: dict, question: str) -> dict:
+def _layout(reply: dict, question: str, again: bool) -> dict:
     lg, zh = lang(question), lang(question) == "zh"
     status, text = reply.get("status"), reply.get("reply") or ""
     nxt = (reply.get("flow") or {}).get("next")
@@ -472,11 +504,11 @@ def _layout(reply: dict, question: str) -> dict:
     if text not in ABSTAIN.values():  # a non-answer with its own reason
         return packed("engineer", lg, [CANNOT[lg] + text], nxt=[TICKET[lg]])
     route = (reply.get("trace") or {}).get("route") or []
-    if nxt == "ask_product" and all(f in PROTOCOLS for f in route):  # no model named: the model first, before "not found"
+    if nxt == "ask_product" and all(f in PROTOCOLS for f in route) and not again and not models(question):  # no model named: the model first, before "not found"
         return packed("model", lg, [CANNOT[lg] + ("這一題需要先知道您使用的型號，才能查對應的手冊。" if zh else
                                                   "I need to know your model first, to look in its manual.")],
-                      nxt=["請點選或輸入型號。" if zh else "Select or type your model.", TICKET[lg]], options=options(reply)
-                      ) | {"state": {"pending": question, "candidates": [], "inferred": False}}
+                      nxt=["請點選或輸入型號。" if zh else "Select or type your model.", TICKET[lg]], options=options({})
+                      ) | {"state": {"pending": question, "candidates": options({}), "inferred": False}}
     if nxt in ("selection", "sizing", "diagnosis") or nxt == "handoff" and (JUDGE.search(question) or not VALUE.search(question)):
         return packed("engineer", lg, [CANNOT[lg] + (searched(reply, lg) + ("，沒有直接的答案，需要工程人員判斷。" if zh else
                                                                          "; they give no direct answer, so an engineer has to judge it."))],
