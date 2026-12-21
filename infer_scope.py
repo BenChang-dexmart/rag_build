@@ -324,14 +324,24 @@ def _name_families() -> dict[str, frozenset[str]]:
                   if n.casefold() not in out}
 
 
-CONDITION_RX = re.compile(r"[當若]|如果|時(?!間|序|脈)|情況|模式|條件|版本|型號|\b(?:when|if|with|without|in \w+ mode|for the)\b", re.I)
+CONDITION_RX = re.compile(r"[當若]|如果|時(?!間|序|脈)|情況|模式|條件|版本|型號|\b(?:when|if|with|without|in \w+ mode)\b", re.I)
+
+
+def _condition(text: str) -> str | None:
+    """The clauses of the sentence that state a condition, without their numbers; None when there is none. Naming the series ('For the DEV series',
+    '在 DEV 系列中', '當使用 DEV 系列時') is none."""
+    name = _names_rx().pattern
+    text = re.sub(r"(?:\b(?:for|in|on|with|if|when)\s+(?:using\s+)?(?:the\s+|an?\s+)?|[當若在]?(?:如果)?(?:使用|型號為|型號是)?\s*)"
+                  rf"{name}(?:\s*(?:series|系列))?(?:\s*[(（][A-Z]\d+[)）])?\s*[時中]?", " ", text, flags=re.I)
+    stated = "|".join(x for x in re.split(r"[，,；;。]", text) if CONDITION_RX.search(x))
+    return re.sub(r"(?<![0-9A-Za-z-])[-+±]?\d+(?:[.,]\d+)*|\s+", "", stated) or None
 
 
 def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: list[dict], dropped: list) -> dict | None:
     """Operator 2026-12-21 (「可能相關搜尋到的答案有兩個 可以兩個都描輸出來」): the series print different values -> every
     series' checked sentence with its name and page, instead of the ask-back. None = the ask-back stands: fewer than two
     series left after leaving out general chapters and sentences that name another series, the values left are equal, one
-    series has two values without a condition each, or a high-risk table is quoted."""
+    series has two values without a condition of its own each, or a high-risk table is quoted."""
     lg, listed = mvp4.lang(question), {}
     for g, claims in per.items():
         fams = frozenset(x for x in g if not x.startswith("series:"))
@@ -341,7 +351,9 @@ def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: l
             if all(f & fams for f in named):
                 name = "" if named else s1_group_name(g, lg) + (": " if lg == "en" else "：")
                 own.append((cl, {**cl, "text": name + cl["text"]}))
-        if len({s1_tokens(cl["text"]) for cl, _ in own}) > 1 and not all(CONDITION_RX.search(cl["text"]) for cl, _ in own):
+        printed = {s1_tokens(cl["text"]) for cl, _ in own}
+        stated = {_condition(cl["text"]) for cl, _ in own}
+        if len(printed) > 1 and (None in stated or len(stated) < len(printed)):
             return None
         if own:
             listed[g] = own
@@ -349,12 +361,9 @@ def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: l
         return None
     if high_risk(question, raw, [cl for own in listed.values() for cl, _ in own], passages):
         return None
-    differ = len({frozenset().union(*(s1_tokens(cl["text"]) for cl, _ in own)) for own in listed.values()}) > 1
-    head = (("No model was named; the series have different values, so match them to your model" if differ else
-             "No model was named; this is what each series' manual prints, so match it to your model")
-            + ". Series not listed were not confirmed this time." if lg == "en" else
-            ("您未寫明型號；各系列的值不同，請依您的型號對照" if differ else "您未寫明型號；以下依各系列手冊列出，請依您的型號對照")
-            + "。未列出的系列本次未確認。")
+    head = ("No model was named; this is what each series' manual prints, so match it to your model. "
+            "Series not listed were not confirmed this time." if lg == "en" else
+            "您未寫明型號；以下依系列列出，請依您的型號對照。未列出的系列本次未確認。")
     claims = [shown for own in listed.values() for _, shown in own]
     return {"status": "answer", "reply": head + "\n" + mvp4.render(lg, claims), "claims": claims, "dropped": dropped,
             "state": {"pending": question, "candidates": [s1_group_name(g, lg) for g in listed], "inferred": True}}
