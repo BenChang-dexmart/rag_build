@@ -643,6 +643,35 @@ def wrapped_quote(quote: str, text: str, doc: str) -> list[str]:
     return marked[shown[at]:shown[at + len(q) - 1] + 1].split("\0") if q and at >= 0 else []
 
 
+CODE_TOKEN_RX = re.compile(r"[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*")
+PARAMETER_RX = re.compile(r"\d{2}-\d{2}")
+
+
+def codes(text: str) -> set[str]:
+    """The letter-digit codes of a sentence (a model, a model code, a parameter number): a token without small letters
+    that has a capital, a hyphen part of that kind, or nn-nn. Plain numbers, and units after a number, are not codes:
+    the number check reads those."""
+    units = [m.span() for m in NUM_UNIT_I.finditer(text)]
+    out = set()
+    for m in CODE_TOKEN_RX.finditer(text):
+        if any(a <= m.start() and m.end() <= b for a, b in units):
+            continue
+        t = m[0]
+        if PARAMETER_RX.fullmatch(t) or re.search(r"[A-Z]", t) and not re.search(r"[a-z]", t):
+            out.add(t)
+        else:
+            out |= {x for x in t.split("-") if re.search(r"[A-Z]", x) and not re.search(r"[a-z]", x)}
+    return out
+
+
+def codes_bound(text: str, bound: str) -> bool:
+    """Fix round 2, 乙: every code of the sentence is printed in the bound rows or the column name cell: as a token, a
+    hyphen part of one, or the start of one ('M1' of 'M1E-N016RE'); a lone letter or a longer code is not."""
+    printed = {m[0] for m in CODE_TOKEN_RX.finditer(bound)}
+    parts = printed | {x for t in printed for x in t.split("-")}
+    return all(c in parts or any(t.startswith(c) and len(t) > len(c) > 1 for t in printed) for c in codes(text))
+
+
 def head_toks(quote: str, text: str) -> set[str]:
     """Number tokens (with units) of the header row of the table whose row the quote is (OMS2-015 / OMS2-030 columns)."""
     lines = text.split("\n")
@@ -971,6 +1000,8 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
         quote = claim["quote"] = matched
     if quote and not has(quote, mvp_index.ws(c["text"])) and (pieces := wrapped_quote(quote, c["text"], c["doc_id"])):
         claim["quote_shown"], claim["quote_rows"] = claim["quote"], pieces
+        if not codes_bound(claim["text"], "".join(pieces) + " " + " ".join(pieces)):
+            return "code not in the bound rows"
         quote = claim["quote"] = " ".join(pieces)  # as the source prints it: the page, the hand-off and the notes find it
     in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
@@ -982,6 +1013,8 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
         if not hits and evquote() and (column := column_rows(claim["quote"], chunks[claim["passage"] - 1]["text"])):
             source, claim["quote_rows"], quoted, other = column
             hits, cells = [(source, quoted, other)], mvp_index.ws(" | ".join(quoted))
+            if not codes_bound(claim["text"], quoted[0] + "\n" + "\n".join(claim["quote_rows"])):
+                return "code not in the bound rows"
         if not hits:
             return "quote not in passage"
         claim["quote_shown"], claim["quote"] = claim["quote"], source

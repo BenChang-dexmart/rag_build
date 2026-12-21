@@ -136,4 +136,38 @@ def test_other_line_ends_stay_spaces(lines, quote):
 def test_numbers_of_a_broken_word_are_checked():
     c = dict(WRAPPED, text="轉速由參數(ID:03-\n01)設定")
     assert not isinstance(run(c, "轉速由參數(ID:03-01)設定", "轉速由 03-01 設定")[0], str)
-    assert run(c, "轉速由參數(ID:03-01)設定", "轉速由 03-02 設定")[0].startswith("numbers not in quote")
+    assert run(c, "轉速由參數(ID:03-01)設定", "轉速由 03-02 設定")[0] == CODE  # a parameter number is a code too
+    assert run(c, "轉速由參數(ID:03-01)設定", "轉速由 03-01 設定為 7")[0].startswith("numbers not in quote")
+
+
+CODE = "code not in the bound rows"
+
+
+@pytest.mark.parametrize("quote,text", [
+    ("ZX-20 | 7 kg", "ZX-20 選機種代碼 K 時重 7 kg"),  # a code the rows and the column name do not print
+    ("ZX-20 | 7 kg", "ZX-20B 的重量是 7 kg"),
+    ("ZX-20 | 7 kg", "ZX-20 配 RS-485 時重 7 kg"),
+    ("ZX-20 | 7 kg", "參數 05-01 設 ZX-20 重量為 7 kg"),
+])
+def test_a_column_quote_releases_no_code_its_rows_do_not_print(quote, text):
+    assert run(TABLE, quote, text)[0] == CODE
+
+
+@pytest.mark.parametrize("text", ["ZX-20 的重量是 7 kg", "ZX 系列的 ZX-20 重 7 kg", "The ZX-20 weighs 7 kg"])
+
+def test_codes_of_the_column_name_and_the_rows_stay(text):
+    assert run(TABLE, "ZX-20 | 7 kg", text)[0][0] == "bvp-ss-zh"
+
+
+def test_a_broken_word_quote_releases_no_code_it_does_not_print():
+    c = dict(WRAPPED, text="轉速由參數(ID:03-\n01)設定")
+    assert not isinstance(run(c, "轉速由參數(ID:03-01)設定", "轉速由 ID 03-01 設定")[0], str)
+    assert run(c, "轉速由參數(ID:03-01)設定", "轉速由 03-01 設定，限 EV 機種")[0] == CODE
+
+
+def test_the_other_column_names_are_not_the_bound_cells():
+    assert run(TABLE, "ZX-20 | 7 kg", "ZX-10 與 ZX-20 同表，ZX-20 為 7 kg")[0] == CODE
+
+
+def test_a_quote_printed_as_it_is_is_not_narrowed():
+    assert run(TABLE, "| 重量 | 5 kg | 7 kg |", "ZX-99 的重量是 7 kg")[0] != CODE
