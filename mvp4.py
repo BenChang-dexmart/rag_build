@@ -1268,8 +1268,7 @@ def conflict_notes(lg: str, claim: dict, kept=()) -> list[str]:
             continue  # the claim names its parameters: the row's other ones are not asked about
         if "about" in e and not re.search(e["about"], claim["text"], re.I) or e["field"] == "回生電阻" and newer_spec:
             continue  # the item is not what the claim states, or the newer spec sheet's value is already given
-        if both_given(e, [claim, *kept]):
-            continue
+        given = both_given(e, [claim, *kept])  # the values are not repeated; a request to ask an engineer stays
         said = re.sub(lookup_v3.PARAM, " ", claim["text"])
         units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(printed(v))} for v in e["values"]))
         own, by_place = set(), {}
@@ -1281,6 +1280,11 @@ def conflict_notes(lg: str, claim: dict, kept=()) -> list[str]:
                 own.add(val)
         if e["field"] == "預設值" and not DEFAULT_RX.search(said) and not any(len(n) > 1 for v in e["values"] for n in NUM_RX.findall(v["value"])):
             continue  # a lone digit in the sentence may be a setting, not the default
+        if given:
+            ask = re.search(r"[^。]*請由工程人員確認[^。]*。" if lg == "zh" else r"Have an engineer confirm[^.]*\.", e.get("notice", {}).get(lg, ""))
+            if own and ask:
+                said_whole.append(f"注意：{e['parameter']} 的{spaced(e['field'])}：{ask[0]}" if lg == "zh" else f"Note: {CONFLICT_FIELD[e['field']]} of {e['parameter']}: {ask[0]}")
+            continue
         if own and "notice" in e:
             places = [(v.get("doc_id", e["doc_id"]), v["page"]) for v in e["values"]]
             said_whole.append(e["notice"][lg] if e.get("keep") else TwoValues.at(e["notice"][lg], places))

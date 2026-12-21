@@ -391,10 +391,23 @@ def claim(doc, page, start, text):
     return {"text": text, "quote": next(x for p, _, x in mvp4.src_lines(doc) if p == page and x.startswith(start)), "cite": [doc, page, page]}
 
 
-def test_an_answer_that_gives_both_values_gets_no_notice_of_them():
+def test_every_notice_that_asks_for_an_engineer_still_does_when_the_answer_gives_both_values():
+    asks = [e for e in mvp4.page_conflicts() if "工程人員" in e.get("notice", {}).get("zh", "")]
+    assert len(asks) == 2  # M1 05-10, 05-11
+    for e in asks:
+        both = [claim(v.get("doc_id", e["doc_id"]), v["page"], f"| {e['field'][:5]}", f"{e['field'][:5]} 的範圍為 {v['shown']['zh']}。") for v in e["values"]]
+        for lg, ask in (("zh", "請由工程人員確認"), ("en", "Have an engineer confirm")):
+            assert mvp4.render(lg, both).count(ask) == 1
+
+
+def test_an_answer_that_gives_both_values_does_not_repeat_them():
+    regs = [claim("dev-com-en", 4, "| 03h", "Up to 16 registers."), claim("dev-com-zh", 4, "| 03h", "Up to 32 registers.")]
+    assert "Note" not in mvp4.render("en", regs)
     zh, en = claim("m1-um-zh", 4, "| 05-10", "中文版 05-10 的範圍為 1500～6300。"), claim("m1-um-en", 4, "| 05-10", "英文版 05-10 的範圍為 1,500–63,000。")
     for kind in ("concise", "detailed"):
-        assert "注意" not in mvp4.render("zh", [zh, en], kind)
+        got = mvp4.render("zh", [zh, en], kind)
+        assert got.count("注意") == 1 and "注意：M1 的 05-10 設定範圍：上限請由工程人員確認後再設定。" in got
+        assert "Have an engineer confirm the upper limit before setting it." in mvp4.render("en", [zh, en], kind)
         assert "63,000" in mvp4.render("zh", [zh], kind)
     out = claim("dev-ss", 5, "100 mA max", "Y0 輸出為 25 mA max，使用外部電源時為 100 mA max。")
     assert "規格書第 1 頁" in mvp4.render("zh", [out])  # three prints: two numbers do not give them all
