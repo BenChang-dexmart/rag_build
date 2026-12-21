@@ -337,7 +337,7 @@ class DemoEngine:
         route = self.rule.route(question)
         if not route:
             return [], [], []
-        text = asked.plain(question)  # what is searched
+        text = asked.searched(question)
         qk = retrieve.emb_key("query", text)
         names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
@@ -416,7 +416,7 @@ class DemoEngine:
                 self._route_local.products = previous
 
     def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
-        text = asked.plain(question)
+        text = asked.searched(question)
         qk = retrieve.emb_key("query", text)
         with self.lock:
             try:

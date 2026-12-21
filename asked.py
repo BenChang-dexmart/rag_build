@@ -9,6 +9,7 @@ from __future__ import annotations
 import functools
 import json
 import re
+from typing import NamedTuple
 
 NAMES: list = []
 NUMBERS: list = []
@@ -224,6 +225,67 @@ def can_bus(question: str) -> bool:
     """Whether the question writes CAN, the bus. In small letters only where the English verb cannot stand."""
     q = names(question)
     return bool(_CAN.search(q) or _CAN_BUS.search(q))
+
+
+# --- a word with two readings: how fast, which voltage, how much current ---
+class Reading(NamedTuple):
+    key: str
+    clue: re.Pattern | None  # said about something else in the sentence, it picks this reading
+    named: re.Pattern  # the question already says it means this one
+    terms: str  # the manuals' words for it, added to the search
+
+
+_AMOUNT = r"多少|幾|几|多[大高]|範圍|范围|上限|\bwhat\b|\bhow (?:much|many|high)\b|\brange\b"
+_VOLTAGE = r"(?:電壓|电压|\bvoltage\b)"
+_CURRENT = r"(?:電流|电流|轉矩|转矩|扭矩|扭力|\btorque\b|\bcurrent\b(?!\s+(?!of\b|for\b|is\b|do|can\b|on\b|from\b|at\b)[a-z]))"
+
+
+def _how_much(word: str) -> str:
+    """The amount is asked beside the word, not of another item of the sentence."""
+    return rf"{word}[^，,。;；?？]{{0,12}}?(?:{_AMOUNT})|(?:{_AMOUNT})[^，,。;；?？]{{0,12}}?{word}"
+
+
+_WIRE = r"(?<![A-Za-z])(?:RS[ -]?(?:485|422|232)|UART|USB|Modbus|EtherCAT)(?![A-Za-z])"
+_rx = functools.partial(re.compile, flags=re.I)
+# (what is asked, what makes it another question, the two readings)
+_TWO_READINGS = (
+    (_rx(r"多快|最快|\bhow fast\b|最[高大]速|速[度率](?:上限|最[高大])?(?:是|有|可以?到|能到|可達)?多少|\b(?:max(?:imum)?|top|highest) speed\b"),
+     _rx(r"回應|回应|反應|反应|會回|更新|週期|周期|脈|脉|頻率|频率|加速|減速|减速|模式|編碼|歸原|\b(?:respon\w+|repl\w+|refresh|update|cycle|pulse|mode|accelerat\w+|profile)\b"),
+     (Reading("motor speed", None, _rx(r"馬達|马达|電機|电机|轉|转|軸|轴|\b(?:rpm|motor|shaft|axis)\b|r/min|\brun (?:this|the|my) drive"), "馬達最高轉速 motor speed rpm"),
+      Reading("bus speed", _rx(_WIRE + r"|通訊|通讯|通信|匯流排|总线|\b(?:bus|communication)\b"),
+              _rx(r"鮑率|鲍率|波特率|(?:通訊|通讯|通信|傳輸|传输)速|\bbaud|\bbit ?rate|[kM]?bps"), "通訊速率 鮑率 baud rate BaudRate bps"))),
+    (_rx(_how_much(_VOLTAGE) + r"|幾\s*伏|多少\s*伏|(?:幾|多少)\s*V(?![A-Za-z])"),
+     _rx(r"保護|保护|警報|警报|報警|低電壓|過電壓|過壓|欠壓|高於|低於|超過|輸出|输出|類比|模擬|虛擬|回報|單位|模式|參數|参数|腳|針|端子|編碼器|霍爾|煞車|剎車|"
+         r"\b(?:alarm|fault|protect\w*|over|under|outputs?|analog|virtual|unit|mode|parameter|pins?|terminals?|encoder|hall|brake|PWM|duty|STO\d?|CN\d+)\b|A\dX?(?![A-Za-z0-9])"),
+     (Reading("supply voltage", None, _rx(r"電源|电源|供電|供电|主電|電池|母線|額定|\b(?:supply|power|battery|bus|DC[- ]?link|rated)\b"), "電源電壓 supply voltage"),
+      Reading("signal voltage", _rx(r"(?<![A-Za-z])(?:I/?O|D[IO]|GPIO|[XY]H?\d+|TTL)(?![A-Za-z])|數位|数字|輸入點|接點|\bdigital\b|" + _WIRE),
+              _rx(r"訊號|信號|信号|邏輯|\b(?:signal|logic|level)\b"), "輸入訊號電壓 數位輸入 signal voltage digital input"))),
+    (_rx(_how_much(_CURRENT)),
+     _rx(r"保護|保护|警報|警报|報警|燈|灯|閃|過電流|過載|限制|保險|煞車|剎車|抱閘|參數|参数|設定|設多少|單位|模式|回生|校正|消耗|待機|訊號|範圍|腳|針|常數|斜率|實際|輸入|"
+         r"\b(?:alarm|fault|LED|blink\w*|protect\w*|over\w*|limits?|fuse|brake|parameter|set(?:ting)?|unit|mode|regenerat\w+|calibrat\w+|standby|consum\w+|pins?|CN\d+|constant|actual|inputs?|IO)\b"),
+     (Reading("rated", _rx(r"長時間|一直|持續|整天|連續運轉|\b(?:continuously|all day|long time)\b"), _rx(r"額定|额定|連續(?!運轉)|\b(?:rated|nominal|continuous)\b"),
+              "額定 連續 rated continuous"),
+      Reading("peak", _rx(r"瞬間|短時間|幾秒|起動|啟動|加速|\b(?:burst|momentar\w+|short time|start-?up|accelerat\w+)\b"),
+              _rx(r"峰值|最大|最高|瞬時|\b(?:peak|max(?:imum)?|highest)\b"), "峰值 最大 peak maximum"))),
+)
+
+
+@functools.lru_cache(maxsize=4096)
+def meant(question: str) -> tuple[Reading, ...]:
+    """The readings to look up when a word of the question has two: the one another word of the sentence picks (CAN: the
+    bus, not the motor), both when none or each does. Empty when the question says which it means, or names a number."""
+    q = names(plain(question))
+    for asks, other, readings in _TWO_READINGS:
+        if asks.search(q) and not other.search(q) and not any(r.named.search(q) for r in readings) and not keys(q):
+            picked = tuple(r for r in readings if r.clue and (r.clue.search(q) or r.key == "bus speed" and can_bus(q)))
+            return picked if len(picked) == 1 else readings
+    return ()
+
+
+def searched(question: str) -> str:
+    """The text the lanes and the reranker get: the question without a language request, with the manuals' words for a
+    word that has two readings."""
+    return " ".join([plain(question), *(r.terms for r in meant(question))])
 
 
 # --- item 5: D-EV is DEV, not EV; D EV can be either ---
