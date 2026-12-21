@@ -226,6 +226,16 @@ def named_subs(question: str) -> set[str]:
     return subs | {f"{m[1].upper()}h" for m in SUB_HEX_RX.finditer(question)} if subs else subs
 
 
+def printed_subs(row: dict) -> set[str]:
+    """The sub-indices a table row prints in its Sub-Index column, a range (01h ~ 08h) with every one in it."""
+    out = set()
+    for head, cell in zip(row["header"], row["row"]):
+        if VALUE_HEAD[3][1].search(head):
+            for a, b in re.findall(r"(?<![0-9A-Za-z])([0-9A-Fa-f]{2})h?(?:\s*[~～]\s*([0-9A-Fa-f]{2})h)?(?![0-9A-Za-z])", cell.replace("<br>", " ")):
+                out |= {f"{x:02X}h" for x in range(int(a, 16), int(b or a, 16) + 1)}
+    return out
+
+
 def _differs_on(key: str, subs: set[str]) -> bool | None:
     """S1 F2: whether the series print the key differently on the named sub-indices only (aligned() keys are
     (language, sub-index)); None with < 2 series or when no series prints a named sub-index (the whole key decides)."""

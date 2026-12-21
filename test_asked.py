@@ -90,6 +90,11 @@ class Item12SubIndex(unittest.TestCase):
 
 
 # --- item 13 ---
+class Item13ExactSubIndex(unittest.TestCase):
+    def test_the_named_sub_index_comes_before_the_cut(self):
+        got = exact("CANopen 1400h sub-index 03h")
+        self.assertEqual((got[0], len(got)), ("L00626", 3))
+        self.assertEqual(exact("CANopen 1400h"), ["L00623", "L00624", "L00625"])
 
 
 # --- item 15 ---

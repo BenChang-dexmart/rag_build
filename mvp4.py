@@ -161,7 +161,15 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
     for r in hits:  # rows of the question's language first, then one row per product in turn
         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
         seen[r["product"]] += 1
-    return [r["id"] for r in sorted(hits, key=lambda r: rank[r["id"]])][:LOOKUP_MAX]
+    hits.sort(key=lambda r: rank[r["id"]])
+    import series_check
+    if subs := series_check.named_subs(question):  # the row of a named sub-index before the cut; with no product named
+        # only inside its own table: another chapter's row of that sub-index has the value of another mapping
+        table = {}
+        for r in hits:
+            table.setdefault((r["doc_id"], r["section"]), len(table))
+        hits.sort(key=lambda r: (0 if series_first else table[r["doc_id"], r["section"]], not subs & series_check.printed_subs(r)))
+    return [r["id"] for r in hits][:LOOKUP_MAX]
 
 
 def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:
