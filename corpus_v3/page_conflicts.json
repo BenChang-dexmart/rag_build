@@ -715,8 +715,8 @@
     {
      "doc_id": "ev-com-en",
      "page": 23,
-     "value": "1 ~ 1000 ms",
-     "shown": "0: 無效 0 ~ 1000 ms"
+     "value": "0: No timeout<br>1 ~ 1000 ms",
+     "shown": "0: No timeout 1 ~ 1000 ms"
     }
    ]
   },
@@ -1299,34 +1299,43 @@
     {
      "page": 1,
      "value": "5 ~ 60VDC 25mA",
-     "quiet": true
+     "shown": {
+      "zh": "外部電源 25 mA",
+      "en": "25 mA with an external supply"
+     }
     },
     {
      "doc_id": "dev-um-zh",
      "page": 10,
      "value": "5 至 60 VDC 100 mA",
-     "quiet": true
+     "shown": {
+      "zh": "外部電源 100 mA",
+      "en": "100 mA with an external supply"
+     }
     },
     {
      "doc_id": "dev-um-en",
      "page": 9,
      "value": "5 to 60VDC 100mA",
-     "quiet": true
+     "shown": {
+      "zh": "外部電源 100 mA",
+      "en": "100 mA with an external supply"
+     }
     },
     {
      "page": 5,
      "value": "100 mA max(當使用外部電源時)",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     },
     {
      "page": 5,
      "value": "25 mA max",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     },
     {
@@ -1334,8 +1343,8 @@
      "page": 11,
      "value": "100 mA max(當使用外部電源時)",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     },
     {
@@ -1343,8 +1352,8 @@
      "page": 11,
      "value": "25 mA max",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     },
     {
@@ -1352,8 +1361,8 @@
      "page": 10,
      "value": "100 mA max(當使用外部電源時)",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     },
     {
@@ -1361,11 +1370,16 @@
      "page": 10,
      "value": "25 mA max",
      "shown": {
-      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
-      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+      "zh": "接線圖",
+      "en": "wiring diagram"
      }
     }
-   ]
+   ],
+   "about": "\\d ?mA",
+   "notice": {
+    "zh": "注意：DEV 的數位輸出電流，手冊各處印的不同。使用外部電源（5 ~ 60 VDC）時：規格書第 1 頁，Y0、Y1 與 YH0～YH3 都是 25 mA；中文使用手冊第 10 頁與英文使用手冊第 9 頁，兩種輸出都是 100 mA；接線圖（規格書第 5 頁、中文使用手冊第 11 頁、英文使用手冊第 10 頁）的 Y0、Y1 為 25 mA max，另印「100 mA max（當使用外部電源時）」，YH0～YH3 為 25 mA max。內部電源 5 VDC 時：規格書第 1 頁為 3 mA，中文使用手冊第 10 頁與英文使用手冊第 9 頁為 25 mA。",
+    "en": "Note: the manuals print different digital output currents for DEV. With an external supply (5 to 60 VDC): 25 mA for Y0, Y1 and YH0 to YH3 in the spec sheet, p. 1; 100 mA for both kinds of output in the Chinese user manual, p. 10, and the English user manual, p. 9; in the wiring diagrams (spec sheet, p. 5; Chinese user manual, p. 11; English user manual, p. 10) 25 mA max for Y0 and Y1, with \"100 mA max\" when an external supply is used, and 25 mA max for YH0 to YH3. With the internal 5 VDC supply: 3 mA in the spec sheet, p. 1; 25 mA in the Chinese user manual, p. 10, and the English user manual, p. 9."
+   }
   },
   {
    "doc_id": "dev-ss",
@@ -1513,8 +1527,8 @@
      "page": 1,
      "value": "| EVDR-K045CQ | 12 VDC | 200 W",
      "shown": {
-      "zh": "K 型另列 12 VDC／200 W",
-      "en": "12 VDC, 200 W as well for the K models"
+      "zh": "K 型列 24 VDC／350 W 與 12 VDC／200 W",
+      "en": "type K lists 24 VDC / 350 W and 12 VDC / 200 W"
      }
     },
     {
@@ -1522,8 +1536,8 @@
      "page": 2,
      "value": "K : 24VDC / 12VDC",
      "shown": {
-      "zh": "K 型另列 12 VDC／200 W",
-      "en": "12 VDC, 200 W as well for the K models"
+      "zh": "K 型列 24 VDC／350 W 與 12 VDC／200 W",
+      "en": "type K lists 24 VDC / 350 W and 12 VDC / 200 W"
      }
     },
     {
@@ -1531,8 +1545,8 @@
      "page": 2,
      "value": "| DC Supply Rated Voltage | VDC | 24 | 12 |",
      "shown": {
-      "zh": "K 型另列 12 VDC／200 W",
-      "en": "12 VDC, 200 W as well for the K models"
+      "zh": "K 型列 24 VDC／350 W 與 12 VDC／200 W",
+      "en": "type K lists 24 VDC / 350 W and 12 VDC / 200 W"
      }
     },
     {
@@ -1540,8 +1554,8 @@
      "page": 1,
      "value": "| EVDR-K045CQE | 24 VDC | 350 W",
      "shown": {
-      "zh": "K 型另列 12 VDC／200 W",
-      "en": "12 VDC, 200 W as well for the K models"
+      "zh": "K 型列 24 VDC／350 W 與 12 VDC／200 W",
+      "en": "type K lists 24 VDC / 350 W and 12 VDC / 200 W"
      }
     }
    ],
@@ -2459,14 +2473,6 @@
      }
     },
     {
-     "page": 16,
-     "value": "| 03-17 ~ 03-20 | M2 Speed No.0 ~ M2 Speed No.3",
-     "shown": {
-      "zh": "M2 數位轉速 No.2",
-      "en": "M2 speed No.2"
-     }
-    },
-    {
      "doc_id": "dev-um-zh",
      "page": 20,
      "value": "| 03-19 | M2 轉速 No.2",
@@ -2484,8 +2490,8 @@
    "about": "1,?500|6[03],?0?00|範圍|range|上限|最大|max",
    "keep": true,
    "notice": {
-    "zh": "注意：M1 的 05-10 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6300（上限 63 V）；英文使用手冊第 4 頁為 1,500 ~ 63,000（等於 630 V）。兩頁的預設值都是 6300（63 V），規格書第 1 頁的過壓報警電壓為 63 VDC。上限請由工程人員確認後再設定。",
-    "en": "Note: the manuals print two setting ranges for M1 05-10 (unit 0.01 V): 1500 to 6300 (upper limit 63 V) in the Chinese user manual, p. 4; 1,500 to 63,000 (equal to 630 V) in the English user manual, p. 4. Both pages give the default 6300 (63 V), and the spec sheet, p. 1, gives 63 VDC for the over-voltage alarm. Have an engineer confirm the upper limit before setting it."
+    "zh": "注意：M1 的 05-10 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6300；英文使用手冊第 4 頁為 1,500 ~ 63,000。預設值在中文使用手冊第 3 頁與英文使用手冊第 4 頁都是 6300；規格書第 1 頁的過壓報警電壓為 63 VDC。上限請由工程人員確認後再設定。",
+    "en": "Note: the manuals print two setting ranges for M1 05-10 (unit 0.01 V): 1500 to 6300 in the Chinese user manual, p. 4; 1,500 to 63,000 in the English user manual, p. 4. The default is 6300 in both (Chinese, p. 3; English, p. 4), and the spec sheet, p. 1, gives 63 VDC for the over-voltage alarm. Have an engineer confirm the upper limit before setting it."
    },
    "values": [
     {
@@ -2514,8 +2520,8 @@
    "about": "1,?500|6[03],?0?00|範圍|range|上限|最大|max",
    "keep": true,
    "notice": {
-    "zh": "注意：M1 的 05-11 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6000（上限 60 V）；英文使用手冊第 4 頁為 1,500 ~ 60,000（等於 600 V）。兩頁的預設值都是 6000（60 V），規格書第 1 頁的過壓放電電壓為 60 VDC。上限請由工程人員確認後再設定。",
-    "en": "Note: the manuals print two setting ranges for M1 05-11 (unit 0.01 V): 1500 to 6000 (upper limit 60 V) in the Chinese user manual, p. 4; 1,500 to 60,000 (equal to 600 V) in the English user manual, p. 4. Both pages give the default 6000 (60 V), and the spec sheet, p. 1, gives 60 VDC for the over-voltage discharge. Have an engineer confirm the upper limit before setting it."
+    "zh": "注意：M1 的 05-11 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6000；英文使用手冊第 4 頁為 1,500 ~ 60,000。預設值在中文使用手冊第 4 頁與英文使用手冊第 4 頁都是 6000；規格書第 1 頁的過壓放電電壓為 60 VDC。上限請由工程人員確認後再設定。",
+    "en": "Note: the manuals print two setting ranges for M1 05-11 (unit 0.01 V): 1500 to 6000 in the Chinese user manual, p. 4; 1,500 to 60,000 in the English user manual, p. 4. The default is 6000 in both (Chinese, p. 4; English, p. 4), and the spec sheet, p. 1, gives 60 VDC for the over-voltage discharge. Have an engineer confirm the upper limit before setting it."
    },
    "values": [
     {
@@ -2684,14 +2690,14 @@
    "doc_id": "ev-ss-zh",
    "parameter": "EV",
    "field": "RS-485 通訊速度",
-   "about": "9600|19200|115200|鮑率|baud|bps",
+   "about": "9600|19200|38400|57600|範圍|最低|lowest|minimum|range",
    "values": [
     {
      "page": 3,
      "value": "19200 bps、38400 bps、57600 bps、115200 bps",
      "shown": {
-      "zh": "19200 ~ 115200 bps，沒有列 9600",
-      "en": "19200 to 115200 bps, without 9600"
+      "zh": "19200、38400、57600、115200 bps",
+      "en": "19200, 38400, 57600, 115200 bps"
      }
     },
     {
@@ -2699,8 +2705,8 @@
      "page": 3,
      "value": "9600 bps、19200 bps",
      "shown": {
-      "zh": "9600 ~ 115200 bps",
-      "en": "9600 to 115200 bps"
+      "zh": "9600、19200、38400、57600、115200 bps",
+      "en": "9600, 19200, 38400, 57600, 115200 bps"
      }
     },
     {
@@ -2708,8 +2714,17 @@
      "page": 39,
      "value": "OFF OFF OFF 9600",
      "shown": {
-      "zh": "9600 ~ 115200 bps",
-      "en": "9600 to 115200 bps"
+      "zh": "9600、19200、38400、57600、115200 bps",
+      "en": "9600, 19200, 38400, 57600, 115200 bps"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 39,
+     "value": "|傳送速度|19200 bps、38400 bps",
+     "shown": {
+      "zh": "19200、38400、57600、115200 bps",
+      "en": "19200, 38400, 57600, 115200 bps"
      }
     }
    ]

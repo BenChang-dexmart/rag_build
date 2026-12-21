@@ -185,8 +185,6 @@ def test_every_silent_pair_names_a_note_of_the_corpus():
     ("ev-ss-zh", 2, "| 電源輸入 | DC BUS 低電壓下限", "K 型的低電壓下限為 18 VDC。", ["ev-ss-en 2"], "12 V 時為 8 VDC"),
     ("ev-ss-zh", 9, "預設轉速調整方式", "預設以外部類比 A1 調速。", ["ev-ss-en 13"], "C.02 版以前"),
     ("ev-ss-en", 13, "| Internal Potentiometer VR", "預設為內部電位器 VR。", ["ev-ss-zh 1、2、9", "ev-ss-en 4", "ev-um 3"], "C.02 版起為外部類比 A1"),
-    ("dev-ss", 1, "|輸出規格", "外部電源為 5 ~ 60VDC 25mA。", ["dev-um-zh 11", "dev-um-en 10", "dev-ss 5"], "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max"),
-    ("dev-um-en", 9, "External 5 to 60VDC 100mA", "The external supply gives 100 mA.", ["dev-um-en 10", "dev-ss 5", "dev-um-zh 11"], "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max"),
     ("dev-um-zh", 12, "| 06-06", "06-06 設為 0 是 NC。", ["dev-um-en 11", "dev-com-zh 26", "dev-com-en 26"], "PWM-IN"),
     ("dev-com-en", 26, "| 06-08", "06-08 set to 0 is PWM-IN.", ["dev-um-zh 12"], "NC"),
     ("dev-com-en", 15, "| 9 | SLIGHT", "State 9 is SLIGHT-POS-KEEPING.", ["dev-com-zh 15", "dev-um-zh 17"], "9 = STO"),
@@ -286,17 +284,11 @@ def test_a_safety_notice_is_never_left_out():
     assert alone and all(n in mvp4.render("zh", [*many(), flagged]) for n in alone)
 
 
-def test_the_output_current_is_told_by_condition_not_as_two_values():
-    for at in (("dev-ss", 1, "|輸出規格", "外部電源為 5 ~ 60VDC 25mA。"), ("dev-um-zh", 10, "外部限流電阻時", "可使用外部 100 mA。")):
-        got = notes(*at)
-        assert len(got) == 1 and "寫為" not in got[0] and "第 11 頁" in got[0], got
-
-
 @pytest.mark.parametrize("doc,page,start,text,others,shown", [
     ("dev-com-en", 46, "| M2 | 0031h", "M2 的報警碼位址為 0031h。", ["dev-com-en 13", "dev-com-zh 13、45", "dev-ss 7"], "0013h"),
     ("dev-com-en", 15, "| 9 | SLIGHT", "將 01-15/01-13 設為 2。", ["dev-com-en 23", "dev-um-zh 17"], "01-31（M2）"),
     ("dev-um-en", 18, "| 01-12", "0 為 A1X/A2X 類比輸入。", ["dev-um-en 20、24", "dev-com-zh 22"], "M1 為 A0X、M2 為 A1X"),
-    ("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "03-19 為 M2 Speed No.3。", ["dev-um-en 16", "dev-um-zh 20"], "M2 數位轉速 No.2"),
+    ("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "03-19 為 M2 Speed No.3。", ["dev-um-zh 20"], "M2 數位轉速 No.2"),
     ("dev-um-en", 23, "| 02-01 | Max duty", "02-01 為 Duty 上限。", ["dev-um-en 24", "dev-com-en 23"], "02-07（上限）"),
     ("dev-com-en", 32, "| C3.5", "19200 bps 時為 1.75 ms。", ["dev-com-en 3", "dev-com-zh 3、31"], "超過 19200 bps"),
     ("dev-com-zh", 4, "| 03h", "最多讀取 32 筆。", ["dev-com-en 4、7、9"], "最多 16 筆"),
@@ -313,7 +305,7 @@ def test_no_edition_is_called_newer_when_it_is_not_or_prints_the_odd_value(doc, 
         assert f"{mvp4.titles()[d]}，第 {ps} 頁" in got[0], (other, got)
 
 
-@pytest.mark.parametrize("par,top,volt", [("05-10", "1500 ~ 6300", "63 V"), ("05-11", "1500 ~ 6000", "60 V")])
+@pytest.mark.parametrize("par,top,volt", [("05-10", "1500 ~ 6300", "63 VDC"), ("05-11", "1500 ~ 6000", "60 VDC")])
 def test_the_m1_voltage_limits_never_stand_at_ten_times_the_default(par, top, volt):
     """m1-um-en p. 4 prints 63,000 and 60,000 (0.01 V): 630 V on a 58 V drive."""
     printed = {"05-10": "63,000", "05-11": "60,000"}[par]
@@ -321,7 +313,7 @@ def test_the_m1_voltage_limits_never_stand_at_ten_times_the_default(par, top, vo
     for doc, value in said:
         cl = {"text": f"M1 的 {par} 範圍為 1500 ~ {value}（0.01 V）。", "quote": next(x for p, _, x in mvp4.src_lines(doc) if p == 4 and x.startswith(f"| {par}")), "cite": [doc, 4, 4]}
         got = [n for _, n in mvp4.claim_notices("zh", cl)]
-        assert len(got) == 1 and top in got[0] and printed in got[0] and f"上限 {volt}" in got[0] and "請由工程人員確認" in got[0], got
+        assert len(got) == 1 and top in got[0] and printed in got[0] and f"為 {volt}" in got[0] and "請由工程人員確認" in got[0], got
         assert got[0] in mvp4.render("zh", [*many(), cl])  # the cap does not leave it out
 
 
@@ -341,3 +333,77 @@ def test_the_m1_voltage_limits_never_stand_at_ten_times_the_default(par, top, vo
 def test_the_values_found_in_the_independent_page_check_are_given(doc, page, start, text, said):
     got = [n for n in notes(doc, page, start, text) if all(x in n for x in said)]
     assert len(got) == 1, notes(doc, page, start, text)
+
+
+@pytest.mark.parametrize("doc,page,start,text", [
+    ("dev-ss", 1, "|輸出規格", "數位輸出使用外部電源時為 25 mA。"), ("dev-um-zh", 10, "外部限流電阻時", "YH0 輸出為 100 mA。"),
+    ("dev-um-en", 9, "External 5 to 60VDC", "The digital output gives 100 mA."), ("dev-um-zh", 11, "| CN7 高速輸出 | 16", "YH3 輸出為 25 mA max。"),
+    ("dev-ss", 5, "100 mA max", "Y0 輸出使用外部電源時為 100 mA max。")])
+def test_the_output_current_gives_all_three_prints(doc, page, start, text):
+    got = [n for n in notes(doc, page, start, text) if "輸出電流" in n]
+    assert len(got) == 1 and all(x in got[0] for x in ("規格書第 1 頁", "第 10 頁", "第 9 頁", "接線圖", "25 mA", "100 mA", "YH0～YH3")), got
+
+
+def test_an_input_current_gets_no_output_notice():
+    assert not [n for n in notes("dev-um-zh", 10, "外部電源可連接至 COMI", "輸入使用外部電源 25 mA。") if "輸出電流" in n]
+
+
+def test_the_last_address_alone_of_a_corrected_range_is_told():
+    """04-04 is 0403h: the corrected and the printed range (0400h ~ 0404h) share it."""
+    seen = 0
+    for r in mvp4.rulings():
+        ends = re.findall(r"[0-9A-F]{4}h", r["excerpt"])
+        if r["kind"] != "原印" or "~" not in r["excerpt"] or not ends:
+            continue
+        seen += 1
+        old = mvp4.CORRECTED_RX["zh"].fullmatch(r["zh"].rstrip("。"))["old"]
+        for p, _, raw in mvp4.src_lines(r["doc"]):
+            if p == r["page"] and f"[原印 {r['note']}]" in raw and mvp4.ruling(r["doc"], p, "原印", r["note"], raw) == r:
+                for x in (ends[-1], re.findall(r"[0-9A-F]{4}h", old)[-1]):
+                    got = [n for _, n in mvp4.claim_notices("zh", {"text": f"最後一段的位址為 {x}。", "quote": raw, "cite": [r["doc"], p, p]})]
+                    assert any(f"「{old}」" in n for n in got), (r["row"], x, got)
+    assert seen > 15
+
+
+def test_a_notice_holds_no_converted_value():
+    for e in mvp4.page_conflicts():
+        for text in e.get("notice", {}).values():
+            assert not re.search(r"等於|equal to|\d+ V（|\b6[03]0? V\b", text), text
+    got = notes("m1-um-zh", 4, "| 05-10", "05-10 的範圍為 1500 ~ 6300。")
+    assert "中文使用手冊第 3 頁" in got[0]
+
+
+def test_ev_09_12_and_dev_03_19_are_given_as_printed():
+    got = notes("ev-um", 28, "|09-12", "09-12 的範圍為 0 ~ 1000 ms。")
+    assert any("1 ~ 1000 ms" in n and "第 23 頁" in n for n in got), got
+    got = notes("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "03-19 is M2 speed No.3.")
+    assert len(got) == 1 and "第 16 頁" not in got[0] and "第 20 頁" in got[0], got
+
+
+def test_an_answer_with_the_address_not_to_use_is_corrected_first():
+    got = notes("dev-com-zh", 13, "| 0013h", "M2 報警碼在 0013h。")
+    assert len(got) == 1 and got[0].startswith("注意：上面的 0013h 請改用 0031h（公司確認）。"), got
+    assert "上面的" not in notes("dev-com-en", 46, "| M2", "M2 報警碼在 0031h。")[0]
+    assert notes("dev-com-zh", 13, "| 0013h", "It is at 0013h.", "en")[0].startswith("Note: use 0031h, not the 0013h above (confirmed by the company).")
+
+
+def claim(doc, page, start, text):
+    return {"text": text, "quote": next(x for p, _, x in mvp4.src_lines(doc) if p == page and x.startswith(start)), "cite": [doc, page, page]}
+
+
+def test_an_answer_that_gives_both_values_gets_no_notice_of_them():
+    zh, en = claim("m1-um-zh", 4, "| 05-10", "中文版 05-10 的範圍為 1500～6300。"), claim("m1-um-en", 4, "| 05-10", "英文版 05-10 的範圍為 1,500–63,000。")
+    for kind in ("concise", "detailed"):
+        assert "注意" not in mvp4.render("zh", [zh, en], kind)
+        assert "63,000" in mvp4.render("zh", [zh], kind)
+    out = claim("dev-ss", 5, "100 mA max", "Y0 輸出為 25 mA max，使用外部電源時為 100 mA max。")
+    assert "規格書第 1 頁" in mvp4.render("zh", [out])  # three prints: two numbers do not give them all
+
+
+def test_the_highest_baud_rate_gets_no_notice_about_the_lowest():
+    assert notes("ev-ss-zh", 3, "| 支援傳送速度", "RS-485 最高鮑率為 115200 bps。") == []
+
+
+def test_an_answer_with_all_that_one_edition_lists_still_tells_what_the_other_lists():
+    both = claim("ev-ss-en", 1, "| EVDR-K045CQ |", "EVDR-K045CQ 為 24 VDC／350 W 或 12 VDC／200 W。")
+    assert "只列 24 VDC" in mvp4.render("zh", [both])

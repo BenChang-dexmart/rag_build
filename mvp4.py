@@ -16,6 +16,7 @@ import argparse
 import ast
 import collections
 import functools
+import itertools
 import json
 import math
 import operator
@@ -1116,7 +1117,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "older": "注意：此手冊另有{nl}版，此處內容可能不同，請一併查看。",
                "ai": "注意：{}",
                "ai_inferred": "注意：{}；此處與同表其他列不一致，請由工程人員確認。",
-               "adopt": "注意：{key} 的{field}採用 {value}（{right}）；{wrong}。",
+               "adopt": "注意：{first}{key} 的{field}採用 {value}（{right}）；{wrong}。",
                "confirm": "注意：{}；此處與同表其他列不一致，寫入前請由工程人員確認。",
                "page_conflict": "注意：{key} 的{field}，{prints}。",
                "more": "注意：手冊中另有 {n} 項也印有不同的值，這裡未逐項列出，請看出處頁：{places}。"},
@@ -1131,7 +1132,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "older": "Note: this manual also has a {nl} edition, which may differ here; please check both.",
                "ai": "Note: {}",
                "ai_inferred": "Note: {}; this does not agree with the other rows of the table, so have an engineer confirm it.",
-               "adopt": "Note: for the {field} of {key}, {value} applies ({right}); {wrong}.",
+               "adopt": "Note: {first}for the {field} of {key}, {value} applies ({right}); {wrong}.",
                "confirm": "Note: {}; this does not agree with the other rows of the table, so have an engineer confirm it before writing.",
                "page_conflict": "Note: for the {field} of {key}, {prints}.",
                "more": "Note: {n} more items are printed with different values in the manuals and are not listed here; see the source pages: {places}."}}
@@ -1235,7 +1236,16 @@ UNIT_RX = re.compile(r"[(\[（［][^)\]）］]*[)\]）］]")  # (1=0.1 s), [0.1%
 DEFAULT_RX = re.compile(r"預設|初始|出廠|default|initial|factory", re.I)
 
 
-def conflict_notes(lg: str, claim: dict) -> list[str]:
+def both_given(entry: dict, claims) -> bool:
+    """The reply already gives both values of an entry that has two (each by a number the other one lacks; a lone digit
+    does not count), in claims that cite its manuals. `adopt` is still said: it tells which one to use."""
+    docs = {v.get("doc_id", entry["doc_id"]) for v in entry["values"]}
+    said = value_tokens(" ".join(c.get("text", "") for c in claims if (c.get("cite") or [""])[0] in docs).replace(",", ""))
+    vals = {conflict_value(entry, v): value_tokens(str(v["shown"]["zh"] if isinstance(v.get("shown"), dict) else printed(v))) for v in entry["values"]}
+    return "adopt" not in entry and len(vals) == 2 and all(any(len(t) > 1 and t in said for t in x - y) for x, y in itertools.permutations(vals.values()))
+
+
+def conflict_notes(lg: str, claim: dict, kept=()) -> list[str]:
     """One line for a claim that quotes a row a listed entry stands in and states that row's value (the entry's `about`
     is in the claim, or a number of the value): the other places, in this manual or another one of the series, that print
     another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space. An entry
@@ -1258,6 +1268,8 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
             continue  # the claim names its parameters: the row's other ones are not asked about
         if "about" in e and not re.search(e["about"], claim["text"], re.I) or e["field"] == "回生電阻" and newer_spec:
             continue  # the item is not what the claim states, or the newer spec sheet's value is already given
+        if both_given(e, [claim, *kept]):
+            continue
         said = re.sub(lookup_v3.PARAM, " ", claim["text"])
         units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(printed(v))} for v in e["values"]))
         own, by_place = set(), {}
@@ -1274,7 +1286,7 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
             said_whole.append(e["notice"][lg] if e.get("keep") else TwoValues.at(e["notice"][lg], places))
             continue
         if own and "adopt" in e:
-            said_whole.append(adopt_note(lg, e))
+            said_whole.append(adopt_note(lg, e, claim["text"]))
             continue
         others: dict = {}  # one value -> (as first printed, {manual: its pages})
         for v in sorted(e["values"], key=lambda v: (v.get("doc_id", e["doc_id"]) != doc, v["page"])):
@@ -1310,14 +1322,17 @@ def pages_text(lg: str, values: list[dict]) -> str:
     return ("；" if lg == "zh" else "; ").join(f"{titles()[d]}，第 {'、'.join(ps)} 頁" if lg == "zh" else f"{titles()[d]}, p. {', '.join(ps)}" for d, ps in docs.items())
 
 
-def adopt_note(lg: str, e: dict) -> str:
+def adopt_note(lg: str, e: dict, text: str = "") -> str:
     """The sentence of an entry whose `adopt` value is the one the company confirmed (operator 2026-12-21); the pages of the other
-    value are named with what they print. Not a TwoValues: it says what to use, so the cap never leaves it out."""
+    value are named with what they print. A text that states that value is corrected first.
+    Not a TwoValues: it says what to use, so the cap never leaves it out."""
     show = lambda v: v["shown"] if isinstance(v.get("shown"), dict) else {"zh": v["value"], "en": v["value"]}  # noqa: E731
     values = [{"doc_id": e["doc_id"]} | v for v in e["values"]]
     right, wrong = ([v for v in values if (show(v)["zh"] == e["adopt"]) is x] for x in (True, False))
     at = pages_text(lg, wrong)
-    return NOTE[lg]["adopt"].format(key=e["parameter"], field=spaced(e["field"]) if lg == "zh" else CONFLICT_FIELD[e["field"]], value=show(right[0])[lg], right=pages_text(lg, right),
+    use, wrong_ = show(right[0])[lg], show(wrong[0])[lg]
+    first = "" if not states(wrong_, use, text) else f"上面的 {wrong_} 請改用 {use}（公司確認）。" if lg == "zh" else f"use {use}, not the {wrong_} above (confirmed by the company). "
+    return NOTE[lg]["adopt"].format(first=first, key=e["parameter"], field=spaced(e["field"]) if lg == "zh" else CONFLICT_FIELD[e["field"]], value=show(right[0])[lg], right=pages_text(lg, right),
                                     wrong=f"（{at}）印為 {show(wrong[0])[lg]}" if lg == "zh" else f"({at}) prints {show(wrong[0])[lg]}")
 
 
@@ -1329,13 +1344,16 @@ def value_tokens(text: str) -> set[str]:
 
 def states(value: str, other: str, text: str) -> bool:
     """The text states this value rather than the other one: a number only this one has (a lone digit only when it has
-    nothing longer), or, when the other one holds all its numbers (4000h ~ 4003h, ~ 4004h), every number of it; without
+    nothing longer), or, when the other one holds all its numbers (4000h ~ 4003h, ~ 4004h), every number of it or its last address; without
     numbers a word only this one has, or the value as a whole. A remark in brackets, (16 bits), is not the value."""
     own, rest = (value_tokens(re.sub(r"\([^)]*\)", " ", x)) for x in (value, other))
     said = value_tokens(text)
     if own | rest:
         only = own - rest
-        return bool(({t for t in only if len(t) > 1} or only) & said) if only else bool(own) and own <= said
+        if only:
+            return bool(({t for t in only if len(t) > 1} or only) & said)
+        last = max((t for t in own if HEX_RX.fullmatch(t)), default="")  # the end of a range that lies in the other one
+        return bool(own) and own <= said or last in said
     words = lambda x: {w.casefold() for w in re.findall(r"[A-Za-z]{2,}", x)}  # noqa: E731
     if words(value) != words(other):
         return bool((words(value) - words(other)) & words(text))
@@ -1645,9 +1663,9 @@ def on_quote(line: str, at: int, q: str) -> bool:
     return i >= 0 and i < pre <= i + len(q)
 
 
-def claim_notices(lg: str, cl: dict) -> list[tuple]:
+def claim_notices(lg: str, cl: dict, kept=()) -> list[tuple]:
     """(de-duplication key, text) of every notice for one claim: its decision 25 notes and its revision notices.
-    A reply prints each key once (Notices)."""
+    A reply prints each key once (Notices); kept: all claims of the reply."""
     pair_keys = {}
     if row := cl.get("row"):
         # A split row can have annotations on either page. Read each exact
@@ -1661,7 +1679,7 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
             notices.append(note)
     else:
         notices = notes(lg, cl, pair_keys)
-    notices += conflict_notes(lg, cl)
+    notices += conflict_notes(lg, cl, kept)
     for entry in cl.get("revision_notices", []):
         if isinstance(entry, str):  # Historical stored replies used plain strings.
             for template in (NOTE[lg]["surviving_pair"], SURVIVING_BEFORE[lg]):
@@ -1684,12 +1702,13 @@ class Notices:
     """The notices of one reply: each printed once, and at most TWO_VALUES_MAX of those that give a second value; the
     others are never dropped without a word: last() counts them and names their pages."""
 
-    def __init__(self, lg: str):
+    def __init__(self, lg: str, kept=()):
+        self.kept = kept
         self.lg, self.seen, self.shown, self.left, self.places = lg, set(), 0, 0, {}
 
     def of(self, cl: dict) -> list[tuple]:
         out = []
-        for key, n in claim_notices(self.lg, cl):
+        for key, n in claim_notices(self.lg, cl, self.kept):
             if key in self.seen:
                 continue
             self.seen.add(key)
@@ -1711,7 +1730,7 @@ def render(lg: str, kept: list[dict], kind: str = "detailed", notices: Notices |
     concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
     each followed by its notices. The claims and notices are the same either way. A caller that adds more claims passes
     its own `notices` and prints their last()."""
-    said = notices or Notices(lg)
+    said = notices or Notices(lg, kept)
     if any(cl.get("row") for cl in kept):
         return "\n".join([render_rows(lg, kept, kind, said)] + ([] if notices else said.last()))
     body, extra = [], []

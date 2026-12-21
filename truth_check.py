@@ -104,7 +104,7 @@ def apply(question: str, ans: dict, llm, how: str | None = None) -> dict:
     if not facts and not (how == "lenient" and inferred):
         return {"status": "abstain", "reply": mvp4.ABSTAIN[lg], "claims": [],
                 "dropped": dropped + [cl | {"reason": "truth: partial"} for cl in inferred], "truth": truth}
-    notices = mvp4.Notices(lg)
+    notices = mvp4.Notices(lg, facts + inferred)
     body = []
     if facts:
         body.append(mvp4.render(lg, facts, "concise" if len(facts) == 1 else "detailed", notices))
