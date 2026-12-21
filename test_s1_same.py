@@ -49,14 +49,18 @@ class SameValue(unittest.TestCase):
 
     def test_np026_dev_and_ev_print_different_items(self):
         """EV's claim quotes a prose sentence (no 05-07 row in its passage): since round 3 (PM: a quote no row of the
-        passage holds leaves its series empty) the groups are uncomparable; still clarify, never s1_same."""
+        passage holds leaves its series empty) the groups are uncomparable, never s1_same. Coordinator 2026-12-21: listed
+        series by series, no longer asked back."""
         ans, gate, _f = run("np-026")
-        self.assertEqual((ans["status"], gate), ("clarify", "s1_uncomparable"))
+        self.assertEqual((ans["status"], gate, len(ans["claims"])), ("answer", "s1_uncomparable", 2))
+        self.assertNotIn("數值相同", ans["reply"])
 
     def test_np029_a_series_printing_the_key_without_a_claim_is_not_silently_left_out(self):
-        """EV's 'Motor poles' row was in the passages, the model wrote no EV claim; run 2 answered for the other four."""
+        """EV's 'Motor poles' row was in the passages, the model wrote no EV claim; run 2 answered for the other four.
+        Coordinator 2026-12-21: the others are listed and the reply says EV prints the number too, unconfirmed."""
         ans, gate, _f = run("np-029")
-        self.assertEqual(ans["status"], "clarify")
+        self.assertEqual(ans["status"], "answer")
+        self.assertRegex(ans["reply"], r"The EV manuals print this number too, but it could not be confirmed")
         self.assertEqual(gate, "s1_uncomparable")
 
     def test_a_key_printed_the_same_in_every_series_still_says_same(self):
