@@ -1,4 +1,4 @@
-"""Complete manual errata workbook (2026-12-21). rows.json holds every reviewed item; each printed text is checked against the PDF before writing."""
+"""Manual errata (2026-12-21): engineering questions and our own corrections. rows.json holds every reviewed item; each printed text is checked against the PDF before writing."""
 import json, re, subprocess, sys, collections
 from pathlib import Path
 from openpyxl import Workbook
@@ -56,27 +56,28 @@ def sheet(ws,title,note,head,widths,rows,imp=None,opts=None,optcol=None):
         dv=DataValidation(type='list',formula1='"'+','.join(opts)+'"',allow_blank=True); ws.add_data_validation(dv); L=ws.cell(4,optcol).column_letter; dv.add(f'{L}5:{L}{4+len(rows)}')
     ws.freeze_panes='D5'; ws.auto_filter.ref=f'A4:{ws.cell(4,len(head)).column_letter}{4+len(rows)}'
     ws.page_setup.orientation='landscape'; ws.page_setup.paperSize=8; ws.page_setup.fitToWidth=1; ws.page_setup.fitToHeight=0; ws.sheet_properties.pageSetUpPr.fitToPage=True; ws.print_title_rows='4:4'
-def basis(r): return loc(r['basis']) or r.get('basis_text') or '錯字或參照，依文意'
-wb=Workbook(); ws=wb.active; ws.title='使用說明'
-cnt=collections.Counter(r['importance'] for r in A); cb=collections.Counter(r['importance'] for r in B)
-lines=['驅動器手冊勘誤表（完整版）　2026-12-21','',f'範圍：現行 28 本手冊與規格書，共 {sum(int(re.search(r"Pages:\s+(\d+)",subprocess.run(["pdfinfo",str(f)],capture_output=True,text=True).stdout)[1]) for f in PDF.glob("*.pdf"))} 頁。頁碼一律是 PDF 頁碼，不是頁尾印的頁碼。','',
- f'一、直接修改：{len(A)} 項（高 {cnt["高"]}、中 {cnt["中"]}、低 {cnt["低"]}）。「改成」是手冊其他頁實際印出的內容、可由同列內容換算，或錯字更正；依據欄寫出處。',
- f'二、請工程部填寫：{len(B)} 項（高 {cb["高"]}、中 {cb["中"]}、低 {cb["低"]}）。手冊兩處寫法不同，或沒有任何一頁印出正確內容。請先填「正確內容」，再修改手冊。',
- '三、依手冊排序：同樣的項目，改成一本一本、依頁碼排列，每列是一個要修改的位置。用 AI 修改時，請篩選單一手冊後使用這一張。','',
- '建議順序：先填第二張的「高」，再依第三張逐本修改。第二張還沒填的項目，AI 不應自行決定答案。','',
- '重要性：高＝接線、保護設定、寫入位址、極性，可能造成損壞或通訊失敗；中＝會造成誤解；低＝錯字、參照。','',
- '限制：如果手冊每一處都印成同樣的錯，只看手冊無法發現；有疑問的數值請以實機為準。']
-for j,l in enumerate(lines,1): c=ws.cell(j,1,l); c.font=Font(name=FN,size=14 if j==1 else 11,bold=j==1); c.alignment=Alignment(wrap_text=True,vertical='top'); ws.row_dimensions[j].height=24 if w(l)<110 else 40
-ws.column_dimensions['A'].width=120
-def seen(r): return ('同意修改','claude_2／2026-12-21') if r.get('ok') else ('','')
-sheet(wb.create_sheet('一、直接修改'),'一、直接修改',f'共 {len(A)} 項。「目前印的內容」照手冊原文，圖中的文字為摘錄。少數項目位置很多，格子顯示不完時請看第三張。',['編號','系列','重要性','項目','手冊、頁碼與目前印的內容','改成','依據','說明','確認結果','確認人／日期','備註'],[7,11,8,28,58,38,50,30,12,14,18],[(r['no'],r['series'],r['importance'],r['item'],loc(r['places']),r['fix'],basis(r),r['why'])+seen(r)+('',) for r in A],2,['同意修改','不需修改','其他（見備註）'],9)
-def two(r): return '寫法一：'+r['v'][0]+'\n寫法二：'+r['v'][1] if r.get('v') else loc(r['places'])
-sheet(wb.create_sheet('二、請工程部填寫'),'二、請工程部填寫正確內容',f'共 {len(B)} 項。請在「正確內容」填寫答案；如果兩種寫法都對（例如型號或版本不同），請寫明各自的條件。',['編號','系列','重要性','項目','手冊、頁碼與目前印的內容','說明與影響','正確內容（請填寫）','確認人／日期','備註'],[7,11,8,30,78,40,36,14,18],[(r['no'],r['series'],r['importance'],r['item'],two(r)+('\n參考：\n'+loc(r['basis']) if r['basis'] and not r.get('v') else ''),r['why'],'','','') for r in B],2)
+def basis(r): return r.get('basis_text') or loc(r['basis']) or '錯字'
+def two(r): return '寫法一：'+r['v'][0]+'\n寫法二：'+r['v'][1] if r.get('v') else loc(r['places']+r['basis'])
+def intro(wb,lines):
+    ws=wb.active; ws.title='使用說明'; ws.column_dimensions['A'].width=120
+    for j,l in enumerate(lines,1): c=ws.cell(j,1,l); c.font=Font(name=FN,size=14 if j==1 else 11,bold=j==1); c.alignment=Alignment(wrap_text=True,vertical='top'); ws.row_dimensions[j].height=24 if w(l)<110 else 40
+def count(L): c=collections.Counter(r['importance'] for r in L); return f"高 {c['高']}、中 {c['中']}、低 {c['低']}"
+D='2026-12-21'
+# One table: the correct content is filled in where the manuals prove it, blank where engineering must answer.
+ALL=sorted(A+B,key=lambda r:(bool(r['fix']),)+key(r))
+for j,r in enumerate(ALL,1): r['no']=j
+def blanks(ws,col,rows):
+    for j,row in enumerate(rows,5):
+        if not row[col]: ws.cell(j,col+1).fill=PatternFill('solid',fgColor='FFF2CC')
 E_=[]
-for r in A+B:
+for r in ALL:
     d=collections.OrderedDict()
-    for q in r['places']: d.setdefault((q['file'],q['page']),[]).append((q.get('printed') or '').strip())
-    for (f,p),t in d.items(): E_.append((f[:-4],p,r['no'],r['importance'],r['item'],'\n'.join(dict.fromkeys(x for x in t if x)) or '見第二張同編號的寫法',r['fix'] if r['type']=='A' and r['fix'] else f'待工程部填寫（見 {r["no"]}）',''))
+    for q in r['places']+([] if r['fix'] else r['basis']): d.setdefault((q['file'],q['page']),[]).append((q.get('printed') or '').strip())
+    for (f,p),t in d.items(): E_.append((f[:-4],p,r['no'],r['importance'],r['item'],'\n'.join(dict.fromkeys(x for x in t if x)),r['fix'] or ''))
 E_.sort(key=lambda x:(x[0],x[1],ORDER[x[3]]))
-sheet(wb.create_sheet('三、依手冊排序'),'三、依手冊排序的修改位置',f'共 {len(E_)} 個位置。請用篩選功能選一本手冊。同一編號會出現在多個位置，每一處都要改。',['手冊','頁碼','編號','重要性','項目','目前印的內容','改成','已修改'],[36,7,8,8,34,62,62,9],E_,3)
-out=H/'驅動器手冊勘誤表-完整版-2026-12-21.xlsx'; wb.save(out); print(out,'A',len(A),dict(cnt),'B',len(B),dict(cb),'places',len(E_))
+wb=Workbook(); intro(wb,[f'驅動器手冊勘誤表　{D}','',f'共 {len(ALL)} 項：已填好正確內容 {len(A)} 項（{count(A)}）；留空請工程部填寫 {len(B)} 項（{count(B)}）。','「正確內容」已填：手冊本身能證明，依據寫在旁邊一欄。','「正確內容」留空（黃色）：手冊自己互相矛盾，而且查不出哪個對，請工程部填寫。兩種寫法都對時，請寫明各自的條件。','','收錄標準：只列手冊本身能證明的錯誤——同產品手冊兩處印的不同、同一處自己不符、錯字、亂碼、漏譯。','「勘誤表」：留空的排在最前面，再依重要性排序。「依手冊排序」：同樣的項目，一本一本依頁碼排列。','頁碼是 PDF 頁碼，不是頁尾印的頁碼。'])
+rows=[(r['no'],r['series'],r['importance'],r['item'],loc(r['places']) if r['fix'] else two(r),r['why'],r['fix'] or '',basis(r) if r['fix'] else '','') for r in ALL]
+ws=wb.create_sheet('勘誤表'); sheet(ws,'勘誤表',f'共 {len(ALL)} 項。黃色空格請工程部填寫（{len(B)} 項）。少數項目位置很多，格子顯示不完時請看「依手冊排序」。',['編號','系列','重要性','項目','手冊目前印的內容（檔名、頁碼）','錯在哪裡','正確內容','依據','備註'],[7,11,8,28,66,36,42,48,16],rows,2); blanks(ws,6,rows)
+ws=wb.create_sheet('依手冊排序'); sheet(ws,'依手冊排序',f'共 {len(E_)} 個位置。可篩選單一手冊；同一編號出現在多個位置，每一處都要改。',['手冊','頁碼','編號','重要性','項目','目前印的內容','正確內容'],[36,7,8,8,34,64,64],E_,3); blanks(ws,6,E_)
+o=H/f'驅動器手冊勘誤表-{D}.xlsx'; wb.save(o)
+print(o,'filled',len(A),count(A),'| blank',len(B),count(B),'| places',len(E_))
