@@ -463,6 +463,12 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
                 if rest.casefold() in filler.sub("", last).casefold():
                     return swapped
                 last = swapped
+    if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out
+        written = reading(last)
+        if (was := theirs.copy().pop()) in written:
+            last = written.replace(was, next(iter(mine)) if len(mine) == 1 else "")
+            if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
+                return last
     root = about(last)
     last = root[1] if root else last
     out = f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"

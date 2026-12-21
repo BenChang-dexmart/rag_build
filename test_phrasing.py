@@ -144,12 +144,14 @@ NMT, VOLT = "NMT 要怎麼讓 node 進 operational", "DEV 的電源電壓範圍�
 
 class FollowUp(unittest.TestCase):
     ABOUT = [(NMT, "那 pre-op 的碼呢"), (NMT, "stop 呢？"), (NMT, "What about pre-op?"), (NMT, "那要怎麼回到 pre-op"), (NMT, "那 pre-op 是多少"),
-             (VOLT, "那峰值電流呢"), (VOLT, "額定電流呢？"), ("DEV 的 6040h 是什麼？", "6041h 呢"), ("LC1 J7 第 1 腳是什麼", "第 2 腳呢"),
+             (VOLT, "那峰值電流呢"), (VOLT, "額定電流呢？"), ("LC1 J7 第 1 腳是什麼", "第 2 腳呢"),
              ("BVP CN1 的腳位有哪些", "另一個呢"), ("DEV 04-01 的設定範圍", "預設值是多少呢"), (VOLT, "那 CANopen 呢"), ("BVP alarm 5 meaning", "and alarm 6?")]
     MODEL = [(VOLT, "那 EV 呢", "EV 的電源電壓範圍是多少？"), (VOLT, "EV 的呢？", "EV 的電源電壓範圍是多少？"), (VOLT, "What about the EV?", "EV 的電源電壓範圍是多少？"),
              (VOLT, "EV", "EV 的電源電壓範圍是多少？"), ("DEV 04-01 的預設值", "那 BVP 的預設值呢", "BVP 04-01 的預設值"), ("OMS1 的減速比多少", "換成 OMS2 呢", "OMS2 的減速比多少"),
              ("heartbeat 要怎麼開", "那 BVP 呢", "BVP heartbeat 要怎麼開"), ("What is the supply voltage of the DEV?", "how about LC1?", "What is the supply voltage of the LC1?"),
-             ("M1C-N016RE 的重量多少", "那 LC1 呢", "LC1 的重量多少"), (VOLT, "謝謝，那 EV 呢", "EV 的電源電壓範圍是多少？")]
+             ("M1C-N016RE 的重量多少", "那 LC1 呢", "LC1 的重量多少"), (VOLT, "謝謝，那 EV 呢", "EV 的電源電壓範圍是多少？"),
+             ("DEV 的 6040h 是什麼？", "6041h 呢", "DEV 的 6041h 是什麼？"), ("BVP 04-01 預設值", "那 04-02 呢", "BVP 04-02 預設值"),
+             ("BVP 04-01 預設值", "那 0402 參數呢", "那 0402 參數呢（上一題：BVP 04-02 預設值）")]
     OWN = ["DEV 的 CAN 鮑率怎麼設", "BVP 警報 5 是什麼", "那 EV 的峰值電流呢", "BVP 的額定電壓是多少呢", "那 CANopen 的 heartbeat 要怎麼設定呢", "04-01 的預設值是多少", "EV 有什麼特色",
            "M1 的 04-01 是什麼呢", "How do I wire the STO of the M1?", "What is the default of 04-01 on the BVP?", "那就這樣，謝謝", "那我知道了", "想問 LC1 的保險絲要用多大呢",
            "額定轉矩是多少呢", "我們的機台最近換了新的主站，開機後 DEV 一直沒有回應，也看不到 heartbeat，這樣要從哪裡開始查呢"]
@@ -173,6 +175,11 @@ class FollowUp(unittest.TestCase):
         got = self.ask("DEV 04-01 的設定範圍是多少", "那 BVP 的預設值呢")
         self.assertIn("04-01", got)
         self.assertEqual([p for p in RULE.route(got) if p not in ("canopen", "cia402")], ["bvp"])
+
+    def test_the_number_asked_before_is_not_looked_up_again(self):
+        for last, turn, want in (("DEV 的 6040h 是什麼？", "6041h 呢", ["6041h"]), ("BVP 04-01 預設值", "那 04-02 的範圍呢", ["04-02"]),
+                                 ("BVP 04-01 預設值", "那 6040h 是什麼", ["6040h"]), ("BVP 04-01 預設值", "範圍呢", ["04-01"])):
+            self.assertEqual(asked.keys(self.ask(last, turn)), want, turn)
 
     def test_a_question_of_its_own_is_left_alone(self):
         for last in (NMT, VOLT, "BVP 有幾種警報"):
