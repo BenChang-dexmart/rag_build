@@ -1117,7 +1117,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "注意：{}",
                "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
                "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。",
-               "page_conflict": "注意：{key} 的{field}，同手冊{prints}。"},
+               "page_conflict": "注意：{key} 的{field}，{prints}。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -1130,8 +1130,10 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "Note: {}",
                "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
                "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}.",
-               "page_conflict": "Note: for the {field} of {key}, the same manual prints {prints}."}}
-CONFLICT_FIELD = {"zh": {"設定範圍": "設定範圍", "預設值": "預設值"}, "en": {"設定範圍": "setting range", "預設值": "default"}}
+               "page_conflict": "Note: for the {field} of {key}, {prints}."}}
+CONFLICT_FIELD = {"設定範圍": "setting range", "預設值": "default", "工作溫度": "operating temperature", "電源電壓": "power supply voltage",
+                  "電源電壓（K 型）": "power supply voltage (K model)", "數位輸出外接電源規格": "external supply rating of the digital outputs",
+                  "報警碼位址（M2）": "alarm code address (M2)", "回生電阻": "regenerative resistor"}
 # PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
 # Any other [依新版規格書 …] note body is shown as written.
 NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": {
@@ -1156,8 +1158,8 @@ def rulings() -> list[dict]:
 
 @functools.cache
 def page_conflicts() -> list[dict]:
-    """Fix round, item 丁: parameters one manual prints with different values on different pages, each confirmed by two
-    readers on the PDF pages (corpus_v3/page_conflicts.json; format and check: eval/fixround/conflicts.py)."""
+    """Items one series' manuals print with different values in different places (corpus_v3/page_conflicts.json; format,
+    check and how each was confirmed on the PDF pages: eval/fixround/conflicts.py)."""
     f = ROOT / "corpus_v3" / "page_conflicts.json"
     return json.loads(f.read_text("utf-8"))["conflicts"] if f.exists() else []
 
@@ -1169,34 +1171,106 @@ def same_print(value: str) -> str:
     return re.sub(r"\s", "", text.translate(str.maketrans("～：，（）［］", "~:,()[]")))
 
 
+def is_parameter(entry: dict) -> bool:
+    """An entry of page_conflicts() on a parameter number; the others name a series and a specification item."""
+    return bool(re.fullmatch(r"\d\d-\d\d", entry["parameter"]))
+
+
+def conflict_value(entry: dict, value: str):
+    """What makes two values of an entry one: the print for a parameter, the signed numbers for a specification
+    item, whose wording differs between manuals (0℃ ~ 40℃, 0 ℃至+40 ℃)."""
+    return same_print(value) if is_parameter(entry) else tuple(re.findall(r"(?<![\d.])-?\d+(?:\.\d+)?|\d[0-9a-f]*h", same_print(value)))
+
+
+UNIT_RX = re.compile(r"[(\[（［][^)\]）］]*[)\]）］]")  # (1=0.1 s), [0.1%]: a unit all values share tells none of them
+DEFAULT_RX = re.compile(r"預設|初始|出廠|default|initial|factory", re.I)
+
+
 def conflict_notes(lg: str, claim: dict) -> list[str]:
-    """One line for a claim that quotes the row of a listed parameter and states the value of that row: the other pages
-    of the manual that print another value, each with that value as the file has it,
-    a line break in the cell (<br>) shown as a space."""
+    """One line for a claim that quotes a row a listed entry stands in and states that row's value: the other places,
+    in this manual or another one of the series, that print another value, each with that value as the file has it, a
+    line break in the cell (<br>) shown as a space."""
     import lookup_v3
     doc, a, b = claim["cite"]
-    listed = [e for e in page_conflicts() if e["doc_id"] == doc]
+    listed = [e for e in page_conflicts() if any(v.get("doc_id", e["doc_id"]) == doc for v in e["values"])]
     if not listed:
         return []
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
-    rows = [(p, {k for j, c in enumerate(lookup_v3.cells(raw)) if not j or lookup_v3.bare(c) for k in lookup_v3.keys(c)})
-            for p, norm, raw in src_lines(doc) if a <= p <= b and raw.startswith("|") and norm and (has(q, norm) or has(norm, q))]
-    out = []
+    rows = [(p, raw, {k for j, c in enumerate(lookup_v3.cells(raw)) if not j or lookup_v3.bare(c) for k in lookup_v3.keys(c)}
+             if raw.startswith("|") else set())
+            for p, norm, raw in src_lines(doc) if a <= p <= b and norm and (has(q, norm) or has(norm, q))]
+    named = set(lookup_v3.keys(claim["text"])) & {e["parameter"] for e in listed}
+    found: dict = {}  # (field, the other prints) -> the parameters they hold for
     for e in listed:
-        said = claim["text"].replace(e["parameter"], " ")
-        own = {same_print(v["value"]) for p, keys in rows if e["parameter"] in keys
-               for v in e["values"] if v["page"] == p and related(v["value"], said)}
-        by_page: dict = {}
+        if named and is_parameter(e) and e["parameter"] not in named:
+            continue  # the claim names its parameters: the row's other ones are not asked about
+        said = re.sub(lookup_v3.PARAM, " ", claim["text"])
+        units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(v["value"])} for v in e["values"]))
+        own, by_place = set(), {}
         for v in e["values"]:
-            by_page.setdefault(v["page"], set()).add(same_print(v["value"]))
-        others: dict = {}  # one value -> (as first printed, its pages)
-        for v in sorted(e["values"], key=lambda v: v["page"]):
-            if own and not own & by_page[v["page"]]:
-                others.setdefault(same_print(v["value"]), (re.sub(r"<br\s*/?>", " ", v["value"]), []))[1].append(str(v["page"]))
+            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v["value"])
+            by_place.setdefault((d, v["page"]), set()).add(val)
+            if d == doc and related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], v["value"]), said) and any(p == v["page"] and (
+                    e["parameter"] in keys if is_parameter(e) else same_print(v["value"]) in same_print(raw)) for p, raw, keys in rows):
+                own.add(val)
+        if e["field"] == "預設值" and not DEFAULT_RX.search(said) and not any(len(n) > 1 for v in e["values"] for n in NUM_RX.findall(v["value"])):
+            continue  # a lone digit in the sentence may be a setting, not the default
+        others: dict = {}  # one value -> (as first printed, {manual: its pages})
+        for v in sorted(e["values"], key=lambda v: (v.get("doc_id", e["doc_id"]) != doc, v["page"])):
+            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v["value"])
+            if own and not own & by_place[d, v["page"]]:
+                others.setdefault(val, (re.sub(r"<br\s*/?>", " ", v["value"]), {}))[1].setdefault(d, []).append(str(v["page"]))
         if others:
-            prints = ("，".join(f"第 {'、'.join(pages)} 頁印的是「{value}」" for value, pages in others.values()) if lg == "zh" else
-                      ", ".join(f'"{value}" on page{"s" * (len(pages) > 1)} {", ".join(pages)}' for value, pages in others.values()))
-            out.append(NOTE[lg]["page_conflict"].format(key=e["parameter"], field=CONFLICT_FIELD[lg][e["field"]], prints=prints))
+            zh = lg == "zh"
+            prints = []
+            for value, docs in others.values():
+                at = ("；" if zh else "; ").join(f"{titles()[d]}，第 {'、'.join(ps)} 頁" if zh else f"{titles()[d]}, p. {', '.join(ps)}"
+                                               for d, ps in docs.items())
+                prints.append(f"手冊另一處（{at}）寫為「{value}」" if zh else f'another place in the manuals ({at}) gives "{value}"')
+            found.setdefault((e["field"] if zh else CONFLICT_FIELD[e["field"]], ("，" if zh else ", ").join(prints)), []).append(e["parameter"])
+    return [NOTE[lg]["page_conflict"].format(key=("、" if lg == "zh" else ", ").join(sorted(ps)), field=field, prints=prints)
+            for (field, prints), ps in found.items()]
+
+
+def value_tokens(text: str) -> set[str]:
+    """The parameter numbers and addresses of a text, a printed range opened, and its other numbers."""
+    import lookup_v3
+    return {x.casefold() for x in [*lookup_v3.keys(text), *NUM_RX.findall(re.sub(lookup_v3.PARAM, " ", text).replace("No.", "No. "))]}
+
+
+def states(value: str, other: str, text: str) -> bool:
+    """The text states this value rather than the other one: a number only this one has (a lone digit only when it has
+    nothing longer), or, when the other one holds all its numbers (4000h ~ 4003h, ~ 4004h), every number of it; without
+    numbers a word only this one has, or the value as a whole. A remark in brackets, (16 bits), is not the value."""
+    own, rest = (value_tokens(re.sub(r"\([^)]*\)", " ", x)) for x in (value, other))
+    said = value_tokens(text)
+    if own | rest:
+        only = own - rest
+        return bool(({t for t in only if len(t) > 1} or only) & said) if only else bool(own) and own <= said
+    words = lambda x: {w.casefold() for w in re.findall(r"[A-Za-z]{2,}", x)}  # noqa: E731
+    if words(value) != words(other):
+        return bool((words(value) - words(other)) & words(text))
+    return mvp_index.ws(value) in mvp_index.ws(text)
+
+
+def corrected_notes(lg: str, claim: dict, source_index: int | None = None) -> list[str]:
+    """Operator 2026-12-21: a claim that states a value the corpus corrected ([原印 X，依 Y 修正]) says what the page
+    prints and what the correction rests on (the 原印 rows of ai_rulings.json; excerpt: the corrected value). A note
+    without a row corrects wording, not a value."""
+    doc, a, b = claim["cite"]
+    q = mvp_index.ws(claim["quote"].replace("\\n", " "))
+    said = row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", "")
+    sl = src_lines(doc)
+    lines = [sl[source_index]] if source_index is not None else [x for x in sl if a <= x[0] <= b and "[原印 " in x[2] and any(
+        has(q, r) or has(r, q) for r in (x[1], mvp_index.ws(retrieve.printed_reading(x[2]))))]
+    out = []
+    for page, _, raw in lines:
+        for m in re.finditer(r"\[原印 ([^\]]*)\]", raw):
+            r = ruling(doc, page, "原印", m[1], raw)
+            printed = re.sub(r"（[^）]*）", "", retrieve.ORIG_RX.fullmatch(m[0])[1])
+            if r and (states(r["excerpt"], printed, said) or states(printed, r["excerpt"], said)):
+                n = NOTE[lg]["ai" if r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. "))
+                out += [n] if n not in out else []
     return out
 
 
@@ -1277,7 +1351,8 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
     else:
         page, _, line = src_lines(doc)[source_index]
         lines = [line]
-    said = q + " " + (row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", ""))
+    stated = row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", "")
+    said = q + " " + stated
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
     older_side = bool(newer) and own is not None and own != newer
@@ -1293,8 +1368,13 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
                 if source_index is None and not any(related(v[k][1], said) or len(q) >= 8 and q in mvp_index.ws(v[k][1])  # the note quotes the quote
                            for k in ([own] if own else v) if not ABSENT_RX.search(v[k][1])):
                     continue
-                if newer and own == newer:
-                    continue  # decision 25: the claim already quotes the newer version
+                if newer and own == newer:  # decision 25: the newer one applies; operator 2026-12-21: the older value is given too
+                    old_ = "en" if newer == "zh" else "zh"
+                    if not re.search(ABSENT_RX.pattern + r"|^\s*(?:none|no|only|NA)\b|^[-/ ]+$", v[old_][1], re.I) and states(v[own][1], v[old_][1], stated):
+                        out.append(NOTE[lg]["surviving_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_], old=side(lg, doc, old_, *v[old_])))
+                        if pair_keys is not None:
+                            pair_keys[out[-1]] = revision_notice_key(doc, v[old_][1])
+                    continue
                 if any(ABSENT_RX.search(x[1]) for x in v.values()):
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
                 elif newer and not newer_flagged(doc, newer, v[newer][0], m.group(0)):  # decision 25: newer one applies
@@ -1314,6 +1394,7 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
             out.append(NOTE[lg]["ai" if r and r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. ")) if r else
                        NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
     out.extend(newer_spec_notes(lg, claim, said))
+    out.extend(corrected_notes(lg, claim, source_index))
     if older_side and pair_seen and not any(n.startswith(NOTE[lg]["newer_pair"][:12]) or n == NOTE[lg]["absent"] for n in out):
         out.append(NOTE[lg]["older"].format(nl=LANG[lg][newer]))  # rag-reviewer PH-2: the older side is never silent
     return out
@@ -2059,10 +2140,10 @@ def demo() -> None:
     xh = mvp_index.ws("EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)")
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 的 XH 高速輸入外接電源要用 24VDC ± 15%。") == 3
     assert best_page("ev-ss-en", [2, 3], xh, "EVDR-K045CQ 外接電源要用 24VDC ± 15%。") == 2  # a tie keeps the first page
-    # decision 26's 4061h notice is settled: the 2026-11-23 fix list prints 4601h[原印 4061h] (a [原印] note, no notice)
+    # operator 2026-12-21: 4601h[原印 4061h] says what the page prints, whichever reading the claim gives
     for printed in ("4601h", "4061h"):
         addr = {"text": f"M1 報警 No. 的 Modbus 位址是 {printed}。", "quote": printed, "cite": ["dev-com-zh", 16, 16]}
-        assert notes("zh", addr) == [] and notes("en", addr) == [], notes("zh", addr)
+        assert len(notes("zh", addr)) == len(notes("en", addr)) == 1 and "4061h" in notes("zh", addr)[0], notes("zh", addr)
     two_m = mvp_index.ws("為抑制雜訊影響，儘量以最短距離(2m 以內)配線。")  # p8 under RS-232 / RS-485 (CN4), p9 under CN5 I/O
     assert best_page("ev-um", [8, 9], two_m, "為抑制雜訊影響，RS-232 與 RS-485 通訊信號建議以最短距離 2m 以內配線。") == 8
     q = {"question": "EVDR 外接 DC 電壓要接哪兩點？"}

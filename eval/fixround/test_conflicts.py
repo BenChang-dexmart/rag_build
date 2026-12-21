@@ -42,30 +42,34 @@ def test_the_notice_gives_the_other_pages_value(listed, page, other):
     text = f"04-01 可設 {2 if page == 48 else 1} ~ 100。"
     reply = mvp4.render("zh", [claim(page, text)])
     assert reply.split("\n") == [f"{text}（{mvp4.where('zh', 'ev-um', page, page)}）",
-                                 f"注意：04-01 的設定範圍，同手冊第 {other} 頁印的是「{value}」。"]
+                                 f"注意：04-01 的設定範圍，手冊另一處（{mvp4.titles()['ev-um']}，第 {other} 頁）寫為「{value}」。"]
     assert mvp4.render("en", [claim(page, "04-01 accepts up to 100.")]).split("\n")[1] == \
-        f'Note: for the setting range of 04-01, the same manual prints "{value}" on page {other}.'
+        f'Note: for the setting range of 04-01, another place in the manuals ({mvp4.titles()["ev-um"]}, p. {other}) gives "{value}".'
 
 
 def test_every_other_value_is_given_and_pages_with_one_value_are_joined(monkeypatch):
     entry = ENTRY | {"values": [*ENTRY["values"], {"page": 60, "value": "3 ~ 100"}, {"page": 71, "value": "1 ~ 100 (1=0.1 s)"}]}
     monkeypatch.setattr(mvp4, "page_conflicts", lambda: [entry])
     cl = claim(48, "04-01 可設 2 ~ 100。")
+    title = mvp4.titles()["ev-um"]
     assert mvp4.render("zh", [cl]).split("\n")[1] == \
-        "注意：04-01 的設定範圍，同手冊第 28、71 頁印的是「1 ~ 100 (1=0.1 s)」，第 60 頁印的是「3 ~ 100」。"
+        f"注意：04-01 的設定範圍，手冊另一處（{title}，第 28、71 頁）寫為「1 ~ 100 (1=0.1 s)」，手冊另一處（{title}，第 60 頁）寫為「3 ~ 100」。"
     assert mvp4.render("en", [cl]).split("\n")[1] == \
-        'Note: for the setting range of 04-01, the same manual prints "1 ~ 100 (1=0.1 s)" on pages 28, 71, "3 ~ 100" on page 60.'
+        (f'Note: for the setting range of 04-01, another place in the manuals ({title}, p. 28, 71) gives "1 ~ 100 (1=0.1 s)", '
+         f'another place in the manuals ({title}, p. 60) gives "3 ~ 100".')
 
 
 def shipped_notes(lg, entry):
-    """The notices of a shipped entry, from a claim on each of its rows that states the row's value."""
-    out = []
+    """The notices of a shipped entry, from a claim on each of its lines that states the line's value."""
+    out, field = [], entry["field"] if lg == "zh" else mvp4.CONFLICT_FIELD[entry["field"]]
     for v in entry["values"]:
-        for p, _, raw in mvp4.src_lines(entry["doc_id"]):
-            if p == v["page"] and raw.startswith("|") and entry["parameter"] in lookup_v3.keys(lookup_v3.cells(raw)[0]):
-                cl = {"text": f"{entry['parameter']} {v['value']}", "quote": raw, "cite": [entry["doc_id"], p, p]}
-                field = mvp4.CONFLICT_FIELD[lg][entry["field"]]
-                out += [(p, n) for n in mvp4.conflict_notes(lg, cl) if entry["parameter"] in n and field in n]
+        doc = v.get("doc_id", entry["doc_id"])
+        for p, _, raw in mvp4.src_lines(doc):
+            row = (raw.startswith("|") and entry["parameter"] in lookup_v3.keys(lookup_v3.cells(raw)[0]) if mvp4.is_parameter(entry)
+                   else mvp4.same_print(v["value"]) in mvp4.same_print(raw))
+            if p == v["page"] and row:
+                cl = {"text": f"{entry['parameter']} {entry['field']} {v['value']}", "quote": raw, "cite": [doc, p, p]}
+                out += [((doc, p), n) for n in mvp4.conflict_notes(lg, cl) if entry["parameter"] in n and field in n]
     return out
 
 
@@ -75,30 +79,29 @@ def test_no_shipped_notice_shows_a_tag_and_every_part_of_a_value_is_kept_apart(l
     for e in entries:
         notes = shipped_notes(lg, e)
         assert notes, e
-        for page, note in notes:
+        for place, note in notes:
             assert not re.search(r"<[^>]*>", note), note
-            own = {mvp4.same_print(v["value"]) for v in e["values"] if v["page"] == page}
-            for v in e["values"]:
-                if mvp4.same_print(v["value"]) not in own:
-                    shown = " ".join(re.split(r"<br\s*/?>", v["value"]))
-                    assert (f"「{shown}」" if lg == "zh" else f'"{shown}"') in note
+            own = {mvp4.conflict_value(e, v["value"]) for v in e["values"] if (v.get("doc_id", e["doc_id"]), v["page"]) == place}
+            for val in {mvp4.conflict_value(e, v["value"]) for v in e["values"]} - own:
+                shown = [" ".join(re.split(r"<br\s*/?>", v["value"])) for v in e["values"] if mvp4.conflict_value(e, v["value"]) == val]
+                assert any((f"「{x}」" if lg == "zh" else f'"{x}"') in note for x in shown), (e, note)
         broken += any("<br" in v["value"] for v in e["values"])
     assert broken == 4
 
 
 def test_the_notice_is_printed_once(listed):
     two = [claim(48, "04-01 可設 2 ~ 100。"), claim(48, "04-01 最大為 100。")]
-    assert mvp4.render("zh", two).count("頁印的是") == 1
+    assert mvp4.render("zh", two).count("手冊另一處") == 1
 
 
 def test_the_page_is_the_rows_own_not_the_passages(listed):
-    assert "第 28 頁印" in mvp4.render("zh", [claim(48, "04-01 可設 2 ~ 100。", cite=(47, 49))])
+    assert "第 28 頁）寫為" in mvp4.render("zh", [claim(48, "04-01 可設 2 ~ 100。", cite=(47, 49))])
 
 
 def test_no_notice_for_another_parameter_or_a_claim_without_the_value(listed):
     other = next(raw.split("|")[1] for p, _, raw in mvp4.src_lines("ev-um") if p == 48 and raw.startswith("|04-") and "|04-01" not in raw)
     for cl in (claim(48, "04-01 用來設定時間。"), claim(48, "可設 2 ~ 100。", other)):
-        assert "頁印的是" not in mvp4.render("zh", [cl])
+        assert "手冊另一處" not in mvp4.render("zh", [cl])
 
 
 def test_the_shipped_file_is_readable_and_every_value_is_on_its_page():

@@ -1621,7 +1621,7 @@ class Flow1Item17Test(unittest.TestCase):
     OLDER = {"text": "Modbus function 03h: 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) X",
              "quote": "| 03h | 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) | X |",
              "doc_id": "bvp-com-zh", "pages": [5, 5], "cite": ["bvp-com-zh", 5, 5]}
-    SURVIVING = "Note: the older (Chinese) edition gives up to 32 here; the newer (English) edition applies."
+    SURVIVING = "Note: the older (Chinese) edition gives up to 32（manual p） here; the newer (English) edition applies."
     # rd-011 (step 1, think:reasoning): dev-um-zh is the older edition, its row carries a 中英版不一致 note
     RD011 = [{"text": "若要讓輸入功能僅影響軸 1，需將功能值加上 100。", "doc_id": "dev-um-zh", "pages": [12, 12],
               "quote": "功能值+100：僅影響軸1。", "cite": ["dev-um-zh", 12, 12]},
@@ -1644,7 +1644,7 @@ class Flow1Item17Test(unittest.TestCase):
         self.assertNotIn("最多 32 筆", got["reply"])
         self.assertNotIn("[2]", got["reply"])
         self.assertEqual(got["reply"].count(self.SURVIVING), 1)
-        self.assertIn("No（manual p）\nx\n" + self.SURVIVING, got["reply"])  # the fact claim's stored notice too
+        self.assertIn("No（manual p）\n" + self.SURVIVING + "\nx", got["reply"])  # the fact claim's stored notice too
         self.assertEqual([c["doc_id"] for c in got["claims"]], ["bvp-com-en"])
         self.assertEqual([d["reason"] for d in got["dropped"]][:1], ["superseded by kept winning-revision claim"])
         self.assertEqual([(d["status"], d["reason"]) for d in got["advice_decisions"]],

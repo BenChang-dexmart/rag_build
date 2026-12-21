@@ -12,6 +12,11 @@
     {
      "page": 21,
      "value": "0"
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 21,
+     "value": "0"
     }
    ]
   },
@@ -25,6 +30,11 @@
      "value": "35"
     },
     {
+     "page": 21,
+     "value": "0"
+    },
+    {
+     "doc_id": "bvp-com-zh",
      "page": 21,
      "value": "0"
     }
@@ -42,6 +52,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -57,6 +72,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -72,6 +92,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -87,6 +112,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -106,6 +136,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -125,6 +160,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -144,6 +184,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -163,6 +208,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -178,6 +228,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -193,6 +248,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -208,6 +268,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -223,6 +288,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -238,6 +308,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -253,6 +328,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -268,6 +348,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -283,6 +368,11 @@
     {
      "page": 24,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 20,
+     "value": "0 ~ 1000 (1=0.01%)"
     }
    ]
   },
@@ -309,6 +399,21 @@
     },
     {
      "page": 51,
+     "value": "10"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 21,
+     "value": "10"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "10"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 14,
      "value": "10"
     }
    ]
@@ -363,6 +468,16 @@
     {
      "page": 48,
      "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
     }
    ]
   },
@@ -378,6 +493,16 @@
     {
      "page": 48,
      "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
     }
    ]
   },
@@ -441,6 +566,11 @@
     },
     {
      "page": 51,
+     "value": "1"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 20,
      "value": "1"
     }
    ]
@@ -521,6 +651,564 @@
     {
      "page": 20,
      "value": "0 to 1000 [0.1%]"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-02",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-03",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-04",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-05",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-06",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-07",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-08",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-10",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-11",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-12",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-13",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-14",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-15",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "04-16",
+   "field": "設定範圍",
+   "values": [
+    {
+     "page": 48,
+     "value": "2 ~ 100 (1=0.1 s)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 17,
+     "value": "2 ~ 100 (1=0.1s)"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "1 ~ 100 (1=0.1 s)"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "02-03",
+   "field": "預設值",
+   "values": [
+    {
+     "page": 17,
+     "value": "0"
+    },
+    {
+     "page": 25,
+     "value": "0"
+    },
+    {
+     "page": 34,
+     "value": "0"
+    },
+    {
+     "page": 51,
+     "value": "0"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 20,
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "05-01",
+   "field": "預設值",
+   "values": [
+    {
+     "page": 49,
+     "value": "2"
+    },
+    {
+     "page": 52,
+     "value": "2"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 18,
+     "value": "1"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 22,
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "05-07",
+   "field": "預設值",
+   "values": [
+    {
+     "page": 52,
+     "value": "3000"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 22,
+     "value": "5000"
+    }
+   ]
+  },
+  {
+   "doc_id": "m1-ss",
+   "parameter": "06-03",
+   "field": "預設值",
+   "values": [
+    {
+     "page": 6,
+     "value": "5"
+    },
+    {
+     "doc_id": "m1-um-zh",
+     "page": 9,
+     "value": "8"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 9,
+     "value": "8"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-um-zh",
+   "parameter": "06-16",
+   "field": "預設值",
+   "values": [
+    {
+     "page": 12,
+     "value": "65535"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 11,
+     "value": "65535"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 26,
+     "value": "64767"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 27,
+     "value": "64767"
+    }
+   ]
+  },
+  {
+   "doc_id": "m1-ss",
+   "parameter": "M1",
+   "field": "工作溫度",
+   "values": [
+    {
+     "page": 1,
+     "value": "-20 ~ 45 ℃"
+    },
+    {
+     "page": 5,
+     "value": "0℃ ~ 40℃"
+    },
+    {
+     "doc_id": "m1-um-zh",
+     "page": 6,
+     "value": "0 ℃至+40 ℃"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 6,
+     "value": "0 ℃ to +40 ℃"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-ss",
+   "parameter": "DEV",
+   "field": "電源電壓",
+   "values": [
+    {
+     "page": 1,
+     "value": "24 ~ 70 VDC"
+    },
+    {
+     "page": 1,
+     "value": "24VDC ~ 70VDC"
+    },
+    {
+     "page": 3,
+     "value": "24~70VDC"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 3,
+     "value": "20~70VDC"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 9,
+     "value": "20~70VDC"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 3,
+     "value": "20~70VDC"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 8,
+     "value": "20~70VDC"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-ss",
+   "parameter": "DEV",
+   "field": "報警碼位址（M2）",
+   "values": [
+    {
+     "page": 7,
+     "value": "0013h"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 13,
+     "value": "0013h"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 27,
+     "value": "0031h"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 28,
+     "value": "0031h"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-ss",
+   "parameter": "DEV",
+   "field": "數位輸出外接電源規格",
+   "values": [
+    {
+     "page": 1,
+     "value": "5 ~ 60VDC 25mA"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 10,
+     "value": "5 至 60 VDC 100 mA"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 9,
+     "value": "5 to 60VDC 100mA"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-ss",
+   "parameter": "DEV",
+   "field": "回生電阻",
+   "values": [
+    {
+     "page": 2,
+     "value": "5 ohm 以上 (功率依慣量而定，至少 60w)"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 11,
+     "value": "R>=5ohm、50 ~ 100W"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "parameter": "EV",
+   "field": "電源電壓（K 型）",
+   "values": [
+    {
+     "page": 1,
+     "value": "K : 24VDC"
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 3,
+     "value": "K : 24VDC"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 2,
+     "value": "K : 24VDC / 12VDC"
     }
    ]
   }
