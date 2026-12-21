@@ -11,7 +11,8 @@ writes every sentence this tree keeps and the other one dropped to RELEASED. Out
 
 The replay takes the stored passages, so a change in what a question is read as does not show in it. --paths writes what
 this tree reads from each question before the model (paths.jsonl beside the replay): route, search route, keys, series
-check, the one series, Lookup rows and the first 10 BM25 passages; no vector or reranker is loaded. With --compare: the
+check, the one series, Lookup rows (exact: alone; given: beside the stored passages; gold: those of them on an evidence
+page) and the first 10 BM25 passages; no vector or reranker is loaded. With --compare: the
 ids that differ and in what, never the question."""
 import argparse
 import json
@@ -66,7 +67,6 @@ def replayed(name, chunks):
 def paths(name, chunks):
     """What the question alone decides, for every question of the set."""
     import infer_scope
-    import lookup_v3
     import mvp4
     import retrieve
     import scope
@@ -74,7 +74,7 @@ def paths(name, chunks):
     from demo import server
     rule, bm = retrieve.Analyzer(retrieve.DEFAULT), retrieve.BM25(list(chunks.values()), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
     bm_route = bm.analyzer.route
-    recs = list(mvp4.lookup_recs().values())
+    stored = {x["id"]: x["fact"]["trace"]["chunk_ids"] for x in read(SETS[name][0])}
     for q in read(SETS[name][1]):
         text = q["question"]
         route = rule.route(text)
@@ -82,13 +82,18 @@ def paths(name, chunks):
         search = server.question_search_route(route, text) if route else []
         keep = (lambda x: scope.in_scope(mvp4.passage(x, chunks), names)) if product else None
         v = series_check.verdict(text)
+        held = mvp4.widen([c for c in dict.fromkeys(stored.get(q["id"], [])) if c in chunks], chunks)
+        given = mvp4.exact(text, search, held, chunks, keep, series_first=product)
+        gold = {(g["doc_id"], p) for g in q.get("gold") or q.get("evidence") or []
+                for p in (g.get("pages") or [g.get("page")])}
         bm.analyzer.route = (lambda _t, s=search: list(s)) if search else bm_route
         yield {"id": q["id"], "route": route, "search_route": search,
                "keys": v["keys"] if v else [], "differs": v["differs"] if v else [], "same": sorted(v["same"]) if v else [],
                "ask_back": bool(not names and v and v["differs"] and not series_check.section_named(text, v["differs"])),
                "one_series": None if route else infer_scope.one_series(text, list_once(chunks)),
                "exact": mvp4.exact(text, search, [], chunks, keep, series_first=product),
-               "looked_up": len(lookup_v3.lookup(text, recs)),
+               "given": given,  # the rows that go to the model beside the stored passages
+               "gold": sorted({x for x in given if {(mvp4.lookup_recs()[x]["doc_id"], p) for p in mvp4.passage(x, chunks)["pages"]} & gold}),
                "bm25": [c["chunk_id"] for _, c in bm.search(text, 10)]}
 
 
@@ -129,7 +134,8 @@ def main():
                     old = {x["id"]: x for x in read((a.compare if name == "dev" else G5_OUT / a.compare.name) / "paths.jsonl")}
                     for x in rows:
                         if changed := [k for k in x if x[k] != old[x["id"]][k]]:
-                            print(" ", x["id"], ", ".join(changed))
+                            print(" ", x["id"], ", ".join(changed), "| given", old[x["id"]]["given"], "->", x["given"],
+                                  "| gold", old[x["id"]]["gold"], "->", x["gold"])
                 continue
             no_choice, rows = [], []
             for i, fact, reply, chosen in replayed(name, chunks):
