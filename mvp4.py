@@ -461,6 +461,26 @@ def block(i: int, c: dict, tags: list[str | None] | None = None) -> str:
     return f"{head}{'｜適用：' + applies if applies else ''}\n{text}"
 
 
+MEANS = {"motor speed": "the speed of the motor (r/min)", "bus speed": "the communication speed of the bus or interface (bit rate, baud rate)",
+         "supply voltage": "the power supply voltage of the drive", "signal voltage": "the voltage of the input / output signals",
+         "rated": "the rated (continuous) value", "peak": "the peak (maximum) value"}  # asked.Reading.key
+
+
+def told(question: str) -> str:
+    """What the model is told under a question with a word of two readings (asked.meant) or a follow-up (asked.follow_up);
+    empty for every other question, whose prompt stays as it was."""
+    means, out = [MEANS[r.key] for r in asked.meant(question)], ""
+    if len(means) == 1:
+        out += f"\n(The question asks for {means[0]}. A value of something else does not answer it.)"
+    elif means:
+        out += (f"\n(The question can mean {means[0]} or {means[1]}. Look for both: give one claim for each that the passages "
+                "print, and say in the claim which of the two it is.)")
+    if asked.about(question):
+        out += ("\n(The previous question only tells what the new, short question is about: answer the new question, "
+                "not the previous one.)")
+    return out
+
+
 def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict]:
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them."""
@@ -471,7 +491,7 @@ def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict
     return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
              + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
-             .replace("{{QUESTION}}", asked.plain(question)).replace("{{PASSAGES}}", passages)}]
+             .replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)}]
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:

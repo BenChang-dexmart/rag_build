@@ -316,5 +316,28 @@ class WholeList(unittest.TestCase):
         self.assertEqual(len(got["claims"]), 4)
 
 
+# --- what the model is told about such a question ---
+class Told(unittest.TestCase):
+    def user(self, q):
+        return mvp4.messages(q, [])[1]["content"]
+
+    def test_one_reading_both_readings_and_a_follow_up(self):
+        one, both = self.user("DEV CAN 最高能跑多快"), self.user("DEV 最高能跑多快")
+        self.assertIn("asks for the communication speed", one)
+        self.assertNotIn("speed of the motor", one)
+        self.assertTrue("the speed of the motor (r/min) or the communication speed" in both and "each" in both)
+        later = self.user(asked.follow_up("那 pre-op 的碼呢", NMT))
+        self.assertIn(f"那 pre-op 的碼呢（上一題：{NMT}）\n", later)
+        self.assertIn("answer the new question, not the previous one", later)
+
+    def test_every_other_question_is_sent_as_before(self):
+        for q in Meaning.NONE + FollowUp.OWN + ["EV 的電源電壓範圍是多少？"]:
+            with self.subTest(q):
+                self.assertEqual(self.user(q), f"Question:\n{q}\n\nEvidence passages:\n\n")
+
+    def test_every_reading_has_its_words(self):
+        self.assertEqual({r.key for _, _, readings in asked._TWO_READINGS for r in readings}, set(mvp4.MEANS))
+
+
 if __name__ == "__main__":
     unittest.main()
