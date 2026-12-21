@@ -163,9 +163,17 @@
    ],
    "source": "OMX_MIT_Mode v10.1 p1",
    "route_exclude": [
-    "mit(?: control)?[ -]based|based on (?:the )?mit(?: control)?(?![0-9a-z])|以 ?mit ?(?:控制)?為基礎"
+    "mit(?: control)?-based (?:basic|joint|mode|control)|(?:mode|control)(?: that is| which is| is)? based on mit control(?![0-9a-z])|以 ?mit ?控制為基礎的"
    ],
    "route_exclude_source": "2026-12-21: canopen-zh/en 17.12 and cia402 11.1 describe the CiA 402 mode Basic Joint Control as 'based on MIT Control'; its settings (6060h = -1) are not in the MIT manual",
+   "route_with": {
+    "pattern": "basic joint control|modes? of operation|(?:control|status) ?word|控制字|狀態字|cia ?402|ds ?402|(?<![0-9a-z])(?:[rt]?pdo|sdo)|(?<![0-9a-z])(?:0x[1-9][0-9a-f]{3}|[1-9][0-9a-f]{3}h|60[4-9a-f][0-9a-f])(?![0-9a-z])",
+    "add": [
+     "canopen",
+     "cia402"
+    ]
+   },
+   "route_with_source": "審查 2026-12-21: MIT beside object codes or CiA 402 terms may mean Basic Joint Control (canopen 17.12, cia402 11), so those manuals are searched as well; in doubt add manuals",
    "applies_to": [
     "oms1",
     "oms2"

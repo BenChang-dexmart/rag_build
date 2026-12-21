@@ -589,13 +589,26 @@ class Batch1ProtocolCodes(unittest.TestCase):
                   "submit a request", "limits of the summit", "MITM", "the mitt", "smit2", "admit 3 values", "mitigate noise"):
             self.assertNotIn("omx", RULE.route(q), q)
 
-    def test_basic_joint_control_based_on_mit_stays_with_cia402(self):
-        # the CiA 402 mode the manuals describe as 'a basic joint control based on MIT Control' is not the MIT manual's
+    def test_mit_beside_cia402_content_searches_every_protocol_manual(self):
+        # review 2026-12-21: Basic Joint Control (CANopen 17.12, CiA 402 11) is MIT control too; in doubt add manuals
+        both = ["canopen", "cia402", "omx"]
+        for q in ("Basic Joint Control 的 MIT 控制，6060h 設多少？", "MIT 控制時 0x6060 要寫多少？", "MIT 控制的 modes of operation 設多少？",
+                  "Which controlword enables MIT control?", "CiA 402 和 MIT 控制可以切換嗎？", "MIT 控制的 3043h 是什麼？"):
+            self.assertEqual(RULE.route(q), both, q)
+        self.assertEqual(RULE.route("OMS2 用 MIT 控制時 6060h 設多少？"), ["canopen", "cia402", "oms2", "omx"])
+        q = "Basic Joint Control 的 MIT 控制，6060h 設多少？"
+        hits = [c for _, c in retrieve.BM25(list(CHUNKS.values()), analyzer=RULE).search(q, 10)]
+        for doc, section in (("canopen-zh", "17.12.3"), ("canopen-en", "17.12.3"), ("cia402", "11.3")):
+            self.assertTrue(any(c["doc_id"] == doc and section in c["section_title"] and "to -1" in c["text"] for c in hits), doc)
+
+    def test_only_a_mode_based_on_mit_control_is_not_the_mit_manual(self):
         rows = {r["id"]: r["question"] for r in map(json.loads, (ROOT / "eval/route/dev_route.jsonl").read_text("utf-8").splitlines())}
-        self.assertEqual(RULE.route(rows["dr-028"]), ["cia402", "omx"])
-        for q in (rows["dr-029"], rows["dr-030"], "CiA 402 basic joint control based on MIT Control: which mode value?"):
-            self.assertEqual(RULE.route(q), ["cia402"], q)
-        self.assertEqual(RULE.route("CiA 402 和 MIT 控制可以切換嗎？"), ["cia402", "omx"])
+        self.assertEqual(RULE.route(rows["dr-028"]), ["canopen", "cia402", "omx"])
+        for q in (rows["dr-029"], rows["dr-030"], "the basic joint control based on MIT Control: which mode value?"):
+            self.assertEqual(RULE.route(q), ["canopen", "cia402"], q)
+        for q in ("Based on the MIT manual, what is the range of Kp?", "Based on MIT control, what is the range of Kp?",
+                  "Based on MIT, how do I set zero?", "以 MIT 為基礎，Kp 範圍多少？"):
+            self.assertEqual(RULE.route(q), ["omx"], q)
 
     def test_the_products_still_route(self):
         for q, want in (("M1 的額定電流？", ["m1"]), ("M1E 用什麼編碼器？", ["m1"]), ("M1 的 alarm code 有哪些？", ["m1"]),
