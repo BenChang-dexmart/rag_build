@@ -52,6 +52,7 @@ _ASKED_FOR = [re.compile(x, re.I) for x in (
     rf"(?:(?:please|kindly|can you|could you)\s+)*\b(?:answer|reply|respond|explain|tell me|write)(?:\s+(?:me|it|this|that|back))?"
     rf"\s+in\s+{_LANGUAGE}(?:\s*please)?",
     rf"{_STARTS}in\s+{_LANGUAGE}(?:\s*please)?(?=\s*(?:$|[)）,，。.?？!！;；]))",
+    rf"^\s*{_LANGUAGE}{_THANKS}\s*[。.!！]*\s*$",  # the whole turn, after an answer
     rf"(?:(?<=[\s,，。?？!！;；])|[(（]\s*){_LANGUAGE}{_THANKS}\s*[)）]?\s*[。.!！]*\s*$")]  # … 英文
 # before the language's name: the language of a manual, a screen or a word, not of the reply
 _LANGUAGE_OF = re.compile(
@@ -274,6 +275,9 @@ _TWO_READINGS = (
 def meant(question: str) -> tuple[Reading, ...]:
     """The readings to look up when a word of the question has two: the one another word of the sentence picks (CAN: the
     bus, not the motor), both when none or each does. Empty when the question says which it means, or names a number."""
+    if later := about(question):  # a follow-up: the question before it counts only for a clue the turn gives (那 RS485 呢)
+        whole = meant(f"{later[1]} {later[0]}")
+        return meant(later[0]) or tuple(r for r in whole if len(whole) == 1 and r.clue and (r.clue.search(later[0]) or can_bus(later[0])))
     q = names(plain(question))
     for asks, other, readings in _TWO_READINGS:
         if asks.search(q) and not other.search(q) and not any(r.named.search(q) for r in readings) and not keys(q):
@@ -346,12 +350,24 @@ _THIS_ONE = re.compile(r"[^，,。？?；;]*?(?:那|這)(?:一)?(?:台|款|顆)"
 _KIND = re.compile(r"直流|交流|(?:那|這)(?:一)?(?:台|款|顆)|舊款|新款|\b(?:AC|DC)\b", re.I)
 
 
+def _own_subject(text: str, known: str) -> bool:
+    """Whether the text has a word to look up that is not a product, a number, or in `known` (casefolded)."""
+    import mvp_answer
+    for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
+        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
+    text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
+    for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
+        for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
+            if word.casefold() not in known:
+                return True
+    return False
+
+
 def new_question(turn: str, pending: str) -> bool:
     """Whether the turn is a question of its own, not a reply to the ask-back on `pending`: it names another object or
     parameter than the pending one, or it asks (or says it changes the subject) and has a subject that is not a product,
     a number or a word of the pending question. A turn that names a model or a kind is the reply asked for unless it
     also has a new item to look up (_ITEM). In doubt it is a reply, joined as before the rule."""
-    import mvp_answer
     mine, theirs = set(keys(turn)), set(keys(pending))
     if mine and theirs and not mine & theirs:
         return True
@@ -366,12 +382,88 @@ def new_question(turn: str, pending: str) -> bool:
         return False
     if switched and mine and not mine & theirs:
         return True
-    text = _SWITCH.sub(" ", text)
-    for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
-        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
-    text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
-    for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
-        for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
-            if word.casefold() not in known:
-                return True
-    return False
+    return _own_subject(_SWITCH.sub(" ", text), known)
+
+
+# --- a short follow-up: 那 pre-op 的碼呢, 那 EV 呢, what about ... ---
+_LEAD = re.compile(r"^\s*(?:(?:and\s+|so\s+|then\s+)?(?:what|how)\s+about\s+(?:the\s+)?|and\s+(?:for\s+)?(?:the\s+)?|"
+                   r"(?:那麼|那么|那(?!個|个|些|台|款|種|种|顆|颗|邊|边|裡|里|時|时|一))[\s,，]*)", re.I)
+_THANKING = re.compile(r"^\s*(?:(?:ok(?:ay)?|好的?|了解|瞭解|謝謝|谢谢|感謝|收到|嗯|thanks?|thank you)(?=[\s,，。.!！那])[\s,，。.!！]*)+", re.I)
+_CHANGE = re.compile(r"^\s*(?:換成|换成|換|换|改成|改用|如果是|如果用|若是|要是)\s*")
+_TAIL = re.compile(r"呢\s*[?？。.!！~～]*\s*$")
+_BEFORE = re.compile(r"^(.*?)\s*(?:（上一題：(.*)）|\(previous question: (.*)\))$", re.S)
+_IN = {"en": "英文", "zh": "中文"}
+
+
+def about(question: str) -> tuple[str, str] | None:
+    """(the turn, the question before it) of a follow-up as follow_up writes it, else None."""
+    m = _BEFORE.match(plain(question))
+    return (m[1], m[2] or m[3]) if m else None
+
+
+@functools.cache
+def _models() -> re.Pattern:
+    """A product or series name with the rest of its model code."""
+    import scope
+    reg = _products()
+    out = {a for f, v in reg.items() if f not in scope.PROTOCOL_FAMILIES for a in v["aliases"]} | set(reg[scope.SHARED].get("product_chapters", {}))
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(re.escape(a) for a in sorted(out, key=len, reverse=True)) + r")(?:-[A-Za-z0-9□]+)*(?![A-Za-z0-9])", re.I)
+
+
+def _written(text: str) -> str | None:
+    """zh or en by its script; None for a model, a number or a code alone."""
+    if re.search(r"[\u3400-\u9fff]", text):
+        return "zh"
+    return "en" if re.search(r"[A-Za-z]{2,}", _models().sub(" ", text)) else None
+
+
+def follow_up(turn: str, last: str) -> str | None:
+    """The question a short turn asks when it leans on `last`, the customer's question before it in the same conversation;
+    None when the turn is a question of its own. Another model: the same question about that model. Another item: the turn
+    with the question before it beside it. A whole sentence about a new item (那保險絲要用多大) takes only the model along.
+    Never the answer to `last`, and never a question further back."""
+    import mvp_answer
+    import scope
+    wanted, text = language(turn)
+    if not re.search(r"（以..回答）$", last):  # this function's own choice for `last`, not the customer's
+        wanted = wanted or language(last)[0]
+    last = plain(last)
+    out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES) if text.strip() else last
+    want = wanted or _written(text) or _written(last)
+    if out is None or want in (None, _written(out)):
+        return out
+    return f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
+
+
+def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
+    if len(turn) > (40 if _written(turn) == "zh" else 60):
+        return None
+    turn = _THANKING.sub("", turn)
+    lead, tail = _LEAD.match(turn), _TAIL.search(turn)
+    body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
+    model, asks, mine = _models().search(body), _ASKS.search(body), set(keys(body))
+    rest = filler.sub("", _models().sub(" ", body))
+    if not body or not (tail or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
+        return None
+    route = _router().route
+    new = _own_subject(body, last.casefold()) or bool(mine - set(keys(last)))
+    old = [m[0] for m in _models().finditer(last)]
+    if new and (model or set(route(body)) & set(protocols)):
+        return None  # its own model or protocol, and its own subject
+    if new and asks:
+        if not lead:
+            return None
+        if any(m[0].casefold() not in last.casefold() for m in _ITEM.finditer(body)):
+            return f"{old[0]} {turn}" if len({x.casefold() for x in old}) == 1 else None
+    if model:
+        was = set(route(last)) - set(protocols)
+        if len(was) < 2:
+            swapped = _models().sub(model[0], last) if old else f"{model[0]} {last}"
+            if not (was - set(route(body))) & set(route(swapped)):
+                if rest.casefold() in filler.sub("", last).casefold():
+                    return swapped
+                last = swapped
+    root = about(last)
+    last = root[1] if root else last
+    out = f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"
+    return out if len(out) <= 480 else None  # the service's limit is 500, with a language request

@@ -847,7 +847,19 @@ html:has(.trial-notice:not(.hidden)) { scroll-padding-top: calc(var(--top) + 54p
     view.bubble.appendChild(node("div", "reply", message));
     scrollNewest(view.article);
   }
+  // the question before
+  // nothing is open after a reply: the next turn may still lean on the question it answered (那 EV 呢); small talk keeps it
+  function stateAfter(data, turn, sent) {
+    if (data.status === "desk") return sent && sent.last ? sent : null;
+    const last = typeof data.question === "string" && data.question ? data.question : turn;
+    return new TextEncoder().encode(last).length <= 1900 ? { last: last } : null;  // the service takes a state of 2 KB
+  }
+  // the question before end
   function setPending(value, assistantMessage, quiet) {
+    if (value && typeof value === "object" && typeof value.last === "string" && !value.pending) {
+      pendingState = { last: value.last };
+      return;
+    }
     if (value && typeof value === "object" && typeof value.pending === "string" && value.pending) {
       pendingState = { pending: value.pending, candidates: value.candidates || [], inferred: value.inferred === true };
     } else if (typeof value === "string" && value) {
@@ -1025,6 +1037,8 @@ html:has(.trial-notice:not(.hidden)) { scroll-padding-top: calc(var(--top) + 54p
         const clarifiedQuestion = typeof data.question === "string" ? data.question
           : requestState && requestState.inferred !== true ? turn + " " + requestState.pending : turn;
         setPending({ pending: clarifiedQuestion, inferred: false }, assistantMessage, !!data.sections);
+      } else {
+        setPending(stateAfter(data, turn, requestState));
       }
     } catch (error) {
       if (requestId !== conversationId) return;

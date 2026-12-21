@@ -106,6 +106,7 @@ class TestT48Shell(T48Base):
                  ({"question": "M1", "state": {"candidates": "m1"}}, 400, "invalid"),
                  ({"question": "M1", "state": {"candidates": [1]}}, 400, "invalid"),
                  ({"question": "M1", "state": {"inferred": "yes"}}, 400, "invalid"),
+                 ({"question": "M1", "state": {"last": 1}}, 400, "invalid"),
                  ({"question": "M1", "state": {"pending": "a", "extra": 1}}, 400, "invalid"),
                  ({"question": "M1", "state": {"pending": "長" * 700}}, 400, "invalid"),  # 2.1 KB of UTF-8
                  # merged in the worker: 2 + 1 + 499 > 500 (demo/server.py:464 checks the merged question too)
@@ -122,7 +123,7 @@ class TestT48Shell(T48Base):
         self.assertTrue(max(len(r["question"]) for r in recs) <= T48["max_chars"])
 
     def test_3_accepted_state_shapes_and_mode_default(self):
-        states = [None, {}, {"pending": "p", "inferred": False},  # the page's own clarify state (index.html:829)
+        states = [None, {}, {"last": "q"}, {"pending": "p", "inferred": False},  # the page's own clarify state (index.html:829)
                   {"pending": "p", "candidates": ["m1", "rms1"], "inferred": True}]  # the engine's (reason.py:1155)
         for st in states:
             c, body, _ = self.svc.ask({"question": "M1", "state": st})
@@ -131,8 +132,8 @@ class TestT48Shell(T48Base):
         self.svc.ask({"question": "M1", "mode": "think"})
         self.svc.ask({"question": "M1", "mode": "general"})
         self.svc.ask({"question": "M1", "mode": "auto"})
-        self.assertEqual([m for _, m in self.eng.calls], [None] * 4 + ["think", "general", None])  # Flow-1: absent = auto
-        self.assertEqual([r["mode"] for r in self.svc.records()], ["auto"] * 4 + ["think", "general", "auto"])
+        self.assertEqual([m for _, m in self.eng.calls], [None] * 5 + ["think", "general", None])  # Flow-1: absent = auto
+        self.assertEqual([r["mode"] for r in self.svc.records()], ["auto"] * 5 + ["think", "general", "auto"])
 
     def test_3_response_is_the_reply_plus_four_fields_and_the_engine_gets_strip_only(self):
         typed = " 　ＥＣ５５０ 的參數\t"  # full-width: NFKC would fold it; the engine must get it as typed

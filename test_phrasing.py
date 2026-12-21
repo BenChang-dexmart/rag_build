@@ -138,5 +138,108 @@ class Meaning(unittest.TestCase):
         self.assertEqual((found(q), found(asked.searched(q))), (False, True))
 
 
+# --- a short follow-up ---
+NMT, VOLT = "NMT 要怎麼讓 node 進 operational", "DEV 的電源電壓範圍是多少？"
+
+
+class FollowUp(unittest.TestCase):
+    ABOUT = [(NMT, "那 pre-op 的碼呢"), (NMT, "stop 呢？"), (NMT, "What about pre-op?"), (NMT, "那要怎麼回到 pre-op"), (NMT, "那 pre-op 是多少"),
+             (VOLT, "那峰值電流呢"), (VOLT, "額定電流呢？"), ("DEV 的 6040h 是什麼？", "6041h 呢"), ("LC1 J7 第 1 腳是什麼", "第 2 腳呢"),
+             ("BVP CN1 的腳位有哪些", "另一個呢"), ("DEV 04-01 的設定範圍", "預設值是多少呢"), (VOLT, "那 CANopen 呢"), ("BVP alarm 5 meaning", "and alarm 6?")]
+    MODEL = [(VOLT, "那 EV 呢", "EV 的電源電壓範圍是多少？"), (VOLT, "EV 的呢？", "EV 的電源電壓範圍是多少？"), (VOLT, "What about the EV?", "EV 的電源電壓範圍是多少？"),
+             (VOLT, "EV", "EV 的電源電壓範圍是多少？"), ("DEV 04-01 的預設值", "那 BVP 的預設值呢", "BVP 04-01 的預設值"), ("OMS1 的減速比多少", "換成 OMS2 呢", "OMS2 的減速比多少"),
+             ("heartbeat 要怎麼開", "那 BVP 呢", "BVP heartbeat 要怎麼開"), ("What is the supply voltage of the DEV?", "how about LC1?", "What is the supply voltage of the LC1?"),
+             ("M1C-N016RE 的重量多少", "那 LC1 呢", "LC1 的重量多少"), (VOLT, "謝謝，那 EV 呢", "EV 的電源電壓範圍是多少？")]
+    OWN = ["DEV 的 CAN 鮑率怎麼設", "BVP 警報 5 是什麼", "那 EV 的峰值電流呢", "BVP 的額定電壓是多少呢", "那 CANopen 的 heartbeat 要怎麼設定呢", "04-01 的預設值是多少", "EV 有什麼特色",
+           "M1 的 04-01 是什麼呢", "How do I wire the STO of the M1?", "What is the default of 04-01 on the BVP?", "那就這樣，謝謝", "那我知道了", "想問 LC1 的保險絲要用多大呢",
+           "額定轉矩是多少呢", "我們的機台最近換了新的主站，開機後 DEV 一直沒有回應，也看不到 heartbeat，這樣要從哪裡開始查呢"]
+
+    def ask(self, last, turn):
+        return server.resolve_followup_question(turn, {"last": last}, ENGINE)
+
+    def test_a_short_turn_takes_the_question_before_it_along(self):
+        for last, turn in self.ABOUT:
+            with self.subTest(f"{last} / {turn}"):
+                got = self.ask(last, turn)
+                self.assertTrue(got.startswith(turn) and last in got and got != turn, got)
+                self.assertEqual(asked.about(got), (turn, last))
+
+    def test_another_model_is_asked_the_same_thing(self):
+        for last, turn, want in self.MODEL:
+            with self.subTest(f"{last} / {turn}"):
+                self.assertEqual(asked.plain(self.ask(last, turn)), want)
+
+    def test_another_model_with_its_own_words_leaves_the_old_model_out(self):
+        got = self.ask("DEV 04-01 的設定範圍是多少", "那 BVP 的預設值呢")
+        self.assertIn("04-01", got)
+        self.assertEqual([p for p in RULE.route(got) if p not in ("canopen", "cia402")], ["bvp"])
+
+    def test_a_question_of_its_own_is_left_alone(self):
+        for last in (NMT, VOLT, "BVP 有幾種警報"):
+            for turn in self.OWN:
+                with self.subTest(f"{last} / {turn}"):
+                    self.assertEqual(self.ask(last, turn), turn)
+
+    def test_a_new_item_in_a_whole_sentence_takes_only_the_model_along(self):
+        self.assertEqual(self.ask(VOLT, "那保險絲要用多大"), "DEV 那保險絲要用多大")
+        self.assertEqual(self.ask(NMT, "那保險絲要用多大"), "那保險絲要用多大")
+
+    def test_the_readings_of_a_follow_up_are_those_of_its_own_words(self):
+        keys = lambda last, turn: [r.key for r in asked.meant(self.ask(last, turn))]  # noqa: E731
+        self.assertEqual(keys("DEV CAN 最高能跑多快", "那 RS485 呢"), ["bus speed"])
+        self.assertEqual(keys("DEV 可以接幾伏", "那重量呢"), [])
+        self.assertEqual(keys("DEV CAN 最高能跑多快", "那馬達呢"), [])
+
+    def test_only_the_question_before_is_taken_along(self):
+        second = self.ask(NMT, "那 pre-op 的碼呢")
+        third = self.ask(second, "stop 呢")
+        self.assertEqual(asked.about(third), ("stop 呢", NMT))
+        current = self.ask(VOLT, "那峰值電流呢")
+        self.assertEqual(asked.about(self.ask(current, "那 EV 呢")), ("那峰值電流呢", "EV 的電源電壓範圍是多少？"))
+        self.assertEqual(self.ask("長" * 499, "那 pre-op 呢"), "那 pre-op 呢")
+
+    def test_nothing_before_it_nothing_taken_along(self):
+        for state in (None, {}, {"last": ""}, {"last": 3}):
+            self.assertEqual(server.resolve_followup_question("那 pre-op 的碼呢", state, ENGINE), "那 pre-op 的碼呢")
+
+    def test_an_open_ask_back_goes_first(self):
+        self.assertEqual(server.resolve_followup_question("EV", {"pending": "04-01 預設值", "last": VOLT}, ENGINE), "EV 04-01 預設值")
+        inferred = {"pending": "額定轉矩是多少？", "candidates": ["m1"], "inferred": True}
+        self.assertEqual(server.resolve_followup_question("那 EV 呢", inferred, ENGINE), "EV 額定轉矩是多少？")
+        self.assertEqual(asked.about(server.resolve_followup_question("那峰值呢", inferred, ENGINE)), ("那峰值呢", "額定轉矩是多少？"))
+
+    def test_the_language(self):
+        self.assertEqual(mvp4.lang(self.ask("EV 有什麼特色 英文", "那 DEV 呢")), "en")
+        self.assertEqual(asked.plain(self.ask("EV 有什麼特色 英文", "那 DEV 呢")), "DEV 有什麼特色")
+        self.assertEqual(mvp4.lang(self.ask("EV 有什麼特色 英文", "那 DEV 呢，用中文")), "zh")
+        self.assertEqual(mvp4.lang(self.ask(NMT, "What about pre-op?")), "en")
+        self.assertEqual(mvp4.lang(self.ask("What is the supply voltage of the DEV?", "那 EV 呢")), "zh")
+        self.assertEqual(mvp4.lang(self.ask(VOLT, "EV")), "zh")
+        self.assertEqual(mvp4.lang(self.ask(self.ask(NMT, "What about pre-op?"), "那 stop 呢")), "zh")
+        for turn in ("英文", "用英文回答", "in English please"):
+            got = self.ask(VOLT, turn)
+            self.assertEqual((mvp4.lang(got), asked.plain(got)), ("en", VOLT), turn)
+
+    def test_the_search_finds_the_command_not_the_state(self):
+        bm = retrieve.BM25(CHUNKS, analyzer=retrieve.Analyzer(retrieve.DEFAULT))
+        got = self.ask(NMT, "那 pre-op 的碼呢")
+        self.assertTrue(any("80h" in c["text"] and "Enter pre-operational" in c["text"] for _, c in bm.search(got, 10)))
+
+    def test_the_page_keeps_the_question_in_this_conversation_only(self):
+        """The page's own script under node: what it sends with the turn after an answer, small talk, a new chat."""
+        import re
+        import shutil
+        import subprocess
+        if not shutil.which("node"):
+            self.skipTest("node is not installed")
+        js = re.search(r"  // the question before\n.*?  // the question before end\n", server.STATIC_INDEX.read_text("utf-8"), re.S)[0]
+        run = "let pendingState=null;" + js + ("const o=[];o.push(stateAfter({status:'answer',question:'Q1'},'t',null));"
+               "o.push(stateAfter({status:'answer'},'t',null));o.push(stateAfter({status:'desk'},'thanks',{last:'Q1'}));"
+               "o.push(stateAfter({status:'desk'},'hi',{pending:'P'}));o.push(stateAfter({status:'answer',question:'\\u9577'.repeat(700)},'t',null));"
+               "console.log(JSON.stringify(o))")
+        got = json.loads(subprocess.run(["node", "-e", run], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got, [{"last": "Q1"}, {"last": "t"}, {"last": "Q1"}, None, None])
+
+
 if __name__ == "__main__":
     unittest.main()

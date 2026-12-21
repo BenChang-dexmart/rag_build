@@ -423,7 +423,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         """Item 3: null, or an object with only the engine's keys and types (reason.py:1105, 1155, 1332, 1338), <= 2 KB."""
         if st is None:
             return True
-        types = {"pending": str, "candidates": list, "inferred": bool}
+        types = {"pending": str, "candidates": list, "inferred": bool, "last": str}  # last: the question before this one
         return (isinstance(st, dict) and all(k in types and isinstance(v, types[k]) for k, v in st.items())
                 and all(isinstance(c, str) for c in st.get("candidates", []))
                 and len(json.dumps(st, ensure_ascii=False).encode("utf-8")) <= t48c["state_max_bytes"])
