@@ -16,6 +16,7 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -40,7 +41,8 @@ STEPS = (1, 2, 3, 4, 5)  # day closure (item 16)
 REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers",
               "hit_terms", "package_id", "reason",
               "question_asked", "state", "reply", "claims", "flow",  # Prod-1 item 5: the t48 (schema 2) text fields; Flow-1: flow (3)
-              "trace", "ticket_note", "ticket_answer")  # Cloud-Trial-1: the engine trace (record only) and ticket texts
+              "trace", "ticket_note", "ticket_answer",  # Cloud-Trial-1: the engine trace (record only) and ticket texts
+              "view")  # the reply as it was shown (conversations.py)
 NONCE = "nonce"
 
 
@@ -255,6 +257,30 @@ class LogStore:
     def records_today(self) -> list[dict]:
         with self.lock:
             return read_records(self.active)[0]
+
+    def read_at(self, at: list[tuple[str, int]]) -> list[dict]:
+        """The records at (segment, seq). A record's seq is its line number, so only the wanted lines are parsed."""
+        want: dict[str, set[int]] = {}
+        for seg, seq in at:
+            want.setdefault(seg, set()).add(seq)
+        dates = {seg.split(".")[0] for seg in want}
+        files, out = [], []
+        try:
+            with self.lock:  # opened under the lock: a day closure renames the file
+                for sg in segments(self.dir):
+                    if sg.date in dates:
+                        files.append(open(sg.path, "rb"))
+            for f in files:
+                try:
+                    seqs = want.get(json.loads(f.readline())["segment"], set())
+                except ValueError:  # a crash before the checkpoint left it empty: no record in it; verify() reports the break
+                    continue
+                f.seek(0)
+                out += [json.loads(x) for i, x in enumerate(itertools.islice(f, max(seqs, default=-1) + 1)) if i in seqs]
+        finally:
+            for f in files:
+                f.close()
+        return out
 
     def digest(self, kind: str = "hourly") -> Path:
         """Item 16: (file, seq, sha256, count, time) of the open segment's last record to the handoff directory."""
