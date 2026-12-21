@@ -251,17 +251,58 @@ class S1ByGroup(unittest.TestCase):
         self.assertTrue(got["reply"].startswith("No model was named; these are the series whose manuals list this item"
                                                 " with the same value: OMS1 (p. 3), OMS2 (p. 3)."), got["reply"])
 
-    def test_different_values_ask_back_naming_the_groups_not_the_values(self):
+    def test_different_values_are_all_listed_each_with_its_series_and_page(self):
+        # operator 2026-12-21: 「可能相關搜尋到的答案有兩個 可以兩個都描輸出來」
         table = {"dev": [DEV_SS], "bvp": [BVP_SS]}
         out = llm({"text": "工作溫度為 0 ~ 40 ℃。", "passage": 2, "quote": "|工作溫度|0 ~ 40 ℃|"},
                   {"text": "工作溫度為 -20 ~ 45 ℃。", "passage": 1, "quote": "| 工作溫度 | -20 ~ 45 ℃ |"})
         got, _ = self.run_q(table, out, q="驅動器可以在多少溫度範圍內運轉？")
-        self.assertEqual((got["status"], got["trace"]["gate"]), ("clarify", "s1_differ"))
-        self.assertIn("BVP", got["reply"])
-        self.assertIn("DEV", got["reply"])
-        self.assertNotIn("40", got["reply"])
-        self.assertEqual(got["claims"], [])
-        self.assertEqual(set(got["state"]["candidates"]), {"BVP", "DEV"})
+        self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", "s1_differ"))
+        lines = got["reply"].split("\n")
+        self.assertTrue(lines[0].startswith("您未寫明型號；各系列的值不同，請依您的型號對照"), lines[0])
+        self.assertRegex(got["reply"], r"\n1\. DEV：工作溫度為 0 ~ 40 ℃。（.*，第 \d+ 頁）\n2\. BVP：工作溫度為 -20 ~ 45 ℃。（.*，第 \d+ 頁）")
+        self.assertEqual([c["text"] for c in got["claims"]], ["DEV：工作溫度為 0 ~ 40 ℃。", "BVP：工作溫度為 -20 ~ 45 ℃。"])
+        self.assertEqual((set(got["state"]["candidates"]), got["state"]["inferred"]), ({"BVP", "DEV"}, True))
+        import desk
+        served = {**got, "claims": [c | {"title": mvp4.titles()[c["doc_id"]]} for c in got["claims"]]}  # the fake engine has no titles
+        self.assertEqual(len(desk.split(served, "zh")[0]), 2)  # the page shows the two as two items
+        for choice in flow.CHOICES:  # no choice of the controller turns the list back into an ask-back
+            if choice not in flow.FURTHER:
+                reply = flow.fixed(choice, "q", got) if choice != "finish" else got
+                self.assertTrue(reply["status"] == "answer" and got["reply"] in reply["reply"], choice)
+            else:
+                self.assertEqual(flow.lookup_only("q", got, {"next": choice, "reason": ""})[0]["status"], "answer")
+
+    def differ(self, *claims, table=None, q="驅動器可以在多少溫度範圍內運轉？", env=ON):
+        return self.run_q(table or {"dev": [DEV_SS], "bvp": [BVP_SS]}, llm(*claims), q=q, env=env)[0]
+
+    DEV_T = {"text": "工作溫度為 0 ~ 40 ℃。", "passage": 2, "quote": "|工作溫度|0 ~ 40 ℃|"}
+    BVP_T = {"text": "工作溫度為 -20 ~ 45 ℃。", "passage": 1, "quote": "| 工作溫度 | -20 ~ 45 ℃ |"}
+
+    def test_differing_values_still_ask_back_when_the_series_are_not_clear(self):
+        # the text names another series than its page's; one series is left
+        got = self.differ(self.DEV_T, self.BVP_T | {"text": "LC1 的工作溫度為 -20 ~ 45 ℃。"})
+        self.assertEqual((got["status"], got["claims"]), ("clarify", []))
+        # a general chapter is no series
+        table = {"protocol": [SYNC], "bvp": [BVP_SS]}
+        line = next(x for x in SYNC["text"].split("\n") if len(x) > 12 and not x.startswith(("#", "|")))
+        got = self.differ({"text": "同步報文說明。", "passage": 2, "quote": line}, self.BVP_T, table=table)
+        self.assertEqual(got["status"], "clarify")
+        # one series, two values, no condition; with a condition each, both are listed
+        got = self.differ(self.DEV_T, self.BVP_T, self.BVP_T | {"text": "工作溫度為 -20 ℃。"})
+        self.assertEqual(got["status"], "clarify")
+        got = self.differ(self.DEV_T, self.BVP_T | {"text": "裝風扇時工作溫度為 45 ℃。"}, self.BVP_T | {"text": "未裝風扇時工作溫度為 -20 ℃。"})
+        self.assertEqual((got["status"], len(got["claims"])), ("answer", 3))
+
+    def test_a_series_named_in_the_sentence_is_not_named_twice_and_english(self):
+        got = self.differ(self.DEV_T | {"text": "The DEV works at 0 ~ 40 ℃."}, self.BVP_T | {"text": "Works at -20 ~ 45 ℃."},
+                          q="At what temperature can the drive work?")
+        self.assertEqual([c["text"] for c in got["claims"]], ["The DEV works at 0 ~ 40 ℃.", "BVP: Works at -20 ~ 45 ℃."])
+        self.assertTrue(got["reply"].startswith("No model was named; the series have different values"))
+
+    def test_a_high_risk_table_keeps_the_ask_back(self):
+        with patch.object(infer_scope, "high_risk", lambda *a: True):
+            self.assertEqual(self.differ(self.DEV_T, self.BVP_T)["status"], "clarify")
 
     def test_one_group_asks_back(self):
         out = llm({"text": "OMS1 運轉環境海拔 < 1000 m。", "passage": 1, "quote": ALT})

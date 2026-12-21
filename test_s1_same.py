@@ -37,13 +37,15 @@ def run(cid: str, drop_chunks: tuple[str, ...] = ()) -> tuple[dict, str, dict]:
 
 
 class SameValue(unittest.TestCase):
-    def test_np024_meanings_differ_by_series_so_ask_which_model(self):
+    def test_np024_meanings_differ_by_series_so_each_is_listed(self):
         """02-10: AFS 'Analog Speed Setting Min. Limit', EV '轉速調整方法', the others a gain; the sentences carried only
         the id, so run 2 said 數值相同."""
         ans, gate, f = run("np-024")
         self.assertEqual(f["run2_gate"], "s1_same")
-        self.assertEqual((ans["status"], gate), ("clarify", "s1_differ"))
+        self.assertEqual((ans["status"], gate), ("answer", "s1_differ"))  # operator 2026-12-21: listed, not asked back
         self.assertNotIn("數值相同", ans["reply"])
+        for name in ("AFS", "EV"):
+            self.assertTrue(any(name in c["text"] for c in ans["claims"]), name)
 
     def test_np026_dev_and_ev_print_different_items(self):
         """EV's claim quotes a prose sentence (no 05-07 row in its passage): since round 3 (PM: a quote no row of the
