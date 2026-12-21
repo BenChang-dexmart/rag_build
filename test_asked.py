@@ -207,5 +207,13 @@ class Item9Wording(unittest.TestCase):
         self.assertIn('"建立工單"', actions)
 
 
+# --- items together ---
+class Together(unittest.TestCase):
+    def test_a_bare_object_with_a_sub_index_after_a_colon(self):  # items 10, 12, 13
+        self.assertEqual(asked.keys("CANopen 1400:03"), ["1400h"])
+        self.assertEqual(series_check.named_subs("CANopen 1400:03"), {"03h"})
+        self.assertEqual(exact("CANopen 1400:03")[0], "L00626")
+
+
 if __name__ == "__main__":
     unittest.main()
