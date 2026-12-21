@@ -76,10 +76,6 @@
   .welcome { padding: max(28px, 9vh) 0 8px; }
   .welcome h2 { margin: 0 0 8px; font-size: 28px; font-weight: 650; letter-spacing: .01em; }
   .welcome p { margin: 0; color: var(--ink-2); font-size: 17px; }
-  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
-  .feature { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
-  .feature b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
-  .feature span { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
   .messages { display: flex; flex-direction: column; gap: 22px; }
   .message { display: flex; width: 100%; min-width: 0; }
@@ -174,13 +170,6 @@
     padding: 22px 24px max(12px, env(safe-area-inset-bottom)); transition: right .18s ease;
   }
   .dock-inner { width: min(100%, var(--col)); margin: 0 auto; }
-  .examples-panel { margin-bottom: 8px; }
-  .examples-toggle {
-    display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0;
-    color: var(--muted); font-size: 13px; font-weight: 600;
-  }
-  .examples-toggle .arrow { display: inline-block; transition: transform .15s; }
-  .examples-toggle[aria-expanded="true"] .arrow { transform: rotate(90deg); }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 1px 4px; scrollbar-width: thin; }
   .chips.wrap { flex-wrap: wrap; overflow: visible; }
   .chip {
@@ -252,8 +241,6 @@
     .reply { font-size: 19px; }
   }
   @media (max-width: 860px) {
-    .features { grid-template-columns: 1fr; }
-    .feature { padding: 12px 14px; }
   }
   @media (max-width: 700px) {
     :root { --top: 54px; }
@@ -320,27 +307,15 @@
 <main class="conversation" id="conversation">
   <section class="welcome" id="welcome">
     <h2>您好，請問想查詢哪一項技術問題？</h2>
-    <p>回答依據 Dexmart 產品手冊整理，每一句都附上可核對的文件與頁碼。</p>
-    <div class="features" aria-hidden="true">
-      <div class="feature"><b>規格與參數</b><span>電壓、電流、腳位、參數設定與通訊位址</span></div>
-      <div class="feature"><b>警報與故障排除</b><span>描述警報或現象，取得原因分析與檢查建議</span></div>
-      <div class="feature"><b>來源可核對</b><span>點選引用標號，即可查看手冊原文與頁碼</span></div>
-    </div>
   </section>
   <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 </main>
 
 <div class="composer-dock">
   <div class="dock-inner">
-    <section class="examples-panel" id="examples-panel" aria-label="範例問題">
-      <button type="button" class="examples-toggle" id="examples-toggle" aria-expanded="true">
-        <span class="arrow" aria-hidden="true">›</span><span id="examples-label">範例問題</span>
-      </button>
-      <div class="chips" id="prepared-list"></div>
-    </section>
     <form class="composer" id="ask-form">
       <textarea id="question-input" maxlength="500" rows="2" required
-        placeholder="輸入問題，例如：M1 的過電流警報代表什麼？" aria-label="問題"></textarea>
+        placeholder="請輸入您的問題" aria-label="問題"></textarea>
       <div class="form-bar">
         <span class="hint" id="char-count">0 / 500 · Enter 送出，Shift+Enter 換行</span>
         <button type="submit" class="primary" id="submit-btn">送出</button>
@@ -380,14 +355,12 @@
   const DOC_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5L12.5 4.75v9.5H4z M9.5 1.75v3h3" stroke-linejoin="round"/></svg>';
   const $ = function (id) { return document.getElementById(id); };
   const input = $("question-input"), countEl = $("char-count"), form = $("ask-form"), submitBtn = $("submit-btn");
-  const messages = $("messages"), welcome = $("welcome"), prepared = $("prepared-list");
-  const examplesPanel = $("examples-panel"), examplesToggle = $("examples-toggle"), examplesLabel = $("examples-label");
+  const messages = $("messages"), welcome = $("welcome");
   const panel = $("evidence"), panelList = $("ev-list"), panelSub = $("ev-sub"), panelTitle = $("ev-title"), scrim = $("scrim");
   let pendingState = null;
   let busy = false;
   let conversationId = 0;
   let controller = null;
-  let examplesExpanded = true;
   let panelReturn = null;
   function updateCount() {
     countEl.textContent = input.value.length + " / 500 · Enter 送出，Shift+Enter 換行";
@@ -409,19 +382,9 @@
     const target = node || messages.lastElementChild || welcome;
     if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: block || "end" });
   }
-  function updateExamples() {
-    const empty = messages.childElementCount === 0;
-    welcome.classList.toggle("hidden", !empty);
-    prepared.classList.toggle("wrap", empty);
-    examplesPanel.classList.toggle("hidden", prepared.childElementCount === 0);
-    examplesToggle.setAttribute("aria-expanded", examplesExpanded ? "true" : "false");
-    prepared.classList.toggle("hidden", !examplesExpanded);
-    examplesLabel.textContent = empty ? "範例問題" : "範例問題（可展開）";
+  function updateWelcome() {
+    welcome.classList.toggle("hidden", messages.childElementCount !== 0);
   }
-  examplesToggle.addEventListener("click", function () {
-    examplesExpanded = !examplesExpanded;
-    updateExamples();
-  });
 
   function pageLabel(value) {
     if (Array.isArray(value) && value.length) {
@@ -765,8 +728,7 @@
     article.setAttribute("aria-label", "您的問題");
     article.appendChild(node("div", "bubble", turn));
     messages.appendChild(article);
-    examplesExpanded = false;
-    updateExamples();
+    updateWelcome();
     scrollNewest(article);
   }
   function assistantBase(status, analyzed, busyBubble, verified) {
@@ -801,15 +763,14 @@
     dots.appendChild(node("span")); dots.appendChild(node("span")); dots.appendChild(node("span"));
     indicator.appendChild(dots);
     const label = "正在查閱手冊";
-    const hint = "（複雜問題可能需要 1–2 分鐘）";
-    const text = document.createTextNode(label + hint);
+    const text = document.createTextNode(label);
     indicator.appendChild(text);
     view.bubble.appendChild(indicator);
     const started = Date.now();
     const timer = window.setInterval(function () {
       if (!document.body.contains(view.article)) { window.clearInterval(timer); return; }
       const s = Math.floor((Date.now() - started) / 1000);
-      text.nodeValue = label + "，已等待 " + s + " 秒" + hint;
+      text.nodeValue = label + "，已等待 " + s + " 秒";
     }, 1000);
     scrollNewest(view.article);
     return view.article;
@@ -866,30 +827,12 @@
     scrollNewest(assistantMessage);
   }
 
-  function renderPrepared(items) {
-    prepared.innerHTML = "";
-    (Array.isArray(items) ? items : []).forEach(function (item) {
-      const question = typeof item === "string" ? item : (item.question || "");
-      if (!question) return;
-      const chip = node("button", "chip", (typeof item === "object" && item.label) || question);
-      chip.type = "button";
-      chip.title = question;
-      chip.addEventListener("click", function () {
-        setPending(null);
-        examplesExpanded = false;
-        submitQuestion(question);
-      });
-      prepared.appendChild(chip);
-    });
-    updateExamples();
-  }
   // Prod-1 item 10: behind the service (after login) the page asks /api/ask with the session's CSRF token;
   // served by demo/server.py (no /api/session) it keeps asking /ask.
   let csrfToken = null;
   const sessionReady = fetch("/api/session").then(function (response) { return response.ok ? response.json() : null; })
     .then(function (session) { csrfToken = session && session.csrf ? session.csrf : null; }).catch(function () {});
-  fetch("/questions").then(function (response) { return response.ok ? response.json() : []; })
-    .then(renderPrepared).catch(function () { renderPrepared([]); });
+
 
   // ask-service begin (Prod-1 review fix 5; deploy/tests/test_t48.py runs this block under node with a stub fetch).
   // Behind the service a 403 "csrf" (the session changed in another tab) fetches /api/session once and retries once;
@@ -1068,14 +1011,13 @@
     messages.innerHTML = "";
     input.value = "";
     input.style.height = "";
-    examplesExpanded = true;
-    updateExamples();
+    updateWelcome();
     updateCount();
     input.focus();
     scrollNewest(welcome);
   });
   updateCount();
-  updateExamples();
+  updateWelcome();
 })();
 </script>
 </body>

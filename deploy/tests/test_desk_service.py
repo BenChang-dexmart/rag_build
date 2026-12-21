@@ -116,6 +116,17 @@ class TestDesk(Base):
         self.assertTrue(self.svc.c.get("/api/session").json()["desk"])
 
 
+class TestPage(Base):
+    def test_the_page_shows_its_logo_and_no_example_questions(self):
+        r = self.svc.c.get("/")
+        self.assertIn('src="data:image/png;base64,', r.text)
+        self.assertIn("img-src 'self' data:", r.headers["content-security-policy"])
+        for gone in ("/questions", "範例", "例如："):
+            self.assertNotIn(gone, r.text)
+        for q in ("你好", "？？？", "hello"):
+            self.assertNotRegex(self.svc.ask({"question": q})[1]["text"], "例如|for example")
+
+
 class TestDeskOff(Base):
     t48 = None
 

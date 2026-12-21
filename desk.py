@@ -211,15 +211,12 @@ SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責
 TICKET = {"zh": "需要工程人員確認時，請按「轉人工」建立工單。", "en": "To ask an engineer, press 轉人工 and create a ticket (建立工單)."}
 FORM = {"zh": "請填寫下方表單並按「建立工單」。", "en": "Fill in the form below and press 建立工單 (create ticket)."}
 ASK = {"zh": ["請直接輸入產品型號與要查的項目。"], "en": ["Type the product model and what you want to look up."]}
-EXAMPLES = {"zh": ["BVP-F190CE 主電源的電壓範圍是多少？", "EVDR 的 ALM 燈閃 5 次代表什麼？", "DEV 的 CN7 第 13 腳是幾伏輸出？"],
-            "en": ["What is the maximum output current of the OMS2C-N015RE?", "What does 5 blinks of the EVDR ALM LED mean?",
-                   "How do I reset an alarm using the DEV ALM-RST input?"]}
 FRONT = {  # kind -> (答案, 下一步)
     "hello": {"zh": ("您好，這裡是 Dexmart 技術支援助理，由系統自動回覆。可以查詢產品手冊中的規格、參數、警報、腳位與通訊設定。",
-                     ["請直接輸入問題，例如：" + "／".join(EXAMPLES["zh"]), TICKET["zh"]]),
+                     ["請直接輸入產品型號與要查的項目。", TICKET["zh"]]),
               "en": ("Hello, this is the Dexmart technical support assistant (automatic replies). I look up specifications, parameters, "
                      "alarms, pins and communication settings in the product manuals.",
-                     ["Type your question, for example: " + " / ".join(EXAMPLES["en"]), TICKET["en"]])},
+                     ["Type the product model and what you want to look up.", TICKET["en"]])},
     "thanks": {"zh": ("好的，感謝您的詢問。", ["還有其他問題，請直接輸入。"]),
                "en": ("Thank you for contacting us.", ["If you have another question, just type it."])},
     "human": {"zh": ("可以，請建立工單，由工程人員為您處理。", [FORM["zh"]]),
@@ -230,9 +227,9 @@ FRONT = {  # kind -> (答案, 下一步)
                "en": (SAFETY["en"], ["Once everyone is safe: " + FORM["en"]])},
     "offtopic": {"zh": ("這個問題不在服務範圍內。這裡只查詢 Dexmart 產品的手冊內容。", ASK["zh"]),
                  "en": ("This is outside what I can help with. I only look up the manuals of Dexmart products.", ASK["en"])},
-    "unclear": {"zh": ("目前無法確認：看不出要查詢的內容。", ["請用一句話輸入產品型號與要查的項目，例如：" + EXAMPLES["zh"][0]]),
+    "unclear": {"zh": ("目前無法確認：看不出要查詢的內容。", ["請用一句話輸入產品型號與要查的項目。"]),
                 "en": ("Cannot be confirmed yet: I could not read the question.",
-                       ["Type the product model and what you want to look up in one sentence, for example: " + EXAMPLES["en"][0]])}}
+                       ["Type the product model and what you want to look up in one sentence."])}}
 NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),

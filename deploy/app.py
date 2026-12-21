@@ -198,6 +198,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         resp = await call_next(request)
         n = request.state.nonce
         resp.headers["Content-Security-Policy"] = (f"default-src 'self'; script-src 'nonce-{n}'; style-src 'nonce-{n}'; "
+                                                   "img-src 'self' data:; "  # the page's logo is a data: PNG
                                                    "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["Referrer-Policy"] = "no-referrer"
