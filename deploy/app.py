@@ -466,7 +466,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
                else "chars" if max(len(n), len(raw_text.strip())) > mx
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
-        ask_lang = " ".join([n, st["pending"]]) if enc_ok and state_ok(st) and st and st.get("pending") else n
+        ask_lang = " ".join([n, st["pending"]]) if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else n
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit

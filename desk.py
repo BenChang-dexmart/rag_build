@@ -130,10 +130,11 @@ def unreadable(text: str) -> bool:
 
 
 # The one confirmed fact (CONFIRMED): what C and E in an OMS2 model code mean. Only for a question that names OMS2C/OMS2E, or
-# the OMS2's code letter, and asks which communication it is; no other series.
+# the OMS2's code letter, and asks which communication it is; no other series. Which protocol (CANopen, CiA 402, MIT) is for
+# the manuals: asked that way the fact is a note at most.
 OMS2_CE = r"(?<![a-z0-9])oms[\s-]*2[\s-]*[ce](?![a-z])(?:-[a-z0-9]+)*"
 _LETTER = r"(?<![a-z0-9])[ce](?![a-z0-9])"
-_BUS = r"(?:can[\s-]*(?:bus|open)?|ethercat)(?![a-z])"
+_BUS = r"(?:can[\s-]*(?:bus)?|ethercat)(?![a-z])"
 _NOUN = (r"(?:通[訊信](?:方式|協定|協議|介面|界面|種類|類型)?|協定|協議|介面|界面|匯流排|總線)"
          r"(?!的|線|參數|速|鮑|位址|地址|站|中斷|異常|逾時|錯誤|警報|埠|週期|格式|設定|端子|接|腳|距離|版本|電|板|延遲|物件)")
 _KIND = r"(?:哪一?[種個類]?|什麼|甚麼|啥|何種)"
@@ -167,7 +168,7 @@ def confirmed(question: str) -> tuple[dict, bool] | None:
     rest = t
     for rx in (ASK_COMM, ASK_CODE, re.compile(OMS2_CE, re.I), _REST):
         rest = rx.sub(" ", rest)
-    return _facts()["oms2-code-comm"], not _bare(rest)
+    return _facts()["oms2-code-comm"], not _bare(rest) and not re.search(r"協[定議]|protocol", t, re.I)
 
 
 def _confirmed_source(fact: dict, n: int, lg: str) -> dict:

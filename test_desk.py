@@ -170,10 +170,11 @@ def test_non_answers_say_what_was_searched_and_what_comes_next():
 ONLY = ["OMS2C 是用哪種通訊？", "OMS2 型號裡的 C 和 E 代表什麼？", "OMS2E 走 CAN 還是 EtherCAT", "Which communication does the OMS2C use?",
         "OMS2E-N015RE 的通訊介面是什麼"]
 ALSO = ["OMS2C 用哪種通訊？最大輸出電流是多少", "OMS2E 是什麼通訊，站號怎麼設", "What protocol does the OMS2E use and what is its rated voltage?",
-        "OMS2C 和 OMS1C 各用哪種通訊"]
+        "OMS2C 和 OMS1C 各用哪種通訊", "OMS2C 支援哪種通訊協定"]
 NOT = ["OMS1C 是用哪種通訊？", "OMJ1E 走 CAN 還是 EtherCAT", "OMS1 型號的 C 代表什麼", "OMS2C 最大輸出電流是多少", "OMS2C 的通訊速率是多少",
        "OMS2 用哪種通訊", "OMS2E 的 EtherCAT 站號怎麼設", "OMS2C 通訊異常是哪個警報", "What does the E in OMJ1E stand for?",
-       "OMS2 CAN 接頭第 1 腳是什麼", "Can the OMS2C run at 48 V?", "OMS2C 通訊參數是哪一個"]
+       "OMS2 CAN 接頭第 1 腳是什麼", "Can the OMS2C run at 48 V?", "OMS2C 通訊參數是哪一個",
+       "OMS2C 支援 CANopen 嗎", "Does the OMS2C support CANopen?", "OMS2E 支援 CiA402 嗎", "OMS2C 是 CANopen 還是 MIT"]
 
 
 def test_the_confirmed_fact_answers_only_its_own_question():
