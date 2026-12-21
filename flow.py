@@ -33,11 +33,15 @@ PROMPT_V2 = PROMPT.with_name("controller_v2.txt")
 SCHEMA = {"type": "object", "additionalProperties": False,
           "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
           "required": ["reason", "next"]}
-# handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
 # business holds only for a question that writes one of these (demo 2026-12-21: 'OMS1 整顆多重' was called business)
-SALES_WORD = re.compile(reason.BUSINESS.pattern + r"|價錢|售價|費用|詢價|折扣|優惠|購買|採購|訂購|下單|訂單|買|經銷|代理商|庫存|現貨|缺貨|出貨|到貨|"
-                        r"保修|過保|\bcosts?\b|\bquotation|\bdiscount|\b(?:buy|buying|purchas\w*)\b|\bplace an order\b|\bto order\b|"
-                        r"\b(?:in|out of) stock\b|\bstock\b|\bdeliver(?:y|ed)?\b|\bshipping\b|\bMOQ\b|\bdistributor", re.I)
+_SPEC = r"torque|current|voltage|power|weigh\w*|weight|mass|speed|inertia|resistance|load|heat|force|time|memory|space|clearance|gap"
+SALES_WORD = re.compile(
+    reason.BUSINESS.pattern + r"|價錢|售價|費用|詢價|折扣|優惠|購買|採購|訂購|下單|訂單|買|賣|經銷|代理商|庫存|現貨|缺貨|出貨|到貨|有貨|退貨|運費|發票|保修|過保"
+    r"|价格|价位|单价|报价|多少钱|价钱|售价|费用|询价|优惠|购买|采购|订购|下单|订单|买|卖|经销|库存|现货|缺货|出货|到货|有货|交货|退货|运费|发票|过保|免费|样品"
+    r"|[一每這这那][顆颗台臺個个組组支套](?:要|是)?多少\s*(?:[元塊块啊呢]|[^\w\s]|$)|[訂订]\s*(?:\d+|[一二兩两三四五六七八九十幾几]+)\s*[顆颗台臺個个組组支套]"
+    r"|\bcosts?\b|\bquotation|\bdiscount|\b(?:buy|buying|purchas\w*)\b|\bsell(?:s|ing)?\b|\bplace an order\b|\bto order\b|\bstock\b|\bdelivery\b"
+    r"|\bshipping\b|\binvoice|\brefund|\bMOQ\b|\bdistributor|\bhow much (?:is|are|for)\b(?![^?]*\b(?:" + _SPEC + r")\b)", re.I)
+# handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 
 
