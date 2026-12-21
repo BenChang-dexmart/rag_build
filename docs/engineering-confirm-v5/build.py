@@ -79,5 +79,5 @@ wb=Workbook(); intro(wb,[f'驅動器手冊勘誤表　{D}','',f'共 {len(ALL)} �
 rows=[(r['no'],r['series'],r['importance'],r['item'],loc(r['places']) if r['fix'] else two(r),r['why'],r['fix'] or '',basis(r) if r['fix'] else '','') for r in ALL]
 ws=wb.create_sheet('勘誤表'); sheet(ws,'勘誤表',f'共 {len(ALL)} 項。黃色空格請工程部填寫（{len(B)} 項）。少數項目位置很多，格子顯示不完時請看「依手冊排序」。',['編號','系列','重要性','項目','手冊目前印的內容（檔名、頁碼）','錯在哪裡','正確內容','依據','備註'],[7,11,8,28,66,36,42,48,16],rows,2); blanks(ws,6,rows)
 ws=wb.create_sheet('依手冊排序'); sheet(ws,'依手冊排序',f'共 {len(E_)} 個位置。可篩選單一手冊；同一編號出現在多個位置，每一處都要改。',['手冊','頁碼','編號','重要性','項目','目前印的內容','正確內容'],[36,7,8,8,34,64,64],E_,3); blanks(ws,6,E_)
-o=H/f'驅動器手冊勘誤表-{D}.xlsx'; wb.save(o)
+o=H/f'驅動器手冊勘誤表-{D}-v2.xlsx'; wb.save(o)
 print(o,'filled',len(A),count(A),'| blank',len(B),count(B),'| places',len(E_))

@@ -4276,5 +4276,226 @@
   "why": "同頁 X0~X5 與 X0~X4 並用",
   "image": false,
   "reason": "X5 就是 A0X，X0～X5 含類比輸入，不能證明是錯"
+ },
+ "m1lc134": {
+  "type": "A",
+  "series": "M1",
+  "importance": "低",
+  "item": "CN6 第 10 腳名稱：英文使用手冊印「STO-RET」",
+  "places": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 6,
+    "printed": "10 STO-RET STO-OUT-RETURN",
+    "check": "10 STO-RET STO-OUT-RETURN"
+   }
+  ],
+  "fix": "STO-OUT-（腳位名稱欄，與中文使用手冊第 6 頁及 M1 規格書第 3 頁一致）",
+  "basis": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 3,
+    "printed": "10 STO-OUT- STO-OUT-RETURN",
+    "check": "10 STO-OUT- STO-OUT-RETURN"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 6,
+    "printed": "10 STO-OUT- STO-OUT-RETURN",
+    "check": "10 STO-OUT- STO-OUT-RETURN"
+   }
+  ],
+  "why": "腳位名稱與中文版不同",
+  "image": false,
+  "reason": "兩種腳位名稱都配同一個說明 STO-OUT-RETURN，屬用詞不同，不是錯誤。（Codex 複核）"
+ },
+ "m1lc157": {
+  "type": "B",
+  "series": "LC1、DEV、BVP",
+  "importance": "中",
+  "item": "09-21 RTU C3.5 最小值：選項 4 與 5 都是 0.5 ms",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 21,
+    "printed": "0=1.75ms, 1=1.50ms, 2=1.25ms, 3=1.00ms, 4=0.5ms, 5=0.50ms",
+    "check": "4=0\\.5ms,\\s+5=0\\.50ms"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 29,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 29,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 27,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 28,
+    "printed": "0=1.75ms, 1=1.50ms, 2=1.25ms, 3=1.00ms, 4=0.5ms, 5=0.50ms",
+    "check": "4=0\\.5ms,\\s+5=0\\.50ms"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "選項 4 與選項 5 印同一個值 0.5 ms。",
+  "image": false,
+  "reason": "兩個選項可以是同一個時間，手冊沒有印出互相矛盾的內容。（Codex 複核）"
+ },
+ "canopen223": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "3051h（Multi-Drive）、305Bh（Multi-Drive Lite）Sub-Index 01h CMD：物件字典型別 signed16，PDO Mapping 只映射 8 Bits（30510108h、305B0108h）",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 50,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 64,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 77,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 89,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 42,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 68,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 81,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 93,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 48,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 60,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 74,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 86,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 40,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 65,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 78,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 91,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 94,
+    "printed": "01h Read/Write unsigned32 305B0108h Index = 305Bh, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 305B0108h Index = 305Bh, Sub-Index = 01h, Size = 8Bits"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 89,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive-Lite CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive-Lite CMD"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "物件表印 signed16（16 位元），Mapping 印 Size = 8Bits。",
+  "image": false,
+  "reason": "物件型別與映射長度是不同欄位，手冊沒有印出兩者必須相同。（Codex 複核）"
+ },
+ "devcom41": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "05-04 過速報警轉速的設定範圍",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 24,
+    "printed": "0 ~ 10,000 r/min",
+    "check": "0 ~ 10,000 r/min"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 24,
+    "printed": "1 ~ 10,000 r/min",
+    "check": "1 ~ 10,000 r/min"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "中文 0 起，英文 0 為停用、1 起",
+  "image": false,
+  "reason": "英文把 0 另外寫成停用，兩版可設定的值相同。（Codex 複核）"
  }
 }
