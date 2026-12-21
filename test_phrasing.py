@@ -263,17 +263,24 @@ class WholeList(unittest.TestCase):
     BULLETS = [x for x in EV["text"].split("\n") if x.startswith("- ")]
     ZH = section("ev-ss-zh", "I/O (功能可設定)")
     ITEMS = [x for x in ZH["text"].split("\n") if x.startswith("- ")]
-    ASKS = ["EV Series feature", "EV Series 有什麼特色 英文", "What features does the EV have?", "EV 有哪些功能特點", "列出 EV 的特點", "EV 的特色有哪些？", "EV 的特點全部列給我",
-            "list the EV features", "EV 支援哪些功能", "What are all the features of the EV series?"]
+    FEATURES = section("ev-ss-zh", "特點")
+    POINTS = [x for x in FEATURES["text"].split("\n") if x.startswith("- ")]
+    ASKS = ["EV Series feature", "EV Series 有什麼特色 英文", "What features does the EV have?", "list the EV features", "What are all the features of the EV series?",
+            "EV 的特點 in English", "EV 有哪些功能特點", "列出 EV 的特點", "EV 的特色有哪些？", "EV 的特點全部列給我", "EV 支援哪些功能", "EV 有什麼特色"]
 
     def test_the_items_the_limit_of_four_cut_off_are_added_as_printed(self):
         for q in self.ASKS:
             with self.subTest(q):
-                got = reply(q, self.EV, self.BULLETS[:4])
-                self.assertEqual([c["quote"] for c in got["claims"]], self.BULLETS)
-                for b in self.BULLETS:
+                c, lines = (self.EV, self.BULLETS) if mvp4.lang(q) == "en" else (self.FEATURES, self.POINTS)
+                got = reply(q, c, lines[:4])
+                self.assertEqual([x["quote"] for x in got["claims"]], lines)
+                for b in lines:
                     self.assertIn(b[2:], got["reply"])
-                self.assertTrue(all(c["cite"][0] == "ev-ss-en" for c in got["claims"]))
+                self.assertTrue(all(x["cite"][0] == c["doc_id"] for x in got["claims"]))
+
+    def test_a_list_in_another_language_is_not_mixed_into_the_reply(self):
+        for q, c, lines in (("EV Series 有什麼特色 英文", self.FEATURES, self.POINTS), ("EV 有什麼特色", self.EV, self.BULLETS)):
+            self.assertEqual([x["quote"] for x in reply(q, c, lines[:4])["claims"]], lines[:4])
 
     def test_the_features_need_not_be_the_first_four(self):
         got = reply("EV Series feature", self.EV, [self.BULLETS[i] for i in (0, 2, 5, 7)])
@@ -297,10 +304,10 @@ class WholeList(unittest.TestCase):
 
     def test_a_choice_of_the_model_stays_as_it_is(self):
         four = self.BULLETS[:4]
-        same = [("EV 的特色有哪些？", self.EV, self.BULLETS[:3]),  # it did not reach the limit
-                ("EV 的特色有哪些？", self.EV, self.BULLETS[:1]), ("EV 特色有哪些", self.EV, self.BULLETS),
-                ("EV 怎麼控制電磁剎車", self.EV, four), ("Does the EV have RS-485?", self.EV, four), ("EV 的多台通訊協定叫什麼", self.EV, four),
-                ("How does the EV brake?", self.EV, four), ("EV 可以接編碼器嗎", self.EV, four), ("EV 的轉矩限制怎麼設", self.EV, four),
+        same = [("EV 的特色有哪些？", self.FEATURES, self.POINTS[:3]),  # it did not reach the limit
+                ("EV 的特色有哪些？", self.FEATURES, self.POINTS[:1]), ("EV features", self.EV, self.BULLETS),
+                ("EV 怎麼控制電磁剎車", self.FEATURES, self.POINTS[:4]), ("Does the EV have RS-485?", self.EV, four), ("EV 的多台通訊協定叫什麼", self.FEATURES, self.POINTS[:4]),
+                ("How does the EV brake?", self.EV, four), ("EV 可以接編碼器嗎", self.FEATURES, self.POINTS[:4]), ("EV 的轉矩限制怎麼設", self.FEATURES, self.POINTS[:4]),
                 ("EV 哪些 IO 是高速的", self.ZH, [self.ITEMS[i] for i in (1, 3, 4, 5)])]
         for q, c, lines in same:
             with self.subTest(q):
@@ -310,7 +317,7 @@ class WholeList(unittest.TestCase):
         rows = [f"| {i} | S{i} |" for i in range(1, 40)]
         c = self.EV | {"text": "| Pin | Name |\n|---|---|\n" + "\n".join(rows)}
         self.assertEqual(len(reply("list all pins", c, rows[:4])["claims"]), 4)
-        self.assertEqual(len(reply("EV 的特色有哪些", self.EV, self.BULLETS[:3] + ["- not printed"])["claims"]), 3)
+        self.assertEqual(len(reply("EV features", self.EV, self.BULLETS[:3] + ["- not printed"])["claims"]), 3)
 
     def test_every_added_item_passes_the_check(self):
         with mock.patch.object(mvp4, "check", side_effect=mvp4.check) as check:

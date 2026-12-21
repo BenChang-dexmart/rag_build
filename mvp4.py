@@ -1139,18 +1139,25 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
     whole list and all four claims quote items of one list, its other items are added as the manual prints them, each
     through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
-    own), or the question must ask for the features and the section be the features."""
+    own), or the question must ask for the features and the section be the features. A list printed in another language than
+    the reply's is left as the model gave it."""
     if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
             or PART.search(question) or not (WHOLE_LIST.search(question) or FEATURES.search(question)):
         return kept
     n = kept[0]["passage"]
     c = chunks[n - 1]
+    if any(not isinstance(cl.get("quote"), str) for cl in kept):
+        return kept
+    zh = lang(question) == "zh"
     for items in _lists(c["text"]):
         at = [next((i for i, (line, *_) in enumerate(items) if has(mvp_index.ws(cl["quote"]), mvp_index.ws(line))), None) for cl in kept]
         if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX:
             continue
         if sorted(at) != list(range(len(at))) and not (FEATURES.search(question) and FEATURES.search(c.get("section_title") or "")):
             return kept
+        printed = " | ".join(said for _, said, _ in items)
+        if bool(re.search(r"[一-鿿]", printed)) != zh and (not zh or re.search(r"\b[a-z]{3,} [a-z]{3,}\b", printed, re.I)):
+            return kept  # printed in the other language: nothing here translates it
         whole = dict(zip(at, kept))
         first = [x for *_, x in items]
         grouped = len(set(first)) < len(first)  # rows of one case under each other: only those of the cases quoted
