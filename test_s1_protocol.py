@@ -81,6 +81,27 @@ class Commands(unittest.TestCase):
                 got, _ = ask("Multi-Drive 的 JG 指令碼是多少", wrong, command("JG", "dev-com-zh", True), command("FREE", "lc1-com", True))
                 self.assertEqual([c["text"][2:5] for c in got["claims"]], ["DEV", "LC1"])
 
+    def test_the_wrong_protocol_is_left_out_when_every_value_is_the_same_too(self):
+        q, ev = "Multi-Drive 的 JG 指令碼是多少", find("ev-um", "|JG|10 ")[0]
+        right = [command("JG", "dev-com-zh", False)[:2] + ("| JG | 10 (0Ah) |",),
+                 ("在 EV 系列中，Multi-drive 的 JG 指令碼為 10 (0Ah)。", ev, "|JG|10 (0Ah)|")]
+        for name in ("Multi-Drive Lite", "MD Lite", "MD-Lite", "Lite", "Multi-Drive（Lite）", "Multi-Drive 與 Multi-Drive Lite", "Multi-Drive 與 Lite"):
+            with self.subTest(says=name):
+                wrong = command("JG", "bvp-com-zh", False, "在 {s} 系列中，" + name + " 的 {c} 指令碼為 {n}。")[:2] + ("| JG | 10 (0Ah) |",)
+                got, gate = ask(q, wrong, *right)
+                self.assertEqual((got["status"], gate, len(got["claims"])), ("answer", "s1_same", 2), got["reply"])
+                self.assertNotRegex(got["reply"], "Lite|BVP 系列中")
+                self.assertEqual(len(got["dropped"]), 1)
+                self.assertEqual(ask(q, wrong, right[0])[0]["status"], "clarify")  # one series left
+                self.assertEqual(ask(q, wrong)[0]["status"], "clarify")  # nothing left
+
+    def test_the_short_names_of_lite_are_right_in_its_own_chapter(self):
+        for name in ("MD Lite", "Lite", "Multi-Drive 的 Lite 版"):
+            with self.subTest(says=name):
+                said = "在 {s} 系列中，" + name + " 的 {c} 指令碼為 {n}。"
+                got, gate = ask("Lite 的 JG 指令碼是多少", *(command("JG", d, True, said) for d in ("bvp-com-zh", "lc1-com")))
+                self.assertEqual((got["status"], gate, len(got["claims"])), ("answer", "s1_same", 2), got["reply"])
+
     def test_english(self):
         said = "For the {s} series, the code of {c} is {n}."
         got, _ = ask("What is the Multi-Drive command code of JG?", command("JG", "bvp-com-zh", False, said), command("JG", "dev-com-zh", True, said))
@@ -141,12 +162,13 @@ class HostOutputs(unittest.TestCase):
     RUNS = {next(k for k in ("JG", "09-22", "條件不符", "09-26") if k in x["question"]): x
             for x in json.loads((mvp4.ROOT / "eval/sys1/proto_host.json").read_text("utf-8"))}
 
-    def replay(self, key: str) -> dict:
+    def replay(self, key: str, now: str = "") -> dict:
+        """`now`: the gate when it is not the host's any more."""
         x = self.RUNS[key]
         passages = [mvp4.passage(c, CHUNKS) for c in x["chunk_ids"]]
         ans = mvp4.answer({"id": "t", "question": x["question"]}, {"text": x["llm_raw"]}, passages, route="s1")
         got, gate, _ = infer_scope.s1_reply(x["question"], x["llm_raw"], ans, passages, [scope.passage_scope(p) for p in passages])
-        self.assertEqual(gate, x["gate"])
+        self.assertEqual(gate, now or x["gate"])
         return got
 
     def test_jg(self):
@@ -164,10 +186,10 @@ class HostOutputs(unittest.TestCase):
         self.assertNotRegex(" ".join(c["text"] for c in got["claims"]), "DEV|LC1|保留")
 
     def test_the_exception_response(self):
-        got = self.replay("條件不符")
+        got = self.replay("條件不符", "s1_same")  # EV and the shared manual both print 43h
         self.assertEqual(len(got["claims"]), 2)
         self.assertNotIn("67h", got["reply"])  # the model said Lite of the Multi-drive chapter's note
-        self.assertTrue(got["claims"][0]["text"].startswith("EV"))
+        self.assertIn("EV（p.36）", got["reply"])
 
     def test_09_26_stays_not_found(self):
         self.assertEqual(self.replay("09-26")["status"], "abstain")

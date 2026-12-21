@@ -339,13 +339,20 @@ def _condition(text: str) -> str | None:
 
 # One manual prints a command or a function code once per protocol (host run 2026-12-21: JG is 10 in the Multi-drive
 # chapter and 1 in the Multi-drive Lite one): the two are no conflict, and every line says which it is.
-VARIANT_RX = re.compile(r"multi-?\s?drive(?:\s*-?\s*(lite|2\.0))?", re.I)
+# 'MD Lite' and 'Lite' alone are Multi-drive Lite: the manuals use the word for nothing else.
+VARIANT_RX = re.compile(r"(?:multi-?\s?drive|(?<![a-z])md(?=[\s-]*lite))(?:[\s\-(（]*(?:的\s*)?(lite(?![a-z])|2\.0))?"
+                        r"|(?<![a-z])(lite)(?![a-z])", re.I)
+
+
+def _variants(text: str) -> set[str]:
+    """Which of 'Multi-drive', 'Multi-drive Lite' and 'Multi-drive 2.0' the text names."""
+    return {f"Multi-drive {(m[1] or m[2] or '').capitalize()}".strip() for m in VARIANT_RX.finditer(text)}
 
 
 def _variant(text: str) -> str:
-    """'Multi-drive', 'Multi-drive Lite' or 'Multi-drive 2.0' when the text names exactly one of them, else ''."""
-    kinds = {(m[1] or "").casefold() for m in VARIANT_RX.finditer(text)}
-    return f"Multi-drive {next(iter(kinds)).capitalize()}".strip() if len(kinds) == 1 else ""
+    """The one the text names; '' when it names none or several."""
+    kinds = _variants(text)
+    return kinds.pop() if len(kinds) == 1 else ""
 
 
 @functools.cache
@@ -360,6 +367,16 @@ def _section_variants() -> dict[str, tuple[str, str]]:
         texts[key] = texts.get(key, "") + "\n" + c["text"]
     return {k: (v, "Multi-drive Lite" if v == "Multi-drive" and re.search(r"multi-?\s?drive\s*-?\s*lite", texts[k], re.I) else v)
             for k, v in ((k, _variant(h)) for k, h in heads.items())}
+
+
+def _chapter(passage: dict) -> tuple[str, str]:
+    return _section_variants().get(str(passage.get("chunk_id")).split("+")[0].rsplit(":", 1)[0], ("", ""))
+
+
+def _other_protocol(cl: dict, passage: dict) -> bool:
+    """The sentence quotes a chapter about one protocol and names another one, or several."""
+    said, about = _variants(cl["text"]), _chapter(passage)
+    return bool(about[1]) and (len(said) > 1 or not said <= set(about))
 
 
 def _source_name(g: frozenset, passage: dict, lg: str) -> str:
@@ -401,9 +418,9 @@ def _conflict(own: list[tuple[dict, str]]) -> bool:
 def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: list[dict], dropped: list) -> dict | None:
     """Operator 2026-12-21 (「可能相關搜尋到的答案有兩個 可以兩個都描輸出來」): every checked sentence with its series and page,
     one line each, instead of the ask-back; the shared protocol manual's on lines of its own. Left out: a sentence that
-    names another series or another protocol than its page's, and the shared manual when it gives no value, contradicts
-    itself or is a high-risk table. The series whose rows mark the number as reserved are named in one sentence. A series whose manual prints the number but has
-    no checked sentence is named as not confirmed. None = the ask-back stands: fewer than two sources, a series that
+    names another series than its page's, and the shared manual when it gives no value, contradicts itself or is a
+    high-risk table. The series whose rows mark the number as reserved are named in one sentence. A series whose manual
+    prints the number but has no checked sentence is named as not confirmed. None = the ask-back stands: fewer than two sources, a series that
     contradicts itself (_conflict), or a high-risk table quoted for a series."""
     lg, lines, sources = mvp4.lang(question), [], set()
     keys = asked.keys(question)
@@ -414,13 +431,11 @@ def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: l
         for cl in claims:
             passage = passages[cl["passage"] - 1]
             named = [f for m in _names_rx().finditer(cl["text"]) if (f := _name_families().get(m[0].casefold()))]
-            said = _variant(cl["text"])
-            head, kind = _section_variants().get(str(passage.get("chunk_id")).split("+")[0].rsplit(":", 1)[0], ("", ""))
-            if g and not all(f & fams for f in named) or said and kind and said not in (head, kind):
+            if g and not all(f & fams for f in named):
                 continue
             if not s1_tokens(cl["text"]) - s1_tokens(question) and (not g or g in reserved):
                 continue  # no value: the shared manual has nothing to add, the series' own row says reserved
-            own.append((cl, kind or said))
+            own.append((cl, _chapter(passage)[1] or _variant(cl["text"])))
         if _conflict(own) or own and high_risk(question, raw, [cl for cl, _ in own], passages):
             if g:
                 return None
@@ -457,6 +472,12 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
         insufficient = json.loads(raw).get("status") == "insufficient"
     except (TypeError, ValueError, AttributeError):
         insufficient = False
+    wrong = [cl for cl in ans.get("claims") or [] if _other_protocol(cl, passages[cl["passage"] - 1])]
+    if wrong:  # before the groups are compared: the same value under the wrong protocol's name is wrong too
+        kept = [cl for cl in ans["claims"] if cl not in wrong]
+        kind = "concise" if len(kept) == 1 else "detailed"
+        ans = {**ans, "claims": kept, "reply": mvp4.render(lg, kept, kind), "layout": kind,
+               "dropped": [*(ans.get("dropped") or []), *(cl | {"reason": "another protocol than its chapter's"} for cl in wrong)]}
     per: dict[frozenset, list[dict]] = {}
     for cl in ans.get("claims") or []:
         per.setdefault(s1_group(scope.passage_scope(passages[cl["passage"] - 1])), []).append(cl)
