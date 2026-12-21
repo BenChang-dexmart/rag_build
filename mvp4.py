@@ -1086,7 +1086,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "注意：{}",
                "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
                "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。",
-               "page_conflict": "注意：{key} 的{field}，同手冊第 {pages} 頁印的值不同。"},
+               "page_conflict": "注意：{key} 的{field}，同手冊{prints}。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -1099,7 +1099,7 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "Note: {}",
                "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
                "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}.",
-               "page_conflict": "Note: the {field} of {key} is printed differently on page {pages} of the same manual."}}
+               "page_conflict": "Note: for the {field} of {key}, the same manual prints {prints}."}}
 CONFLICT_FIELD = {"zh": {"設定範圍": "設定範圍", "預設值": "預設值"}, "en": {"設定範圍": "setting range", "預設值": "default"}}
 # PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
 # Any other [依新版規格書 …] note body is shown as written.
@@ -1140,7 +1140,7 @@ def same_print(value: str) -> str:
 
 def conflict_notes(lg: str, claim: dict) -> list[str]:
     """One line for a claim that quotes the row of a listed parameter and states the value of that row: the other pages
-    of the manual that print another value."""
+    of the manual that print another value, each with that value as the file has it."""
     import lookup_v3
     doc, a, b = claim["cite"]
     listed = [e for e in page_conflicts() if e["doc_id"] == doc]
@@ -1157,9 +1157,14 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
         by_page: dict = {}
         for v in e["values"]:
             by_page.setdefault(v["page"], set()).add(same_print(v["value"]))
-        if own and (pages := sorted(p for p, values in by_page.items() if not own & values)):
-            out.append(NOTE[lg]["page_conflict"].format(key=e["parameter"], field=CONFLICT_FIELD[lg][e["field"]],
-                                                        pages=("、" if lg == "zh" else ", ").join(map(str, pages))))
+        others: dict = {}  # one value -> (as first printed, its pages)
+        for v in sorted(e["values"], key=lambda v: v["page"]):
+            if own and not own & by_page[v["page"]]:
+                others.setdefault(same_print(v["value"]), (v["value"], []))[1].append(str(v["page"]))
+        if others:
+            prints = ("，".join(f"第 {'、'.join(pages)} 頁印的是「{value}」" for value, pages in others.values()) if lg == "zh" else
+                      ", ".join(f'"{value}" on page{"s" * (len(pages) > 1)} {", ".join(pages)}' for value, pages in others.values()))
+            out.append(NOTE[lg]["page_conflict"].format(key=e["parameter"], field=CONFLICT_FIELD[lg][e["field"]], prints=prints))
     return out
 
 

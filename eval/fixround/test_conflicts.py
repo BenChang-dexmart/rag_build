@@ -35,18 +35,29 @@ def test_a_column_is_known_by_its_header_alone(header, want):
 
 
 @pytest.mark.parametrize("page,other", [(48, 28), (28, 48)])
-def test_the_notice_names_the_other_page(listed, page, other):
+def test_the_notice_gives_the_other_pages_value(listed, page, other):
+    value = next(v["value"] for v in ENTRY["values"] if v["page"] == other)
     text = f"04-01 可設 {2 if page == 48 else 1} ~ 100。"
     reply = mvp4.render("zh", [claim(page, text)])
     assert reply.split("\n") == [f"{text}（{mvp4.where('zh', 'ev-um', page, page)}）",
-                                 f"注意：04-01 的設定範圍，同手冊第 {other} 頁印的值不同。"]
+                                 f"注意：04-01 的設定範圍，同手冊第 {other} 頁印的是「{value}」。"]
     assert mvp4.render("en", [claim(page, "04-01 accepts up to 100.")]).split("\n")[1] == \
-        f"Note: the setting range of 04-01 is printed differently on page {other} of the same manual."
+        f'Note: for the setting range of 04-01, the same manual prints "{value}" on page {other}.'
+
+
+def test_every_other_value_is_given_and_pages_with_one_value_are_joined(monkeypatch):
+    entry = ENTRY | {"values": [*ENTRY["values"], {"page": 60, "value": "3 ~ 100"}, {"page": 71, "value": "1 ~ 100 (1=0.1 s)"}]}
+    monkeypatch.setattr(mvp4, "page_conflicts", lambda: [entry])
+    cl = claim(48, "04-01 可設 2 ~ 100。")
+    assert mvp4.render("zh", [cl]).split("\n")[1] == \
+        "注意：04-01 的設定範圍，同手冊第 28、71 頁印的是「1 ~ 100 (1=0.1 s)」，第 60 頁印的是「3 ~ 100」。"
+    assert mvp4.render("en", [cl]).split("\n")[1] == \
+        'Note: for the setting range of 04-01, the same manual prints "1 ~ 100 (1=0.1 s)" on pages 28, 71, "3 ~ 100" on page 60.'
 
 
 def test_the_notice_is_printed_once(listed):
     two = [claim(48, "04-01 可設 2 ~ 100。"), claim(48, "04-01 最大為 100。")]
-    assert mvp4.render("zh", two).count("印的值不同") == 1
+    assert mvp4.render("zh", two).count("頁印的是") == 1
 
 
 def test_the_page_is_the_rows_own_not_the_passages(listed):
@@ -56,7 +67,7 @@ def test_the_page_is_the_rows_own_not_the_passages(listed):
 def test_no_notice_for_another_parameter_or_a_claim_without_the_value(listed):
     other = next(raw.split("|")[1] for p, _, raw in mvp4.src_lines("ev-um") if p == 48 and raw.startswith("|04-") and "|04-01" not in raw)
     for cl in (claim(48, "04-01 用來設定時間。"), claim(48, "可設 2 ~ 100。", other)):
-        assert "印的值不同" not in mvp4.render("zh", [cl])
+        assert "頁印的是" not in mvp4.render("zh", [cl])
 
 
 def test_the_shipped_file_is_readable_and_every_value_is_on_its_page():
