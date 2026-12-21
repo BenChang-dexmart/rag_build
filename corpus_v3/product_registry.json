@@ -158,9 +158,14 @@
     "OMX",
     "OMX Series",
     "MIT Mode",
-    "MIT 模式"
+    "MIT 模式",
+    "MIT"
    ],
    "source": "OMX_MIT_Mode v10.1 p1",
+   "route_exclude": [
+    "mit(?: control)?[ -]based|based on (?:the )?mit(?: control)?(?![0-9a-z])|以 ?mit ?(?:控制)?為基礎"
+   ],
+   "route_exclude_source": "2026-12-21: canopen-zh/en 17.12 and cia402 11.1 describe the CiA 402 mode Basic Joint Control as 'based on MIT Control'; its settings (6060h = -1) are not in the MIT manual",
    "applies_to": [
     "oms1",
     "oms2"

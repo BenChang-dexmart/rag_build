@@ -578,6 +578,25 @@ class Batch1ProtocolCodes(unittest.TestCase):
             self.assertNotIn("ev", RULE.route(q), q)
         self.assertEqual(RULE.route("DEV 的 EMCY 最後兩個 byte 的 M1 與 M2 alarm code 是什麼？"), ["dev"])
 
+    def test_mit_alone_routes_to_the_mit_manual(self):
+        # coordinator 2026-12-21: customers write MIT without Mode / 模式
+        for q in ("MIT 協定要把目前位置設成零點，送什麼？", "MIT 要怎麼進入馬達模式？", "MIT 協定的 KP 範圍", "MIT控制的速度範圍",
+                  "用mit控制時錯誤碼 0x3 是什麼", "MIT 錯誤碼有哪些？", "Which bytes enable the motor in the MIT protocol?",
+                  "mit error code 0x3", "ＭＩＴ 協定的封包格式", "MIT Mode 的 Kp 範圍？", "MIT 模式怎麼失能？"):
+            self.assertEqual(RULE.route(q), ["omx"], q)
+        self.assertEqual(RULE.route("OMS2 用 MIT 協定時 05-30 是什麼？"), ["oms2", "omx"])
+        for q in ("What is the speed limit?", "commit the change", "permit writing", "transmit PDO type", "emit an alarm",
+                  "submit a request", "limits of the summit", "MITM", "the mitt", "smit2", "admit 3 values", "mitigate noise"):
+            self.assertNotIn("omx", RULE.route(q), q)
+
+    def test_basic_joint_control_based_on_mit_stays_with_cia402(self):
+        # the CiA 402 mode the manuals describe as 'a basic joint control based on MIT Control' is not the MIT manual's
+        rows = {r["id"]: r["question"] for r in map(json.loads, (ROOT / "eval/route/dev_route.jsonl").read_text("utf-8").splitlines())}
+        self.assertEqual(RULE.route(rows["dr-028"]), ["cia402", "omx"])
+        for q in (rows["dr-029"], rows["dr-030"], "CiA 402 basic joint control based on MIT Control: which mode value?"):
+            self.assertEqual(RULE.route(q), ["cia402"], q)
+        self.assertEqual(RULE.route("CiA 402 和 MIT 控制可以切換嗎？"), ["cia402", "omx"])
+
     def test_the_products_still_route(self):
         for q, want in (("M1 的額定電流？", ["m1"]), ("M1E 用什麼編碼器？", ["m1"]), ("M1 的 alarm code 有哪些？", ["m1"]),
                         ("EV 的 bit rate 是多少？", ["ev"]), ("EVER-N045CQE 的介面？", ["ev"]), ("EV 位元速率是多少？", ["ev"]),
@@ -588,8 +607,8 @@ class Batch1ProtocolCodes(unittest.TestCase):
     def test_each_excluded_code_is_printed_in_a_protocol_manual(self):
         texts = [retrieve.normalize(c["text"]) for c in CHUNKS.values() if c["doc_id"] in ("canopen-zh", "canopen-en", "cia402")]
         prods = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
-        self.assertEqual(sorted(retrieve.route_excludes()), ["ev", "m1"])
-        for product in ("ev", "m1"):
+        self.assertEqual(sorted(retrieve.route_excludes()), ["ev", "m1", "omx"])
+        for product in ("ev", "m1", "omx"):
             for part in prods[product]["route_exclude"]:  # each pattern on its own
                 self.assertTrue(any(re.search(part, t) for t in texts), (product, part))
 
