@@ -191,6 +191,20 @@ class Item16NewQuestion(unittest.TestCase):
 
 
 # --- item 9 ---
+class Item9Wording(unittest.TestCase):
+    def test_nothing_is_said_to_be_handed_over_before_a_ticket_exists(self):
+        zh, en = hr.intro(["dip"], "zh"), hr.intro(["dip"], "en")
+        self.assertNotIn("已轉", zh)
+        self.assertIn("尚未", zh)
+        self.assertNotRegex(en, r"(?i)referred to|has been (sent|handed)")
+        self.assertIn("not been sent", en)
+        for text in (zh, en):  # the DEMO page and other entries have no such buttons
+            self.assertNotRegex(text, r"「|按|press|click")
+        page = (retrieve.ROOT / "demo/static/index.html").read_text("utf-8")
+        actions = page[page.index("trial-actions begin"):page.index("trial-actions end")]  # shown only behind the service
+        self.assertIn("請按「建議轉人工」，再按「建立工單」", actions)
+        self.assertIn('"建議轉人工"', actions)
+        self.assertIn('"建立工單"', actions)
 
 
 if __name__ == "__main__":

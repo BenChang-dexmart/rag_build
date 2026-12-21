@@ -300,8 +300,8 @@ def citations(reply):
 
 def intro(classes,lg):
     names = ('、' if lg=='zh' else ', ').join(NAMES[k][lg=='en'] for k in classes)
-    return (f'這題涉及{names}，需工程人員確認，不直接提供數值，已轉人工。' if lg=='zh' else
-            f'This requires engineering review ({names}). No values are given directly. Referred to an engineer.')
+    return (f'這題涉及{names}，需工程人員確認，不直接提供數值。這一題尚未轉交，請聯絡工程人員。' if lg=='zh' else
+            f'This requires engineering review ({names}). No values are given directly. It has not been sent to anyone yet; please contact an engineer.')
 
 
 def caption(t,lg):
