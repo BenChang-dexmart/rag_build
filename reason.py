@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import contextvars
 import json
 import math
 import os
@@ -1007,8 +1008,9 @@ def generate_samples(question: str, passages: list[dict], llm, thinking: bool, s
             return {}
     if sample_llm is None:
         return [one(llm)]
+    contexts = [contextvars.copy_context() for _ in range(3)]  # what a sample retrieves is noted for this question (deploy/worker.py)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        return list(pool.map(lambda i: one(lambda m, s: sample_llm(m, s, i)), range(3)))
+        return list(pool.map(lambda i: contexts[i].run(one, lambda m, s: sample_llm(m, s, i)), range(3)))
 
 
 def consistent_advice(samples: list[dict], llm) -> set[int]:

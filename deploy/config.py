@@ -54,7 +54,8 @@ def vllm_args(revision: str, util: str, engine: dict) -> dict[str, str]:
 # Flow-1 item 7: no mode = auto (the engine picks the flow; it may escalate, so it gets the think budget);
 # general / think stay as evaluation switches that force a path.
 T48_MODES = ("auto", "general", "think")
-T48 = {"queue_depth": 4, "budget_s": {"auto": 240, "general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
+T48 = {"queue_depth": 4, "concurrency": 1,  # concurrency: requests the worker runs at once; more wait in the queue
+       "budget_s": {"auto": 240, "general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
        "state_max_bytes": 2048, "device": "cuda", "llm_model": None, "model_name": None,  # both required in a t48 release (manifest_t48)
        # item 8: the DEMO / Fact-4 baseline environment (gpu_demo.sh:6, demo_switch.py:197, test_fact4_gpu.py:143);
        # None = must be absent (the worker removes it)
@@ -75,6 +76,8 @@ def t48_conf(release: dict) -> dict:
         raise SystemExit(f"t48 release: no budget for mode(s) {bad}; refusing to start")
     if conf["env"].get("DEXRAG_MVP") != "3":
         raise SystemExit("t48 release: DEXRAG_MVP must be 3 (the engine's index_mvp3); refusing to start")
+    if type(conf["concurrency"]) is not int or conf["concurrency"] < 1:
+        raise SystemExit("t48 release: concurrency must be a whole number of at least 1; refusing to start")
     return conf
 
 

@@ -216,7 +216,6 @@ def own_manual_first(hits: list, route: list[str]) -> list:
 
 class DemoEngine:
     """Single-process live T48 retrieval + MVP-4 claim verification engine."""
-    _last_lanes: tuple | None = None  # _query_lanes: (query key, dense vector, colbert scores), replaced whole
 
     def __init__(
         self,
@@ -237,7 +236,9 @@ class DemoEngine:
         default_repo = llm1_host.MODELS.get(self.model_name, {}).get("repo", self.model_name)
         self.llm_model = llm_model or os.environ.get("DEMO_LLM_MODEL") or default_repo
         self.llm_url = (llm_url or os.environ.get("DEMO_LLM_URL") or "http://127.0.0.1:8000").rstrip("/")
-        self.lock = threading.Lock()
+        # One request at a time in the encoder, the reranker and the lanes (their models, stores, forced route and last_*
+        # fields are shared); never held while the fact route waits for the LLM.
+        self.lock = threading.RLock()
 
         if isinstance(replay, ReplayLLM):
             self.replay: ReplayLLM | None = replay
@@ -338,39 +339,49 @@ class DemoEngine:
         if not route:
             return [], [], []
         qk = retrieve.emb_key("query", question)
-        previous_route = self.forced[0]
-        self.forced[0] = question_search_route(route, question)
-        try:
-            qd, qc = self.enc(question)
-            self.dense.store[qk] = qd
-            if self.colb_vecs is not None:
-                s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
-                self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
-            elif qk in self.stored_colb:
-                self.colb.scores[qk] = self.stored_colb[qk]
-            else:
-                self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-            names = scope.named(question, route)
-            product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
-            if not product:  # only protocols named: as before, no filter
-                hits = self.ix.search(question, 10)
-            else:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
-                # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
-                # series-chapter passage of the named scope also holds is left out
-                hits = series_over_general(question, [h for h in self.ix.search(question, mvp3_gpu.N) if scope.in_scope(h[1], names)])[:10]
-            hits = own_manual_first(hits, route)
-            top10 = [c["chunk_id"] for _, c in hits]
-            ids = mvp4.widen(top10, self.by_id)
-            keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
-            # FT-3b: a named product's Lookup rows also come from its series chapter of the shared manual (search_route
-            # adds it; keep leaves out the other series), and a series row of a key replaces the general one
-            ids = mvp4.exact(question, question_search_route(route, question), ids, self.by_id, keep, series_first=product) + ids
-            passages = [mvp4.passage(c, self.by_id) for c in ids]
-            return route, ids, passages
-        finally:
-            self.forced[0] = previous_route
-            self.dense.store.pop(qk, None)
-            self.colb.scores.pop(qk, None)
+        names = scope.named(question, route)
+        product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+        with self.lock:
+            previous_route = self.forced[0]
+            self.forced[0] = question_search_route(route, question)
+            try:
+                qd, qc = self.enc(question)
+                self.dense.store[qk] = qd
+                if self.colb_vecs is not None:
+                    s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+                    self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
+                elif qk in self.stored_colb:
+                    self.colb.scores[qk] = self.stored_colb[qk]
+                else:
+                    self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+                hits = self.ix.search(question, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
+            finally:
+                self.forced[0] = previous_route
+                self.dense.store.pop(qk, None)
+                self.colb.scores.pop(qk, None)
+        if product:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
+            # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
+            # series-chapter passage of the named scope also holds is left out
+            hits = series_over_general(question, [h for h in hits if scope.in_scope(h[1], names)])[:10]
+        hits = own_manual_first(hits, route)
+        top10 = [c["chunk_id"] for _, c in hits]
+        ids = mvp4.widen(top10, self.by_id)
+        keep = (lambda x: scope.in_scope(mvp4.passage(x, self.by_id), names)) if product else None  # S2: Lookup rows too
+        # FT-3b: a named product's Lookup rows also come from its series chapter of the shared manual (search_route
+        # adds it; keep leaves out the other series), and a series row of a key replaces the general one
+        ids = mvp4.exact(question, question_search_route(route, question), ids, self.by_id, keep, series_first=product) + ids
+        passages = [mvp4.passage(c, self.by_id) for c in ids]
+        return route, ids, passages
+
+    @property
+    def _last_lanes(self) -> tuple | None:
+        """_query_lanes: (query key, dense vector, colbert scores) of this thread's last question; per thread, so that
+        questions answered at once do not take it from each other and encode again."""
+        return getattr(self._route_local, "last_lanes", None)
+
+    @_last_lanes.setter
+    def _last_lanes(self, value: tuple | None) -> None:
+        self._route_local.last_lanes = value
 
     def _query_lanes(self, qk: str, question: str) -> tuple[list[float], dict[str, float]]:
         """(dense vector, colbert score of every chunk) of a question. The last question's are kept: a question naming
@@ -406,35 +417,36 @@ class DemoEngine:
 
     def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
         qk = retrieve.emb_key("query", question)
-        try:
-            self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, question)
-            hits = self.ix.search(question, 10)
-            hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
-            page_scores = {}
-            for score, chunk in hits:
-                for page in chunk.get("pages") or []:
-                    page_scores.setdefault((chunk.get("doc_id"), page), chunk.get("ce_score", score))
-            ids = mvp4.widen([c["chunk_id"] for _, c in hits], self.by_id)
-            ids = mvp4.exact(question, route, ids, self.by_id) + ids
-            products = retrieve.doc_products()
-            passages = []
-            for cid in ids:
-                passage = dict(mvp4.passage(cid, self.by_id))
-                passage["family"] = products.get(passage.get("doc_id"))
-                passage["_retrieval_hit"] = cid in hit_meta
-                if cid in hit_meta:
-                    passage["ce_score"] = hit_meta[cid]
-                else:
-                    scores = [page_scores[(passage.get("doc_id"), page)]
-                              for page in passage.get("pages", [])
-                              if (passage.get("doc_id"), page) in page_scores]
-                    if scores:
-                        passage["ce_score"] = scores[0]
-                passages.append(passage)
-            return route, ids, passages
-        finally:
-            self.dense.store.pop(qk, None)
-            self.colb.scores.pop(qk, None)
+        with self.lock:
+            try:
+                self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, question)
+                hits = self.ix.search(question, 10)
+            finally:
+                self.dense.store.pop(qk, None)
+                self.colb.scores.pop(qk, None)
+        hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
+        page_scores = {}
+        for score, chunk in hits:
+            for page in chunk.get("pages") or []:
+                page_scores.setdefault((chunk.get("doc_id"), page), chunk.get("ce_score", score))
+        ids = mvp4.widen([c["chunk_id"] for _, c in hits], self.by_id)
+        ids = mvp4.exact(question, route, ids, self.by_id) + ids
+        products = retrieve.doc_products()
+        passages = []
+        for cid in ids:
+            passage = dict(mvp4.passage(cid, self.by_id))
+            passage["family"] = products.get(passage.get("doc_id"))
+            passage["_retrieval_hit"] = cid in hit_meta
+            if cid in hit_meta:
+                passage["ce_score"] = hit_meta[cid]
+            else:
+                scores = [page_scores[(passage.get("doc_id"), page)]
+                          for page in passage.get("pages", [])
+                          if (passage.get("doc_id"), page) in page_scores]
+                if scores:
+                    passage["ce_score"] = scores[0]
+            passages.append(passage)
+        return route, ids, passages
 
     def call_llm(self, question: str, messages: list[dict], schema: dict | None = None, max_tokens: int | None = None) -> str:
         """schema / max_tokens: S1 item 2 only (infer_scope.s1_schema, S1_MAX_TOKENS); None is the fact route's own."""
@@ -480,126 +492,125 @@ class DemoEngine:
         return flow.ask(self, question)
 
     def _ask_fact(self, question: str, retrieved=None) -> dict:
-        with self.lock:
-            t0 = time.perf_counter()
-            r0 = time.perf_counter()
-            route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
-            series = None
-            if retrieved is None and not scope.named(question, route):
-                # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
-                # the shared manual print differently -> ask for the model, no model call; not when the question writes
-                # the general section it means
-                import series_check
-                series = series_check.verdict(question)
-                if series and series["differs"] and not series_check.section_named(question, series["differs"]):
-                    total_s = round(time.perf_counter() - t0, 4)
-                    return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
-                            "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},
-                            "model": self.model_name if self.replay is not None else self.llm_model,
-                            "trace": {"route": [], "gate": "series_differs", "searched": None, "chunk_ids": [],
-                                      "status": "clarify", "dropped": []},
-                            "state": {"pending": question, "candidates": list(series["series"])}}
-            inferred = s1 = one = None
-            if not route and retrieved is None:
-                import infer_scope
-                if infer_scope.one_series_on():  # W2 (DEXRAG_ONESERIES): every key printed in one family's manuals only
-                    one = infer_scope.one_series(question, self.chunks)
-            if one:  # W2: that family as if named; the fact route below (W1 rows included) answers from it
-                route, _ids, passages = self.retrieve_chunks_for_products(question, [one])
-            elif not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
-                inferred = infer_scope.infer(self, question)
-                if inferred["scope"]:
-                    route, passages = list(inferred["families"]), inferred["passages"]
-                elif mvp4.s1_on() and inferred["gate"] in infer_scope.S1_GATES:
-                    # S1 item 2 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): no ask-back before the model reads the evidence; every
-                    # group is searched, the model answers per group and infer_scope.decide picks the reply
-                    passages, s1 = infer_scope.s1_passages(self, question)
-            if series:  # FT-3a: the rows of a key printed the same in every series say so
-                import series_check
-                passages = series_check.mark_same(passages, series)
-            retrieval_s = time.perf_counter() - r0
-            llm_text = None
-            if s1 is not None:
-                l0 = time.perf_counter()
-                try:
-                    llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
-                                             schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
-                except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
-                    llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
-                llm_s = time.perf_counter() - l0
-                # W1: no row printing on this path; s1_reply compares the groups by what their quotes print (S1 same-value fix)
-                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
-                ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
-            elif not route:
-                llm_s = 0.0
+        t0 = time.perf_counter()
+        r0 = time.perf_counter()
+        route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
+        series = None
+        if retrieved is None and not scope.named(question, route):
+            # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
+            # the shared manual print differently -> ask for the model, no model call; not when the question writes
+            # the general section it means
+            import series_check
+            series = series_check.verdict(question)
+            if series and series["differs"] and not series_check.section_named(question, series["differs"]):
+                total_s = round(time.perf_counter() - t0, 4)
+                return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
+                        "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},
+                        "model": self.model_name if self.replay is not None else self.llm_model,
+                        "trace": {"route": [], "gate": "series_differs", "searched": None, "chunk_ids": [],
+                                  "status": "clarify", "dropped": []},
+                        "state": {"pending": question, "candidates": list(series["series"])}}
+        inferred = s1 = one = None
+        if not route and retrieved is None:
+            import infer_scope
+            if infer_scope.one_series_on():  # W2 (DEXRAG_ONESERIES): every key printed in one family's manuals only
+                one = infer_scope.one_series(question, self.chunks)
+        if one:  # W2: that family as if named; the fact route below (W1 rows included) answers from it
+            route, _ids, passages = self.retrieve_chunks_for_products(question, [one])
+        elif not route and retrieved is None:  # Answer-1 A3: no product named -> search all, maybe one scope
+            inferred = infer_scope.infer(self, question)
+            if inferred["scope"]:
+                route, passages = list(inferred["families"]), inferred["passages"]
+            elif mvp4.s1_on() and inferred["gate"] in infer_scope.S1_GATES:
+                # S1 item 2 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): no ask-back before the model reads the evidence; every
+                # group is searched, the model answers per group and infer_scope.decide picks the reply
+                passages, s1 = infer_scope.s1_passages(self, question)
+        if series:  # FT-3a: the rows of a key printed the same in every series say so
+            import series_check
+            passages = series_check.mark_same(passages, series)
+        retrieval_s = time.perf_counter() - r0
+        llm_text = None
+        if s1 is not None:
+            l0 = time.perf_counter()
+            try:
+                llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
+                                         schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+            except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
+                llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
+            llm_s = time.perf_counter() - l0
+            # W1: no row printing on this path; s1_reply compares the groups by what their quotes print (S1 same-value fix)
+            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
+            ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
+        elif not route:
+            llm_s = 0.0
+            ans = mvp4.answer({"id": "live", "question": question}, None, None)
+        else:
+            messages = mvp4.messages(question, passages, rows=mvp4.rownum_on())  # C (DEXRAG_ROWNUM): row tags
+            l0 = time.perf_counter()
+            # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
+            llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else {}))
+            llm_s = time.perf_counter() - l0
+            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
+        # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
+        trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
+                 "searched": inferred["searched"] if inferred else None,
+                 "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
+                 "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text"),
+                              "quote": d.get("quote"),  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
+                              **({"row_tag": d["row_tag"], "key": d.get("key"), "columns": d.get("columns")} if "row_tag" in d else {})}  # C
+                             for d in ans.get("dropped") or []]}
+        if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
+            trace["llm_raw"] = llm_text
+        if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
+            ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
+        if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
+            ans = ({**ans, "reply": infer_scope.one_series_lead(one, question, mvp4.lang(question)) + "\n" + ans["reply"],
+                    "state": {"pending": question, "candidates": [one], "inferred": True}}
+                   if ans["status"] == "answer" else mvp4.answer({"id": "live", "question": question}, None, None))
+        if inferred and inferred["scope"]:
+            if ans["status"] == "answer":
+                ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
+                       + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
+                       "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
+            elif not (mvp4.s1_on() and inferred["gate"] == "protocol" and ans["status"] == "abstain"):
+                # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): a
+                # model abstain under a protocol scope stays abstain; asking for a model cannot add protocol data
                 ans = mvp4.answer({"id": "live", "question": question}, None, None)
-            else:
-                messages = mvp4.messages(question, passages, rows=mvp4.rownum_on())  # C (DEXRAG_ROWNUM): row tags
-                l0 = time.perf_counter()
-                # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
-                llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else {}))
-                llm_s = time.perf_counter() - l0
-                ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
-                ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
-            # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
-            trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
-                     "searched": inferred["searched"] if inferred else None,
-                     "chunk_ids": [p.get("chunk_id") for p in passages] if route or s1 is not None else [], "status": ans["status"],
-                     "dropped": [{"reason": d.get("reason"), "passage": d.get("passage"), "cite": d.get("cite"), "text": d.get("text"),
-                                  "quote": d.get("quote"),  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
-                                  **({"row_tag": d["row_tag"], "key": d.get("key"), "columns": d.get("columns")} if "row_tag" in d else {})}  # C
-                                 for d in ans.get("dropped") or []]}
-            if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
-                trace["llm_raw"] = llm_text
-            if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
-                ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
-            if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
-                ans = ({**ans, "reply": infer_scope.one_series_lead(one, question, mvp4.lang(question)) + "\n" + ans["reply"],
-                        "state": {"pending": question, "candidates": [one], "inferred": True}}
-                       if ans["status"] == "answer" else mvp4.answer({"id": "live", "question": question}, None, None))
-            if inferred and inferred["scope"]:
-                if ans["status"] == "answer":
-                    ans = {**ans, "reply": infer_scope.lead(inferred["scope"], inferred["gate"], mvp4.lang(question))
-                           + "\n" + ans["reply"],  # as reason.ask_live: a "我用 X" reply finds the question again
-                           "state": {"pending": question, "candidates": list(inferred["families"]), "inferred": True}}
-                elif not (mvp4.s1_on() and inferred["gate"] == "protocol" and ans["status"] == "abstain"):
-                    # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): a
-                    # model abstain under a protocol scope stays abstain; asking for a model cannot add protocol data
-                    ans = mvp4.answer({"id": "live", "question": question}, None, None)
-            total_s = time.perf_counter() - t0
+        total_s = time.perf_counter() - t0
 
-            claims_out = []
-            for cl in ans.get("claims", []):
-                doc_id, page_a, page_b = cl["cite"]
-                claims_out.append(
-                    {
-                        "text": cl["text"],
-                        "title": self.titles.get(doc_id, doc_id),
-                        "doc_id": doc_id,
-                        "pages": [page_a, page_b],
-                        "quote": cl["quote"],
-                        # Flow-1 item 17: a further step prints this claim again; the notice mvp4.answer attached
-                        # when it dropped the older revision's claim must travel with it
-                        **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
-                        **({"inferred": True} if cl.get("inferred") else {}),  # Truth-1: printed as an inference
-                        **({"computed": cl["computed"]} if cl.get("computed") else {}),  # batch 2: the recomputed formulas
-                        **({"row": cl["row"]} if cl.get("row") else {}),  # W1 (DEXRAG_ROWPRINT): the manual row shown
-                    }
-                )
-            return {
-                "status": ans["status"],
-                "reply": ans["reply"],
-                "claims": claims_out,
-                "timings": {
-                    "retrieval_s": round(retrieval_s, 4),
-                    "llm_s": round(llm_s, 4),
-                    "total_s": round(total_s, 4),
-                },
-                "model": self.model_name if self.replay is not None else self.llm_model,
-                "trace": trace,
-                **({"truth": ans["truth"]} if ans.get("truth") else {}),
-                **({"state": ans["state"]} if ans.get("state") else {}),
-            }
+        claims_out = []
+        for cl in ans.get("claims", []):
+            doc_id, page_a, page_b = cl["cite"]
+            claims_out.append(
+                {
+                    "text": cl["text"],
+                    "title": self.titles.get(doc_id, doc_id),
+                    "doc_id": doc_id,
+                    "pages": [page_a, page_b],
+                    "quote": cl["quote"],
+                    # Flow-1 item 17: a further step prints this claim again; the notice mvp4.answer attached
+                    # when it dropped the older revision's claim must travel with it
+                    **({"revision_notices": cl["revision_notices"]} if cl.get("revision_notices") else {}),
+                    **({"inferred": True} if cl.get("inferred") else {}),  # Truth-1: printed as an inference
+                    **({"computed": cl["computed"]} if cl.get("computed") else {}),  # batch 2: the recomputed formulas
+                    **({"row": cl["row"]} if cl.get("row") else {}),  # W1 (DEXRAG_ROWPRINT): the manual row shown
+                }
+            )
+        return {
+            "status": ans["status"],
+            "reply": ans["reply"],
+            "claims": claims_out,
+            "timings": {
+                "retrieval_s": round(retrieval_s, 4),
+                "llm_s": round(llm_s, 4),
+                "total_s": round(total_s, 4),
+            },
+            "model": self.model_name if self.replay is not None else self.llm_model,
+            "trace": trace,
+            **({"truth": ans["truth"]} if ans.get("truth") else {}),
+            **({"state": ans["state"]} if ans.get("state") else {}),
+        }
 
 
 def make_handler(engine: DemoEngine):

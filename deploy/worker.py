@@ -1,7 +1,7 @@
 """Deploy-1 items 2, 4, 5, 7, 12, 19, 26, 29: the RAG worker, one process per served tier (v1: exactly one, L3).
 
-Loads only <state>/tiers/<level>/ plus the models; runs requests strictly one at a time (R8) from a bounded queue
-(default depth 8); talks to the web process over a Unix socket (mode 0600), one JSON line per request / response.
+Loads only <state>/tiers/<level>/ plus the models; runs requests one at a time (R8; a t48 release may set `concurrency`)
+from a bounded queue (default depth 8); talks to the web process over a Unix socket (mode 0600), one JSON line per request / response.
 Every pipeline call is wrapped in `except BaseException` (item 7): KeyboardInterrupt re-raised, SystemExit ->
 `refused_guard`, anything else -> `error` with error_class only.
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import builtins
+import contextvars
 import json
 import os
 import queue
@@ -108,9 +109,9 @@ def _connection_error(e: BaseException) -> bool:
 
 
 # Item 5: what the engine retrieved and dropped for the request being run, recorded around the engine (no engine edit).
-# ponytail: one module-level dict, valid because the executor runs one request at a time (item 7); make it per request
-# if execution is ever made concurrent.
-_CAPTURE: dict = {}
+# Each request sets its own dict; a thread the engine opens notes into it when it runs in a copy of the request's context
+# (reason.generate_samples), and outside a request nothing is noted.
+_CAPTURE: contextvars.ContextVar[dict | None] = contextvars.ContextVar("t48_capture", default=None)
 
 
 def _instrument(engine) -> None:
@@ -123,8 +124,8 @@ def _instrument(engine) -> None:
         if orig is not None:
             def wrapped(*a, _orig=orig, **k):
                 out = _orig(*a, **k)
-                if _CAPTURE.get("ids") is not None:
-                    _CAPTURE["ids"].extend(out[1])
+                if (cap := _CAPTURE.get()) is not None:
+                    cap["ids"].extend(out[1])
                 return out
             setattr(engine, name, wrapped)
     engine._t48_capture = True
@@ -134,8 +135,8 @@ def _instrument(engine) -> None:
 
         def answer(*a, **k):
             out = orig_answer(*a, **k)
-            if _CAPTURE.get("dropped") is not None:
-                _CAPTURE["dropped"].append(len(out.get("dropped") or []))
+            if (cap := _CAPTURE.get()) is not None:
+                cap["dropped"].append(len(out.get("dropped") or []))
             return out
         answer._t48_capture = True
         mvp4.answer = answer
@@ -174,7 +175,8 @@ class T48Pipeline:
     def run_request(self, req: dict) -> dict:
         try:
             for attempt in (1, 2):
-                _CAPTURE.update(ids=[], dropped=[])
+                cap = {"ids": [], "dropped": []}
+                _CAPTURE.set(cap)
                 try:
                     h = self.handoff(req["question"].strip(), req.get("state"), self.engine)
                     if h is not None:
@@ -185,8 +187,8 @@ class T48Pipeline:
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
                     reply = self.engine.ask(q, None if m == "auto" else m)
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
-                    return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(_CAPTURE["ids"])),
-                            "dropped_claims": len(d) if isinstance(d, list) else sum(_CAPTURE["dropped"]) if _CAPTURE["dropped"] else None}
+                    return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
+                            "dropped_claims": len(d) if isinstance(d, list) else sum(cap["dropped"]) if cap["dropped"] else None}
                 except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
                     cls = t48_error_class(e)
                     if attempt == 1 and _connection_error(e):
@@ -199,7 +201,7 @@ class T48Pipeline:
                     sys.stderr.flush()
                     return {"status": "error", "error_class": cls}
         finally:
-            _CAPTURE.clear()
+            _CAPTURE.set(None)
 
 
 def _past(req: dict) -> bool:
@@ -211,14 +213,15 @@ class Worker:
     """state: starting -> ready | refused (a SystemExit at start: guard, manifest, map) | error."""
 
     def __init__(self, level: str, factory, socket_path: Path, queue_depth: int = 8, mode: str = "search",
-                 banner: str | None = None, prechecks=None):
+                 banner: str | None = None, prechecks=None, concurrency: int = 1):
         self.level, self.factory, self.socket_path = level, factory, socket_path
         self.q: queue.Queue = queue.Queue(maxsize=queue_depth)
         self.state, self.reason, self.warm, self.mode, self.banner = "starting", None, False, mode, banner
         self.prechecks = prechecks or []
         self.pipeline = self.detail = None
         self._stop = threading.Event()
-        self.served = 0
+        self.concurrency = concurrency
+        self.served, self._served_lock = 0, threading.Lock()
 
     def start(self) -> None:
         try:
@@ -252,7 +255,8 @@ class Worker:
             os.umask(old)
         os.chmod(p, 0o600)
         self.sock.listen(64)
-        threading.Thread(target=self._executor, daemon=True).start()
+        for _ in range(self.concurrency):
+            threading.Thread(target=self._executor, daemon=True).start()
         while not self._stop.is_set():
             try:
                 conn, _ = self.sock.accept()
@@ -333,7 +337,8 @@ class Worker:
                 out = {"status": "error", "error_class": type(e).__name__}
             out.setdefault("timing", {})
             out["timing"] |= {"queue_ms": wait_ms, "worker_ms": round((time.perf_counter() - t0) * 1000, 1)}
-            self.served += 1
+            with self._served_lock:
+                self.served += 1
             try:
                 self._reply(job["f"], out)
             except Exception:  # noqa: BLE001
@@ -411,9 +416,8 @@ def build_t48_factory(rel: dict):
     """Prod-1 item 2: the t48 pipeline. None of the search path's gates apply (tier stores, token caps, retrieve parity,
     the Generation-1 answer-mode refusal); they are skipped here, not deleted."""
     conf = t48_conf(rel)
-    # ponytail: one executor thread runs the engine, so a think request (<= 240 s) delays the general requests queued
-    # behind it (the DEMO's ThreadingHTTPServer overlapped them). Narrow this so vLLM batches requests only if 9d's mixed
-    # run shows general p95 > 15 s behind a think request (item 7).
+    # `concurrency` executors share the engine: its lock covers retrieval and rerank, vLLM batches the LLM calls. A think
+    # request (not on a hand-off release) still holds that lock through its own LLM calls (reason.ask_live).
 
     def factory():
         from deploy import release
@@ -459,11 +463,13 @@ def main() -> int:
         if cur < 10:
             os.nice(10 - cur)  # item 26: nice 10 (systemd Nice=10 already sets it)
     if t48:
-        factory, banner, depth = build_t48_factory(rel), None, t48_conf(rel)["queue_depth"]
+        conf = t48_conf(rel)
+        factory, banner, depth, concurrency = build_t48_factory(rel), None, conf["queue_depth"], conf["concurrency"]
     else:
         factory, banner = build_factory(cfg, rel, a.level)
-        depth = rel["config"]["queue_depth"]
-    w = Worker(a.level, factory, cfg.socket(a.level), depth, rel.get("mode", "search"), banner)
+        depth, concurrency = rel["config"]["queue_depth"], 1
+    w = Worker(a.level, factory, cfg.socket(a.level), depth, rel.get("mode", "search"), banner,
+               concurrency=concurrency)
     if t48:  # item 9: `systemctl stop` (SIGTERM) stops accepting, lets the queued and running jobs finish, then exits;
         # the unit's TimeoutStopSec (300 s) is above the think budget
         import signal

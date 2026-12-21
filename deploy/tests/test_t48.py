@@ -563,6 +563,18 @@ class TestItem8Release(unittest.TestCase):
         self.assertEqual(self.R.verify(self.cfg, rid), {"release_id_ok": True, "access_levels_ok": True, "pins_ok": True, "pin_errors": []})
         self.assertEqual(self.R.build(self.cfg, t48_config=self.conf), rid)  # immutable: the same manifest is the same release
 
+    def test_sys1_concurrency_is_pinned_by_the_release_and_reaches_the_worker(self):
+        for conf, want in ({}, 1), ({"concurrency": 4}, 4):
+            self.conf |= conf
+            _, rel = self.built()
+            self.assertEqual(rel["t48"]["concurrency"], want)
+            made = mock.Mock(side_effect=InterruptedError)  # main() stops where it would open the service
+            with mock.patch.object(A.worker, "load_release", return_value=rel), mock.patch.object(A.worker, "Worker", made), \
+                    mock.patch.object(A.worker, "forbid_prompt"), mock.patch.object(A.worker.Config, "from_env", return_value=self.cfg), \
+                    mock.patch.object(sys, "argv", ["worker"]), self.assertRaises(InterruptedError):
+                A.worker.main()
+            self.assertEqual(made.call_args.kwargs["concurrency"], want)
+
     def test_8_changed_pinned_file_refuses_the_start(self):
         rid, rel = self.built()
         rel = rel | {"git_commit": "c0ffee"}
