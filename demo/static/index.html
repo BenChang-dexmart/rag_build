@@ -916,8 +916,9 @@
       if (data.state && data.state.pending) {
         setPending(data.state, assistantMessage);
       } else if (data.status === "clarify") {
-        const clarifiedQuestion = requestState && requestState.inferred !== true
-          ? turn + " " + requestState.pending : turn;
+        // the question the service asked: it drops the pending one when the turn is a new question
+        const clarifiedQuestion = typeof data.question === "string" ? data.question
+          : requestState && requestState.inferred !== true ? turn + " " + requestState.pending : turn;
         setPending({ pending: clarifiedQuestion, inferred: false }, assistantMessage);
       }
     } catch (error) {

@@ -84,7 +84,7 @@ def resolve_followup_question(question: str, state, engine) -> str:
     if not isinstance(state, dict) or not isinstance(state.get("pending"), str):
         return question
     pending = state["pending"].strip()
-    if not pending:
+    if not pending or (state.get("inferred") is not True and asked.new_question(question, pending)):
         return question
     if state.get("inferred") is True:
         import reason
@@ -121,7 +121,7 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family (M0X) and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if not _series_followup(state):
+    if not _series_followup(state) or asked.new_question(question, state["pending"]):
         return None
     named = scope.series_named(question)
     if not named or any(fams for _, fams in named):
@@ -697,7 +697,8 @@ def make_handler(engine: DemoEngine):
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
                 return
-            self._send_json(HTTPStatus.OK, res)
+            self._send_json(HTTPStatus.OK, {**res, "question": question}
+                            if res.get("status") == "clarify" and payload.get("state") else res)
 
     return DemoHandler
 

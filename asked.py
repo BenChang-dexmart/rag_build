@@ -198,3 +198,38 @@ def _long_names(q: str) -> str:
 
 
 # --- item 16: a whole new question while another one waits for the model ---
+_SWITCH = re.compile(r"改問|改问|另外問|換個問題|換一題|忽略(?:上|前|剛)[^，,。]*|不管(?:上|前|剛)[^，,。]*|另一個問題|"
+                     r"\b(?:new|another|different) question\b|\bignore (?:the |my )?(?:last|previous)(?: question| one)?", re.I)
+_ASKS = re.compile(r"多[少大久長高快重遠]|還是|何|什麼|什么|怎麼|怎么|如何|嗎|吗|哪|幾|是否|查|\b(?:what|how|which|where|when|why|does|is|are|can)\b", re.I)
+# words that ask about the pending question, or fill a reply to it; what is left is the subject of a new one
+_NOT_SUBJECT = re.compile(
+    r"不清楚|不確定|不知道|不然|沒錯|多[少大久長高快重遠]|還是|什麼|什么|怎麼|怎么|如何|哪裡|哪個|哪一|哪|幾|嗎|吗|是否|有沒有|有没有|差別|不同|應該|可能|好像|查看|看|查|請問|请问|告訴我|"
+    r"預設值?|默认值?|參考值|數值|值|範圍|单位|單位|意思|位址|參數|物件|型號|韌體|版本|設定|設|這個|那個|這|那|此|它|我們|我|你|您|說|呢|吧|啊|的|是|為|在|有|用|還|也|要|會|可以|"
+    r"\b(?:what|how|which|where|when|why|does|do|is|are|can|the|a|an|of|for|in|on|it|its|this|that|about|i|we|you|my|our|use|using|have|"
+    r"default|value|range|unit|meaning|mean|address|parameter|object|sub-?index|model|series|drive|driver|and|or|please|tell|me|to|with)\b", re.I)
+
+
+def new_question(turn: str, pending: str) -> bool:
+    """Whether the turn is a question of its own, not a reply to the ask-back on `pending`: it names another object or
+    parameter than the pending one, or it asks (or says it changes the subject) and has a subject that is not a product,
+    a number or a word of the pending question. In doubt it is a reply (「我用 M1，電壓範圍呢？」)."""
+    import mvp_answer
+    mine, theirs = set(keys(turn)), set(keys(pending))
+    if mine and theirs and not mine & theirs:
+        return True
+    text = reading(turn)
+    switched = _SWITCH.search(text)
+    if not switched and not _ASKS.search(text):
+        return False
+    if switched and mine and not mine & theirs:
+        return True
+    text = _SWITCH.sub(" ", text)
+    for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
+        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
+    text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
+    known = pending.casefold()
+    for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
+        for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
+            if word.casefold() not in known:
+                return True
+    return False

@@ -169,6 +169,25 @@ class Item5LongerName(unittest.TestCase):
 
 
 # --- item 16 ---
+class Item16NewQuestion(unittest.TestCase):
+    def test_a_whole_new_question_drops_the_pending_one(self):
+        state = {"pending": "1001h 是什麼？"}
+        for x in ("改問 LC1 04-01 預設是多少？", "忽略上一題，查 EV 電源", "BVP 電源電壓範圍是多少？", "What is the rated voltage of BVP?", "1002h 是什麼？"):
+            with self.subTest(x):
+                self.assertEqual(server.resolve_followup_question(x, state, ENGINE), x)
+        series = {"pending": "1601h 的 Sub-Index 01h 預設值是多少？", "candidates": ["DEV", "M0X", "BVP", "OMSX"], "inferred": False}
+        self.assertEqual(server.resolve_followup_question("OMSX 的電源電壓是多少？", series, ENGINE), "OMSX 的電源電壓是多少？")
+        self.assertIsNone(server.followup_handoff("M0X 的電源電壓是多少？", series, ENGINE))
+
+    def test_a_reply_to_the_ask_back_is_joined(self):
+        for pending, turns in (
+                ("1001h 是什麼？", ("BVP", "BVP 呢？", "我用的是 BVP 系列", "BVP 的預設值是多少？", "BVP 的 1001h 是什麼？", "是 DEV 嗎？", "改問 BVP", "I use BVP",
+                                 "BVP, what is the default value?", "我用 M1，電壓範圍呢？", "不確定是 DEV 還是 EV", "韌體 1.2 的 BVP", "DEV 啊，不然呢？", "應該是 BVP 吧，怎麼看？")),
+                ("這台的電源輸入範圍是多少？", ("交流那台", "BVP 的電源輸入範圍是多少？", "M1")),
+                ("參數預設是多少？", ("04-01", "BVP 04-01"))):
+            for x in turns:
+                with self.subTest(x):
+                    self.assertEqual(server.resolve_followup_question(x, {"pending": pending}, ENGINE), f"{x} {pending}")
 
 
 # --- item 9 ---
