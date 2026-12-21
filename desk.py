@@ -14,6 +14,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import asked  # spellings and phrasings only: no engine module either
+
 ROOT = Path(__file__).resolve().parent
 REGISTRY = ROOT / "corpus_v3" / "product_registry.json"  # the t48 release's registry (retrieve.REGISTRY with DEXRAG_MVP=3)
 CONFIRMED = ROOT / "confirmed_facts.json"  # what the company confirmed outside the manuals: sentence, by whom, when, products
@@ -28,7 +30,7 @@ HANDED = {"zh": "這一題尚未轉交，請聯絡工程人員。", "en": " It h
 
 def lang(text: str) -> str:
     """As mvp4.lang; a text without any letter is Chinese."""
-    return "en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) else "zh"
+    return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) else "zh")
 
 
 # --- the front door ---------------------------------------------------------------------------------------------------

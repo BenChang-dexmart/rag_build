@@ -337,14 +337,15 @@ class DemoEngine:
         route = self.rule.route(question)
         if not route:
             return [], [], []
-        qk = retrieve.emb_key("query", question)
+        text = asked.plain(question)  # what is searched
+        qk = retrieve.emb_key("query", text)
         names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
         with self.lock:
             previous_route = self.forced[0]
             self.forced[0] = question_search_route(route, question)
             try:
-                qd, qc = self.enc(question)
+                qd, qc = self.enc(text)
                 self.dense.store[qk] = qd
                 if self.colb_vecs is not None:
                     s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
@@ -353,7 +354,7 @@ class DemoEngine:
                     self.colb.scores[qk] = self.stored_colb[qk]
                 else:
                     self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-                hits = self.ix.search(question, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
+                hits = self.ix.search(text, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
             finally:
                 self.forced[0] = previous_route
                 self.dense.store.pop(qk, None)
@@ -415,11 +416,12 @@ class DemoEngine:
                 self._route_local.products = previous
 
     def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
-        qk = retrieve.emb_key("query", question)
+        text = asked.plain(question)
+        qk = retrieve.emb_key("query", text)
         with self.lock:
             try:
-                self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, question)
-                hits = self.ix.search(question, 10)
+                self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
+                hits = self.ix.search(text, 10)
             finally:
                 self.dense.store.pop(qk, None)
                 self.colb.scores.pop(qk, None)

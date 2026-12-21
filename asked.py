@@ -35,6 +35,51 @@ def keys(question: str) -> list[str]:
     return lookup_v3.keys(reading(question), to=False)
 
 
+# --- the language the customer asks for ---
+_ENGLISH, _CHINESE = r"英文|英語|英语|English", r"(?:繁體|繁体|正體|簡體|简体)?中文|(?:(?:Traditional|Simplified)\s+)?Chinese"
+_LANGUAGE = rf"(?:(?P<en>{_ENGLISH})|(?P<zh>{_CHINESE}))"
+_REPLY = r"(?:回答|回覆|回复|答覆|作答)"
+_TELL = rf"(?:{_REPLY}|說明(?!書)|说明(?!书)|解釋|解释|介紹|介绍|告訴|告诉|講|列出)"
+_POLITE = r"(?:請|请|麻煩|麻烦|幫我|帮我|(?:你|您)?(?:可以|可否|能否|能不能|能))*"
+_THANKS = r"(?:\s*(?:please|thanks|謝謝|谢谢|即可|就好|就可以了?))?"
+_STARTS, _ENDS = r"(?:^|(?<=[\s,，。?？!！;；:：(（]))", r"(?=\s*(?:$|[)）,，。.?？!！;；]))"
+_ASKED_FOR = [re.compile(x, re.I) for x in (
+    rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*{_TELL}(?:我|一下|一次|嗎|吗)*{_THANKS}",  # 請用英文回答
+    rf"(?:{_STARTS}|請|请|麻煩|麻烦)(?:改用|用|以)\s*{_LANGUAGE}{_THANKS}{_ENDS}",  # …，用英文
+    rf"(?:{_STARTS}|請|请){_LANGUAGE}\s*{_REPLY}(?:我|一下)*{_THANKS}(?:{_ENDS}|(?=\s))",  # 英文回答
+    rf"^\s*{_LANGUAGE}\s*[:：,，](?=\s*\S)",  # 英文：…
+    rf"(?:(?:please|kindly|can you|could you)\s+)*\b(?:answer|reply|respond|explain|tell me|write)(?:\s+(?:me|it|this|that|back))?"
+    rf"\s+in\s+{_LANGUAGE}(?:\s*please)?",
+    rf"{_STARTS}in\s+{_LANGUAGE}(?:\s*please)?(?=\s*(?:$|[)）,，。.?？!！;；]))",
+    rf"(?:(?<=[\s,，。?？!！;；])|[(（]\s*){_LANGUAGE}{_THANKS}\s*[)）]?\s*[。.!！]*\s*$")]  # … 英文
+# before the language's name: the language of a manual, a screen or a word, not of the reply
+_LANGUAGE_OF = re.compile(
+    r"(?:手冊|手册|說明書|说明书|規格書|规格书|型錄|型录|文件|資料|资料|檔案|版本?|介面|界面|語言|语言|語系|名稱|名称|標籤|标签|面板|螢幕|有|是|支援|支持|顯示|显示|切換|切换|"
+    r"成|為|为|和|跟|與|与|或|還是|英文|中文|的|翻譯|翻译|叫|"
+    r"\b(?:manuals?|documents?|datasheets?|catalogs?|versions?|available|written|printed|display(?:ed)?|screen|shown|labels?|labell?ed|menu|software|interface|language|"
+    r"names?|text|messages?|it|that|this|one|come|called|said|read|supports?|translated|is|are|the|and|or|to|in|into|from|not|English|Chinese))"
+    r"[\s,，、/／(（]*$", re.I)
+
+
+@functools.lru_cache(maxsize=4096)
+def language(question: str) -> tuple[str | None, str]:
+    """(the language the customer asks the reply in, or None; the question without those words). A language that belongs
+    to a manual, a screen or a word (英文手冊第幾頁, 過電流的英文) is no request."""
+    for rx in _ASKED_FOR:
+        for m in rx.finditer(question):
+            before = question[:m.start()]
+            if _LANGUAGE_OF.search(before):
+                continue
+            rest = " ".join(x for x in (before.rstrip(" ,，;；(（　"), question[m.end():].lstrip(" ,，。.;；:：?？!！)）　")) if x)
+            return ("en" if m["en"] else "zh"), rest
+    return None, question
+
+
+def plain(question: str) -> str:
+    """The question without the words that ask for a language: what is searched and what the models read."""
+    return language(question)[1] or question
+
+
 # --- shared by the rules below ---
 # a number followed by one of these is a quantity, not a parameter or an object
 _LONG_UNIT = r"(?:rpm|r/min|k?hz|[kmu]s(?:ec)?|sec|ma|m?v(?:dc|ac)|mv|kw|mm|n[·.]?m|k?bps|kbit|bits?|pulses?|ppr|counts?)(?![A-Za-z])|°c|℃|%|度(?!數)"

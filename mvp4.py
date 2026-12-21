@@ -24,6 +24,7 @@ import re
 import sys
 from pathlib import Path
 
+import asked
 import mvp3_gpu as m3  # exits without DEXRAG_MVP=3
 import mvp_index
 import retrieve
@@ -71,7 +72,8 @@ SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)
 
 
 def lang(text: str) -> str:
-    return "zh" if re.search(r"[一-鿿]", text) else "en"
+    """The language of the reply to a question: the one it asks for, else the one it is written in."""
+    return asked.language(text)[0] or ("zh" if re.search(r"[一-鿿]", text) else "en")
 
 
 def questions(path: Path) -> list[dict]:
@@ -469,7 +471,7 @@ def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict
     return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
              + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
-             .replace("{{QUESTION}}", question).replace("{{PASSAGES}}", passages)}]
+             .replace("{{QUESTION}}", asked.plain(question)).replace("{{PASSAGES}}", passages)}]
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
