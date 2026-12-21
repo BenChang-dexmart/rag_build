@@ -152,6 +152,10 @@ def main():
                 for what, key in (("fact text", lambda x: x["fact"]["reply"]), ("final text", lambda x: x["reply"]["reply"]),
                                   ("final status", lambda x: x["reply"]["status"]), ("hand-off", lambda x: "handoff" in x["reply"])):
                     print(" ", name, what, "changed:", [x["id"] for x in rows if key(x) != key(old[x["id"]])])
+                lead = lambda x: x["reply"]["reply"].split("\n\n", 1)[1:]  # noqa: E731 — a hand-off without its first sentence
+                print(" ", name, "final text changed beyond a hand-off's first sentence:", [x["id"] for x in rows
+                      if x["reply"]["reply"] != old[x["id"]]["reply"]["reply"]
+                      and not ("handoff" in x["reply"] and "handoff" in old[x["id"]]["reply"] and lead(x) == lead(old[x["id"]]))])
                 if a.released:
                     out = [c for x in rows for c in released(x, old[x["id"]])]
                     RELEASED[name].write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in out), "utf-8")
