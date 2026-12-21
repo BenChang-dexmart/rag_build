@@ -36,6 +36,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - **第二版裁決已採納**：`docs/briefs/2026-12-21/fable-after-g5-v2.md`。派工單 `fix-round.md`，在 `/data/tmp/dx/v1fast`（分支 v1fast，fd1471b 之後；考過的版本是 tag `v1-int4-freeze`）。02:10 起並行：實作一（附表呈現、系列閘門）、實作二（核對、反問、不一致提示）、開發題抽樣 150 題重讀（`gpu_job/dev-reread/`）。
 - **修正輪進度（12-21 08:10）**：五項已實作並 commit 在 v1fast（715215d）。reviewer 審：需修 2 點（`ask_condition` 沒帶 `state.pending`；附表露出內部標記）。開發題抽樣 150 題重讀 149 過、無新機制。乙放出 6 句，g4d-019 錯（L4 不過，需收窄）。丁 74 筆候選兩讀一致 32 筆（`gpu_job/fix-round/conflicts_agreed.jsonl`）。L0 四位讀完 88 張：數值錯誤 0；需修 11 張（canopen-zh_034 缺表後說明、canopen-en_134 缺識別，另 9 張排版／標記，PM 決定一律當成立修，不再第三位裁決），紀錄 `docs/briefs/2026-12-21/l0-read.md`。08:10 發唯一一次審後修正單 `docs/briefs/2026-12-21/fix-round-2.md`。upper_note（節首條件）不在 L0 範圍，列待辦。
 - **暫停（操作員 12-21 約 08:20「先暫停」）**：實作二的乙 9761b8b、甲 d48f452、丁 b37f657 已 commit（L4：只放出 G5f-038 兩句、167 一句；丁只觸發 G5f-174）。實作一（零）做到一半被停：`hr.py`、`eval/h1/attach.py`、`eval/h1/test_attach.py` 有未 commit 的修改，留在 worktree，續做時接著用 agent a2bf2b05959ab4516 或新派。失敗測試數 125（實作二）對 132（reviewer）待核對。GPU stopped，沒有背景工作。v1fast override 12-22 09:00 到期，續做前要延。
+- **續做（操作員 12-21「繼續」）**：實作一（零）完成並 commit fa6b501；11 張附表改變（`gpu_job/fix-round/attach88/changed.txt`，舊版在 `attach88-r1/`）。728＋400 重放轉人工決定不變。隔離副本全套測試：改動前 67 failed、29 errors；改動後同一份清單，多出的 `test_fact2_gpu` 截止時間測試單獨重跑兩邊各 3 次都過（有 4 秒時限）。複審（715215d..fa6b501）與 11 張重讀（`l0/X3`、`Y3`）進行中。
 - **下一步**：修正完成 → 改過的附表兩位重讀、reviewer 複審 → 一場 GPU（約 1–1.5 小時）→ 驗收線 L1–L7 → 重新凍結 → L8 → 全新 400 題封存題。
 
 ## 斷點 2026-12-20（模型比較完成，準備 INT4 真主機量速度）
