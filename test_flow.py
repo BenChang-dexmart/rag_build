@@ -64,7 +64,7 @@ class FlowTest(unittest.TestCase):
         self.assertNotIn("live", seen)
         self.assertEqual(reply["timings"]["fact_s"], 3.0)
         self.assertEqual(seen["kw"], {})  # as measured: temperature 0, seed 0, thinking off are endpoint_llm's defaults
-        self.assertEqual(seen["schema"]["properties"]["next"]["enum"], [*flow.CHOICES, "ask_condition"])
+        self.assertEqual(seen["schema"]["properties"]["next"]["enum"], list(flow.CHOICES))
 
     def test_the_controller_sees_the_question_the_status_and_the_claims(self):
         _, seen = run(ANSWER, ctl("finish"))
@@ -203,75 +203,22 @@ class FlowTest(unittest.TestCase):
         import hashlib
         self.assertEqual(hashlib.sha256(flow.PROMPT.read_bytes()).hexdigest(),  # v1, the reference
                          "6d3499baa9447eb0134bc726d6a78eba3cf29f9897f4b29c321f611da15dd4d4")
-        self.assertEqual(hashlib.sha256(flow.PROMPT_V2.read_bytes()).hexdigest(),  # v2, what v3 is compared with
+        self.assertEqual(hashlib.sha256(flow.PROMPT_V2.read_bytes()).hexdigest(),  # v2, the chosen version
                          "46a91dd9ec3326e6bda0112032238fb22800ea209c939395c8dbe08558bed055")
 
 
-class AskConditionTest(unittest.TestCase):
-    """Fix round, item 甲: a fact answer that holds only for a case the question leaves open gets one fixed line."""
-    EN = {**ANSWER, "reply": "The rated current is 8 A."}
-
-    def test_the_answer_is_kept_word_for_word_with_one_line_after_it(self):
-        for fact, q, lg in ((ANSWER, "額定電流多少？", "zh"), (self.EN, "What is the rated current?", "en")):
-            for env in ({"DEXRAG_HR": "0"}, {"DEXRAG_HR": "1"}):
-                import hr
-                with patch.dict(os.environ, env), patch.object(hr, "apply", lambda reply, lang: reply):
-                    reply, seen = run(fact, ctl("ask_condition"), q)
-                self.assertEqual(reply["reply"].split("\n"), [fact["reply"], flow.CONDITION_LINE[lg]])
-                self.assertEqual((reply["status"], reply["claims"], reply["flow"]),
-                                 ("answer", ANSWER["claims"], {"next": "ask_condition", "reason": "because"}))
-                self.assertNotIn("live", seen)
-
-    def test_the_reply_keeps_no_state(self):
-        """The next turn is a question of its own: the customer is asked to write the case and the question again."""
-        for q in ("額定電流多少？", "What is the rated current?"):
-            reply, _ = run(ANSWER, ctl("ask_condition"), q)
-            self.assertEqual(reply["flow"]["next"], "ask_condition")
-            self.assertNotIn("state", reply)
-
-    def test_the_line_is_not_in_the_controller_request(self):
-        for q, line in (("額定電流多少？", flow.CONDITION_LINE["zh"]), ("What is the rated current?", flow.CONDITION_LINE["en"])):
-            sent = "".join(m["content"] for m in flow.messages(q, ANSWER, flow.PROMPT_V3))
-            self.assertNotIn(line, sent)
-
-    def test_the_line_states_no_number(self):
-        for line in flow.CONDITION_LINE.values():
-            self.assertNotRegex(line, r"[0-9\n]")
-
-    def test_without_a_fact_answer_it_is_finish(self):
-        for fact in (ABSTAIN, {**CLARIFY, "state": {"pending": "q"}}):
-            with patch.object(flow, "alarm_lookup", lambda *a: False):
-                reply, _ = run(fact, ctl("ask_condition"))
-            self.assertEqual((reply["status"], reply["reply"], reply["flow"]["next"]), (fact["status"], fact["reply"], "finish"))
-            with patch.object(flow, "alarm_lookup", lambda *a: True):  # the rule reads it as finish too
-                self.assertEqual(run(fact, ctl("ask_condition"))[0]["flow"]["next"], "diagnosis")
-            self.assertIs(flow.fixed("ask_condition", "q", fact), fact)
-
-    def test_the_earlier_prompts_do_not_have_the_choice(self):
-        with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("ask_condition")):
-            for prompt, want in ((flow.PROMPT, "finish"), (flow.PROMPT_V2, "finish"), (flow.PROMPT_V3, "ask_condition")):
-                self.assertEqual(flow.control(Engine(ANSWER), "q", ANSWER, prompt)["next"], want)
-                self.assertEqual("ask_condition" in prompt.read_text("utf-8"), want == "ask_condition")
-
-    def test_the_hand_off_still_checks_the_reply(self):
-        import hr
-        with patch.dict(os.environ, {"DEXRAG_HR": "1"}), \
-                patch.object(hr, "apply", lambda reply, lg: {"status": "abstain", "handoff": {}} if "flow" in reply else reply):
-            self.assertIn("handoff", run(ANSWER, ctl("ask_condition"))[0])
-
-
 class V2Test(unittest.TestCase):
-    def test_the_default_is_v3_and_reference_is_v1(self):
+    def test_the_default_is_v2_and_reference_is_v1(self):
         seen = []
         with patch.object(reason, "endpoint_llm", lambda m, *a, **k: seen.append(m[0]["content"]) or ctl("finish")), \
                 patch.object(flow, "alarm_lookup", lambda *a: False):
             flow.ask(Engine(ANSWER), "q")
             flow.ask(Engine(ANSWER), "q", reference=True)
-        self.assertEqual(seen, [flow.PROMPT_V3.read_text("utf-8"), flow.PROMPT.read_text("utf-8")])
+        self.assertEqual(seen, [flow.PROMPT_V2.read_text("utf-8"), flow.PROMPT.read_text("utf-8")])
         self.assertIn("It needs no product", seen[0])
         self.assertNotIn("It needs no product", seen[1])
 
-    def test_the_service_entry_runs_v3(self):
+    def test_the_service_entry_runs_v2(self):
         from demo.server import DemoEngine
         engine = DemoEngine.__new__(DemoEngine)
         engine.model_name = engine.llm_model = "m"
@@ -282,9 +229,9 @@ class V2Test(unittest.TestCase):
                 patch.object(reason, "endpoint_llm", lambda m, *a, **k: seen.append(m[0]["content"]) or ctl("finish")):
             os.environ.pop("DEXRAG_REASON", None)
             engine.ask("q")
-        self.assertEqual(seen, [flow.PROMPT_V3.read_text("utf-8")])
+        self.assertEqual(seen, [flow.PROMPT_V2.read_text("utf-8")])
 
-    def test_the_service_sends_an_unanswered_alarm_lookup_to_the_graph_step_and_v1_does_not(self):
+    def test_v2_sends_an_unanswered_alarm_lookup_to_the_graph_step_and_v1_does_not(self):
         import graph1
         q = "M1 的 ALM-LED 閃 4 次是什麼原因？"
         with patch.object(reason, "named_products", lambda question, engine=None: ["M1"]), \

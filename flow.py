@@ -4,8 +4,7 @@
 The fact route runs first. One controller call then reads the question, the fact reply and its verified claims and
 picks at most one further step from a closed list (the release, DEXRAG_HR=1, runs none: lookup_only). The default is
 the chosen version (Fable 11-11, item 16 (c)):
-controller v3 (PROMPT_V3: v2, tuned on dev, plus ask_condition; and the alarm_lookup rule) with item 13's non-answer
-rule; v2 (PROMPT_V2) stays for the comparison of the two (eval/fixround/controller.py); v1 (PROMPT, candidate B as step 1
+controller v2 (PROMPT_V2 + the alarm_lookup rule) with item 13's non-answer rule; v1 (PROMPT, candidate B as step 1
 measured it) stays callable as the reference (`reference=True`). Anything that goes wrong in the controller keeps the
 fact route's reply: the approved path is the fallback, never the further step.
 """
@@ -28,26 +27,13 @@ CHOICES = ("finish", "selection", "sizing", "diagnosis", "ask_product", "handoff
 # sizing_inputs finds a mass and an arm).
 FURTHER = {"selection": "selection", "sizing": "reasoning", "diagnosis": "reasoning"}
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "controller.txt"  # v1: the reference, as step 1 measured it
-# v2 (item 16, tuned on dev): selection and sizing need no product; with it goes alarm_lookup.
+# v2, the chosen version (item 16, tuned on dev): selection and sizing need no product; with it goes alarm_lookup.
 PROMPT_V2 = PROMPT.with_name("controller_v2.txt")
-# v3 (fix round after G5, item 甲): v2 with one more choice, for a fact answer that holds only for a model, interface,
-# connector or mode the question does not name.
-PROMPT_V3 = PROMPT.with_name("controller_v3.txt")
-CHOICES_V3 = (*CHOICES, "ask_condition")
-
-
-def schema_of(choices: tuple[str, ...]) -> dict:
-    return {"type": "object", "additionalProperties": False,
-            "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(choices)}},
-            "required": ["reason", "next"]}
-
-
-SCHEMA, SCHEMA_V3 = schema_of(CHOICES), schema_of(CHOICES_V3)
+SCHEMA = {"type": "object", "additionalProperties": False,
+          "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
+          "required": ["reason", "next"]}
 # handoff chosen while the fact route answered: appended to the answer, as business appends the sales line
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
-# ask_condition: appended to the fact answer, which is not changed; no value, no model name
-CONDITION_LINE = {"zh": "以上內容只適用於文中所寫的型號、介面、接頭或模式，請把您所用的型號、介面、接頭或模式連同問題一起再問一次。",
-                  "en": "The above applies only to the model, interface, connector or mode it names; please ask the question again together with the one you are using."}
 
 
 def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
@@ -60,10 +46,10 @@ def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 
 
-def parse(raw: str, choices: tuple[str, ...] = CHOICES) -> dict:
+def parse(raw: str) -> dict:
     """An unreadable or out-of-list reply keeps the fact reply (finish) and says so."""
     o = reason.parse(raw)
-    if o.get("next") not in choices:
+    if o.get("next") not in CHOICES:
         return {"next": "finish", "reason": "parse_failed", "raw": raw}
     return {"next": o["next"], "reason": str(o.get("reason", ""))}
 
@@ -71,10 +57,7 @@ def parse(raw: str, choices: tuple[str, ...] = CHOICES) -> dict:
 def fixed(choice: str, question: str, fact: dict) -> dict:
     """business / ask_product / handoff run no engine step: the fact route's own wordings and reason.routing_reply.
     A non-answer the fact route already gave is kept. A fact answer is never replaced (item 13, Fable 11-11): business
-    adds the sales line as ask_live does, handoff adds HANDOFF_LINE, ask_condition adds CONDITION_LINE, ask_product
-    keeps it as it is. ask_condition is for a fact answer only: any other fact reply is kept."""
-    if choice == "ask_condition":
-        return fact if fact.get("status") != "answer" else {**fact, "reply": fact["reply"] + "\n" + CONDITION_LINE[mvp4.lang(question)]}
+    adds the sales line as ask_live does, handoff adds HANDOFF_LINE, ask_product keeps it as it is."""
     if choice == "business":
         line = reason.routing_reply(question)
         if fact.get("status") == "answer":
@@ -99,16 +82,12 @@ def lookup_only(question: str, fact: dict, ctl: dict) -> tuple[dict, dict]:
 def control(engine, question: str, fact: dict, prompt: Path = PROMPT) -> dict:
     """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish."""
     import llm1_host
-    choices, schema = (CHOICES_V3, SCHEMA_V3) if prompt == PROMPT_V3 else (CHOICES, SCHEMA)
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     try:
-        ctl = parse(reason.endpoint_llm(messages(question, fact, prompt), schema, engine.llm_url, engine.llm_model, template), choices)
+        return parse(reason.endpoint_llm(messages(question, fact, prompt), SCHEMA, engine.llm_url, engine.llm_model, template))
     except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
         # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)
         return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
-    if ctl["next"] == "ask_condition" and fact.get("status") != "answer":  # nothing to add the line to
-        ctl = {"next": "finish", "reason": ctl["reason"] + " | ask_condition needs a fact answer"}
-    return ctl
 
 
 def alarm_lookup(engine, question: str, fact: dict) -> bool:
@@ -125,16 +104,16 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
 
 
 def choose(engine, question: str, fact: dict, reference: bool = False) -> dict:
-    """The controller's choice for this fact reply: {"next", "reason", ...}. v3 with the alarm_lookup rule; reference:
+    """The controller's choice for this fact reply: {"next", "reason", ...}. v2 with the alarm_lookup rule; reference:
     v1, the prompt step 1 measured, without the rule."""
-    ctl = control(engine, question, fact, PROMPT if reference else PROMPT_V3)
+    ctl = control(engine, question, fact, PROMPT if reference else PROMPT_V2)
     if not reference and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
         ctl = {"next": "diagnosis", "reason": ctl["reason"] + " | rule: alarm number with a graph row, fact route gave no answer"}
     return ctl
 
 
 def ask(engine, question: str, reference: bool = False, fact: dict | None = None, ctl: dict | None = None) -> dict:
-    """The single entry: the chosen version (v3), or v1 with reference=True; item 13's rule holds for both. fact / ctl:
+    """The single entry: the chosen version (v2), or v1 with reference=True; item 13's rule holds for both. fact / ctl:
     a fact reply and a choice the caller already has (the step 2 measurement and its replay); either one absent is
     computed as the service does."""
     t0 = time.perf_counter()
