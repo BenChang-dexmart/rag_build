@@ -38,6 +38,29 @@ class ClaimCheck(unittest.TestCase):
             with self.subTest(claim=a, quote=b):
                 self.assertTrue(self.check("Set " + a, "Value " + b)[0].startswith("numbers not in quote"))
 
+    def test_the_number_of_an_interface_or_protocol_name_is_not_a_value(self):
+        # demo 2026-12-21: 'EV 系列驅動器的 RS-485 通訊最多可連接 14 台設備。' was dropped for 485
+        quote = "| 連接台數 | 最多 14 台 |"
+        page = "RS485 / CiA-301 / DS402 / RS-232\n" + quote
+        for text in ("EV 的 RS-485 通訊最多可連接 14 台設備。", "EV 的 RS485 最多連接 14 台。", "CiA 301 通訊最多 14 台。",
+                     "DS402 最多 14 台。", "RS 232 最多 14 台。"):
+            self.assertEqual(self.check(text, quote, page)[0], ("manual", 7, 7), text)
+        self.assertEqual(self.check("RS-485 最多 14 台。", quote, quote, question="EV 的 RS485 最多掛幾台")[0], ("manual", 7, 7))
+        for text, passage in (("RS-485 最多 14 台。", quote), ("CiA 402 最多 14 台。", page),  # the name is printed nowhere
+                              ("RS-485 最多 32 台。", page), ("RS-485 為 485 bps，最多 14 台。", page),
+                              ("最多 485 台。", page), ("RS-4851 最多 14 台。", page), ("RS-485.5 最多 14 台。", page)):
+            self.assertTrue(str(self.check(text, quote, passage)[0]).startswith("numbers not in quote"), text)
+
+    def test_a_name_is_not_exempt_when_the_quote_prints_another_one(self):
+        # review 2026-12-21, AFS spec sheet p. 9: CN6 is the RS-232 port, CN5 the RS485 one
+        page = "## CN5 RS485 Communication Connector\n## CN6 RS232Communication Connector\n| CN6 | External Device RS-232 |\n| CN5 | RS485 Signal(+) |\n| CN3 | CANopen |"
+        for text, quote in (("CN6 接 RS-485。", "| CN6 | External Device RS-232 |"), ("CN6 接 RS-485。", "CN6 RS232Communication Connector"),
+                            ("CN3 接 RS-485。", "| CN3 | CANopen |")):
+            # (a number the question itself writes passes by the older rule for restated numbers, unchanged here)
+            self.assertNotEqual(self.check(text, quote, page)[0], ("manual", 7, 7), text + quote)
+        self.assertEqual(self.check("CN5 接 RS-485。", "| CN5 | RS485 Signal(+) |", page)[0], ("manual", 7, 7))
+        self.assertEqual(M.without_names("CN5 接 RS-232。", "| CN5 | RS485 Signal(+) |", page), "CN5 接 RS-232。")  # not exempt
+
     def test_hex_does_not_exempt_decimal_occurrence(self):
         self.assertTrue(self.check("Set 0x0080 and 0080", "Value 0x80")[0].startswith("numbers not in quote"))
 

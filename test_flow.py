@@ -159,6 +159,22 @@ class FlowTest(unittest.TestCase):
         self.assertEqual((reply["status"], reply.get("route"), reply["reply"], reply["claims"]),
                          ("answer", "business", reason.routing_reply(q), []))
 
+    def test_business_needs_a_sales_word_in_the_question(self):
+        # demo 2026-12-21: the controller called 'OMS1 整顆多重' business
+        for q in ("OMS1 整顆多重", "How much does the OMS1 weigh?", "In order to stop the motor, which bit?", "How much torque does M1 give?",
+                  "SYNC 週期多久？", "What is the sampling rate?", "OMS1 一顆多少公斤？", "一台多少 A？", "一台多少瓦",
+                  "How much is the rated torque?", "How much is the peak current of M1?", "How is the torque delivered?", "OMS1 整颗多重"):
+            for fact in (ABSTAIN, ANSWER, CLARIFY):
+                reply, _ = run(fact, ctl("business"), q)
+                self.assertEqual((reply["status"], reply["reply"], reply["flow"]["next"]), (fact["status"], fact["reply"], "finish"), q)
+                self.assertNotIn("route", reply)
+        for q in ("M1 多少錢", "交期多久", "保固幾年", "想購買 OMS2", "請報價", "有庫存嗎", "可以跟你們買嗎", "怎麼下單", "什麼時候到貨",
+                  "How much does an M1 cost?", "What is the price?", "Is the OMS2 in stock?", "I want to buy two", "Can I get a quotation?",
+                  "How long is the warranty?", "lead time of EV?", "We'd like to purchase DEV", "可以提供樣品嗎", "OMS1 一顆多少？", "M1 一台多少", "這顆怎麼賣",
+                  "有賣嗎", "還有貨嗎", "How much is the OMS1?", "How much are two M1 drives?", "How much for one DEV?", "Do you sell OMS1?",
+                  "多少钱", "怎么卖", "报价", "有库存吗", "我要訂 10 台", "想订两台", "可以退貨嗎", "運費誰付", "可以開發票嗎"):
+            self.assertEqual(run(ABSTAIN, ctl("business"), q)[0].get("route"), "business", q)
+
     @patch.dict(os.environ, {"DEXRAG_S1": "0"})  # the pre-S1 path (S1 is on by default since S4; test_s1_gate.py covers it)
     def test_ask_product_and_handoff_on_a_non_answer_use_the_fact_routes_wordings(self):
         reply, _ = run(ABSTAIN, ctl("ask_product"))

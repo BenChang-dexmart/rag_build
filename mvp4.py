@@ -898,6 +898,23 @@ def computed_release(claim: dict, number_text: str, quote: str, question: str, k
     return done if keep(rest) else None
 
 
+NAME_RX = re.compile(r"(?<![A-Za-z0-9_])(?:RS[ -]?(?:232|485)|CiA[ -]?(?:301|402)|DS[ -]?402)(?![A-Za-z0-9_]|[.,-]\d)", re.I)
+
+
+ANY_NAME_RX = re.compile(r"(?<![A-Za-z0-9_])(?:RS[ -]?\d{3}|CiA[ -]?\d{3}|DS[ -]?\d{3}|CANopen|CAN|EtherCAT|Modbus|USB|Bluetooth)(?![0-9])|藍牙", re.I)
+
+
+def without_names(text: str, quote: str, *printed: str) -> str:
+    """The claim text without its interface and protocol names (RS-485, CiA 402): their number is no value. Only a name
+    the question or the passage writes too, with any spacing or hyphen; another occurrence of the number stays checked.
+    A quote that prints another such name and not this one is about the other (CN6 is RS-232): the name stays checked."""
+    key = lambda s: re.sub(r"[ -]", "", s).casefold()  # noqa: E731
+    known, quoted = ({key(m[0]) for s in where for m in rx.finditer(s)} for where, rx in ((printed, NAME_RX), ((quote,), ANY_NAME_RX)))
+    if quoted:
+        known &= quoted
+    return NAME_RX.sub(lambda m: " " if key(m[0]) in known else m[0], text)
+
+
 def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
@@ -954,8 +971,9 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
             claim["row"] = row
             claim["text"] = row_text(lang(question), row)
             return row["doc"], *row["pages"]
-    number_text, unsupported = (identifier_number_text(claim["text"], quote, question, c.get("section_headings") or [])
-                                if FACT4_IDENTIFIER else (claim["text"], set()))
+    unnamed = without_names(claim["text"], quote, question, c["text"])
+    number_text, unsupported = (identifier_number_text(unnamed, quote, question, c.get("section_headings") or [])
+                                if FACT4_IDENTIFIER else (unnamed, set()))
     in_quote = set(NUM_RX.findall(quote)) | {m[0] for m in HEX_RX.finditer(quote)}
     head = head_toks(quote, c["text"])
     sect = section_numbers(c)

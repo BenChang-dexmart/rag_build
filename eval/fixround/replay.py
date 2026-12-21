@@ -58,7 +58,8 @@ def replayed(name, chunks):
             ctl = {"next": "finish", "reason": ""}
         if name == "g5":  # only the fact reply is taken from run_row; the release never ran a further step
             row = row | {"reply": row["reply"] | {"flow": {"next": "finish", "reason": ""}}}
-        result = r.run_row(row, qs[row["id"]], chunks, None, row["fact"]["model"], "off", titles=titles)
+        with patch.object(r.infer_scope, "hr_on", lambda: True):  # as the release: a high-risk table keeps the ask-back
+            result = r.run_row(row, qs[row["id"]], chunks, None, row["fact"]["model"], "off", titles=titles)
         if "missing" in result:
             sys.exit(f"{row['id']}: passages missing")
         yield row["id"], result["fact"], release(name, row, qs[row["id"]], result, ctl), chosen

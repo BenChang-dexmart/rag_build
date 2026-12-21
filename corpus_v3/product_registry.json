@@ -101,9 +101,11 @@
     "M1C",
     "M1C-N016RE",
     "M1E-N016RE",
-    "M1E"
+    "M1E",
+    "M0X"
    ],
    "source": "M1-SpecSheet SS-01-S0647 p1-4",
+   "m0x_alias_source": "公司確認（操作員 2026-12-21）：M0X＝M1；手冊未印此對應（見 product_chapters_source）。",
    "answer1_sources": {
     "M1C-N016RE": "corpus_v3/m1-ss.md:30",
     "M1E-N016RE": "corpus_v3/m1-ss.md:30",
