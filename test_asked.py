@@ -70,6 +70,23 @@ class Item10Objects(unittest.TestCase):
 
 
 # --- item 12 ---
+class Item12SubIndex(unittest.TestCase):
+    def test_every_spelling_is_one_object_and_its_sub_index(self):
+        for x in ("1400h:03h", "1400h:03", "1400h:0x03", "0x1400:0x03", "1400h：03h", "1400h: 03h", "1400h sub 03h", "1400h sub-index 0x03",
+                  "1400h 子索引 03h"):
+            with self.subTest(x):
+                self.assertEqual(asked.keys(x), ["1400h"])
+                self.assertEqual(series_check.named_subs(x), {"03h"})
+        for n in range(16):
+            self.assertEqual(series_check.verdict(f"1400h:{n:02X}h"), series_check.verdict(f"1400h sub-index {n:02X}h"))
+            self.assertEqual(series_check.verdict(f"1400h:0x{n:02X}"), series_check.verdict(f"1400h sub-index {n:02X}h"))
+
+    def test_a_code_or_a_list_after_a_colon_is_not_a_sub_index(self):
+        self.assertEqual(asked.keys("MIT 錯誤：0x03"), ["0x3"])
+        self.assertEqual(series_check.named_subs("6060h:8"), set())
+        self.assertEqual(series_check.named_subs("1400h: 2 個問題"), set())
+        self.assertEqual(series_check.named_subs("1400h:01h~03h"), set())
+        self.assertEqual(asked.reading("12:03 通電"), "12:03 通電")
 
 
 # --- item 13 ---

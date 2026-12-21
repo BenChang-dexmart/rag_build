@@ -127,6 +127,15 @@ def _objects(q: str) -> str:
 
 
 # --- item 12: 1400h:03h, 1400h:0x03, 1400h sub 03h ---
+_OBJECT = r"(?<![0-9A-Za-z])((?:0x[0-9A-Fa-f]{4}|[0-9A-Fa-f]{4}[hH]))"
+_SUB_COLON = re.compile(_OBJECT + r"(?:\s*[:：]\s*(?:0x([0-9A-Fa-f]{1,2})h?|([0-9A-Fa-f]{1,2})h)|[:：]([0-9A-Fa-f]{2}))(?![0-9A-Za-z])", re.I)
+_SUB_WORD = re.compile(r"(?:\bsub[- ]?(?:index|idx)|(?<=[0-9A-Fa-f]h )sub|子索引)\s*[:：]?\s*(?:0x([0-9A-Fa-f]{1,2})h?|([0-9A-Fa-f]{2})h?)(?![0-9A-Za-z])", re.I)
+
+
+@NUMBERS.append
+def _sub_index(q: str) -> str:
+    q = _SUB_COLON.sub(lambda m: f"{m[1]} sub-index {(m[2] or m[3] or m[4]).upper().zfill(2)}h", q)
+    return _SUB_WORD.sub(lambda m: f"sub-index {(m[1] or m[2]).upper().zfill(2)}h", q)
 
 
 # --- item 15: CiA 402 next to Chinese, CAN-open ---
