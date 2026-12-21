@@ -178,6 +178,7 @@ printf '網址: http://127.0.0.1:%s\n帳號: demo\n密碼: %s\n' "$PORT" "$pw" >
 chmod 600 "$OUT/login.txt"
 for i in $(seq 1 12); do
   python3 "$T/engine/eval/sys1/demo_bridge.py" check "http://127.0.0.1:$PORT" "$OUT/login.txt" && break
+  [ "$i" -lt 12 ] || { echo "demo: the service is up on the host and stays up, but the laptop cannot log in: systemctl --user status $UNIT"; exit 1; }
   sleep 5
 done
 [ "$MODE" = redeploy ] || echo "demo: the host stops itself at $UNTIL"
