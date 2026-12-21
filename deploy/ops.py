@@ -299,6 +299,7 @@ def _bucket(days: set[str], q: list[dict], fb_last: dict, tk: dict, hours: dict,
     ok = [x for x in qs if x.get("status") == "ok"]
     oc = collections.Counter(x.get("outcome") for x in ok)
     answer = oc.get("answer", 0)
+    asked = len(ok) - oc.get("desk", 0)  # the front door's own replies are no questions to the engine (desk.py)
     errs = collections.Counter(x.get("outcome") or x.get("error_class") or x.get("status") for x in qs if x.get("status") != "ok")
     rated = {rid: r for rid, r in fb_last.items() if r["_qday"] in days}
     up = sum(1 for r in rated.values() if r["rating"] == "up")
@@ -321,10 +322,10 @@ def _bucket(days: set[str], q: list[dict], fb_last: dict, tk: dict, hours: dict,
         "returning_users": sum(1 for d in days_of.values() if len(d) >= ret_min) if ret_min else None,
         "per_user": round(len(qs) / len(users), 2) if users else None,
         "roster_never": len(set(roster) - set(users)) if roster is not None and ret_min else None,
-        "engine_answer_rate": round(answer / len(ok), 4) if ok else None,
+        "engine_answer_rate": round(answer / asked, 4) if asked else None,
         "user_answer_rate": round(answer / len(qs), 4) if qs else None,
         "outcomes": {"answer": answer, "clarify": oc.get("clarify", 0), "abstain": oc.get("abstain", 0),
-                     "business": oc.get("business", 0),
+                     "business": oc.get("business", 0), **({"desk": oc["desk"]} if oc.get("desk") else {}),
                      "answer_handoff": sum(1 for x in ok if x.get("outcome") == "answer" and _flow_next(x) == "handoff")},
         "errors": dict(sorted(errs.items())),
         "feedback_up": up, "feedback_down": len(down),
