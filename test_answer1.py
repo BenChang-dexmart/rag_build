@@ -64,6 +64,11 @@ class A1Aliases(unittest.TestCase):
                         ("What is the peak current of OMS1C?", ["oms1"]), ("LC1R 的電源？", ["lc1"])]:
             self.assertEqual(RULE.route(q), want, q)
 
+    def test_m0x_is_m1(self):  # operator 2026-12-21
+        for q in ("M0X 電流多少", "m0x的額定電流", "What is the rated current of M0X?"):
+            self.assertEqual(RULE.route(q), RULE.route(q.replace("M0X", "M1").replace("m0x", "M1")), q)
+            self.assertEqual(RULE.route(q), ["m1"], q)
+
     def test_full_models_missing_before_route(self):
         for q, want in [("EVER-N045CQE 的介面？", ["ev"]), ("AFSDR-U1K0RT 功率？", ["afs"]),
                         ("AFSDR-U400RQ 的輸入電壓？", ["afs"]), ("M1E-N016RE 的回授？", ["m1"])]:
@@ -756,6 +761,9 @@ class FactTable1SeriesCheck(unittest.TestCase):
             (n, rx, frozenset() if n == "M0X" else fams) for n, rx, fams in real))
         unmapped.start()
         self.addCleanup(unmapped.stop)
+        # operator 2026-12-21: M0X = M1, an alias since then; the hand-off is for a series with neither, simulated here
+        routed = e.rule.route
+        e.rule.route = lambda q: [f for f in routed(q) if f != "m1"]
         r = server.followup_handoff("M0X", state, e)
         self.assertEqual((r["status"], r["trace"]["gate"]), ("abstain", "series_unmapped"))
         self.assertIn("M0X", r["reply"])
