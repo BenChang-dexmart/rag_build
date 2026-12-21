@@ -139,6 +139,26 @@ def _sub_index(q: str) -> str:
 
 
 # --- item 15: CiA 402 next to Chinese, CAN-open ---
+@functools.cache
+def _spaced() -> tuple[tuple[re.Pattern, str], ...]:
+    """Registry aliases of two words: also written with - or _ between them, or, before digits, with any space next to
+    Chinese ('問CiA 402怎'); read as the alias without the space when the registry has it."""
+    aliases = [a for v in _products().values() for a in v["aliases"]]
+    joined = {a.casefold(): a for a in aliases if " " not in a}
+    out = []
+    for a in aliases:
+        m = re.fullmatch(r"([A-Za-z]+) ([A-Za-z]+|\d+)", a)
+        if m:
+            gap = rf"[\s{_DASH}]+" if m[2].isdigit() else rf"[{_DASH}]"
+            out.append((re.compile(rf"(?<![0-9A-Za-z]){m[1]}{gap}{m[2]}(?![0-9A-Za-z])", re.I), joined.get((m[1] + m[2]).casefold(), a)))
+    return tuple(out)
+
+
+@NAMES.append
+def _protocols(q: str) -> str:
+    for rx, alias in _spaced():
+        q = rx.sub(alias, q)
+    return q
 
 
 # --- item 17: can, the bus ---

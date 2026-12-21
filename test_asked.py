@@ -121,6 +121,21 @@ class Item13ExactSubIndex(unittest.TestCase):
 
 
 # --- item 15 ---
+class Item15Protocols(unittest.TestCase):
+    def test_protocol_names_next_to_chinese_or_with_a_hyphen(self):
+        for x in ("請問CiA 402怎麼用", "CiA 402參數", "CiA-402", "CiA_402 參數", "ＣｉＡ　４０２參數"):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), ["cia402"])
+        for x in ("CAN-open 6040h", "CAN-Open 6040h", "用CAN-open控制", "CAN_open"):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), ["canopen"])
+        bm = retrieve.BM25(list(CHUNKS.values()), analyzer=retrieve.Analyzer(retrieve.DEFAULT))
+        self.assertEqual(bm.terms("CAN-open 6040h"), bm.terms("CANopen 6040h"))
+
+    def test_words_that_hold_the_letters(self):
+        for x in ("limit switch", "commit the change", "scan-open", "CiA 4020", "CiA 301"):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), [])
 
 
 # --- item 17 ---
