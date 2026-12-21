@@ -504,7 +504,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             budget = t48c["budget_s"][mode]
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
                 # once `deadline` has passed (review fix 1)
-                resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode, "state": st,
+                resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
+                                                  "state": desk.joined(q, st) if desk_c is not None else st,
                                                   "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10)
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
@@ -527,7 +528,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
                 if desk_c is not None:
-                    body |= desk.layout(reply, resp["question"])
+                    body |= desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip())
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away

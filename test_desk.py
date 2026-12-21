@@ -231,7 +231,7 @@ def test_the_confirmed_fact_answers_only_its_own_question():
     assert {q: desk.front(q) for q in ONLY} == dict.fromkeys(ONLY, "confirmed")
     for q in ONLY:
         out = desk.front_reply("confirmed", q)
-        assert [a["text"] for a in out["sections"]["answer"]] == [desk._facts()["oms2-code-comm"][out["lang"]]]
+        assert len(out["sections"]["answer"]) == 1 and out["sections"]["answer"][0]["text"].endswith(desk._facts()["oms2-code-comm"][out["lang"]])
         assert [(s["title"], s["page"]) for s in out["sections"]["sources"]] == [
             ("公司確認（2026-12-21）" if out["lang"] == "zh" else "Confirmed by the company (2026-12-21)", "")]
         assert not re.search(r"第 \d+ 頁|p\. \d", out["text"])
@@ -246,6 +246,73 @@ def test_with_another_question_the_fact_is_a_note_beside_the_manuals_answer():
         fact = desk._facts()["oms2-code-comm"][lg]
         assert [a["text"] for a in out["sections"]["answer"]] == ["甲"] and out["sections"]["notes"][-1]["text"] == fact
         assert [s["page"] for s in out["sections"]["sources"]] == [page, ""] and out["text"].count(fact) == 1
+
+
+def test_the_fact_is_the_answer_when_the_engine_has_none():
+    fact = desk._facts()["oms2-code-comm"]
+    for q, said in (("OMS2C 跟 OMS2E 差在哪", ""), ("OMS2C 和 OMS2E 有什麼不同？", ""), ("What is the difference between OMS2C and OMS2E?", ""),
+                    ("我買 OMS2E 是走 CAN 嗎", "OMS2E 是 EtherCAT，不是 CAN（CANBUS）。"), ("OMS2C 支援哪種通訊協定", "OMS2C 是 CAN（CANBUS），不是 EtherCAT。")):
+        lg = desk.lang(q)
+        for r in (reply("abstain", desk.ABSTAIN[lg], flow={"next": "finish"}), reply("abstain", desk.ABSTAIN[lg], flow={"next": "ask_product"}),
+                  reply("abstain", desk.ABSTAIN[lg], flow={"next": "handoff"}), reply("clarify", desk.CLARIFY[lg])):
+            out = desk.layout(r, q)
+            assert [a["text"] for a in out["sections"]["answer"]] == [said + fact[lg]] and out["sections"]["notes"] == []
+            assert len(out["sections"]["sources"]) == 1 and "2026-12-21" in out["sections"]["sources"][0]["title"]
+            assert desk.CANNOT[lg] not in out["text"] and out["options"] == [] and "state" not in out
+    for q in ("OMS2C 跟 OMS2E 差在哪", "What is the difference between OMS2C and OMS2E?"):  # the manuals first
+        assert desk.front(q) is None
+        page = "第 3 頁" if desk.lang(q) == "zh" else "p. 3"
+        out = desk.layout(reply(text=f"甲（BVP 手冊，{page}）", claims=[claim("甲")]), q)
+        assert [a["text"] for a in out["sections"]["answer"]] == ["甲"] and out["sections"]["notes"][-1]["text"] == fact[desk.lang(q)]
+    for q in ("OMS2E 是什麼通訊，重量是多少", "OMS2 警報代碼 E 代表什麼", "我的型號是 OMS2，螢幕出現 E 是什麼意思", "OMS2E 編碼器是什麼通訊",
+              "OMS2E 的韌體用什麼介面更新"):  # something else is asked: the fact is no answer to it
+        out = desk.layout(reply("abstain", desk.ABSTAIN["zh"], flow={"next": "finish"}), q)
+        assert desk.front(q) is None and "EtherCAT" not in out["sections"]["answer"][0]["text"] and desk.CANNOT["zh"] in out["text"], q
+    assert desk.confirmed("OMS2 警報代碼 E 代表什麼") is desk.confirmed("我的型號是 OMS2，螢幕出現 E 是什麼意思") is None
+    for q in ("OMS2C 跟 OMS2E 額定電流差多少", "OMS2C 跟 OMS2E 的重量有什麼不同", "OMS1C 跟 OMS1E 差在哪", "OMS2 跟 OMS1 差在哪"):
+        assert desk.confirmed(q) is None
+
+
+def test_not_found_without_a_model_asks_for_the_model():
+    for q, route in (("最大連續電流多少安培", []), ("CAN 速率參數是哪個號碼", ["canopen"]), ("How fast can I run this drive?", [])):
+        out = desk.layout(reply("abstain", desk.ABSTAIN[desk.lang(q)], flow={"next": "ask_product"}, trace={"route": route, "searched": ["x"]}), q)
+        assert out["desk"] == "model" and out["options"] == desk.options({}) and len(out["options"]) > 5
+        assert "沒有找到" not in out["text"] and "did not find" not in out["text"]
+        assert out["state"] == {"pending": q, "candidates": desk.options({}), "inferred": False}
+    named = desk.layout(reply("abstain", desk.ABSTAIN["zh"], flow={"next": "ask_product"}, trace={"route": ["bvp"]}), "BVP 顏色")
+    assert named["desk"] == "notfound"
+
+
+def test_a_name_that_looks_like_a_model_and_a_second_time_are_not_asked_back():
+    miss = {lg: reply("abstain", desk.ABSTAIN[lg], flow={"next": "ask_product"}, trace={"route": [], "searched": ["x"]}) for lg in ("zh", "en")}
+    for q in ("PJI 的最大電流多少", "OMS1E 額定電壓是多少", "ELV 的重量", "M0X 最高轉速", "oms1e 最大電流", "What is the peak current of the PJI?"):
+        out = desk.layout(miss[desk.lang(q)], q)
+        assert out["desk"] == "notfound" and out["options"] == [] and "state" not in out and "轉人工" in out["text"], q
+    for q in ("CAN bus 鮑率最高多少", "馬達的 MTBF 是多少小時", "防水等級是 IP65 嗎", "RS485 最長幾公尺", "1001h 是什麼", "警報 E05 是什麼", "CN7 第 3 腳"):
+        assert desk.layout(miss["zh"], q)["desk"] == "model", q
+    assert desk.layout(miss["zh"], "不知道 最大電流多少", again=True)["desk"] == "notfound"
+
+
+def test_only_a_model_joins_a_question_left_by_not_found():
+    left = {"pending": "最大電流多少", "candidates": desk.options({}), "inferred": False}
+    for q in (*desk.options({}), "bvp", "OMS2C-N015RE", "我用的是 BVP", "型號是 EVDR", "PJI", "It's a DEV"):
+        assert desk.joined(q, left) == {"pending": "最大電流多少", "candidates": [], "inferred": False}, q
+    for q in ("BVP 最大電壓", "有沒有 STEP 檔", "BVP 的 04-01", "額定轉速", "不知道", "STEP", "DEV 呢，重量多少"):
+        assert desk.joined(q, left) is None, q
+    for st in (None, {"pending": "x", "candidates": ["DEV", "BVP"], "inferred": False}, {"pending": "x", "inferred": True}):
+        assert desk.joined("BVP 最大電壓", st) is st  # the engine's own ask-back: as before
+
+
+def test_one_value_per_series_shows_each_with_its_source_and_asks_for_the_model():
+    names = ["AFS", "BVP", "DEV", "EV", "LC1", "M1", "OMS1", "OMS2", "OMJ1", "RMS1", "M0X"]
+    claims = [claim(f"{n} 為 {i} A。", f"{n} 手冊", (i, i)) for i, n in enumerate(names, 1)]
+    text = "您未寫明型號，以下列出各系列手冊的值。\n" + "\n".join(f"{i}. {c['text']}（{c['title']}，第 {i} 頁）" for i, c in enumerate(claims, 1))
+    for kw in ({"flow": {"next": "ask_product"}}, {"flow": {"next": "finish"}, "state": {"pending": "q", "candidates": names, "inferred": False}}):
+        out = desk.layout(reply(text=text, claims=claims, **kw), "最大電流多少")
+        s = out["sections"]
+        assert out["desk"] == "answer" and [a["refs"] for a in s["answer"]] == [[i] for i in range(1, 12)] and len(s["sources"]) == 11
+        assert s["next"] == ["告知型號可以查得更準。"]
+    assert out["options"] == names
 
 
 def test_no_other_question_gets_the_confirmed_fact():

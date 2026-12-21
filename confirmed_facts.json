@@ -3,6 +3,7 @@
     {
       "id": "oms2-code-comm",
       "products": ["OMS2"],
+      "codes": {"C": {"zh": "CAN（CANBUS）", "en": "CAN (CANBUS)"}, "E": {"zh": "EtherCAT", "en": "EtherCAT"}},
       "zh": "OMS2 的型號代碼：C＝CAN（CANBUS），E＝EtherCAT。只適用 OMS2。",
       "en": "OMS2 model code: C = CAN (CANBUS), E = EtherCAT. This applies to the OMS2 only.",
       "confirmed_by": "公司",
