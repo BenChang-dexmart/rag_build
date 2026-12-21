@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "eval"))
+import asked  # noqa: E402
 import benchmark  # noqa: E402
 from tokenizer import normalize, tokenize  # noqa: E402
 
@@ -214,6 +215,7 @@ class Analyzer:
 
     def route(self, text: str) -> list[str]:
         """S6.4: product ids named in the query (registry aliases only); empty = no filter."""
+        text = asked.names(text)
         n = normalize(text)
         out = sorted(tok.split(":", 1)[1] for tok, rx in self.router if self._routes(tok.split(":", 1)[1], rx, n))
         if self.short:
@@ -467,6 +469,7 @@ class BM25:
 
     def terms(self, query: str) -> list[str]:
         """BM25 query terms: analyzer tokens plus the sorted B2 expansion (every lane takes its terms from here)."""
+        query = asked.reading(query) if MVP_VER == "3" else asked.names(query)
         toks = self.analyzer.query(query)
         if not self.analyzer.notation:
             return toks

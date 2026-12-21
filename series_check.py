@@ -27,6 +27,7 @@ import functools
 import json
 import re
 
+import asked
 import lookup_v3
 import mvp4
 import retrieve
@@ -217,7 +218,7 @@ SUB_HEX_RX = re.compile(r"(?<![0-9A-Za-z])([0-9A-Fa-f]{2})h(?![0-9A-Za-z])")
 def named_subs(question: str) -> set[str]:
     """S1 F2: the sub-indices the question names, as '02h'. Empty (nothing narrowed) when a named sub-index starts a
     range ('01h～04h'); every other two-digit hex value the question writes ('00h 和 01h') is named too."""
-    subs = set()
+    question, subs = asked.reading(question), set()
     for m in SUB_RX.finditer(question):
         if RANGE_RX.match(question, m.end()):
             return set()
@@ -239,7 +240,7 @@ def _differs_on(key: str, subs: set[str]) -> bool | None:
 def verdict(question: str) -> dict | None:
     """None when the question names no key; else {'keys', 'differs' (keys whose rows differ between series), 'series'
     (the series of the differing keys), 'same' (key -> its series, for the keys printed the same in >= 2 series)}."""
-    keys = lookup_v3.keys(question)
+    keys = asked.keys(question)
     if not keys:
         return None
     res = {k: compare(k) for k in keys}

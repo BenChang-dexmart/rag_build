@@ -34,6 +34,7 @@ except ImportError:
                 sys.path.append(str(sp))
     import torch  # noqa: F401
 
+import asked  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
 import mvp3_gpu  # noqa: E402
@@ -193,7 +194,7 @@ def series_over_general(question: str, hits: list) -> list:
     (review 2026-11-25 🟢 2, a series Lookup row's key only, was tried and fails C6: the series chapters print a
     parameter such as 09-26 as a condition, not as a row key; eval/facttable1/c6_v3_rowkey.out)."""
     import lookup_v3
-    want = set(lookup_v3.keys(question))
+    want = set(asked.keys(question))
     if not want:
         return hits
     sc = [scope.passage_scope(c) for _, c in hits]
@@ -339,7 +340,7 @@ class DemoEngine:
         if not route:
             return [], [], []
         qk = retrieve.emb_key("query", question)
-        names = scope.named(question, route)
+        names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
         with self.lock:
             previous_route = self.forced[0]
@@ -496,7 +497,7 @@ class DemoEngine:
         r0 = time.perf_counter()
         route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
         series = None
-        if retrieved is None and not scope.named(question, route):
+        if retrieved is None and not scope.named(asked.names(question), route):
             # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
             # the shared manual print differently -> ask for the model, no model call; not when the question writes
             # the general section it means

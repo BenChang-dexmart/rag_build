@@ -238,7 +238,8 @@ def load() -> list[dict]:
 
 def lookup(question: str, recs: list[dict], products: set[str] | None = None) -> list[dict]:
     """Rows whose key the question names (only from `products` when given), in corpus order."""
-    want = set(keys(question))
+    import asked
+    want = set(asked.keys(question))
     return [r for r in recs if want & set(r["key"]) and (not products or r["product"] in products)]
 
 

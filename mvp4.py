@@ -145,14 +145,15 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
     Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place. `series_first` (Fact-Table-1
     FT-3b, a question that names a product): a general-chapter row of a key that also has a series-chapter row is left
     out, whether or not that series row is itself held by a retrieved chunk."""
+    import asked
     import lookup_v3
-    if not (LOOKUP and products and lookup_v3.keys(question)):
+    if not (LOOKUP and products and asked.keys(question)):
         return []
     held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
     found = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if keep is None or keep(r["id"])]
     if series_first:
         import scope
-        want, sc = set(lookup_v3.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
+        want, sc = set(asked.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
         series = {k for r in found if any(x.startswith("series:") for x in sc[r["id"]]) for k in want & set(r["key"])}
         found = [r for r in found if sc[r["id"]] or not want & set(r["key"]) & series]
     hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
