@@ -67,6 +67,29 @@ class Item10Objects(unittest.TestCase):
 
 
 # --- item 11 ---
+class Item11Ranges(unittest.TestCase):
+    RECS = lookup_v3.load()
+
+    def ids(self, question, products):
+        return [r["id"] for r in lookup_v3.lookup(question, self.RECS, products)]
+
+    def test_the_numbers_inside_a_range_have_the_row(self):
+        for key in ("0400h", "0401h", "0402h", "0403h", "4001h", "4002h"):
+            with self.subTest(key):
+                self.assertIn("L04978", self.ids(key, {"lc1"}))
+        for key in ("04-01", "04-02", "04-08", "0401h", "4003h"):
+            with self.subTest(key):
+                self.assertIn("L04480", self.ids(key, {"ev"}))
+        self.assertNotIn("L04480", self.ids("04-09", {"ev"}))
+
+    def test_the_served_table_has_the_keys_a_new_build_would_have(self):
+        built = {r["id"]: r["key"] for r in lookup_v3.build()}
+        self.assertEqual({r["id"]: r["key"] for r in self.RECS}, built)
+
+    def test_other_text_is_no_range(self):
+        self.assertEqual(lookup_v3.keys("04-01 to 05-08"), ["04-01", "05-08"])
+        self.assertEqual(lookup_v3.keys("write 6040h, then to 6060h"), ["6040h", "6060h"])
+        self.assertEqual(lookup_v3.keys("2026-04-01 to 2026-04-08"), [])
 
 
 # --- item 12 ---

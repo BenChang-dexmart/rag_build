@@ -156,6 +156,10 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
         want, sc = set(asked.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
         series = {k for r in found if any(x.startswith("series:") for x in sc[r["id"]]) for k in want & set(r["key"])}
         found = [r for r in found if sc[r["id"]] or not want & set(r["key"]) & series]
+    # a row whose range only holds the key (an overview, 1000h to 1029h) is left out when its manual has a row of the key
+    asked_keys = set(asked.keys(question))
+    own = {(r["doc_id"], k) for r in found for k in asked_keys & set(r["key"]) if lookup_v3.names_itself(k, r)}
+    found = [r for r in found if any((r["doc_id"], k) not in own or lookup_v3.names_itself(k, r) for k in asked_keys & set(r["key"]))]
     hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
     other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
     for r in hits:  # rows of the question's language first, then one row per product in turn

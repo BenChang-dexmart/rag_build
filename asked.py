@@ -32,7 +32,7 @@ def reading(question: str) -> str:
 def keys(question: str) -> list[str]:
     """The parameter numbers, objects and codes the question names, as lookup_v3.keys writes them."""
     import lookup_v3
-    return lookup_v3.keys(reading(question))
+    return lookup_v3.keys(reading(question), to=False)
 
 
 # --- shared by the rules below ---
