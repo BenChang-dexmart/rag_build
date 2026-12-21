@@ -60,7 +60,9 @@ class Language(unittest.TestCase):
         ("英文回答 EV 的最大電流多少", "en", "EV 的最大電流多少"),
         ("DEV 的鮑率 用中文", "zh", "DEV 的鮑率"),
     ]
-    PLAIN = ["英文手冊第幾頁有寫 04-01？", "EV 有英文版手冊嗎？", "DEV 中文說明書在哪裡", "過電流的英文怎麼說", "BVP 手冊 英文", "EV 有沒有 英文",
+    WANT += [("麻煩英文說明 LC1 的燈號", "en", "LC1 的燈號"), ("BVP 警報 5 是什麼？翻成英文", "en", "BVP 警報 5 是什麼"),
+             ("DEV 的站號怎麼設，請翻譯成英文", "en", "DEV 的站號怎麼設")]
+    PLAIN = ["LC1 的介面可以翻成英文嗎", "過電流 翻成英文", "手冊有沒有翻譯成英文", "請英文說明書給我", "麻煩給我英文說明書", "這份手冊翻成英文了嗎", "誰把警報名稱翻成英文", "英文手冊第幾頁有寫 04-01？", "EV 有英文版手冊嗎？", "DEV 中文說明書在哪裡", "過電流的英文怎麼說", "BVP 手冊 英文", "EV 有沒有 英文",
              "PC 軟體的介面可以切換成英文嗎", "OMS1 的參數名稱是用英文嗎", "手冊有中文，英文？", "DEV 面板支援 中文 英文", "英文和中文手冊的數值不一樣，哪個對",
              "Is the EV manual available in English?", "Do you have the DEV datasheet in Chinese?", "Is the display in English",
              "Which page of the English manual shows alarm 5?", "Does the software support Chinese?", "EV 有英文說明嗎"]
@@ -99,6 +101,9 @@ class Meaning(unittest.TestCase):
     BOTH = [("DEV 最高能跑多快", {"motor speed", "bus speed"}), ("BVP 速度最高多少", {"motor speed", "bus speed"}), ("How fast can the EV go?", {"motor speed", "bus speed"}),
             ("DEV 電壓範圍多少", {"supply voltage", "signal voltage"}), ("EV 可以接幾伏？", {"supply voltage", "signal voltage"}),
             ("LC1 電流多少", {"rated", "peak"}), ("What is the torque of the OMS1?", {"rated", "peak"})]
+    BOTH += [(q, {"motor speed", "bus speed"}) for q in (
+        "EV 用 RS485 控制，最高可以多快", "DEV 透過 CAN 下速度命令，最快多少", "BVP 用 CAN 最快可以多快", "M1 以 Modbus 設定速度，最高速度多少",
+        "LC1 經由 RS485 操作最快多快", "How fast can the DEV go when controlled over CAN?", "What is the top speed of the EV with RS-485 commands?")]
     NONE = ["DEV 用 CAN 控制時馬達最高轉速多少", "DEV 的 CAN 鮑率最高多少", "DEV 要用 CAN 讓馬達 1 做速度控制，參數怎麼設", "BVP 電源電壓範圍是多少？", "EV 的額定電流是多少",
             "LC1 的峰值電流規格是多少？", "OMS1 低電壓保護是幾V", "04-01 的電壓預設值是多少", "DEV 的 CN7 第 13 腳是幾伏輸出？", "BVP 過電流警報要怎麼排除",
             "How fast can the AFS XH1 pulse input run?", "RS485 送指令後多快會回應", "DEV 用 CAN 時速度模式的加速度單位", "Can I run the DEV motor at top speed?",

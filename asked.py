@@ -48,6 +48,8 @@ _ASKED_FOR = [re.compile(x, re.I) for x in (
     rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*{_TELL}(?:我|一下|一次|嗎|吗)*{_THANKS}",  # 請用英文回答
     rf"(?:{_STARTS}|請|请|麻煩|麻烦)(?:改用|用|以)\s*{_LANGUAGE}{_THANKS}{_ENDS}",  # …，用英文
     rf"(?:{_STARTS}|請|请){_LANGUAGE}\s*{_REPLY}(?:我|一下)*{_THANKS}(?:{_ENDS}|(?=\s))",  # 英文回答
+    rf"(?:{_STARTS}(?:請|请|麻煩|麻烦|幫我|帮我)+)\s*{_LANGUAGE}\s*{_TELL}(?:我|一下)*",  # 麻煩英文說明 …
+    rf"(?:^|(?<=[,，。?？!！;；]))\s*(?:請|请|麻煩|麻烦|幫我|帮我)*(?:翻譯?|翻译?|譯|译)(?:成|為|为)\s*{_LANGUAGE}{_THANKS}(?=\s*[。.!！]*\s*$)",  # …？翻成英文
     rf"^\s*{_LANGUAGE}\s*[:：,，](?=\s*\S)",  # 英文：…
     rf"(?:(?:please|kindly|can you|could you)\s+)*\b(?:answer|reply|respond|explain|tell me|write)(?:\s+(?:me|it|this|that|back))?"
     rf"\s+in\s+{_LANGUAGE}(?:\s*please)?",
@@ -241,6 +243,11 @@ _VOLTAGE = r"(?:電壓|电压|\bvoltage\b)"
 _CURRENT = r"(?:電流|电流|轉矩|转矩|扭矩|扭力|\btorque\b|\bcurrent\b(?!\s+(?!of\b|for\b|is\b|do|can\b|on\b|from\b|at\b)[a-z]))"
 
 
+# the bus is how the drive is run, not what is asked about: 用 RS485 控制, 透過 CAN 下速度命令
+_RUN_BY = re.compile(r"控制(?!器)|命令|指令|操作|設定|设定|運轉|运转|驅動(?!器)|透過|通过|經由|经由|藉由|(?:用|以)\s*(?=CAN|RS|UART|USB|Modbus|EtherCAT|通訊|通信)|"
+                     r"\b(?:control\w*|command\w*|operat\w+|driven?|via|over|through|using)\b(?!\s+(?:is|are)\b)", re.I)
+
+
 def _how_much(word: str) -> str:
     """The amount is asked beside the word, not of another item of the sentence."""
     return rf"{word}[^，,。;；?？]{{0,12}}?(?:{_AMOUNT})|(?:{_AMOUNT})[^，,。;；?？]{{0,12}}?{word}"
@@ -282,7 +289,7 @@ def meant(question: str) -> tuple[Reading, ...]:
     for asks, other, readings in _TWO_READINGS:
         if asks.search(q) and not other.search(q) and not any(r.named.search(q) for r in readings) and not keys(q):
             picked = tuple(r for r in readings if r.clue and (r.clue.search(q) or r.key == "bus speed" and can_bus(q)))
-            return picked if len(picked) == 1 else readings
+            return picked if len(picked) == 1 and not (picked[0].key == "bus speed" and _RUN_BY.search(q)) else readings
     return ()
 
 
