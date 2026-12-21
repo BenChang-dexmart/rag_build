@@ -264,6 +264,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_retrieve_chunks_searches_wider_but_returns_the_named_route(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.lock = threading.RLock()  # retrieve_chunks takes it itself (one search at a time)
         e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
@@ -299,6 +300,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_a_product_with_canopen_named_still_leaves_out_other_chapters_and_lookup_rows(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.lock = threading.RLock()  # retrieve_chunks takes it itself (one search at a time)
         e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
@@ -338,6 +340,7 @@ class Batch1SharedManual(unittest.TestCase):
     def test_protocol_only_routes_are_not_filtered(self):
         from demo import server
         e = DemoEngine.__new__(DemoEngine)
+        e.lock = threading.RLock()  # retrieve_chunks takes it itself (one search at a time)
         e.chunks = SERVED  # W2 (on as shipped) reads the served chunks, as DemoEngine.__init__ sets them
         e.rule, e.forced, e.by_id = RULE, [None], CHUNKS
         e.dense, e.colb, e.colb_vecs, e.stored_colb = type("D", (), {"store": {}})(), type("C", (), {"scores": {}})(), None, {}
