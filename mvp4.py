@@ -1117,7 +1117,8 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "注意：{}",
                "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
                "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。",
-               "page_conflict": "注意：{key} 的{field}，{prints}。"},
+               "page_conflict": "注意：{key} 的{field}，{prints}。",
+               "more": "注意：手冊中另有 {n} 項也印有不同的值，這裡未逐項列出，請看出處頁：{places}。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
                "手冊疑似錯誤": "Note: this value may be a misprint in the manual (not confirmed); check with engineering before use.",
                "待確認": "Note: this point is awaiting engineering confirmation.",
@@ -1130,10 +1131,32 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "ai": "Note: {}",
                "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
                "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}.",
-               "page_conflict": "Note: for the {field} of {key}, {prints}."}}
+               "page_conflict": "Note: for the {field} of {key}, {prints}.",
+               "more": "Note: {n} more items are printed with different values in the manuals and are not listed here; see the source pages: {places}."}}
 CONFLICT_FIELD = {"設定範圍": "setting range", "預設值": "default", "工作溫度": "operating temperature", "電源電壓": "power supply voltage",
-                  "電源電壓（K 型）": "power supply voltage (K model)", "數位輸出外接電源規格": "external supply rating of the digital outputs",
-                  "報警碼位址（M2）": "alarm code address (M2)", "回生電阻": "regenerative resistor"}
+                  "電源電壓（K 型）": "power supply voltage (K model)", "數位輸出電流（依輸出種類與條件）": "digital output current (by output and condition)",
+                  "報警碼位址（M2）": "alarm code address (M2)", "回生電阻": "regenerative resistor",
+                  "轉向輸出（DIR-OUT）": "DIR-OUT output and the direction", "低電壓下限（DC BUS，K 型）": "DC BUS under-voltage limit (K model)",
+                  "出廠預設調速來源": "factory default speed source", "馬達狀態 8 與 9 的意義": "meaning of motor states 8 and 9",
+                  "電磁剎車輸出（STO 狀態）": "electromagnetic brake output in STO",
+                  "直接輸入狀態位元（0008h，09-17 設為 3 時）": "direct input status bits (0008h, 09-17 set to 3)",
+                  "暫存器 000Ch 內容（09-17 設為 2 時）": "content of 000Ch (09-17 set to 2)",
+                  "暫存器 000Dh 內容（09-17 設為 2 時）": "content of 000Dh (09-17 set to 2)",
+                  "0 號功能（XH1、XH3）": "function No. 0 (XH1, XH3)"}
+TWO_VALUES_MAX = 3  # notices that give a second value, per reply; the rest are counted and named by page
+
+
+class TwoValues(str):
+    """A notice that gives a second value of an item; places: the other pages, (doc, page)."""
+    places: tuple = ()
+
+    @classmethod
+    def at(cls, text: str, places) -> "TwoValues":
+        out = cls(text)
+        out.places = tuple(places)
+        return out
+
+
 # PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
 # Any other [依新版規格書 …] note body is shown as written.
 NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": {
@@ -1176,10 +1199,24 @@ def is_parameter(entry: dict) -> bool:
     return bool(re.fullmatch(r"\d\d-\d\d", entry["parameter"]))
 
 
-def conflict_value(entry: dict, value: str):
-    """What makes two values of an entry one: the print for a parameter, the signed numbers for a specification
-    item, whose wording differs between manuals (0℃ ~ 40℃, 0 ℃至+40 ℃)."""
+def conflict_value(entry: dict, v: dict):
+    """What makes two values of an entry one: what the notice shows when the entry says it, else the print for a
+    parameter, the signed numbers for a specification item, whose wording differs between manuals (0℃ ~ 40℃, 0 ℃至+40 ℃)."""
+    value = v.get("shown", v["value"])
+    if isinstance(value, dict):
+        return value["zh"]
     return same_print(value) if is_parameter(entry) else tuple(re.findall(r"(?<![\d.])-?\d+(?:\.\d+)?|\d[0-9a-f]*h", same_print(value)))
+
+
+def printed(v: dict) -> str:
+    """A value as the page prints it; a string "shown" is put together from the cells of its row."""
+    return v["shown"] if isinstance(v.get("shown"), str) else v["value"]
+
+
+def stands_in(entry: dict, v: dict, raw: str) -> bool:
+    """A source line holds the value. An entry with `about` is found in the line as the page prints it too (a note may
+    stand between two cells); without it, a value the corpus corrected is left to corrected_notes."""
+    return any(same_print(v["value"]) in same_print(x) for x in (raw, *([retrieve.printed_reading(raw)] if "about" in entry else [])))
 
 
 UNIT_RX = re.compile(r"[(\[（［][^)\]）］]*[)\]）］]")  # (1=0.1 s), [0.1%]: a unit all values share tells none of them
@@ -1187,9 +1224,9 @@ DEFAULT_RX = re.compile(r"預設|初始|出廠|default|initial|factory", re.I)
 
 
 def conflict_notes(lg: str, claim: dict) -> list[str]:
-    """One line for a claim that quotes a row a listed entry stands in and states that row's value: the other places,
-    in this manual or another one of the series, that print another value, each with that value as the file has it, a
-    line break in the cell (<br>) shown as a space."""
+    """One line for a claim that quotes a row a listed entry stands in and states that row's value (the entry's `about`
+    is in the claim, or a number of the value): the other places, in this manual or another one of the series, that print
+    another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space."""
     import lookup_v3
     doc, a, b = claim["cite"]
     listed = [e for e in page_conflicts() if any(v.get("doc_id", e["doc_id"]) == doc for v in e["values"])]
@@ -1199,37 +1236,44 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
     rows = [(p, raw, {k for j, c in enumerate(lookup_v3.cells(raw)) if not j or lookup_v3.bare(c) for k in lookup_v3.keys(c)}
              if raw.startswith("|") else set())
             for p, norm, raw in src_lines(doc) if a <= p <= b and norm and (has(q, norm) or has(norm, q))]
+    newer_spec = newer_spec_notes(lg, claim, q + " " + claim["text"])
     named = set(lookup_v3.keys(claim["text"])) & {e["parameter"] for e in listed}
     found: dict = {}  # (field, the other prints) -> the parameters they hold for
     for e in listed:
         if named and is_parameter(e) and e["parameter"] not in named:
             continue  # the claim names its parameters: the row's other ones are not asked about
+        if "about" in e and not re.search(e["about"], claim["text"], re.I) or e["field"] == "回生電阻" and newer_spec:
+            continue  # the item is not what the claim states, or the newer spec sheet's value is already given
         said = re.sub(lookup_v3.PARAM, " ", claim["text"])
-        units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(v["value"])} for v in e["values"]))
+        units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(printed(v))} for v in e["values"]))
         own, by_place = set(), {}
         for v in e["values"]:
-            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v["value"])
+            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v)
             by_place.setdefault((d, v["page"]), set()).add(val)
-            if d == doc and related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], v["value"]), said) and any(p == v["page"] and (
-                    e["parameter"] in keys if is_parameter(e) else same_print(v["value"]) in same_print(raw)) for p, raw, keys in rows):
+            if d == doc and ("about" in e or related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], printed(v)), said)) and any(
+                    p == v["page"] and (e["parameter"] in keys if is_parameter(e) else stands_in(e, v, raw)) for p, raw, keys in rows):
                 own.add(val)
         if e["field"] == "預設值" and not DEFAULT_RX.search(said) and not any(len(n) > 1 for v in e["values"] for n in NUM_RX.findall(v["value"])):
             continue  # a lone digit in the sentence may be a setting, not the default
         others: dict = {}  # one value -> (as first printed, {manual: its pages})
         for v in sorted(e["values"], key=lambda v: (v.get("doc_id", e["doc_id"]) != doc, v["page"])):
-            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v["value"])
-            if own and not own & by_place[d, v["page"]]:
-                others.setdefault(val, (re.sub(r"<br\s*/?>", " ", v["value"]), {}))[1].setdefault(d, []).append(str(v["page"]))
+            d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v)
+            if own and not own & by_place[d, v["page"]] and not v.get("quiet"):
+                shown = v.get("shown", v["value"])
+                shown = shown[lg] if isinstance(shown, dict) else re.sub(r"<br\s*/?>", " ", f"「{shown}」" if lg == "zh" else f'"{shown}"')
+                pages = others.setdefault(val, (shown, {}))[1].setdefault(d, [])
+                pages += [str(v["page"])] if str(v["page"]) not in pages else []
         if others:
             zh = lg == "zh"
             prints = []
             for value, docs in others.values():
                 at = ("；" if zh else "; ").join(f"{titles()[d]}，第 {'、'.join(ps)} 頁" if zh else f"{titles()[d]}, p. {', '.join(ps)}"
                                                for d, ps in docs.items())
-                prints.append(f"手冊另一處（{at}）寫為「{value}」" if zh else f'another place in the manuals ({at}) gives "{value}"')
-            found.setdefault((e["field"] if zh else CONFLICT_FIELD[e["field"]], ("，" if zh else ", ").join(prints)), []).append(e["parameter"])
-    return [NOTE[lg]["page_conflict"].format(key=("、" if lg == "zh" else ", ").join(sorted(ps)), field=field, prints=prints)
-            for (field, prints), ps in found.items()]
+                prints.append(f"手冊另一處（{at}）{'寫為' if value[0] == '「' else '：'}{value}" if zh else f"another place in the manuals ({at}) gives {value}")
+            places = tuple((d, int(p)) for _, docs in others.values() for d, ps in docs.items() for p in ps)
+            found.setdefault((e["field"] if zh else CONFLICT_FIELD[e["field"]], ("，" if zh else ", ").join(prints), places), []).append(e["parameter"])
+    return [TwoValues.at(NOTE[lg]["page_conflict"].format(key=("、" if lg == "zh" else ", ").join(sorted(ps)), field=field, prints=prints), places)
+            for (field, prints, places), ps in found.items()]
 
 
 def value_tokens(text: str) -> set[str]:
@@ -1253,10 +1297,14 @@ def states(value: str, other: str, text: str) -> bool:
     return mvp_index.ws(value) in mvp_index.ws(text)
 
 
+CORRECTED_RX = {"zh": re.compile("手冊此頁印的是「(?P<old>[^」]*)」；此處依(?P<why>.*)更正為「(?P<new>[^」]*)」"),
+                "en": re.compile('this page prints "(?P<old>[^"]*)"; it is corrected here to "(?P<new>[^"]*)" from (?P<why>.*)')}
+
+
 def corrected_notes(lg: str, claim: dict, source_index: int | None = None) -> list[str]:
     """Operator 2026-12-21: a claim that states a value the corpus corrected ([原印 X，依 Y 修正]) says what the page
-    prints and what the correction rests on (the 原印 rows of ai_rulings.json; excerpt: the corrected value). A note
-    without a row corrects wording, not a value."""
+    prints and what the correction rests on (the 原印 rows of ai_rulings.json; excerpt: the corrected value); the values
+    of one row with one basis (number, EEP, RAM) share a sentence. A note without a row corrects wording, not a value."""
     doc, a, b = claim["cite"]
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     said = row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", "")
@@ -1265,12 +1313,21 @@ def corrected_notes(lg: str, claim: dict, source_index: int | None = None) -> li
         has(q, r) or has(r, q) for r in (x[1], mvp_index.ws(retrieve.printed_reading(x[2]))))]
     out = []
     for page, _, raw in lines:
+        texts: dict = {}  # (state, basis) -> the pairs (printed, corrected); a sentence of another form -> itself
         for m in re.finditer(r"\[原印 ([^\]]*)\]", raw):
             r = ruling(doc, page, "原印", m[1], raw)
             printed = re.sub(r"（[^）]*）", "", retrieve.ORIG_RX.fullmatch(m[0])[1])
             if r and (states(r["excerpt"], printed, said) or states(printed, r["excerpt"], said)):
-                n = NOTE[lg]["ai" if r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. "))
-                out += [n] if n not in out else []
+                text = r[lg].rstrip("。. ")
+                f = CORRECTED_RX[lg].fullmatch(text)
+                pairs = texts.setdefault((r["state"], f["why"] if f else text), [])
+                if f and (f["old"], f["new"]) not in pairs:
+                    pairs.append((f["old"], f["new"]))
+        for (state, why), pairs in texts.items():
+            old, new = (("、" if lg == "zh" else ", ").join(f"「{x}」" if lg == "zh" else f'"{x}"' for x in xs) for xs in zip(*pairs)) if pairs else ("", "")
+            text = why if not pairs else f"手冊此頁印的是{old}；此處依{why}更正為{new}" if lg == "zh" else f"this page prints {old}; it is corrected here to {new} from {why}"
+            n = NOTE[lg]["ai" if state == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(text)
+            out += [TwoValues.at(n, ())] if n not in out else []
     return out
 
 
@@ -1282,6 +1339,13 @@ def ruling(doc: str, page: int, kind: str, note: str, line: str) -> dict | None:
     if len({r["zh"] for r in c}) > 1:
         c = [r for r in c if r["excerpt"] and r["excerpt"] in mvp_index.ws(line)]
     return c[0] if c and len({r["zh"] for r in c}) == 1 else None
+
+
+def no_conflict(doc: str, page: int, m: re.Match, line: str) -> bool:
+    """A [中英版不一致] note that gets no notice: the page check of 2026-12-21 found no second value of one item (another
+    example, a merged cell), or page_conflicts.json says it."""
+    r = ruling(doc, page, m[1], m[2], line)
+    return bool(r) and r["state"] == "NOT_A_CONFLICT"
 
 
 @functools.cache
@@ -1320,6 +1384,12 @@ def side(lg: str, doc: str, lang_: str, pages: str, value: str) -> str:
     return value
 
 
+def other_pages(doc: str, lang_: str, pages: str) -> list[tuple[str, int]]:
+    """The pages a bilingual note names in the edition of that language."""
+    d = re.sub(r"-(en|zh)$", f"-{lang_}", doc)
+    return [(d, int(p)) for p in re.findall(r"\d+", pages)] if d in titles() else []
+
+
 ABSENT_RX = re.compile(r"not (listed|stated|shown|given|printed)|missing|omitted|absent|未列|未寫|未標|沒有|無此", re.I)
 
 
@@ -1356,12 +1426,15 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
     own = (re.search(r"-(en|zh)$", doc) or [None, None])[1]
     newer = NEWER.get(re.sub(r"-(en|zh)$", "", doc))
     older_side = bool(newer) and own is not None and own != newer
-    pair_seen = any("[中英版不一致" in x for x in lines)
+    pair_seen = any(m[1] == "中英版不一致" and not any(no_conflict(doc, p, m, x) for p in ([page] if page else range(claim["cite"][1], claim["cite"][2] + 1)))
+                    for x in lines for m in TAG_RX.finditer(x))
     out = []
     for m in TAG_RX.finditer(line):
         if not claim.get("row") and m[0] in claim["quote"] and m[1] != "中英版不一致":
             continue
         p = PAIR_RX.match(m.group(2)) if m.group(1) == "中英版不一致" else None
+        if m[1] == "中英版不一致" and no_conflict(doc, page, m, line):
+            continue
         if p:
             v = {p[1]: (p[2], p[3]), p[4]: (p[5], p[6])}
             if v.keys() == {"zh", "en"}:
@@ -1371,7 +1444,8 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
                 if newer and own == newer:  # decision 25: the newer one applies; operator 2026-12-21: the older value is given too
                     old_ = "en" if newer == "zh" else "zh"
                     if not re.search(ABSENT_RX.pattern + r"|^\s*(?:none|no|only|NA)\b|^[-/ ]+$", v[old_][1], re.I) and states(v[own][1], v[old_][1], stated):
-                        out.append(NOTE[lg]["surviving_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_], old=side(lg, doc, old_, *v[old_])))
+                        out.append(TwoValues.at(NOTE[lg]["surviving_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_], old=side(lg, doc, old_, *v[old_])),
+                                                other_pages(doc, old_, v[old_][0])))
                         if pair_keys is not None:
                             pair_keys[out[-1]] = revision_notice_key(doc, v[old_][1])
                     continue
@@ -1379,8 +1453,9 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
                     out.append(NOTE[lg]["absent"])  # one version does not list it: no value or page to cite for that side
                 elif newer and not newer_flagged(doc, newer, v[newer][0], m.group(0)):  # decision 25: newer one applies
                     old_ = "en" if newer == "zh" else "zh"
-                    notice = NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
-                                                          new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_]))
+                    notice = TwoValues.at(NOTE[lg]["newer_pair"].format(nl=LANG[lg][newer], ol=LANG[lg][old_],
+                                                                       new=side(lg, doc, newer, *v[newer]), old=side(lg, doc, old_, *v[old_])),
+                                          other_pages(doc, newer, v[newer][0]))
                     out.append(notice)
                     if pair_keys is not None:
                         pair_keys[notice] = revision_notice_key(doc, v[old_][1])
@@ -1494,7 +1569,7 @@ def filter_revisions(kept: list[dict], lg: str) -> tuple[list[dict], list[dict]]
             notice = NOTE[lg]["surviving_pair"].format(nl=LANG[lg][pair["nl"]], ol=LANG[lg][pair["ol"]], old=pair["old"])
             for j in winners:
                 notices = kept[j].setdefault("revision_notices", [])
-                entry = {"text": notice, "doc": pair["doc"], "old": pair["old"]}
+                entry = {"text": notice, "doc": pair["doc"], "old": pair["old"], "cite": cl["cite"]}
                 if entry not in notices:
                     notices.append(entry)
     return ([cl for i, cl in enumerate(kept) if i not in removed],
@@ -1511,7 +1586,7 @@ def on_quote(line: str, at: int, q: str) -> bool:
 
 def claim_notices(lg: str, cl: dict) -> list[tuple]:
     """(de-duplication key, text) of every notice for one claim: its decision 25 notes and its revision notices.
-    A reply prints each key once (render(), and the further steps in reason.py)."""
+    A reply prints each key once (Notices)."""
     pair_keys = {}
     if row := cl.get("row"):
         # A split row can have annotations on either page. Read each exact
@@ -1535,26 +1610,53 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
             if match := re.fullmatch(pattern, entry):
                 pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
         else:
-            notices.append(entry["text"])
+            d, a, _ = entry.get("cite") or cl["cite"]  # stored replies before 2026-12-21 have no older page
+            notices.append(TwoValues.at(entry["text"], [(d, a)]))
             pair_keys[entry["text"]] = revision_notice_key(entry["doc"], entry["old"])
     return [(pair_keys.get(n, n), n) for n in notices]
 
 
-def render(lg: str, kept: list[dict], kind: str = "detailed") -> str:
+class Notices:
+    """The notices of one reply: each printed once, and at most TWO_VALUES_MAX of those that give a second value; the
+    others are never dropped without a word: last() counts them and names their pages."""
+
+    def __init__(self, lg: str):
+        self.lg, self.seen, self.shown, self.left, self.places = lg, set(), 0, 0, {}
+
+    def of(self, cl: dict) -> list[tuple]:
+        out = []
+        for key, n in claim_notices(self.lg, cl):
+            if key in self.seen:
+                continue
+            self.seen.add(key)
+            if isinstance(n, TwoValues):
+                if self.shown == TWO_VALUES_MAX:
+                    self.left += 1
+                    self.places |= dict.fromkeys([where(self.lg, *cl["cite"]), *(where(self.lg, d, p, p) for d, p in n.places)])
+                    continue
+                self.shown += 1
+            out.append((key, n))
+        return out
+
+    def last(self) -> list[str]:
+        return [NOTE[self.lg]["more"].format(n=self.left, places=("；" if self.lg == "zh" else "; ").join(self.places))] if self.left else []
+
+
+def render(lg: str, kept: list[dict], kind: str = "detailed", notices: Notices | None = None) -> str:
     """Every claim with its page and the notices for annotations its quote leaves out (each once). PH-10 layout only:
     concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
-    each followed by its notices. The claims and notices are the same either way."""
+    each followed by its notices. The claims and notices are the same either way. A caller that adds more claims passes
+    its own `notices` and prints their last()."""
+    said = notices or Notices(lg)
     if any(cl.get("row") for cl in kept):
-        return render_rows(lg, kept, kind)
-    seen, body, extra = set(), [], []
+        return "\n".join([render_rows(lg, kept, kind, said)] + ([] if notices else said.last()))
+    body, extra = [], []
     for i, cl in enumerate(kept, 1):
         line = f"{cl['text']}（{where(lg, *cl['cite'])}）"
         body.append(line if kind == "concise" or len(kept) == 1 else f"{i}. {line}")
-        for key, n in claim_notices(lg, cl):
-            if key not in seen:
-                seen.add(key)
-                (extra if kind == "concise" else body).append(n)
-    return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
+        for _, n in said.of(cl):
+            (extra if kind == "concise" else body).append(n)
+    return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra + ([] if notices else said.last()))
 
 
 # W1 (docs/briefs/2026-12-15/fable-gate3-pivot.md 三, 五): a claim whose quote is one data row of one table with a
@@ -1922,7 +2024,7 @@ def row_line(lg: str, row: dict, cite: list | None) -> str:
     return "\n".join(lines)
 
 
-def render_rows(lg: str, kept: list[dict], kind: str) -> str:
+def render_rows(lg: str, kept: list[dict], kind: str, notices: Notices) -> str:
     """render() with W1: a claim carrying a row is shown as row_line; a row two claims quote is shown once (its
     notices still come from both). The numbering counts the lines shown."""
     shown, lines = set(), []
@@ -1935,16 +2037,14 @@ def render_rows(lg: str, kept: list[dict], kind: str) -> str:
             shown.add((r["doc"], r["line"]))
         lines.append((cl, row_line(lg, r, cl["cite"]) if r else f"{cl['text']}（{where(lg, *cl['cite'])}）"))
     n = sum(line is not None for _, line in lines)
-    seen, body, extra, i = set(), [], [], 0
+    body, extra, i = [], [], 0
     for cl, line in lines:
         if line is not None:
             i += 1
             body.append(line if kind == "concise" or n == 1 else f"{i}. {line}")
-        for key, note in claim_notices(lg, cl):
-            if key not in seen:
-                seen.add(key)
-                table_note = isinstance(key, tuple) and key[0] == "table_note"
-                (extra if kind == "concise" or table_note else body).append(note)
+        for key, note in notices.of(cl):
+            table_note = isinstance(key, tuple) and key[0] == "table_note"
+            (extra if kind == "concise" or table_note else body).append(note)
     return "\n".join([("" if lg == "zh" else " ").join(body) if kind == "concise" else "\n".join(body)] + extra)
 
 
@@ -2172,8 +2272,8 @@ def demo() -> None:
     # misprint is never stated as confirmed; a quote that already holds the tag gets no notice
     tb3 = "Tb3 | Broadcasting interval | The minimum interval between the broadcasting query and the next query. A time equal to or longer than the silent interval (C3.5) plus 5ms is required."
     assert notes("en", {"quote": tb3, "cite": ["bvp-com-en", 3, 3]}) == []  # decision 25: en is the newer bvp-com
-    n = notes("en", {"quote": "Internal Potentiometer VR (Default)", "text": "VR (Default)", "cite": ["ev-ss-en", 13, 14]})
-    assert len(n) == 1 and "A1" in n[0], n  # ev-ss zh is newer, but its value text is not on zh p9: both listed
+    n = [x for _, x in claim_notices("en", {"quote": "Internal Potentiometer VR (Default)", "text": "VR (Default)", "cite": ["ev-ss-en", 13, 14]})]
+    assert len(n) == 1 and "A1" in n[0] and "C.02" in n[0], n  # the factory default depends on the product version
     assert notes("en", {"quote": tb3 + "[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms]",
                         "cite": ["bvp-com-en", 3, 3]}) == []
     tb2 = "It is about 3 ~ 3ms."
@@ -2209,9 +2309,9 @@ def demo() -> None:
     assert exact("DEV 參數 01-01 是什麼", [], [], by) == [] and exact("DEV 怎麼接線", ["dev"], [], by) == []
     long_ = next(c for c in by if by[c]["n_chars"] > SHORT)
     assert widen([long_], by) == [long_] and passage(f"{sh}+{nx}", by)["text"].endswith(by[nx]["text"])
-    crc = [(p, x) for p, n, x in src_lines("bvp-com-zh") if "CRC (上位)" in x and "[中英版不一致" in x][0]  # rows with different notes
+    crc = [(p, x) for p, n, x in src_lines("bvp-com-zh") if "CRC (上位)" in x and "[中英版不一致" in x][0]
     r = notes("zh", {"quote": "CRC (上位)", "text": "CRC 上位", "cite": ["bvp-com-zh", crc[0], crc[0]]})
-    assert any("較新的英文版" in n for n in r), r  # older side: never silent
+    assert r == [], r  # the two editions compute the CRC of another address: no second value
     xh = "EVDR-K045CQ□ 24VDC ± 15% 50mA min. (ON voltage < 2VDC)"  # rows on ev-ss-en p2 and p3; only p2 has the note
     assert notes("en", {"quote": xh, "text": "24VDC, < 2VDC.", "cite": ["ev-ss-en", 2, 3]}) == \
         [NOTE["en"]["older"].format(nl="Chinese")]  # rows with different notes on the older side: generic notice only

@@ -59,6 +59,14 @@ def test_every_other_value_is_given_and_pages_with_one_value_are_joined(monkeypa
          f'another place in the manuals ({title}, p. 60) gives "3 ~ 100".')
 
 
+def given_alone(entry, place, val):
+    """Whether a page other than the claim's gives this value alone: a page that also prints the claim's own value has none to add."""
+    pages = {}
+    for v in entry["values"]:
+        pages.setdefault((v.get("doc_id", entry["doc_id"]), v["page"]), set()).add(mvp4.conflict_value(entry, v))
+    return any(vals == {val} for at, vals in pages.items() if at != place)
+
+
 def shipped_notes(lg, entry):
     """The notices of a shipped entry, from a claim on each of its lines that states the line's value."""
     out, field = [], entry["field"] if lg == "zh" else mvp4.CONFLICT_FIELD[entry["field"]]
@@ -66,10 +74,13 @@ def shipped_notes(lg, entry):
         doc = v.get("doc_id", entry["doc_id"])
         for p, _, raw in mvp4.src_lines(doc):
             row = (raw.startswith("|") and entry["parameter"] in lookup_v3.keys(lookup_v3.cells(raw)[0]) if mvp4.is_parameter(entry)
-                   else mvp4.same_print(v["value"]) in mvp4.same_print(raw))
+                   else mvp4.stands_in(entry, v, raw))
             if p == v["page"] and row:
-                cl = {"text": f"{entry['parameter']} {entry['field']} {v['value']}", "quote": raw, "cite": [doc, p, p]}
-                out += [((doc, p), n) for n in mvp4.conflict_notes(lg, cl) if entry["parameter"] in n and field in n]
+                shown = v.get("shown", "")
+                item = f"{entry['parameter']} {entry['field']}"  # alone too: a value that names its version gets no notice
+                texts = (f"{item} {v['value']} {shown['zh'] if isinstance(shown, dict) else shown}", item)
+                got = [mvp4.conflict_notes(lg, {"text": t, "quote": raw, "cite": [doc, p, p]}) for t in texts]
+                out += [((doc, p), n) for n in got[0] or got[1] if entry["parameter"] in n and field in n]
     return out
 
 
@@ -81,12 +92,13 @@ def test_no_shipped_notice_shows_a_tag_and_every_part_of_a_value_is_kept_apart(l
         assert notes, e
         for place, note in notes:
             assert not re.search(r"<[^>]*>", note), note
-            own = {mvp4.conflict_value(e, v["value"]) for v in e["values"] if (v.get("doc_id", e["doc_id"]), v["page"]) == place}
-            for val in {mvp4.conflict_value(e, v["value"]) for v in e["values"]} - own:
-                shown = [" ".join(re.split(r"<br\s*/?>", v["value"])) for v in e["values"] if mvp4.conflict_value(e, v["value"]) == val]
-                assert any((f"「{x}」" if lg == "zh" else f'"{x}"') in note for x in shown), (e, note)
-        broken += any("<br" in v["value"] for v in e["values"])
-    assert broken == 4
+            own = {mvp4.conflict_value(e, v) for v in e["values"] if (v.get("doc_id", e["doc_id"]), v["page"]) == place}
+            for val in {mvp4.conflict_value(e, v) for v in e["values"]} - own:
+                same = [v.get("shown", v["value"]) for v in e["values"] if mvp4.conflict_value(e, v) == val and not v.get("quiet")]
+                shown = [x[lg] if isinstance(x, dict) else (f"「{x}」" if lg == "zh" else f'"{x}"') for x in (y if isinstance(y, dict) else " ".join(re.split(r"<br\s*/?>", y)) for y in same)]
+                assert any(x in note for x in shown) or not shown or not given_alone(e, place, val), (e, note)
+        broken += any("<br" in v["value"] and "shown" not in v for v in e["values"])
+    assert broken == 1
 
 
 def test_the_notice_is_printed_once(listed):

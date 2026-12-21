@@ -1654,7 +1654,8 @@ class Flow1Item17Test(unittest.TestCase):
 
     def test_reasoning_prints_claim_notes_once(self):
         obj = {"facts": [], "advice": [], "calc": None}
-        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="手冊 p12"):
+        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="手冊 p12"), \
+                patch.object(mvp4, "no_conflict", return_value=False):  # how a note is printed, not which notes the corpus keeps
             got = reason.reasoning("DEV 的輸入功能怎麼只影響軸 1？", FakeLLM(obj), [], ["dev"], verified_claims=self.RD011)
         self.assertIn("[1] " + self.RD011[0]["text"] + "（手冊 p12）\n" + self.OLDER_NOTE["zh"] + "\n[2] ", got["reply"])
         self.assertEqual(got["reply"].count(self.OLDER_NOTE["zh"]), 1)
@@ -1672,7 +1673,8 @@ class Flow1Item17Test(unittest.TestCase):
         rows = self.selection_rows(("EVDR-N045CQE", "48", "ev-ss-en", "| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W"),
                                    ("EVDR-K045CQE", "24", "ev-ss-en", "| EVDR-K045CQE | 24 VDC |"))
         p = {"field": "supply_voltage", "lo": 48.0, "hi": 48.0, "mode": "contains"}
-        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="手冊 p1"):
+        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="手冊 p1"), \
+                patch.object(mvp4, "no_conflict", return_value=False):
             got = reason.selection("哪款 EV 驅動器支援 48V 供電？", FakeLLM({"verdict": "yes"}), [], rows)
         self.assertEqual(got["status"], "answer")
         self.assertIn("EVDR-N045CQE：48 V（手冊 p1）\n" + self.OLDER_NOTE["ev"] + "\n不符合條件的已列型號：EVDR-K045CQE",

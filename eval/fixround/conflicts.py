@@ -9,6 +9,11 @@ A row, here and in the "conflicts" list of corpus_v3/page_conflicts.json (so a c
 A value from another manual of the series names it ("doc_id" beside "page"). A specification item without a parameter
 number has the series as "parameter" and its name as "field" (mvp4.CONFLICT_FIELD); its value is the text as the page
 prints it, before any correction of the corpus.
+Where the print alone does not tell the difference:
+  "about" (entry)  a regular expression the claim must hold, in place of a number of the value;
+  "shown" (value)  what the notice gives instead of the print: a string is still a print (put together from the cells of
+                   the row), {"zh", "en"} says it in our words; values with the same "shown" are one value;
+  "quiet" (value)  the page counts as a place that says it, but the notice of another page does not name it.
 The entries within one manual were confirmed by two readers on the PDF pages; those across manuals and the
 specification items by one reader (docs/briefs/2026-12-21/both-values.md).
 Columns are found by their header alone. A range that is only written inside a description cell is not read, and neither
@@ -62,9 +67,10 @@ def candidates() -> list[dict]:
 def on_page(entry: dict, v: dict) -> bool:
     """The value is printed on its page: in the parameter's column, or anywhere for a specification item."""
     doc = v.get("doc_id", entry["doc_id"])
-    if mvp4.is_parameter(entry):
+    if mvp4.is_parameter(entry) and entry["field"] in FIELDS:
         return same(v["value"]) in map(same, printed(doc).get((entry["parameter"], entry["field"]), {}).get(v["page"], []))
-    return any(same(v["value"]) in same(retrieve.printed_reading(raw)) for p, _, raw in mvp4.src_lines(doc) if p == v["page"])
+    return any(same(v["value"]) in same(retrieve.printed_reading(raw)) for p, _, raw in mvp4.src_lines(doc)
+               if p == v["page"] and (not mvp4.is_parameter(entry) or entry["parameter"] in raw))
 
 
 def wrong(rows: list[dict]) -> list[str]:
@@ -75,7 +81,7 @@ def wrong(rows: list[dict]) -> list[str]:
         out += [f"{name}: not printed on page {v['page']}" + (f" of {v['doc_id']}" if "doc_id" in v else "")
                 for v in r["values"] if not on_page(r, v)]
         if (len({(v.get("doc_id"), v["page"]) for v in r["values"]}) < 2
-                or len({mvp4.conflict_value(r, v["value"]) for v in r["values"]}) < 2):
+                or len({mvp4.conflict_value(r, v) for v in r["values"]}) < 2):
             out.append(f"{name}: needs two pages with different values")
     return out
 

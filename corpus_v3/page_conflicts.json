@@ -127,11 +127,14 @@
    "values": [
     {
      "page": 16,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)"
     },
     {
      "page": 17,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)",
+     "quiet": true
     },
     {
      "page": 24,
@@ -151,11 +154,14 @@
    "values": [
     {
      "page": 16,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)"
     },
     {
      "page": 17,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)",
+     "quiet": true
     },
     {
      "page": 24,
@@ -175,11 +181,14 @@
    "values": [
     {
      "page": 16,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)"
     },
     {
      "page": 17,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)",
+     "quiet": true
     },
     {
      "page": 24,
@@ -199,11 +208,14 @@
    "values": [
     {
      "page": 16,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)"
     },
     {
      "page": 17,
-     "value": "0 ~ 1000"
+     "value": "0 ~ 1000",
+     "shown": "0 ~ 1000 (1=0.01%)",
+     "quiet": true
     },
     {
      "page": 24,
@@ -513,13 +525,16 @@
    "values": [
     {
      "page": 13,
-     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02"
+     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     },
     {
      "page": 50,
-     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT"
+     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
     }
-   ]
+   ],
+   "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
   },
   {
    "doc_id": "ev-um",
@@ -528,13 +543,16 @@
    "values": [
     {
      "page": 13,
-     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02"
+     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     },
     {
      "page": 50,
-     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT"
+     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
     }
-   ]
+   ],
+   "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
   },
   {
    "doc_id": "ev-um",
@@ -543,13 +561,16 @@
    "values": [
     {
      "page": 13,
-     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02"
+     "value": "設定編號<br>功能<br>0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUSY-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT C.02<br>15: VA-OUT2 C.02<br>16: VA-EN-OUT C.02",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     },
     {
      "page": 50,
-     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT"
+     "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
     }
-   ]
+   ],
+   "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
   },
   {
    "doc_id": "ev-um",
@@ -1129,21 +1150,76 @@
   {
    "doc_id": "dev-ss",
    "parameter": "DEV",
-   "field": "數位輸出外接電源規格",
+   "field": "數位輸出電流（依輸出種類與條件）",
    "values": [
     {
      "page": 1,
-     "value": "5 ~ 60VDC 25mA"
+     "value": "5 ~ 60VDC 25mA",
+     "quiet": true
     },
     {
      "doc_id": "dev-um-zh",
      "page": 10,
-     "value": "5 至 60 VDC 100 mA"
+     "value": "5 至 60 VDC 100 mA",
+     "quiet": true
     },
     {
      "doc_id": "dev-um-en",
      "page": 9,
-     "value": "5 to 60VDC 100mA"
+     "value": "5 to 60VDC 100mA",
+     "quiet": true
+    },
+    {
+     "page": 5,
+     "value": "100 mA max(當使用外部電源時)",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
+    },
+    {
+     "page": 5,
+     "value": "25 mA max",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 11,
+     "value": "100 mA max(當使用外部電源時)",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 11,
+     "value": "25 mA max",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 10,
+     "value": "100 mA max(當使用外部電源時)",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 10,
+     "value": "25 mA max",
+     "shown": {
+      "zh": "Y0、Y1 為 25 mA max，使用外部電源時 100 mA max；YH0～YH3 為 25 mA max",
+      "en": "25 mA max for Y0 and Y1, 100 mA max with an external supply; 25 mA max for YH0 to YH3"
+     }
     }
    ]
   },
@@ -1159,7 +1235,62 @@
     {
      "doc_id": "dev-um-zh",
      "page": 11,
-     "value": "R>=5ohm、50 ~ 100W"
+     "value": "R>=5ohm、50 ~ 100W",
+     "shown": "R>=5ohm、50 ~ 100W"
+    },
+    {
+     "page": 5,
+     "value": "50 ~ 100W",
+     "shown": "R>=5ohm、50 ~ 100W"
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 10,
+     "value": "50 ~ 100W",
+     "shown": "R>=5ohm、50 ~ 100W"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "parameter": "EV",
+   "field": "轉向輸出（DIR-OUT）",
+   "about": "DIR-OUT|CW|轉向|direction",
+   "values": [
+    {
+     "page": 8,
+     "value": "| 馬達 CW 轉 | 馬達 CCW 轉",
+     "shown": {
+      "zh": "CW 為 ON、CCW 為 OFF",
+      "en": "ON in CW, OFF in CCW"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 13,
+     "value": "The DIR-OUT is OFF while the motor is in CW operation.",
+     "shown": {
+      "zh": "CW 為 OFF、CCW 為 ON",
+      "en": "OFF in CW, ON in CCW"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 14,
+     "value": "當馬達轉向為 CW 時，DIR-OUT 輸出「OFF」",
+     "shown": {
+      "zh": "CW 為 OFF、CCW 為 ON",
+      "en": "OFF in CW, ON in CCW"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 14,
+     "value": "馬達轉向為 CCW 時，DIR-OUT 輸出「ON」",
+     "shown": {
+      "zh": "CW 為 OFF、CCW 為 ON",
+      "en": "OFF in CW, ON in CCW"
+     }
     }
    ]
   },
@@ -1167,20 +1298,561 @@
    "doc_id": "ev-ss-zh",
    "parameter": "EV",
    "field": "電源電壓（K 型）",
+   "about": "(?<![A-Za-z\\d.])(?:12|24|200|350) ?(?:V|W)|額定電壓|電源電壓|額定功率|voltage|output power",
    "values": [
     {
      "page": 1,
-     "value": "K : 24VDC"
+     "value": "K : 24VDC",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
+    },
+    {
+     "page": 1,
+     "value": "| EVDR-K045CQ | 24 VDC | 350 W",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
+    },
+    {
+     "page": 1,
+     "value": "| EVDR-K045CQE | 24 VDC | 350 W",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
+    },
+    {
+     "page": 2,
+     "value": "| 額定輸入電壓 | VDC | 24 |",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
     },
     {
      "doc_id": "ev-um",
      "page": 3,
-     "value": "K : 24VDC"
+     "value": "K : 24VDC",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 1,
+     "value": "| EVDR-K045CQ | 12 VDC | 200 W",
+     "shown": {
+      "zh": "K 型另列 12 VDC／200 W",
+      "en": "12 VDC, 200 W as well for the K models"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 1,
+     "value": "| EVDR-K045CQE | 24 VDC | 350 W",
+     "shown": {
+      "zh": "只列 24 VDC",
+      "en": "24 VDC only"
+     }
     },
     {
      "doc_id": "ev-ss-en",
      "page": 2,
-     "value": "K : 24VDC / 12VDC"
+     "value": "K : 24VDC / 12VDC",
+     "shown": {
+      "zh": "K 型另列 12 VDC／200 W",
+      "en": "12 VDC, 200 W as well for the K models"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 2,
+     "value": "| DC Supply Rated Voltage | VDC | 24 | 12 |",
+     "shown": {
+      "zh": "K 型另列 12 VDC／200 W",
+      "en": "12 VDC, 200 W as well for the K models"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "parameter": "EV",
+   "field": "低電壓下限（DC BUS，K 型）",
+   "about": "(?=.*(?:低電壓|低壓|under))(?=.*(?<!\\d)(?:18|8)(?!\\d))",
+   "values": [
+    {
+     "page": 2,
+     "value": "| DC BUS 低電壓下限 *1 | VDC | 18 |",
+     "shown": {
+      "zh": "只列 24 V 時為 18 VDC",
+      "en": "18 VDC at 24 V only"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 2,
+     "value": "| DC BUS Under Voltage Limit *1 | VDC | 18 | 8",
+     "shown": {
+      "zh": "24 V 時為 18 VDC、12 V 時為 8 VDC",
+      "en": "18 VDC at 24 V, 8 VDC at 12 V"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "parameter": "EV",
+   "field": "出廠預設調速來源",
+   "about": "^(?!.*(?:C\\.0?2|以前|before))(?=.*(?:預設|出廠|default|factory))",
+   "values": [
+    {
+     "page": 1,
+     "value": "出廠預設轉速設定方式變更為使用外部類比(A1)進行調整",
+     "shown": {
+      "zh": "C.02 版起為外部類比 A1，之前為內部電位器 VR",
+      "en": "external analog input A1 from product version C.02, the internal potentiometer VR before it"
+     }
+    },
+    {
+     "page": 2,
+     "value": "產品版本 C.02 以前出廠預設轉速設定方法為內部類比設定 VR",
+     "shown": {
+      "zh": "C.02 版起為外部類比 A1，之前為內部電位器 VR",
+      "en": "external analog input A1 from product version C.02, the internal potentiometer VR before it"
+     }
+    },
+    {
+     "page": 9,
+     "value": "預設轉速調整方式為使用外部類比 A1(電壓)調速",
+     "shown": {
+      "zh": "C.02 版起為外部類比 A1，之前為內部電位器 VR",
+      "en": "external analog input A1 from product version C.02, the internal potentiometer VR before it"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 3,
+     "value": "出廠預設轉速設定方式變更為使用外部類比(A1)進行調整",
+     "shown": {
+      "zh": "C.02 版起為外部類比 A1，之前為內部電位器 VR",
+      "en": "external analog input A1 from product version C.02, the internal potentiometer VR before it"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 4,
+     "value": "The default speed setting method before product version C.2 is internal analog VR",
+     "shown": {
+      "zh": "C.02 版起為外部類比 A1，之前為內部電位器 VR",
+      "en": "external analog input A1 from product version C.02, the internal potentiometer VR before it"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 13,
+     "value": "| Internal Potentiometer VR (Default) | 0",
+     "shown": {
+      "zh": "內部電位器 VR（C.02 版以前的預設，該頁未註明版本）",
+      "en": "the internal potentiometer VR (the default before product version C.02; that page names no version)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "馬達狀態 8 與 9 的意義",
+   "about": "(?=.*(?:STO(?!P)|SLIGHT|位置保持|position.keeping))(?=.*(?<!\\d)[89](?!\\d))",
+   "values": [
+    {
+     "page": 15,
+     "value": "| 9 | SLIGHT-POS-KEEPING",
+     "shown": {
+      "zh": "9 = SLIGHT-POS-KEEPING",
+      "en": "9 = SLIGHT-POS-KEEPING"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 16,
+     "value": "| 9 | SLIGHT-POS-KEEPING",
+     "shown": {
+      "zh": "9 = SLIGHT-POS-KEEPING",
+      "en": "9 = SLIGHT-POS-KEEPING"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 15,
+     "value": "| 8 | SLIGHT-POS-KEEPING",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 15,
+     "value": "| 9 | STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 17,
+     "value": "| 8 | SLIGHT-POSKEEPING",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 17,
+     "value": "| 9 | STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "page": 16,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "page": 12,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "page": 13,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "page": 17,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 11,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 13,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 16,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 17,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-zh",
+   "parameter": "DEV",
+   "field": "電磁剎車輸出（STO 狀態）",
+   "about": "STO(?!P).*(?:剎車|煞車|鎖|釋放|brake|lock|release)|(?:剎車|煞車|鎖|釋放|brake|lock|release).*STO(?!P)",
+   "values": [
+    {
+     "page": 15,
+     "value": "| STO 安全停機狀態。 | 鎖住(不通電)",
+     "shown": {
+      "zh": "鎖住（不通電）",
+      "en": "locked (not energized)"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 17,
+     "value": "驅動器不輸出: | 釋放(通電)",
+     "shown": {
+      "zh": "釋放（通電）",
+      "en": "released (energized)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "bvp-com-zh",
+   "parameter": "BVP",
+   "field": "馬達狀態 8 與 9 的意義",
+   "about": "(?=.*(?:STO(?!P)|SLIGHT|位置保持|position.keeping))(?=.*(?<!\\d)[89](?!\\d))",
+   "values": [
+    {
+     "page": 15,
+     "value": "| 9 | SLIGHT-POS-KEEPING",
+     "shown": {
+      "zh": "9 = SLIGHT-POS-KEEPING",
+      "en": "9 = SLIGHT-POS-KEEPING"
+     }
+    },
+    {
+     "page": 16,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "page": 12,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 14,
+     "value": "| 8 | SLIGHT-POS-KEEPING",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 14,
+     "value": "| 9 | STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     }
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 12,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    },
+    {
+     "doc_id": "bvp-com-en",
+     "page": 15,
+     "value": "8: SLIGHT-POS-KEEPING<br>9: STO",
+     "shown": {
+      "zh": "8 = SLIGHT-POS-KEEPING、9 = STO",
+      "en": "8 = SLIGHT-POS-KEEPING, 9 = STO"
+     },
+     "quiet": true
+    }
+   ]
+  },
+  {
+   "doc_id": "bvp-com-en",
+   "parameter": "BVP",
+   "field": "直接輸入狀態位元（0008h，09-17 設為 3 時）",
+   "about": "Bit ?\\d|A0X|XH\\d|STO\\d",
+   "values": [
+    {
+     "page": 12,
+     "value": "Bit2=A0X, Bit3=A1X",
+     "shown": {
+      "zh": "Bit2 = A0X、Bit3 = A1X、Bit4 ~ Bit7 = XH0 ~ XH3、Bit8 = STO1、Bit9 = STO2",
+      "en": "Bit2 = A0X, Bit3 = A1X, Bit4 ~ Bit7 = XH0 ~ XH3, Bit8 = STO1, Bit9 = STO2"
+     }
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 13,
+     "value": "Bit2=X3, Bit3=X4",
+     "shown": {
+      "zh": "Bit2 = X3、Bit3 = X4、Bit4 = X5(DIO1)、Bit5 = X6(KEY-IN)、Bit6 = X7(A1X)、Bit7 = X8(A2X)、Bit8 = X9(XH1)、Bit9 = X10(XH2)、Bit10 = X11(STO1)、Bit11 = X12(STO2)",
+      "en": "Bit2 = X3, Bit3 = X4, Bit4 = X5(DIO1), Bit5 = X6(KEY-IN), Bit6 = X7(A1X), Bit7 = X8(A2X), Bit8 = X9(XH1), Bit9 = X10(XH2), Bit10 = X11(STO1), Bit11 = X12(STO2)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "bvp-com-en",
+   "parameter": "BVP",
+   "field": "暫存器 000Ch 內容（09-17 設為 2 時）",
+   "about": ".",
+   "values": [
+    {
+     "page": 13,
+     "value": "| 000Ch | 13 | 2 | Reserved",
+     "shown": {
+      "zh": "保留",
+      "en": "reserved"
+     }
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 14,
+     "value": "| 000Ch | 13 | 2 | 當前指令位置 Index",
+     "shown": {
+      "zh": "當前指令位置 Index（0 ~ 65535）",
+      "en": "the current command position Index (0 ~ 65535)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "bvp-com-en",
+   "parameter": "BVP",
+   "field": "暫存器 000Dh 內容（09-17 設為 2 時）",
+   "about": ".",
+   "values": [
+    {
+     "page": 13,
+     "value": "| 000Dh | 14 | 2 | Reserved",
+     "shown": {
+      "zh": "保留",
+      "en": "reserved"
+     }
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 14,
+     "value": "| 000Dh | 14 | 2 | 當前指令位置 Pos",
+     "shown": {
+      "zh": "當前指令位置 Pos（0 ~ 65535）",
+      "en": "the current command position Pos (0 ~ 65535)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-um-zh",
+   "parameter": "06-06",
+   "field": "0 號功能（XH1、XH3）",
+   "about": "PWM|(?<![A-Za-z])NC(?![A-Za-z])",
+   "values": [
+    {
+     "page": 12,
+     "value": "0：NC（X0、X1、XH1、XH3）",
+     "shown": {
+      "zh": "NC",
+      "en": "NC"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 11,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 26,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 26,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-um-zh",
+   "parameter": "06-08",
+   "field": "0 號功能（XH1、XH3）",
+   "about": "PWM|(?<![A-Za-z])NC(?![A-Za-z])",
+   "values": [
+    {
+     "page": 12,
+     "value": "0：NC（X0、X1、XH1、XH3）",
+     "shown": {
+      "zh": "NC",
+      "en": "NC"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 11,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 26,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 26,
+     "value": "0: PWM-IN (XH0~XH3)",
+     "shown": {
+      "zh": "PWM-IN",
+      "en": "PWM-IN"
+     }
     }
    ]
   }
