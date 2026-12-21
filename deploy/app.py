@@ -530,6 +530,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     body |= desk.layout(reply, resp["question"])
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
+                    if "warning" in body:  # it may be an accident: a person is one press away
+                        body["ticket_offer"] = "engineering"
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
                 body |= desk.rejected("chars", ask_lang, mx) if desk_c is not None else {}
