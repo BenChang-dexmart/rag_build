@@ -241,5 +241,80 @@ class FollowUp(unittest.TestCase):
         self.assertEqual(got, [{"last": "Q1"}, {"last": "t"}, {"last": "Q1"}, None, None])
 
 
+# --- a list asked for whole ---
+def reply(question, passage, lines, status="answer"):
+    out = {"status": status, "answer_type": "detailed", "claims": [{"text": x.lstrip("- ").strip("| "), "passage": 1, "quote": x} for x in lines]}
+    return mvp4.answer({"id": "x", "question": question}, {"text": json.dumps(out)}, [passage])
+
+
+def section(doc, title):
+    return next(dict(c) for c in CHUNKS if c["doc_id"] == doc and c["section_title"] == title)
+
+
+class WholeList(unittest.TestCase):
+    EV = section("ev-ss-en", "Features")
+    BULLETS = [x for x in EV["text"].split("\n") if x.startswith("- ")]
+    ZH = section("ev-ss-zh", "I/O (功能可設定)")
+    ITEMS = [x for x in ZH["text"].split("\n") if x.startswith("- ")]
+    ASKS = ["EV Series feature", "EV Series 有什麼特色 英文", "What features does the EV have?", "EV 有哪些功能特點", "列出 EV 的特點", "EV 的特色有哪些？", "EV 的特點全部列給我",
+            "list the EV features", "EV 支援哪些功能", "What are all the features of the EV series?"]
+
+    def test_the_items_the_limit_of_four_cut_off_are_added_as_printed(self):
+        for q in self.ASKS:
+            with self.subTest(q):
+                got = reply(q, self.EV, self.BULLETS[:4])
+                self.assertEqual([c["quote"] for c in got["claims"]], self.BULLETS)
+                for b in self.BULLETS:
+                    self.assertIn(b[2:], got["reply"])
+                self.assertTrue(all(c["cite"][0] == "ev-ss-en" for c in got["claims"]))
+
+    def test_the_features_need_not_be_the_first_four(self):
+        got = reply("EV Series feature", self.EV, [self.BULLETS[i] for i in (0, 2, 5, 7)])
+        self.assertEqual([c["quote"] for c in got["claims"]], self.BULLETS)
+
+    def test_a_table_too(self):
+        rows = [f"| {i} | S{i} | signal {i} |" for i in range(1, 9)]
+        c = self.EV | {"text": "| Pin | Name | Use |\n|---|---|---|\n" + "\n".join(rows)}
+        got = reply("Can you list every pin of the connector?", c, rows[:4])
+        self.assertEqual([x["quote"] for x in got["claims"]], rows)
+        self.assertEqual(got["claims"][-1]["text"], "Pin: 8; Name: S8; Use: signal 8")
+        for q in ("What are pins 1 to 4?", "第 1~4 腳有哪些功能", "Which are the first four pins?"):
+            self.assertEqual(len(reply(q, c, rows[:4])["claims"]), 4, q)
+        picked = [rows[i] for i in (0, 3, 4, 6)]
+        self.assertEqual([x["quote"] for x in reply("Which pins are reserved?", c, picked)["claims"]], picked)
+
+    def test_a_table_of_cases_adds_only_the_rows_of_the_case_quoted(self):
+        rows = [f"| no motion | cause {x} |" for x in "ABCDE"] + [f"| stops | cause {x} |" for x in "FGH"]
+        c = self.EV | {"text": "| Case | Cause |\n|---|---|\n" + "\n".join(rows)}
+        self.assertEqual([x["quote"] for x in reply("the motor does not move, list the causes", c, rows[:4])["claims"]], rows[:5])
+
+    def test_a_choice_of_the_model_stays_as_it_is(self):
+        four = self.BULLETS[:4]
+        same = [("EV 的特色有哪些？", self.EV, self.BULLETS[:3]),  # it did not reach the limit
+                ("EV 的特色有哪些？", self.EV, self.BULLETS[:1]), ("EV 特色有哪些", self.EV, self.BULLETS),
+                ("EV 怎麼控制電磁剎車", self.EV, four), ("Does the EV have RS-485?", self.EV, four), ("EV 的多台通訊協定叫什麼", self.EV, four),
+                ("How does the EV brake?", self.EV, four), ("EV 可以接編碼器嗎", self.EV, four), ("EV 的轉矩限制怎麼設", self.EV, four),
+                ("EV 哪些 IO 是高速的", self.ZH, [self.ITEMS[i] for i in (1, 3, 4, 5)])]
+        for q, c, lines in same:
+            with self.subTest(q):
+                self.assertEqual([x["quote"] for x in reply(q, c, lines)["claims"]], lines)
+
+    def test_a_long_table_or_a_dropped_claim_adds_nothing(self):
+        rows = [f"| {i} | S{i} |" for i in range(1, 40)]
+        c = self.EV | {"text": "| Pin | Name |\n|---|---|\n" + "\n".join(rows)}
+        self.assertEqual(len(reply("list all pins", c, rows[:4])["claims"]), 4)
+        self.assertEqual(len(reply("EV 的特色有哪些", self.EV, self.BULLETS[:3] + ["- not printed"])["claims"]), 3)
+
+    def test_every_added_item_passes_the_check(self):
+        with mock.patch.object(mvp4, "check", side_effect=mvp4.check) as check:
+            reply("EV Series feature", self.EV, self.BULLETS[:4])
+        self.assertEqual(check.call_count, 8)
+
+    def test_the_groups_of_a_question_without_a_model_are_left_alone(self):
+        out = {"status": "answer", "answer_type": "detailed", "claims": [{"text": b[2:], "passage": 1, "quote": b} for b in self.BULLETS[:4]]}
+        got = mvp4.answer({"id": "x", "question": "有哪些特色"}, {"text": json.dumps(out)}, [self.EV], route="s1")
+        self.assertEqual(len(got["claims"]), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

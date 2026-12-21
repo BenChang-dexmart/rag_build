@@ -1082,6 +1082,67 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
     return max(hit, key=lambda p: (score(p), -hit.index(p)))
 
 
+# a question that wants every item of a list, and the word that names a list of features
+WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|\b(?:list|every|all|which|what are)\b", re.I)
+FEATURES = re.compile(r"特[點点色]|\bfeatures?\b", re.I)
+PART = re.compile(r"\d\s*(?:-|~|～|到|至|to|through)\s*\d|前[幾\d一二三四]|\bfirst\b|\bbetween\b", re.I)  # pins 1 to 4
+LIST_MAX = 24  # items of one list or table
+
+
+def _lists(text: str) -> list[list[tuple[str, str, str]]]:
+    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)]."""
+    import lookup_v3
+    out, run, head = [], [], None
+    lines = text.split("\n") + [""]
+    for i, line in enumerate(lines):
+        bullet = re.match(r"\s*[-•*]\s+(?=\S)", line)
+        row = line.lstrip().startswith("|")
+        if run and (not (bullet or row) or bool(row) != run[0][0].lstrip().startswith("|")):
+            out.append(run)
+            run = []
+        if not row:
+            head = None
+        if bullet:
+            run.append((line.strip(), TAG_RX.sub("", line[bullet.end():]).strip(), ""))
+        elif row and not TABLE_SEPARATOR.match(line.strip()):
+            cells = lookup_v3.cells(line)
+            if head is None and TABLE_SEPARATOR.match(lines[i + 1].strip()):
+                head = cells
+            else:
+                named = zip(head if head and len(head) == len(cells) else [""] * len(cells), cells)
+                said = "; ".join(f"{h}: {v}" if h else v for h, v in named if v.strip())
+                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", TAG_RX.sub("", said)).strip(), cells[0] if cells else ""))
+    return out
+
+
+def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
+    """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
+    whole list and all four claims quote items of one list, its other items are added as the manual prints them, each
+    through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
+    own), or the question must ask for the features and the section be the features."""
+    if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
+            or PART.search(question) or not (WHOLE_LIST.search(question) or FEATURES.search(question)):
+        return kept
+    n = kept[0]["passage"]
+    c = chunks[n - 1]
+    for items in _lists(c["text"]):
+        at = [next((i for i, (line, *_) in enumerate(items) if has(mvp_index.ws(cl["quote"]), mvp_index.ws(line))), None) for cl in kept]
+        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX:
+            continue
+        if sorted(at) != list(range(len(at))) and not (FEATURES.search(question) and FEATURES.search(c.get("section_title") or "")):
+            return kept
+        whole = dict(zip(at, kept))
+        first = [x for *_, x in items]
+        grouped = len(set(first)) < len(first)  # rows of one case under each other: only those of the cases quoted
+        for i, (line, said, case) in enumerate(items):
+            if i not in whole and not (grouped and case not in {first[j] for j in at}):
+                cl = {"text": said, "passage": n, "quote": line}
+                if not isinstance(r := check(cl, chunks, question, route="fact"), str):
+                    whole[i] = cl | {"cite": list(r)}
+        return [whole[i] for i in sorted(whole)]
+    return kept
+
+
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
     """S1 compares groups by checked sentences and calls with route='s1'."""
     lg = lang(q["question"])
@@ -1096,6 +1157,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     for cl in claims:
         r = check(cl, chunks, q["question"], route=route)
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
+    if route == "fact":
+        kept = rest_of_list(q["question"], claims, kept, chunks)
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
     if not kept:
