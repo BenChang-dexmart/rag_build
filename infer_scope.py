@@ -248,7 +248,7 @@ def decide(values: dict, insufficient: bool, dropped: bool) -> tuple[str, str]:
       0 groups, insufficient, nothing dropped -> abstain        s1_none
       0 groups, otherwise                     -> clarify        s1_none  (status quo, spec F6)
       1 group                                 -> clarify        s1_one   (operator 2026-11-24 (3))
-      >= 2, a group's set is empty            -> clarify        s1_uncomparable
+      >= 2, a group's set is empty            -> clarify        s1_uncomparable (s1_list as for s1_differ)
       >= 2, every set equal                   -> answer         s1_same
       >= 2, sets differ                       -> clarify        s1_differ (s1_reply lists every series' value when
                                                  the series are clear, s1_list; else it names the groups, not the values)"""
@@ -324,7 +324,7 @@ def _name_families() -> dict[str, frozenset[str]]:
                   if n.casefold() not in out}
 
 
-CONDITION_RX = re.compile(r"[當若]|如果|時(?!間|序|脈)|情況|模式|條件|版本|型號|\b(?:when|if|with|without|in \w+ mode)\b", re.I)
+CONDITION_RX = re.compile(r"[當若]|如果|時(?!間|序|脈)|情況|模式|條件|版本|型號|\b(?:when|if|with|without|in \w+ mode|(?:no-?)?echo)\b", re.I)
 
 
 def _condition(text: str) -> str | None:
@@ -337,36 +337,121 @@ def _condition(text: str) -> str | None:
     return re.sub(r"(?<![0-9A-Za-z-])[-+±]?\d+(?:[.,]\d+)*|\s+", "", stated) or None
 
 
-def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: list[dict], dropped: list) -> dict | None:
-    """Operator 2026-12-21 (「可能相關搜尋到的答案有兩個 可以兩個都描輸出來」): the series print different values -> every
-    series' checked sentence with its name and page, instead of the ask-back. None = the ask-back stands: fewer than two
-    series left after leaving out general chapters and sentences that name another series, the values left are equal, one
-    series has two values without a condition of its own each, or a high-risk table is quoted."""
-    lg, listed = mvp4.lang(question), {}
+# One manual prints a command or a function code once per protocol (host run 2026-12-21: JG is 10 in the Multi-drive
+# chapter and 1 in the Multi-drive Lite one): the two are no conflict. The chapter's own heading says which it is.
+VARIANT_RX = re.compile(r"multi-?\s?drive(?:\s*-?\s*(lite|2\.0))?", re.I)
+
+
+def _variant(text: str) -> str:
+    """'Multi-drive', 'Multi-drive Lite' or 'Multi-drive 2.0' when the text names exactly one of them, else ''."""
+    kinds = {(m[1] or "").casefold() for m in VARIANT_RX.finditer(text)}
+    return f"Multi-drive {next(iter(kinds)).capitalize()}".strip() if len(kinds) == 1 else ""
+
+
+def _claim_variant(cl: dict, passage: dict) -> tuple[str, str]:
+    """(the protocol the claim is about, the name to print before it when its sentence leaves out Lite or 2.0)."""
+    said = _variant(cl["text"])
+    head = _variant(" / ".join([*(passage.get("section_path") or []), passage.get("section_title") or ""]))
+    return (head, head) if head not in ("", "Multi-drive", said) else (said or head, "")
+
+
+def _without_series(text: str, fams: frozenset) -> str | None:
+    """The sentence without the series it opens with ('在 DEV 系列中，', 'For the DEV series, '); None when it names a
+    product anywhere else, so that it cannot be said of another series."""
+    name = _names_rx().pattern
+    rest = re.sub(rf"^\s*(?:在|對於|(?:for|in|on)\s+)?\s*(?:the\s+)?{name}(?:\s*(?:系列|series))?(?:\s*[(（][A-Z]\d+[)）])?\s*(?:中的|中|的)?(?:\s*drives?(?=\s*,)|驅動器中(?=[，,]))?\s*[，,：:]?\s*",
+                  "", text, count=1, flags=re.I)
+    return None if not rest or _names_rx().search(rest) else rest[0].upper() + rest[1:]
+
+
+def _reserved(question: str, passages: list[dict]) -> bool:
+    """Every table row of the passages that prints a key of the question says reserved."""
+    import lookup_v3
+    keys = set(asked.keys(question))
+    rows = [ln for p in passages for ln in (p.get("text") or "").split("\n") if ln.count("|") >= 2 and keys & set(lookup_v3.keys(ln))]
+    return bool(rows) and all(re.search(r"保留|reserved", ln, re.I) for ln in rows)
+
+
+def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: list[dict], dropped: list, whole: bool = False) -> dict | None:
+    """Operator 2026-12-21 (「可能相關搜尋到的答案有兩個 可以兩個都描輸出來」): every series' checked sentence with its name and
+    page, instead of the ask-back. Series that say the same (the same sentence but for the series) are one line naming
+    them all, their pages under it; a general chapter of the shared manual whose values that line holds is named there
+    too, else it is left out (it is no series). A series whose manual prints the number asked for but has no checked
+    sentence is named as not confirmed, unless the manual prints it as reserved. None = the ask-back stands: fewer than
+    two sources, one series has two values for one protocol without a condition of its own each, or a high-risk table
+    is quoted. whole: also None when a claim would be left out."""
+    lg = mvp4.lang(question)
+    lines, general, left_out = [], [], False
     for g, claims in per.items():
         fams = frozenset(x for x in g if not x.startswith("series:"))
+        if not fams:
+            general += claims
+            continue
         own = []
-        for cl in claims if fams else ():
+        for cl in claims:
             named = [f for m in _names_rx().finditer(cl["text"]) if (f := _name_families().get(m[0].casefold()))]
             if all(f & fams for f in named):
-                name = "" if named else s1_group_name(g, lg) + (": " if lg == "en" else "：")
-                own.append((cl, {**cl, "text": name + cl["text"]}))
-        printed = {s1_tokens(cl["text"]) for cl, _ in own}
-        stated = {_condition(cl["text"]) for cl, _ in own}
-        if len(printed) > 1 and (None in stated or len(stated) < len(printed)):
-            return None
-        if own:
-            listed[g] = own
-    if len(listed) < 2 or len({values[g] for g in listed}) < 2:
+                v, label = _claim_variant(cl, passages[cl["passage"] - 1])
+                own.append((cl, bool(named), v, label if VARIANT_RX.search(question + cl["text"]) else ""))
+            else:
+                left_out = True
+        kinds = {v for _, _, v, _ in own}
+        if len(kinds) > 1 and "" in kinds:
+            kinds = {None}  # a sentence that does not say which protocol: compared with all of them
+        for v in kinds:
+            same = [cl["text"] for cl, _, w, _ in own if v is None or w == v]
+            printed, stated = {s1_tokens(t) for t in same}, {_condition(t) for t in same}
+            if len(printed) > 1 and (None in stated or len(stated) < len(printed)):
+                return None
+        for cl, named, v, label in own:
+            rest = None if mvp4.claim_notices(lg, cl) else _without_series(cl["text"], fams)
+            key = (v, re.sub(r"\s+", "", rest).casefold()) if rest else None
+            line = next((x for x in lines if key and x["key"] == key and g not in x["groups"]), None)
+            if line:
+                line["groups"].append(g)
+                line["claims"].append(cl)
+            else:
+                lines.append({"key": key, "groups": [g], "claims": [cl], "rest": rest, "named": named, "variant": v, "label": label, "shared": []})
+    asked_for = s1_tokens(question)
+    for cl in general:
+        v, got = _claim_variant(cl, passages[cl["passage"] - 1])[0], s1_tokens(cl["text"]) - asked_for
+        line = next((x for x in lines if got and x["variant"] == v and got <= s1_tokens(x["claims"][0]["text"])), None)
+        if line and not high_risk(question, raw, [cl], passages):
+            line["shared"].append(cl)
+        else:
+            left_out = True
+    groups = list(dict.fromkeys(g for x in lines for g in x["groups"]))
+    if not groups or len(groups) + any(x["shared"] for x in lines) < 2 or whole and left_out:
         return None
-    if high_risk(question, raw, [cl for own in listed.values() for cl, _ in own], passages):
+    if high_risk(question, raw, [cl for x in lines for cl in x["claims"]], passages):
         return None
+    en, claims, pages = lg == "en", [], []
+    for n, x in enumerate(lines, 1):
+        cl, label = x["claims"][0], (f" ({x['label']})" if en else f"（{x['label']}）") if x["label"] else ""
+        if len(x["groups"]) > 1:
+            names = [s1_group_name(g, lg) for g in x["groups"]]
+            text = f"{', '.join(names)} series{label}: {x['rest']}" if en else f"{'、'.join(names)} 系列{label}：{x['rest']}"
+        elif x["named"]:
+            text = (f"{x['label']}{': ' if en else '：'}" if label else "") + cl["text"]
+        else:
+            text = s1_group_name(x["groups"][0], lg) + label + (": " if en else "：") + cl["text"]
+        claims.append({**cl, "text": text})
+        if len(x["claims"]) + len(x["shared"]) > 1:
+            at = [f"{s1_group_name(g, lg)}（{mvp4.where(lg, *c['cite'])}）" for g, c in zip(x["groups"], x["claims"])]
+            at += list(dict.fromkeys(f"{'shared manual' if en else '共用協定手冊'}（{mvp4.where(lg, *c['cite'])}）" for c in x["shared"]))
+            item = (f"item {n}, " if en else f"第 {n} 項") if len(lines) > 1 else ""
+            pages.append(f"Pages by series: {item}{'; '.join(at)}." if en else f"{item}各系列頁碼：{'；'.join(at)}。")
+    silent = [g for g, v in values.items() if g and not v and g not in per
+              and not _reserved(question, [p for p in passages if s1_group(scope.passage_scope(p)) == g])]
     head = ("No model was named; this is what each series' manual prints, so match it to your model. "
-            "Series not listed were not confirmed this time." if lg == "en" else
+            "Series not listed were not confirmed this time." if en else
             "您未寫明型號；以下依系列列出，請依您的型號對照。未列出的系列本次未確認。")
-    claims = [shown for own in listed.values() for _, shown in own]
-    return {"status": "answer", "reply": head + "\n" + mvp4.render(lg, claims), "claims": claims, "dropped": dropped,
-            "state": {"pending": question, "candidates": [s1_group_name(g, lg) for g in listed], "inferred": True}}
+    if silent:
+        names = [s1_group_name(g, lg) for g in silent]
+        pages.append(f"The {', '.join(names)} manuals print this number too, but it could not be confirmed this time." if en else
+                     f"{'、'.join(names)} 的手冊也有此編號，內容本次未能確認。")
+    return {"status": "answer", "reply": "\n".join([head, mvp4.render(lg, claims), *pages]), "claims": claims, "dropped": dropped,
+            "state": {"pending": question, "candidates": [s1_group_name(g, lg) for g in groups + silent], "inferred": True}}
 
 
 def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], groups: list[frozenset]) -> tuple[dict, str, dict]:
@@ -385,12 +470,14 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
               "searched_groups": [s1_group_name(g, "zh") for g in groups]}
     if status == "abstain":
         return ans, gate, detail
+    both = gate in ("s1_differ", "s1_uncomparable", "s1_same") and s1_list(
+        question, raw, per, values, passages, ans.get("dropped") or [], whole=gate == "s1_same")
+    if both and gate != "s1_same":
+        return both, gate, detail
     if status == "clarify" and gate != "s1_differ":
         return mvp4.answer({"id": "live", "question": question}, None, None), gate, detail
     names = [s1_group_name(g, lg) for g in per]
     if status == "clarify":
-        if both := s1_list(question, raw, per, values, passages, ans.get("dropped") or []):
-            return both, gate, detail
         reply = (f"This item has different values in the manuals of different series ({', '.join(names)}). "
                  "Please tell me your model." if lg == "en" else
                  f"此項在不同系列的手冊中數值不同（{'、'.join(names)}），請告知您的型號。")
@@ -405,5 +492,6 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
             f"您未寫明型號；以下為手冊有列此項且數值相同的系列：{'、'.join(listed)}。"
             "其他系列的手冊本次未確認此項，若您的型號不在上列請告知。")
     others = list(dict.fromkeys(s1_group_name(s1_group(g), lg) for g in groups if s1_group(g) not in per))
-    return ({**ans, "reply": head + "\n" + ans["reply"], "state": {"pending": question, "candidates": others}},
+    body = both["reply"].split("\n", 1)[1] if both else ans["reply"]  # series that say the same are one line there
+    return ({**ans, **({"claims": both["claims"]} if both else {}), "reply": head + "\n" + body, "state": {"pending": question, "candidates": others}},
             gate, detail)
