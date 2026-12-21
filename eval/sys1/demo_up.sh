@@ -2,7 +2,10 @@
 # One command for a live demo on the GPU host (laptop side):
 #   demo_up.sh COMMIT --until HH:MM [--set DEXRAG_X=V ...] [--host-up] [--dry-run]    start; page http://127.0.0.1:8810
 #   demo_up.sh --redeploy COMMIT [--set ...] [--dry-run]     another commit on the running demo; vLLM keeps running, users log in again
-#   demo_up.sh --down                                        stop the host now and wait for `stopped`
+#   demo_up.sh --extend HH:MM                                move the host's shutdown (at least 5 minutes before it: then ssh logins close)
+#   demo_up.sh --down                                        fetch the records, stop the host now and wait for `stopped`
+# Records (service journals and the request log since the host's boot): gpu_job/sys1/demo/records-<time>/. Only --down fetches
+# them; after a stop at --until they are still on the host's disk.
 # Login: /data/Dexmart/rag/gpu_job/sys1/demo/login.txt. Times are Taiwan times.
 # Stopping: the host carries its own `shutdown -h` for --until from the first minute, so it also stops without this laptop.
 # A failure before the service is ready stops a host this run started. Once it is ready, only --down or --until stops it.
@@ -34,6 +37,7 @@ while [ $# -gt 0 ]; do
     --until) UNTIL=${2:?HH:MM}; shift ;;
     --set) SETS+=("${2:?KEY=VALUE}"); shift ;;
     --redeploy) MODE=redeploy ;;
+    --extend) MODE=extend UNTIL=${2:?HH:MM}; shift ;;
     --down) MODE=down ;;
     --host-up) HOSTUP=1 ;;
     --dry-run) DRY=1 ;;
@@ -55,8 +59,26 @@ minutes_left() {  # until --until; refuses what the host's own 22:00 schedule wo
   [ "$n" -ge "$1" ] && [[ "$UNTIL" < "21:51" ]] || { echo "demo: --until $UNTIL is under $1 minutes away or after 21:50" >&2; return 1; }
   echo "$n"
 }
+fetch_records() {  # bounded: a dead tunnel must not hold up the stop
+  local d
+  d=$OUT/records-$(date +%Y%m%d-%H%M%S)
+  mkdir -p "$d" && chmod 700 "$OUT" "$d" || return 1
+  timeout --kill-after=10 180 ssh -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1 "set -e; t=\$(mktemp -d); trap 'sudo rm -rf \$t' EXIT; mkdir \$t/service
+    for u in vllm web worker@L3; do sudo journalctl -b -u dexmart-rag-\$u.service --no-pager -o short-iso >\$t/service/\$u.log; done
+    cp $HOST/work/public/job.log \$t/service/ || true
+    sudo find /var/lib/dexmart-rag/logs -type f -newermt \"\$(uptime -s)\" -exec cp -t \$t --parents {} +
+    sudo tar cz -C \$t ." >"$d/records.tgz" && tar xzf "$d/records.tgz" -C "$d" --no-same-permissions && rm "$d/records.tgz" || return 1
+  echo "demo: records in $d ($(find "$d" -type f | wc -l) files, $(find "$d/var" -type f 2>/dev/null | wc -l) of the request log)"
+}
+if [ "$MODE" = extend ]; then
+  N=$(minutes_left 5)
+  on_host "sudo shutdown -h +$N" || { echo 'demo: NOT extended, the earlier shutdown time stands'; exit 1; }
+  echo "demo: the host now stops itself at $UNTIL"
+  exit 0
+fi
 if [ "$MODE" = down ]; then
   rc=0
+  fetch_records || echo 'demo: RECORDS NOT FETCHED (they stay on the host disk); stopping the host anyway'
   stop_host || rc=1
   systemctl --user stop "$UNIT" dexmart-ssh22 2>/dev/null || true
   exit "$rc"
@@ -147,7 +169,7 @@ scp -P "$SSHPORT" "${SSHO[@]}" "$T/up/engine.tgz" "$T/up/index.tgz" "$T/up/demo.
 args=
 for s in "${SETS[@]}"; do args+=" --set $(printf %q "$s")"; done
 on_host "set -e; cd $HOST; exec 9>lock; flock -n 9; sha256sum --quiet -c demo.sha256; $KEEP; mkdir -p -m 700 work/private
-  rm -rf engine; mkdir engine; tar xzf engine.tgz -C engine; tar xzf index.tgz -C engine; date +%s >>STARTS
+  rm -rf engine; mkdir engine; tar xzf engine.tgz -C engine; tar xzf index.tgz -C engine
   HF_HUB_OFFLINE=1 setsid nohup /home/ubuntu/rag/.venv-llm/bin/python engine/eval/sys1/demo_host.py up --work $HOST/work --engine $HOST/engine \
     --commit $COMMIT $FLAG $args </dev/null >>driver.out 2>&1 &"
 STARTED=1
