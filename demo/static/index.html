@@ -291,6 +291,17 @@
 .trial-box select, .trial-box textarea { font: inherit; font-size: 13px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 4px 6px; }
 .trial-box .trial-note { color: var(--warn); font-size: 12px; }
 .trial-msg { color: var(--muted); font-size: 12px; }
+/* desk: the four sections of a reply (desk.py) */
+.reply .section.desk { color: var(--brand-2); font-size: 14px; }
+.reply .part + .part { margin-top: 16px; }
+.reply .step { position: relative; padding-left: 18px; }
+.reply .step::before { content: "›"; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+.reply .manual-table { margin: 6px 0 12px; overflow-x: auto; }
+.reply .manual-table table { border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.reply .manual-table td { border: 1px solid var(--line-strong); padding: 4px 9px; white-space: pre-line; vertical-align: top; }
+.reply .manual-table tr:first-child td { background: var(--subtle); font-weight: 600; }
+.reply .chips { flex-wrap: wrap; overflow: visible; margin-top: 4px; }
+.reply .sources-row { margin: 0; padding: 0; border: 0; }
 </style>
 </head>
 <body>
@@ -361,6 +372,10 @@
     busy: { text: "查閱手冊中", cls: "tag-busy" },
     error: { text: "錯誤", cls: "tag-error" }
   };
+  // the service desk (desk.py): the tag of each kind of reply; the kinds without one need no tag
+  const DESK_STATUS = { model: STATUS.clarify, notfound: STATUS.abstain, rejected: { text: "請重新輸入", cls: "tag-clarify" },
+    highrisk: { text: "需工程人員確認", cls: "tag-clarify" }, engineer: { text: "需工程人員確認", cls: "tag-clarify" },
+    danger: { text: "緊急", cls: "tag-error" }, trouble: { text: "系統忙碌", cls: "tag-error" } };
   const CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const DOC_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.75h5.5L12.5 4.75v9.5H4z M9.5 1.75v3h3" stroke-linejoin="round"/></svg>';
   const $ = function (id) { return document.getElementById(id); };
@@ -657,6 +672,93 @@
     return row;
   }
 
+  // ---- Service desk: 答案 / 說明 / 出處 / 下一步 as the service laid them out (data.sections) ----
+  function deskAnswer(data, question) {
+    const s = data.sections, claims = Array.isArray(data.claims) ? data.claims : [];
+    if (claims.length && !s.sources.length && data.desk === "answer") return null;  // shown whole: the reply's own layout
+    const source = function (n) { return s.sources.find(function (x) { return x.n === n; }); };
+    const evidence = [];
+    s.answer.forEach(function (a, i) {
+      if (!a.refs.length || !claims[i]) return;
+      const src = source(a.refs[0]);
+      evidence.push({ label: String(src.n), title: src.title, page: src.page, text: a.text, quote: cleanQuote(claims[i].quote) });
+    });
+    return { question: question, rows: [], evidence: evidence, verified: claims.length };
+  }
+  function manualText(target, text) {
+    let table = null;
+    text.split("\n").forEach(function (line) {
+      if (!/^\|.*\|$/.test(line.trim())) {
+        table = null;
+        if (line.trim()) target.appendChild(node("div", "row", line));
+        return;
+      }
+      const cells = line.trim().slice(1, -1).split(/(?<!\\)\|/);
+      if (cells.every(function (c) { return /^\s*:?-{2,}:?\s*$/.test(c); })) return;
+      if (!table) {
+        const box = node("div", "manual-table");
+        table = box.appendChild(node("table"));
+        target.appendChild(box);
+      }
+      const tr = table.appendChild(node("tr"));
+      cells.forEach(function (c) { tr.appendChild(node("td", "", c.trim().replace(/<br\s*\/?>/gi, "\n"))); });
+    });
+  }
+  function renderDesk(data, answer, retry, choose) {
+    const s = data.sections, en = data.lang === "en", reply = node("div", "reply");
+    function part(zh, name, items, fill) {
+      if (!items.length) return;
+      const box = node("div", "part");
+      box.appendChild(node("div", "section desk", en ? name : zh));
+      reply.appendChild(box);
+      fill(box);
+    }
+    part("答案", "Answer", s.answer, function (box) {
+      s.answer.forEach(function (a, i) {
+        const el = node("div", s.answer.length > 1 ? "row li" : "row"), body = node("span", "", a.text);
+        if (s.answer.length > 1) el.appendChild(node("span", "n", (i + 1) + "."));
+        a.refs.forEach(function (n) { body.appendChild(citeButton(answer, String(n))); });
+        el.appendChild(body);
+        box.appendChild(el);
+      });
+    });
+    part("說明", "Details", s.notes, function (box) {
+      s.notes.forEach(function (n) {
+        const item = n.item === null ? "" : en ? "(Item " + n.item + ") " : "（第 " + n.item + " 項）";
+        if (/^(注意|Note)[：:]/.test(n.text)) box.appendChild(node("div", "note", item + n.text));
+        else manualText(box, item + n.text);
+      });
+    });
+    part("出處", "Sources", s.sources, function (box) {
+      const row = node("div", "sources-row");
+      s.sources.forEach(function (src) {
+        const shown = answer.evidence.some(function (e) { return e.label === String(src.n); });
+        const chip = node(shown ? "button" : "span", "source-chip");
+        chip.innerHTML = DOC_SVG;
+        chip.appendChild(node("span", "doc", src.title));
+        if (src.page) chip.appendChild(node("span", "pg", src.page));
+        chip.title = src.title + (src.page ? "，" + src.page : "");
+        if (shown) { chip.type = "button"; chip.addEventListener("click", function () { openPanel(answer, String(src.n), chip); }); }
+        row.appendChild(chip);
+      });
+      box.appendChild(row);
+    });
+    part("下一步", "Next step", s.next, function (box) {
+      s.next.forEach(function (t) { box.appendChild(node("div", "row step", t)); });
+      const chips = node("div", "chips");
+      function chip(text, act) {
+        const b = node("button", "chip", text);
+        b.type = "button";
+        b.addEventListener("click", act);
+        chips.appendChild(b);
+      }
+      (data.options || []).forEach(function (m) { chip(m, function () { choose(m); }); });
+      if (data.desk === "trouble") chip("重試", retry);
+      if (chips.childElementCount) box.appendChild(chips);
+    });
+    return reply;
+  }
+
   // ---- Messages ----
   function appendUser(turn) {
     const article = node("article", "message user");
@@ -712,6 +814,22 @@
     scrollNewest(view.article);
     return view.article;
   }
+  function appendDesk(data, question, state) {
+    const answer = deskAnswer(data, question);
+    if (!answer) return null;
+    const view = assistantBase(data.desk === "answer" ? "answer" : "desk", false, false, answer.verified);
+    if (data.desk !== "answer") {
+      const tag = view.bubble.querySelector(".status-tag"), info = DESK_STATUS[data.desk];
+      if (info) { tag.textContent = info.text; tag.className = "tag " + info.cls + " status-tag"; } else tag.remove();
+    }
+    // a model picked under this reply answers its question, also when others were asked since
+    const open = data.state && data.state.pending ? data.state : { pending: data.question || question, candidates: [], inferred: false };
+    view.bubble.appendChild(renderDesk(data, answer, function () { submitQuestion(question, state); },
+                                       function (model) { submitQuestion(model, open); }));
+    trialActions(view.bubble, data);
+    scrollNewest(view.article, "start");
+    return view.article;
+  }
   function appendAssistant(data, question) {
     const answer = parseAnswer(data, question);
     // Flow-1: the tag shows only when the engine took a further step after the fact route
@@ -732,7 +850,7 @@
     view.bubble.appendChild(node("div", "reply", message));
     scrollNewest(view.article);
   }
-  function setPending(value, assistantMessage) {
+  function setPending(value, assistantMessage, quiet) {
     if (value && typeof value === "object" && typeof value.pending === "string" && value.pending) {
       pendingState = { pending: value.pending, candidates: value.candidates || [], inferred: value.inferred === true };
     } else if (typeof value === "string" && value) {
@@ -740,7 +858,7 @@
     } else {
       pendingState = null;
     }
-    if (!pendingState || !assistantMessage) return;
+    if (!pendingState || !assistantMessage || quiet) return;
     const hint = pendingState.inferred
       ? "若您使用其他型號，直接輸入型號即可（例：DEV）。原問題：" + pendingState.pending
       : "補充型號即可，會接在上一題後面：" + pendingState.pending;
@@ -821,7 +939,7 @@
     const up = node("button", "", "👍");
     const down = node("button", "", "👎");
     const hand = node("button", data.ticket_offer ? "offer" : "", data.ticket_offer ? "建議轉人工" : "轉人工");
-    const msg = node("span", "trial-msg", data.route === "hr_handoff" ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : "");
+    const msg = node("span", "trial-msg", data.route === "hr_handoff" && !data.sections ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : "");
     [up, down, hand].forEach(function (b) { b.type = "button"; row.appendChild(b); });
     up.title = "有幫助"; down.title = "沒幫助或有錯";
     row.appendChild(msg);
@@ -873,6 +991,7 @@
       row.appendChild(box);
     });
     hand.addEventListener("click", function () { ticketBox("reply"); });
+    if (data.ticket_offer && /^desk_(human|sales|danger)$/.test(data.route || "")) ticketBox("reply");  // asked for: the form is open
     bubble.appendChild(row);
   }
   // trial-actions end
@@ -882,12 +1001,12 @@
     submitBtn.textContent = busy ? "查詢中…" : "送出";
     updateCount();
   }
-  async function submitQuestion(preparedQuestion) {
+  async function submitQuestion(preparedQuestion, preparedState) {
     const fromInput = preparedQuestion === undefined;
     const turn = String(fromInput ? input.value : preparedQuestion).trim();
     if (!turn || busy) return;
     if (turn.length > 500) return;
-    const requestState = fromInput ? pendingState : null;
+    const requestState = fromInput ? pendingState : preparedState || null;
     const requestId = conversationId;
     setPending(null);
     appendUser(turn);
@@ -907,19 +1026,24 @@
         window.location.href = "/login";
         return;
       }
+      if (!response.ok && data.sections) {  // the service desk's own words for it (desk.py)
+        appendDesk(data, turn, requestState);
+        if (requestState) setPending(requestState);
+        return;
+      }
       if (!response.ok) {  // the service's fixed message when it sends one (Prod-1 item 6)
         appendError(typeof data.message === "string" && data.message ? data.message : "系統暫時無法回答，請稍後再試一次。",
                     "系統忙碌");
         return;
       }
-      const assistantMessage = appendAssistant(data, turn);
+      const assistantMessage = data.sections && appendDesk(data, turn, requestState) || appendAssistant(data, turn);
       if (data.state && data.state.pending) {
-        setPending(data.state, assistantMessage);
+        setPending(data.state, assistantMessage, !!data.sections);
       } else if (data.status === "clarify") {
         // the question the service asked: it drops the pending one when the turn is a new question
         const clarifiedQuestion = typeof data.question === "string" ? data.question
           : requestState && requestState.inferred !== true ? turn + " " + requestState.pending : turn;
-        setPending({ pending: clarifiedQuestion, inferred: false }, assistantMessage);
+        setPending({ pending: clarifiedQuestion, inferred: false }, assistantMessage, !!data.sections);
       }
     } catch (error) {
       if (requestId !== conversationId) return;

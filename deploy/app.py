@@ -27,9 +27,10 @@ from starlette.concurrency import run_in_threadpool
 from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
+import desk
 from deploy import docgap, inputs, logstore, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, hr_on, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, desk_on, hr_on, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -169,6 +170,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     auth = auth or Auth(cfg)
     t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
     t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
+    desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -429,6 +431,14 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         """Item 5: answer / clarify / abstain / business (the think route's hand-off is status "answer")."""
         return "business" if reply.get("route") == "business" else reply.get("status")
 
+    def front_door(rec: dict, kind: str, q: str, st) -> dict:
+        """A turn that is no question for the manuals (desk.front): its reply, recorded like the engine's."""
+        reply = desk.front_reply(kind, q, desk_c, st)
+        rec |= {"status": "ok", "question_asked": q[:t48c["max_chars"]], "route_kind": reply["route"], "outcome": outcome(reply),
+                "reply": reply["reply"], "claims": [], "flow": reply["flow"]}
+        return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
+            "question": q, "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])}
+
     def handle_t48(u: dict, data, client_ip: str) -> tuple[int, dict, dict]:
         """Prod-1 items 2-6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
         the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
@@ -442,7 +452,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             rec = {"kind": "request", "request_id": rid, "user": who, "ts": iso(t0), "status": "outside_hours"}
             store.append(rec)
             index.add(rec)
-            return 503, base | {"status": "outside_hours", "message": MSG["outside_hours"]}, {"Retry-After": "60"}
+            said = data.get("question") if isinstance(data, dict) else None
+            hurt = desk_c is not None and isinstance(said, str) and desk.danger(said)
+            return 503, base | {"status": "outside_hours", "message": desk.SAFETY[desk.lang(said)] if hurt else MSG["outside_hours"]}, {"Retry-After": "60"}
         data = data if isinstance(data, dict) else {}
         raw, st = data.get("question"), data.get("state")
         mode = "auto" if data.get("mode") is None else data["mode"]  # Flow-1 item 7: absent = auto (engine.ask(q, None))
@@ -454,6 +466,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
                else "chars" if max(len(n), len(raw_text.strip())) > mx
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
+        ask_lang = " ".join([n, st["pending"]]) if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else n
+        taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
+        if taken == "danger":
+            why = None  # answered whatever its length, the account's level or the rate limit
         mode_log = mode if mode in T48_MODES else None  # review fix 4: never the client's other text
         store.append({"kind": "request_start", "request_id": rid, "user": who, "user_level": lv, "role": u["role"],
                       "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
@@ -468,16 +484,21 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
         code, body, hdr = 200, dict(base), {}
-        if why:
+        if taken == "danger":
+            body = front_door(rec, taken, q, None)
+        elif why:
             rec |= {"status": "rejected_input", "error_class": why}
             code = 413 if why == "chars" else 400
             body |= {"status": "rejected_input", "message": MSG[{"empty": "empty", "chars": "rejected_input"}.get(why, "invalid")]}
+            body |= desk.rejected(why, ask_lang, mx) if desk_c is not None else {}
         elif level_rank(lv) < level_rank("L3"):  # item 4: t48 serves L3 only
             rec |= {"status": "refused_level", "error_class": None}
             code, body = 403, body | {"status": "refused_level", "message": MSG["level"]}
         elif not limiter.allow(u["username"]):
             rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
             code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
+        elif taken:
+            body = front_door(rec, taken, q, st)
         else:
             budget = t48c["budget_s"][mode]
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
@@ -504,8 +525,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         "trace": reply.get("trace"), "truth": reply.get("truth")}
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
+                if desk_c is not None:
+                    body |= desk.layout(reply, resp["question"])
+                    if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
+                        body["ticket_offer"] = "sales"
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
+                body |= desk.rejected("chars", ask_lang, mx) if desk_c is not None else {}
             elif s_ == "rejected_busy":
                 code, body, hdr = 503, body | {"status": s_, "message": MSG["rejected_busy"]}, {"Retry-After": "5"}
             elif s_ == "refused_guard":
@@ -517,6 +543,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
                 if cls == "WorkerUnavailable":
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
+        if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
+            body |= desk.trouble(body["status"], ask_lang) | {"ticket_offer": "engineering"}
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
@@ -583,7 +611,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if u is None:
             return JSONResponse({"error": "login"}, status_code=401)
         return ({"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
-                | ({"modes": list(modes)} if t48 else {}))  # what /api/ask accepts; deploy.load reads it
+                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}))  # what /api/ask accepts; deploy.load reads it
 
     # --- feedback (item 18) ---
     def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:

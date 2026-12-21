@@ -56,6 +56,8 @@ def vllm_args(revision: str, util: str, engine: dict) -> dict[str, str]:
 T48_MODES = ("auto", "general", "think")
 T48 = {"queue_depth": 4, "concurrency": 1,  # concurrency: requests the worker runs at once; more wait in the queue
        "budget_s": {"auto": 240, "general": 60, "think": 240}, "max_chars": 500,  # 500 = demo/server.py MAX_QUESTION_CHARS
+       # what a customer who wants a person may be told; None = not confirmed, not shown (desk.py)
+       "contact": {"phone": None, "email": None, "hours": None, "reply_time": None},
        "state_max_bytes": 2048, "device": "cuda", "llm_model": None, "model_name": None,  # both required in a t48 release (manifest_t48)
        # item 8: the DEMO / Fact-4 baseline environment (gpu_demo.sh:6, demo_switch.py:197, test_fact4_gpu.py:143);
        # None = must be absent (the worker removes it)
@@ -63,14 +65,16 @@ T48 = {"queue_depth": 4, "concurrency": 1,  # concurrency: requests the worker r
                "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "VLLM_NO_USAGE_STATS": "1", "DO_NOT_TRACK": "1",
                "HF_HUB_DISABLE_TELEMETRY": "1",
                # H1 (fable-h1c.md section 4): evidence context, hand-off to a person, quotes traced to their evidence
-               "DEXRAG_EVCTX": "1", "DEXRAG_HR": "1", "DEXRAG_EVQUOTE": "1"} | dict.fromkeys(ENGINE_ENV_ABSENT)}
+               "DEXRAG_EVCTX": "1", "DEXRAG_HR": "1", "DEXRAG_EVQUOTE": "1",
+               "DEXRAG_DESK": None}  # "1": the service desk in the web process (desk.py); None = off
+              | dict.fromkeys(ENGINE_ENV_ABSENT)}
 
 
 def t48_conf(release: dict) -> dict:
     """The release's t48 values over the defaults (nested tables merged key by key); refuses a table the service
     cannot run with (a mode without a budget, an engine not on index_mvp3)."""
     over = release.get("t48") or {}
-    conf = T48 | over | {k: T48[k] | (over.get(k) or {}) for k in ("budget_s", "env")}
+    conf = T48 | over | {k: T48[k] | (over.get(k) or {}) for k in ("budget_s", "env", "contact")}
     bad = [m for m in T48_MODES if not (isinstance(conf["budget_s"].get(m), (int, float)) and conf["budget_s"][m] > 0)]
     if bad:
         raise SystemExit(f"t48 release: no budget for mode(s) {bad}; refusing to start")
@@ -85,6 +89,11 @@ def hr_on(conf: dict) -> bool:
     """H1: this t48 release refers questions to a person (hr.py). The hand-off is in the flow entry only, so such a
     release accepts mode auto and nothing else."""
     return conf["env"].get("DEXRAG_HR") == "1"
+
+
+def desk_on(conf: dict) -> bool:
+    """The service desk (desk.py): the front door and the four-section layout."""
+    return conf["env"].get("DEXRAG_DESK") == "1"
 
 
 def apply_env(env: dict) -> None:

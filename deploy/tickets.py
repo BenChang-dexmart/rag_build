@@ -34,7 +34,7 @@ TEMPLATES = {
 <td>{{ t.question or '' }}{% if t.ticket_note %}<br><small>備註：{{ t.ticket_note }}</small>{% endif %}</td>
 <td>{% if t.answer %}{{ t.answer }}<br><small>{{ t.answered_ts }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endblock %}""",
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
-{% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>
+{% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>{% if t.urgent %} <b>緊急</b>{% endif %}
 （{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}
 提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.reply %}<div>系統回覆：{{ render(t.reply) }}</div>{% endif %}{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
 {% if t.answer %}<div>回覆（{{ t.answered_by }}，{{ t.answered_ts }}）：{{ t.answer }}</div>{% endif %}
@@ -51,6 +51,8 @@ def ticket_offer(outcome, flow) -> str | None:
         return "engineering"
     if outcome == "business":
         return "sales"
+    if outcome == "desk" and isinstance(flow, dict):  # the front door (desk.py): a person or sales asked for, an accident
+        return {"handoff": "engineering", "business": "sales"}.get(flow.get("next"))
     if outcome == "answer" and isinstance(flow, dict) and flow.get("next") == "handoff":
         return "engineering"
     return None
@@ -62,6 +64,7 @@ class Tickets:
     def __init__(self):
         self.t: dict[str, dict] = {}
         self.offer: dict[str, str] = {}
+        self.urgent: set[str] = set()  # request ids of a reported accident (desk.py)
         self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
 
     def add(self, rec: dict) -> None:
@@ -70,6 +73,8 @@ class Tickets:
             off = ticket_offer(rec.get("outcome"), rec.get("flow"))
             if off:
                 self.offer[rid] = off
+            if rec.get("route_kind") == "desk_danger":
+                self.urgent.add(rid)
             if rec.get("reply"):
                 self.reply[rid] = rec["reply"]
         elif k == CREATED:
@@ -157,10 +162,11 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         return sorted(out, key=lambda x: x["ts"] or "", reverse=True)
 
     def queue(u: dict) -> list[dict]:
-        out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"])}
+        out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"]),
+                    "urgent": x["request_id"] in T.urgent}
                for x in T.t.values()]
         out.sort(key=lambda x: x["ts"] or "", reverse=True)
-        out.sort(key=lambda x: x["state"] != "pending")  # pending first, newest first within each
+        out.sort(key=lambda x: (x["state"] != "pending", not x["urgent"]))  # pending first, accidents first, then newest
         store.append({"kind": VIEWED, "request_id": "view-" + uuid.uuid4().hex, "actor": u["username"],
                       "ticket_ids": [x["request_id"] for x in out], "ts": iso(clock())})
         return out
