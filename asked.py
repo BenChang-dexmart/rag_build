@@ -162,6 +162,17 @@ def _protocols(q: str) -> str:
 
 
 # --- item 17: can, the bus ---
+_CAN = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # in capitals it is the bus
+_CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
+                      r"|\b(?:over|via|through)\s+(?:a\s+|the\s+)?can(?![A-Za-z'’])"
+                      r"|(?<![A-Za-z])can(?=\s*(?:[?？。.!,，]?\s*$|[\u3400-\u9fff]))"  # nothing to do after it: not the verb
+                      r"|(?<![A-Za-z])can(?=\s+(?:0x)?[0-9A-Fa-f]{4}h?(?![0-9A-Za-z])(?!.*[A-Za-z]{2}))", re.I)
+
+
+def can_bus(question: str) -> bool:
+    """Whether the question writes CAN, the bus. In small letters only where the English verb cannot stand."""
+    q = names(question)
+    return bool(_CAN.search(q) or _CAN_BUS.search(q))
 
 
 # --- item 5: D-EV is DEV, not EV ---

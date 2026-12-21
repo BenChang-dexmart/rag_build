@@ -176,14 +176,11 @@ def search_route(route: list[str]) -> list[str]:
     return list(route) + [f for f in SHARED_MANUALS if f not in route]
 
 
-CAN_RX = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # case-sensitive: English "can" is not the bus
-
-
 def question_search_route(route: list[str], question: str) -> list[str]:
     """search_route; with S1 on (spec_s1_gate.md section 3; DEXRAG_S1=0 turns it off) a question naming CiA 402 and writing CAN or
     CANopen also searches the CANopen manual (its chapters 16-17 are CiA 402 over CAN; dev dl-012)."""
     out = search_route(route)
-    if (mvp4.s1_on() and "cia402" in out and "canopen" not in out and CAN_RX.search(question)):
+    if (mvp4.s1_on() and "cia402" in out and "canopen" not in out and asked.can_bus(question)):
         out = out + ["canopen"]
     return out
 

@@ -139,6 +139,17 @@ class Item15Protocols(unittest.TestCase):
 
 
 # --- item 17 ---
+class Item17CanBus(unittest.TestCase):
+    def test_can_the_bus_in_any_letters(self):
+        for x in ("CiA402 can", "CiA402 CAN", "CiA402 ＣＡＮ", "CiA402 over can", "CiA402 can bus", "CiA402 can 6040h", "CiA402 走can通訊", "CiA402 Can bus"):
+            with self.subTest(x):
+                self.assertEqual(server.question_search_route(RULE.route(x), x), ["cia402", "canopen"])
+
+    def test_can_the_verb(self):
+        for x in ("Can CiA402 do homing?", "What can CiA402 do?", "How can I use CiA402", "CiA402 can be used", "With CiA402 can 6040h be written?",
+                  "CiA402 can't start", "Can I use CiA402"):
+            with self.subTest(x):
+                self.assertEqual(server.question_search_route(RULE.route(x), x), ["cia402"])
 
 
 # --- item 5 ---
