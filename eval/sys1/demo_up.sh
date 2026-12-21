@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# One command for a live demo on the GPU host (laptop side):
+#   demo_up.sh COMMIT --until HH:MM [--set DEXRAG_X=V ...] [--host-up] [--dry-run]    start; page http://127.0.0.1:8810
+#   demo_up.sh --redeploy COMMIT [--set ...] [--dry-run]     another commit on the running demo; vLLM keeps running, users log in again
+#   demo_up.sh --down                                        stop the host now and wait for `stopped`
+# Login: /data/Dexmart/rag/gpu_job/sys1/demo/login.txt. Times are Taiwan times.
+# Stopping: the host carries its own `shutdown -h` for --until from the first minute, so it also stops without this laptop.
+# A failure before the service is ready stops a host this run started. Once it is ready, only --down or --until stops it.
+# --host-up: the host is already running and yours (a failure then leaves it on, with the --until shutdown set).
+# --set is not remembered: give it again with --redeploy.  DEMO_INDEX: as SYS1_INDEX of launch.sh.
+set -euo pipefail
+umask 077
+PATH="$PATH:/home/ben/.local/bin"
+ID=i-0c69a8517c63b94f1
+AWS=(--profile isaac --region ap-northeast-1)
+SSHO=(-i /home/ben/.ssh/isaac_gpu -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+HOST=/home/ubuntu/sys1demo
+OUT=/data/Dexmart/rag/gpu_job/sys1/demo
+PORT=8810 SSHPORT=2223 UNIT=dexmart-demo-tunnel
+on_host() { ssh -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1 "$@"; }
+listening() { ss -ltnH "sport = :$1" | grep -q .; }
+
+if [ "${1:-}" = --tunnel ]; then  # the systemd unit: one SSM session and one ssh; when either dies, systemd starts both again
+  aws "${AWS[@]}" ssm start-session --target "$ID" --document-name AWS-StartPortForwardingSession \
+    --parameters "portNumber=22,localPortNumber=$SSHPORT" &
+  for _ in $(seq 1 30); do listening "$SSHPORT" && break; sleep 1; done
+  ssh -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$PORT:127.0.0.1:8801" -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1
+  exit 1
+fi
+
+MODE=up COMMIT= UNTIL= DRY= HOSTUP= SETS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --until) UNTIL=${2:?HH:MM}; shift ;;
+    --set) SETS+=("${2:?KEY=VALUE}"); shift ;;
+    --redeploy) MODE=redeploy ;;
+    --down) MODE=down ;;
+    --host-up) HOSTUP=1 ;;
+    --dry-run) DRY=1 ;;
+    -*) echo "demo: unknown option $1"; exit 2 ;;
+    *) COMMIT=$1 ;;
+  esac
+  shift
+done
+
+stop_host() {
+  aws "${AWS[@]}" ec2 stop-instances --instance-ids "$ID" --query 'StoppingInstances[0].CurrentState.Name' --output text \
+    && aws "${AWS[@]}" ec2 wait instance-stopped --instance-ids "$ID" && echo 'demo: the host is stopped' && return
+  echo "demo: HOST NOT CONFIRMED STOPPED; by hand: aws ${AWS[*]} ec2 stop-instances --instance-ids $ID"
+  return 1
+}
+minutes_left() {  # until --until; refuses what the host's own 22:00 schedule would cut
+  [[ "$UNTIL" =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || { echo "demo: --until HH:MM is needed, got '$UNTIL'" >&2; return 1; }
+  local n=$(( ( $(TZ=Asia/Taipei date -d "today $UNTIL" +%s) - $(date +%s) ) / 60 ))
+  [ "$n" -ge "$1" ] && [[ "$UNTIL" < "21:51" ]] || { echo "demo: --until $UNTIL is under $1 minutes away or after 21:50" >&2; return 1; }
+  echo "$n"
+}
+if [ "$MODE" = down ]; then
+  rc=0
+  stop_host || rc=1
+  systemctl --user stop "$UNIT" dexmart-ssh22 2>/dev/null || true
+  exit "$rc"
+fi
+
+# 1. local checks and the pack (as launch.sh)
+cd "$(dirname "$(readlink -f "$0")")/../.."
+COMMIT=$(git rev-parse --verify -q "${COMMIT:-none}^{commit}") || { echo 'demo refused: no such commit'; exit 1; }
+[ "$MODE" = redeploy ] || minutes_left 30 >/dev/null
+if ! systemctl --user is-active --quiet "$UNIT"; then
+  for p in "$PORT" "$SSHPORT"; do
+    if listening "$p"; then echo "demo refused: local port $p is in use"; exit 1; fi
+  done
+fi
+if git grep -lE '^(<<<<<<<|>>>>>>>) ' "$COMMIT" -- '*.py' '*.html' '*.json' '*.sh'; then echo 'demo refused: conflict markers in the commit'; exit 1; fi
+INDEX=$(readlink -f "${DEMO_INDEX:-/data/tmp/dx/cand3}")
+T=$(mktemp -d "${TMPDIR:-/data/tmp}/demo.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+mkdir "$T/engine" "$T/up"
+git archive --format=tar.gz -o "$T/up/engine.tgz" "$COMMIT"
+tar xzf "$T/up/engine.tgz" -C "$T/engine"
+[ -s "$T/engine/eval/sys1/demo_host.py" ] || { echo 'demo refused: the commit has no eval/sys1/demo_host.py'; exit 1; }
+ln -s "$INDEX/index" "$T/engine/index"
+ln -s "$INDEX/index_mvp3" "$T/engine/index_mvp3"
+(cd "$T/engine" && python3 eval/flow1/data1_index_check.py eval/flow1/cand2_index.json) || { echo "demo refused: $INDEX is not the index the commit pins"; exit 1; }
+python3 "$T/engine/eval/sys1/demo_host.py" settings "${SETS[@]}"
+(cd "$INDEX" && tar czf "$T/up/index.tgz" index_mvp3/chunks.jsonl index_mvp3/blocks.jsonl index_mvp3/report.json \
+  index_mvp3/cleaned index/*.jsonl index/*.json)
+(cd "$T/up" && sha256sum engine.tgz index.tgz >demo.sha256)
+mkdir -p "$OUT"
+chmod 700 "$OUT"
+echo "demo: $MODE $COMMIT, $(du -ch "$T/up"/*.tgz | tail -1 | cut -f1) to send"
+if [ -n "$DRY" ]; then echo 'demo dry run passed (nothing sent, no host started)'; exit 0; fi
+
+# 2. the host
+if [ "$MODE" = up ]; then
+  : >"$T/gpu_up.out"
+  not_ready() {
+    rc=$?
+    trap - EXIT INT TERM HUP
+    set +e
+    if [ "$(on_host "cat $HOST/work/RESULT" 2>/dev/null)" = ok ] && [ -n "${STARTED:-}" ]; then
+      echo 'demo: this script ended, but the service is ready and stays up (--down stops it)'
+    elif grep -q 'gpu_up: host pending' "$T/gpu_up.out"; then
+      echo "demo: failed before the service was ready (exit $rc): stopping the host"
+      stop_host
+      systemctl --user stop "$UNIT" dexmart-ssh22 2>/dev/null
+    else
+      echo 'demo: this run did not start a host, so it stops none; if one is running and yours: demo_up.sh --down'
+    fi
+    rm -rf "$T"
+    exit "$rc"
+  }
+  trap not_ready EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  trap 'exit 129' HUP
+  # an SSM session of an earlier boot stays `active` but leads nowhere, and gpu_up.sh would wait on it
+  if ! ssh -p 2222 "${SSHO[@]}" ubuntu@127.0.0.1 true 2>/dev/null; then systemctl --user stop dexmart-ssh22 2>/dev/null || true; fi
+  bash /data/Dexmart/rag/gpu_up.sh 2>&1 | tee "$T/gpu_up.out"
+  if [ -z "$HOSTUP" ] && ! grep -q 'gpu_up: host pending' "$T/gpu_up.out"; then
+    echo 'demo refused: the host was already running. The running demo: --redeploy COMMIT. Otherwise, if it is yours: --host-up'
+    exit 1
+  fi
+  N=$(minutes_left 15)
+  ssh -p 2222 "${SSHO[@]}" ubuntu@127.0.0.1 "sudo shutdown -h +$N"
+fi
+if ! systemctl --user is-active --quiet "$UNIT"; then
+  install -m 700 eval/sys1/demo_up.sh "$OUT/tunnel.sh"  # a copy: the unit must not depend on this worktree
+  systemctl --user reset-failed "$UNIT" 2>/dev/null || true
+  systemd-run --user --quiet --collect --unit="$UNIT" --setenv=PATH="$PATH" --setenv=HOME="$HOME" -p Restart=always -p RestartSec=3 \
+    -p StartLimitIntervalSec=0 /bin/bash "$OUT/tunnel.sh" --tunnel
+fi
+for i in $(seq 1 30); do
+  if on_host true 2>/dev/null; then break; fi
+  [ "$i" -lt 30 ] || { echo 'demo: no ssh through the tunnel'; exit 1; }
+  sleep 4
+done
+
+# 3. send, install (detached on the host), wait for RESULT
+KEEP='rm -rf work' FLAG=
+if [ "$MODE" = redeploy ]; then
+  on_host "grep -qx \$(cat /proc/sys/kernel/random/boot_id) $HOST/READY" || { echo 'demo refused: no demo of this boot to redeploy'; exit 1; }
+  KEEP="rm -f work/public/job.log" FLAG=--redeploy
+fi
+on_host "mkdir -p $HOST; rm -f $HOST/work/RESULT"
+scp -P "$SSHPORT" "${SSHO[@]}" "$T/up/engine.tgz" "$T/up/index.tgz" "$T/up/demo.sha256" "ubuntu@127.0.0.1:$HOST/"
+args=
+for s in "${SETS[@]}"; do args+=" --set $(printf %q "$s")"; done
+on_host "set -e; cd $HOST; exec 9>lock; flock -n 9; sha256sum --quiet -c demo.sha256; $KEEP; mkdir -p -m 700 work/private
+  rm -rf engine; mkdir engine; tar xzf engine.tgz -C engine; tar xzf index.tgz -C engine; date +%s >>STARTS
+  HF_HUB_OFFLINE=1 setsid nohup /home/ubuntu/rag/.venv-llm/bin/python engine/eval/sys1/demo_host.py up --work $HOST/work --engine $HOST/engine \
+    --commit $COMMIT $FLAG $args </dev/null >>driver.out 2>&1 &"
+STARTED=1
+end=$(( $(date +%s) + 40 * 60 )) shown=0 r=
+while [ -z "$r" ]; do
+  [ "$(date +%s)" -lt "$end" ] || { echo 'demo: no result after 40 minutes'; exit 1; }
+  sleep 5
+  if log=$(on_host "cat $HOST/work/public/job.log $HOST/work/RESULT 2>/dev/null || true" 2>/dev/null); then
+    tail -n +$(( shown + 1 )) <<<"$log" | sed '/^$/d'
+    shown=$(grep -c . <<<"$log" || true)
+    r=$(grep -E '^(ok|failed)' <<<"$log" || true)
+  fi
+done
+if [ "$r" != ok ]; then
+  on_host "tail -n 40 $HOST/driver.out; cat $HOST/work/public/start/evidence.txt" >"$OUT/failed.txt" 2>/dev/null || true
+  echo "demo: $r (details: $OUT/failed.txt)"
+  [ "$MODE" = up ] || echo 'demo: the host stays up; to go back: --redeploy with the previous commit'
+  exit 1
+fi
+
+# 4. ready: from here nothing in this script stops the host
+trap 'rm -rf "$T"' EXIT
+trap - INT TERM HUP
+set +e
+on_host "cat /proc/sys/kernel/random/boot_id >$HOST/READY"
+pw=$(on_host "python3 -c 'import json; print(json.load(open(\"$HOST/work/private/creds.json\"))[\"demo\"])'")
+printf '網址: http://127.0.0.1:%s\n帳號: demo\n密碼: %s\n' "$PORT" "$pw" >"$OUT/login.txt"
+chmod 600 "$OUT/login.txt"
+for i in $(seq 1 12); do
+  python3 "$T/engine/eval/sys1/demo_bridge.py" check "http://127.0.0.1:$PORT" "$OUT/login.txt" && break
+  sleep 5
+done
+[ "$MODE" = redeploy ] || echo "demo: the host stops itself at $UNTIL"
+echo "demo: ready, http://127.0.0.1:$PORT ; login in $OUT/login.txt"
