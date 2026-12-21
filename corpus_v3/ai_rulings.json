@@ -1,5 +1,5 @@
 {
-"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them). Round 3b retires rulings on removed annotations and superseded corrections. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row). Rows of kind 原印 (operator 2026-12-21, both values are given): what the page prints where the corpus holds a corrected value; excerpt is the corrected value; written by Claude from the notes and checked against the PDF pages (docs/briefs/2026-12-21/both-values.md). Rows of state NOT_A_CONFLICT (2026-12-21, after the page-by-page check): a bilingual note that gets no notice, because the two editions do not give two values for one item (zh: why), or because page_conflicts.json words it.",
+"_comment": "COLLABORATION decision 26 (operator 2026-11-02): GPT review values for annotated spots, Codex-checked (engineering-confirm-v2-ai-checked.xlsx); customer notices by Codex, checked by Codex and Sonnet. Engineering answers override. Sonnet check corrected rows 33, 58, 76, 78, 102 (Codex had passed them). Round 3b retires rulings on removed annotations and superseded corrections. Row 113 (ev-com-en p12, bit9 repeated) uses row 118's notice after the PH-5 review (its first notice was about a different typo on that row). Rows of kind 原印 (operator 2026-12-21, both values are given): what the page prints where the corpus holds a corrected value; excerpt is the corrected value; written by Claude from the notes and checked against the PDF pages (docs/briefs/2026-12-21/both-values.md). Rows of state NOT_A_CONFLICT (2026-12-21, after the page-by-page check): a bilingual note that gets no notice, because the two editions do not give two values for one item (zh: why), or because page_conflicts.json words it. confirm: a write address whose number and address do not fit together in the manuals; the notice gives the whole printed row and asks for an engineer (id: the number the row prints, not corrected). Coordinator 2026-12-21: VERIFIED_DOCUMENT_FACT = every value named is printed on a page; DOCUMENT_INFERENCE_* = only the printed value is given and an engineer asked for, never a value that is only reckoned; also: what another page prints for the same row.",
 "rulings": [
 {
 "row": 8,
@@ -8,7 +8,7 @@
 "kind": "手冊不一致",
 "note": "p15 Revision History prints AFSD-U400RQ, AFSD-U500RA and AFSD-U1K0RAE",
 "excerpt": "AFSDR-U1K0RAE* Single/Three Phrase 100 ~",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "修訂紀錄印 AFSD-U500RA；產品表列 AFSDR-U500RA。",
 "en": "The revision history prints AFSD-U500RA; the product list gives AFSDR-U500RA."
 },
@@ -19,7 +19,7 @@
 "kind": "手冊不一致",
 "note": "p1 Product List prints AFSDR-U400RQ, AFSDR-U500RA and AFSDR-U1K0RAE",
 "excerpt": "3.0 20251101 Added sub-models AFSD-U500R",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "修訂紀錄印 AFSD-U500RA；產品表列 AFSDR-U500RA。",
 "en": "The revision history prints AFSD-U500RA; the product list gives AFSDR-U500RA."
 },
@@ -30,9 +30,9 @@
 "kind": "手冊疑似錯誤",
 "note": "stated range repeats 3",
 "excerpt": "Tb2 Transmission waiting time The time a",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "本頁印作 3~3ms；手冊其他版本列為 3~5ms。",
-"en": "This page prints 3~3ms; other manual versions list 3~5ms."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 13,
@@ -41,9 +41,9 @@
 "kind": "手冊疑似錯誤",
 "note": "02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留",
 "excerpt": "02-31 Throttle scale mode 201Eh 3E1Eh On",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-31 的 EEP 位址印作 201Eh；依相鄰序列應為 021Eh。",
-"en": "02-31 prints EEP address 201Eh; the adjacent sequence indicates 021Eh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "02-31 的 EEP 位址印作 201Eh。",
+"en": "the EEP address of 02-31 is printed as 201Eh."
 },
 {
 "row": 14,
@@ -52,9 +52,9 @@
 "kind": "手冊疑似錯誤",
 "note": "02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留",
 "excerpt": "02-32 Internal logic supply 201Fh 3E1Fh ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-32 的 EEP 位址印作 201Fh；依相鄰序列應為 021Fh。",
-"en": "02-32 prints EEP address 201Fh; the adjacent sequence indicates 021Fh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "02-32 的 EEP 位址印作 201Fh。",
+"en": "the EEP address of 02-32 is printed as 201Fh."
 },
 {
 "row": 15,
@@ -63,9 +63,9 @@
 "kind": "手冊疑似錯誤",
 "note": "02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留",
 "excerpt": "02-31 油門限制模式 201Eh 3E1Eh 僅在參數 01-12 設定為 ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-31 的 EEP 位址印作 201Eh；依相鄰序列應為 021Eh。",
-"en": "02-31 prints EEP address 201Eh; the adjacent sequence indicates 021Eh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "02-31 的 EEP 位址印作 201Eh。",
+"en": "the EEP address of 02-31 is printed as 201Eh."
 },
 {
 "row": 16,
@@ -74,9 +74,9 @@
 "kind": "手冊疑似錯誤",
 "note": "02-31/02-32 的 EEP 位址印 201Eh/201Fh；相鄰 02-30 為 021Dh，同列 RAM 為 3E1Eh/3E1Fh；原文照留",
 "excerpt": "02-32 內部邏輯電源控制 201Fh 3E1Fh 每個 Bit 對應一個邏輯",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-32 的 EEP 位址印作 201Fh；依相鄰序列應為 021Fh。",
-"en": "02-32 prints EEP address 201Fh; the adjacent sequence indicates 021Fh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "02-32 的 EEP 位址印作 201Fh。",
+"en": "the EEP address of 02-32 is printed as 201Fh."
 },
 {
 "row": 18,
@@ -85,7 +85,7 @@
 "kind": "手冊不一致",
 "note": "printed 3; elsewhere on p1 gives Y3",
 "excerpt": "Outputs Specifications 3 SINK logic digi",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "此處印 inputs、Y1/Y2/3；同頁列 outputs、Y1/Y2/Y3。",
 "en": "This entry prints “3 SINK logic digital inputs (Y1, Y2, 3)”; the page identifies these as outputs Y1, Y2, Y3."
 },
@@ -96,9 +96,9 @@
 "kind": "手冊不一致",
 "note": "printed \"Error in EEPROM data (Can NOT be reset by ALM-RST).\"; zh p6 code 7 gives \"馬達無法起動。馬達動力 UVW 連接不良。\"",
 "excerpt": "7 Motor startup failed Error in EEPROM d",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "警報 7 印作 Error in EEPROM data；中文警報表指為馬達起動失敗、UVW 連接不良。",
-"en": "Alarm 7 prints “Error in EEPROM data”; the Chinese alarm table identifies motor startup failure and poor UVW connection."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "警報 7 印作 Error in EEPROM data；中文規格書第 6 頁指為馬達起動失敗、UVW 連接不良。",
+"en": "Alarm 7 prints “Error in EEPROM data”; the Chinese spec sheet, p. 6, identifies motor startup failure and poor UVW connection."
 },
 {
 "row": 23,
@@ -107,9 +107,9 @@
 "kind": "手冊不一致",
 "note": "printed \"The motor temperature is too high. Or parameter 01-06 setting incorrect.\"; zh p6 code 8 gives \"EEP 內部資料錯誤(無法使用 ALM-RST 解除)。\"",
 "excerpt": "8 EEP data error The motor temperature i",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "警報 8 印作馬達溫度過高或 parameter 01-06 設定錯誤；中文警報表指為 EEP 內部資料錯誤。",
-"en": "Alarm 8 prints “motor temperature too high” or incorrect parameter 01-06; the Chinese alarm table identifies an EEP data error."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "警報 8 印作馬達溫度過高或 parameter 01-06 設定錯誤；中文規格書第 6 頁指為 EEP 內部資料錯誤。",
+"en": "Alarm 8 prints “motor temperature too high” or incorrect parameter 01-06; the Chinese spec sheet, p. 6, identifies an EEP data error."
 },
 {
 "row": 24,
@@ -118,9 +118,9 @@
 "kind": "手冊不一致",
 "note": "printed \"Motor operation speed is over the parameter 05-03 setting.\"; zh p6 code 10 gives \"馬達溫度過高(馬達過溫輸入端子為作動狀態)。\"",
 "excerpt": "10 Motor overheat Motor operation speed ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "警報 10 印作轉速超過 parameter 05-03；中文警報表指為馬達溫度過高。",
-"en": "Alarm 10 prints that speed exceeds parameter 05-03; the Chinese alarm table identifies motor overheat."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "警報 10 印作轉速超過 parameter 05-03；中文規格書第 6 頁指為馬達溫度過高。",
+"en": "Alarm 10 prints that speed exceeds parameter 05-03; the Chinese spec sheet, p. 6, identifies motor overheat."
 },
 {
 "row": 25,
@@ -129,9 +129,9 @@
 "kind": "手冊不一致",
 "note": "printed \"(1) Encoder not connected (Can NOT be reset by ALM-RST). (2) Encoder position overflow. Reset the position with CS command before ALM-RST.\"; zh p6 code 12 gives \"馬達轉速超過所設定的上限。\"",
 "excerpt": "12 Over-speed (1) Encoder not connected ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "警報 12 印作 Encoder 未連接或位置 overflow；中文警報表指為轉速超過設定上限。",
-"en": "Alarm 12 prints an Encoder connection or position overflow issue; the Chinese alarm table identifies overspeed."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "警報 12 印作 Encoder 未連接或位置 overflow；中文規格書第 6 頁指為轉速超過設定上限。",
+"en": "Alarm 12 prints an Encoder connection or position overflow issue; the Chinese spec sheet, p. 6, identifies overspeed."
 },
 {
 "row": 26,
@@ -151,9 +151,9 @@
 "kind": "手冊不一致",
 "note": "printed \"Error in EEPROM data (Can NOT be reset by ALM-RST).\"; zh p6 code 13 gives \"(1) Encoder 未連接，無法使用 ALM-RST 解除。(2) Encoder 位置超過範圍(Overflow)。使用 ALM-RST 解除前須先下 CS 指令重置當前的位置。\"",
 "excerpt": "13 Encoder error Error in EEPROM data (C",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "警報 13 印 Error in EEPROM data；中文列 Encoder 未連接或 Overflow，下 CS。",
-"en": "Alarm 13 prints “Error in EEPROM data”; the Chinese table lists an Encoder connection or position Overflow issue and says to send the CS command first."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "警報 13 印 Error in EEPROM data；中文規格書第 6 頁列 Encoder 未連接或 Overflow，下 CS。",
+"en": "Alarm 13 prints “Error in EEPROM data”; the Chinese spec sheet, p. 6, lists an Encoder connection or position Overflow issue and says to send the CS command first."
 },
 {
 "row": 28,
@@ -196,8 +196,8 @@
 "note": "PDF suspect Echo-BITF1 bit string",
 "excerpt": "Data Echo-BITF1 (upper) 00h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
-"en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
+"zh": "此處的二進位值印作 0000 0000 0011b，只有 12 位。",
+"en": "the binary value here is printed as 0000 0000 0011b, 12 bits only."
 },
 {
 "row": 42,
@@ -207,8 +207,8 @@
 "note": "printed 0000 0000 0011b",
 "excerpt": "Data Echo-BITF1 (upper) 00h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
-"en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
+"zh": "此處的二進位值印作 0000 0000 0011b，只有 12 位。",
+"en": "the binary value here is printed as 0000 0000 0011b, 12 bits only."
 },
 {
 "row": 43,
@@ -218,8 +218,8 @@
 "note": "PDF suspect Echo-BITF1 bit string",
 "excerpt": "Data Echo-BITF1 (lower) 23h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
-"en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
+"zh": "此處的二進位值印作 0000 0000 0011b，只有 12 位。",
+"en": "the binary value here is printed as 0000 0000 0011b, 12 bits only."
 },
 {
 "row": 44,
@@ -229,8 +229,8 @@
 "note": "printed 0000 0000 0011b",
 "excerpt": "Data Echo-BITF1 (lower) 23h 0000 0000 00",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "印 0000 0000 0011b；合成值 0000 0000 0010 0011b。",
-"en": "The BITF1 bit string prints 0000 0000 0011b; with upper 00h and lower 23h it should be 0000 0000 0010 0011b."
+"zh": "此處的二進位值印作 0000 0000 0011b，只有 12 位。",
+"en": "the binary value here is printed as 0000 0000 0011b, 12 bits only."
 },
 {
 "row": 48,
@@ -240,8 +240,8 @@
 "note": "與 M2 暫存器序列不一致；各處照原文保留",
 "excerpt": "4615h 22 M2 當前位置 Index 軸 2 當前位置 Index / ",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4615h；M2 當前位置 Index 位址應為 4A15h。",
-"en": "This entry prints 4615h; the M2 current position Index address should be 4A15h."
+"zh": "M2 當前位置 Index 的位址此處印作 4615h。",
+"en": "the address of the M2 position index is printed here as 4615h."
 },
 {
 "row": 51,
@@ -250,9 +250,9 @@
 "kind": "手冊疑似錯誤",
 "note": "接 U1/V1/W1 與 U2/V2/W2 的兩個馬達在圖中均標為 Motor1；原文照留",
 "excerpt": "Motor1",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "圖面第二處標作 Motor1；U2/V2/W2 對應 Motor2。",
-"en": "The second diagram label says Motor1; U2/V2/W2 correspond to Motor2."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "圖面第二處也標作 Motor1。",
+"en": "the second motor in the diagram is also labelled Motor1."
 },
 {
 "row": 54,
@@ -261,9 +261,9 @@
 "kind": "手冊不一致",
 "note": "p9 標題為 Y0 / X1；p8 腳位表、p14 輸出參數為 Y0/Y1",
 "excerpt": "Digital output (Y0/ X1)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "Digital output 標題印 (Y0/ X1)；應為 (Y0/Y1)。",
-"en": "The heading prints “Digital output (Y0/ X1)”; the output naming on this page indicates “Digital output (Y0/Y1).”"
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "Digital output 的標題此處印 (Y0/ X1)；同手冊第 8 頁的腳位表與第 14 頁印 Y0、Y1。",
+"en": "the Digital output heading is printed here as (Y0/ X1); the pin table on p. 8 and p. 14 of the same manual print Y0, Y1."
 },
 {
 "row": 55,
@@ -272,9 +272,9 @@
 "kind": "手冊疑似錯誤",
 "note": "5-character register value",
 "excerpt": "ON ON 3 03-04 03-20 M1 Speed No.3 M2 Spe",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "RAM 位址印作 3F13F；應為 3F13h。",
-"en": "This RAM address prints 3F13F; it should be 3F13h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "RAM 位址此處印作 3F13F；英文使用手冊第 16 頁的位址範圍印到 3F13h。",
+"en": "the RAM address is printed here as 3F13F; the address range on p. 16 of this manual ends at 3F13h."
 },
 {
 "row": 56,
@@ -283,9 +283,9 @@
 "kind": "手冊疑似錯誤",
 "note": "5-character register value",
 "excerpt": "ON ON 3 03-08 03-24 M1 Duty No.3 M2 Duty",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "RAM 位址印作 3F17F；應為 3F17h。",
-"en": "This RAM address prints 3F17F; it should be 3F17h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "RAM 位址此處印作 3F17F；英文使用手冊第 16 頁的位址範圍印到 3F17h。",
+"en": "the RAM address is printed here as 3F17F; the address range on p. 16 of this manual ends at 3F17h."
 },
 {
 "row": 57,
@@ -294,9 +294,9 @@
 "kind": "手冊疑似錯誤",
 "note": "接線圖中 U2/V2/W2 與 U1/V1/W1 所接兩個馬達均標 Motor1；原文照留",
 "excerpt": "驅動器 主迴路 W2 Motor1",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "圖面第二處標作 Motor1；U2/V2/W2 對應 Motor2。",
-"en": "The second diagram label says Motor1; U2/V2/W2 correspond to Motor2."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "圖面第二處也標作 Motor1。",
+"en": "the second motor in the diagram is also labelled Motor1."
 },
 {
 "row": 58,
@@ -305,9 +305,9 @@
 "kind": "手冊不一致",
 "note": "02-02 在 p19 參數表印「調速上限」，p20 本文為「調速下限」；各處照原文保留",
 "excerpt": "02-02 調速上限 0201h 3E01h 僅當參數 01-12 / 01-2",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-02 印作「調速上限」；名稱應為「調速下限」（Speed Lower Limit / Minimum Speed）。",
-"en": "Parameter 02-02 is printed as 「調速上限」; it should be 「調速下限」 (Speed Lower Limit / Minimum Speed)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "02-02 此處印作「調速上限」；同手冊第 20 頁本文印作「調速下限」。",
+"en": "02-02 is printed here as the upper speed limit (調速上限); the text on p. 20 of the same manual prints the lower limit (調速下限)."
 },
 {
 "row": 59,
@@ -316,9 +316,9 @@
 "kind": "手冊疑似錯誤",
 "note": "本處印 3F13F（5 位）；同表其他 RAM 位址為 3F0xh／3F1xh 格式；原文照留",
 "excerpt": "ON ON 3 03-20 M2 轉速 No.3 0313h 3F13F",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "RAM 位址印作 3F13F；應為 3F13h。",
-"en": "This RAM address prints 3F13F; it should be 3F13h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "RAM 位址此處印作 3F13F；中文使用手冊第 17 頁的位址範圍印到 3F13h。",
+"en": "the RAM address is printed here as 3F13F; the address range on p. 17 of this manual ends at 3F13h."
 },
 {
 "row": 60,
@@ -327,9 +327,9 @@
 "kind": "手冊疑似錯誤",
 "note": "03-23 與 03-24 均印 M2 Duty No.3；原文照留",
 "excerpt": "ON OFF 2 03-23 M2 Duty No.3 0 to 1000 [0",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "03-23 列印 M2 Duty No.3；參數序列指向 M2 Duty No.2。",
-"en": "03-23 prints M2 Duty No.3; the parameter sequence indicates M2 Duty No.2."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "03-23 的名稱此處印作 M2 Duty No.3。",
+"en": "the name of 03-23 is printed here as M2 Duty No.3."
 },
 {
 "row": 61,
@@ -338,9 +338,9 @@
 "kind": "手冊疑似錯誤",
 "note": "本處印 3F17F（5 位）；同表其他 RAM 位址為 3F1xh 格式；原文照留",
 "excerpt": "ON ON 3 03-24 M2 Duty No.3 0 to 1000 [0.",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "RAM 位址印作 3F17F；應為 3F17h。",
-"en": "This RAM address prints 3F17F; it should be 3F17h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "RAM 位址此處印作 3F17F；中文使用手冊第 17 頁的位址範圍印到 3F17h。",
+"en": "the RAM address is printed here as 3F17F; the address range on p. 17 of this manual ends at 3F17h."
 },
 {
 "row": 62,
@@ -349,9 +349,9 @@
 "kind": "手冊疑似錯誤",
 "note": "1400h bit 5 印 NET-X75；原文照留",
 "excerpt": "1400h lower NET-X7 NET-X6 NET-X75 NET-X4",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處名稱印作 NET-X75；依序列應為 NET-X5。",
-"en": "This entry names NET-X75; the sequence indicates NET-X5."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "此處名稱印作 NET-X75；使用手冊第 17、45 頁印作 NET-X5。",
+"en": "the name is printed here as NET-X75; the user manual, pp. 17 and 45, prints NET-X5."
 },
 {
 "row": 63,
@@ -360,9 +360,9 @@
 "kind": "手冊疑似錯誤",
 "note": "motor state 9 conflicts with 8 in the monitor register",
 "excerpt": "9 SLIGHT-POS-KEEPING The drive holds the",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "code 9 列作 SLIGHT-POS-KEEPING；該功能在此表對應 code 8。",
-"en": "Code 9 is listed as SLIGHT-POS-KEEPING; this table assigns that function to code 8."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 64,
@@ -371,9 +371,9 @@
 "kind": "手冊疑似錯誤",
 "note": "04-09~04-16 共 8 個 ID，RAM 印 4009h~400Fh 僅 7 個位址；原文照留",
 "excerpt": "04-09 to 04-16 DEC time No. 0 to DEC tim",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "RAM 印作 4009h to 400Fh；04-09 to 04-16 序列應為 4008h to 400Fh。",
-"en": "The RAM range prints 4009h to 400Fh; the 04-09 to 04-16 sequence indicates 4008h to 400Fh."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 65,
@@ -382,9 +382,9 @@
 "kind": "手冊疑似錯誤",
 "note": "07-09 to 07-16 共 8 個 ID，Default 欄卻列 9 個值，且 5800 超出 0 ~ 1000 範圍；原文照留",
 "excerpt": "07-09 to 07-16 Duty No.0 to Duty No.7 07",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "預設值有重複 300、5800；新版列 100, 200, 300, 400, 500, 600, 800, 1000。",
-"en": "The defaults include repeated 300 and 5800; the newer manual lists 100, 200, 300, 400, 500, 600, 800, 1000."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "07-09 ~ 07-16 的預設值此頁印了 9 個，其中 300 重複並有 5800；使用手冊第 48 頁印為 100、200、300、400、500、600、800、1000。",
+"en": "the defaults of 07-09 to 07-16 are printed here as 9 values, with 300 twice and a 5800; the user manual, p. 48, prints 100, 200, 300, 400, 500, 600, 800, 1000."
 },
 {
 "row": 66,
@@ -393,9 +393,9 @@
 "kind": "手冊不一致",
 "note": "09-01~09-08 功能值定義 p19 列輸出功能（SPD-OUT、ALM-OUT…），p23 列輸入功能（START、STOP…）；各處照原文保留",
 "excerpt": "09-01 NET-X0 0900h 4500h The function se",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "09-01 NET-X0 列出輸出功能；同手冊及新版定義將此列作輸入功能。",
-"en": "09-01 NET-X0 lists output functions; the same manual and newer definition identify this as an input function."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "09-01（NET-X0）在此頁列出輸出功能；同手冊第 23 頁與使用手冊第 50 頁列出輸入功能。",
+"en": "09-01 (NET-X0) lists output functions on this page; p. 23 of the same manual and p. 50 of the user manual list input functions."
 },
 {
 "row": 67,
@@ -404,9 +404,9 @@
 "kind": "手冊不一致",
 "note": "p17 的 03-09 Speed No.0 也使用 0308h/3F08h；各處照原文保留",
 "excerpt": "08-09 XH PWM offset 0308h 3F08h Signal f",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "08-09 印作 EEP 0308h、RAM 3F08h；應為 EEP 0808h、RAM 4408h。",
-"en": "08-09 XH PWM offset prints EEP 0308h and RAM 3F08h; these should be EEP 0808h and RAM 4408h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "08-09 此處印作 EEP 0308h、RAM 3F08h；使用手冊第 52 頁的 EEP 印為 0808h。",
+"en": "08-09 is printed here with EEP 0308h, RAM 3F08h; the user manual, p. 52, prints EEP 0808h."
 },
 {
 "row": 68,
@@ -415,9 +415,9 @@
 "kind": "手冊疑似錯誤",
 "note": "same blink count as code 4",
 "excerpt": "Blink 4 times 6 Drive overheat The drive",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "Drive overheat 列印 Blink 4 times；code 6 應為 Blink 6 times。",
-"en": "The Drive overheat entry says Blink 4 times; code 6 should be Blink 6 times."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 75,
@@ -426,9 +426,9 @@
 "kind": "手冊疑似錯誤",
 "note": "06-08~06-14 共 7 個 ID，EEP/RAM 範圍 0608h~060Dh / 4208h~420Dh 僅 6 個位址；原文照留",
 "excerpt": "06-04 06-08 ~ 06-14 X3 (Always on ON, in",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此範圍印至 060Dh、420Dh；06-08 ~ 06-14 應止於 060Eh、420Eh。",
-"en": "This range ends at 060Dh and 420Dh; 06-08 ~ 06-14 should end at 060Eh and 420Eh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "06-08 ~ 06-14 的位址範圍此處印至 060Dh、420Dh。",
+"en": "the address range of 06-08 ~ 06-14 is printed here up to 060Dh, 420Dh."
 },
 {
 "row": 76,
@@ -437,9 +437,9 @@
 "kind": "手冊不一致",
 "note": "02-02 在 p16 參數表印 Speed limit，p17 本文為 Speed Lower Limit；各處照原文保留",
 "excerpt": "02-02 Speed limit 0201h 3E01h Only when ",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-02 印作 Speed limit；名稱應為 Speed Lower Limit（調速下限 / Minimum Speed）。",
-"en": "Parameter 02-02 is printed as “Speed limit”; it should be “Speed Lower Limit” (Minimum Speed)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "02-02 此處印作 Speed limit；同手冊第 17 頁本文印作 Speed Lower Limit。",
+"en": "02-02 is printed here as Speed limit; the text on p. 17 of the same manual prints Speed Lower Limit."
 },
 {
 "row": 77,
@@ -448,9 +448,9 @@
 "kind": "手冊疑似錯誤",
 "note": "06-08~06-14 共 7 個 ID，EEP/RAM 範圍 0608h~060Dh / 4208h~420Dh 僅 6 個位址；原文照留",
 "excerpt": "06-08 ~ 06-14 X7(常駐ON輸入0) ~ X13 (常駐ON輸入0",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此範圍印至 060Dh、420Dh；06-08 ~ 06-14 應止於 060Eh、420Eh。",
-"en": "This range ends at 060Dh and 420Dh; 06-08 ~ 06-14 should end at 060Eh and 420Eh."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "06-08 ~ 06-14 的位址範圍此處印至 060Dh、420Dh。",
+"en": "the address range of 06-08 ~ 06-14 is printed here up to 060Dh, 420Dh."
 },
 {
 "row": 78,
@@ -459,9 +459,9 @@
 "kind": "手冊不一致",
 "note": "02-02 在 p15 參數表印「調速上限」，p16 本文為「調速下限」；各處照原文保留",
 "excerpt": "02-02 調速上限 0201h 3E01h 僅當參數 01-12 / 01-2",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "02-02 印作「調速上限」；名稱應為「調速下限」（Speed Lower Limit / Minimum Speed）。",
-"en": "Parameter 02-02 is printed as 「調速上限」; it should be 「調速下限」 (Speed Lower Limit / Minimum Speed)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "02-02 此處印作「調速上限」；同手冊第 16 頁本文印作「調速下限」。",
+"en": "02-02 is printed here as the upper speed limit (調速上限); the text on p. 16 of the same manual prints the lower limit (調速下限)."
 },
 {
 "row": 82,
@@ -470,7 +470,7 @@
 "kind": "手冊疑似錯誤",
 "note": "PDF 印「CANOpen, 1Mp」，單位疑似不完整",
 "excerpt": "CANBUS (CANBUS model only) CANOpen, 1Mp ",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "此處 CANOpen 速率印作 1Mp；同系列文件另印作 1Mps。",
 "en": "The CANOpen rate here prints as 1Mp; other documents in the series print 1Mps."
 },
@@ -481,9 +481,9 @@
 "kind": "手冊疑似錯誤",
 "note": "acceleration description is on a DEC Time row",
 "excerpt": "460Ch 13 DEC Time Motor acceleration tim",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "DEC Time 印作 motor acceleration time；3000 to 0 RPM 是減速時間。",
-"en": "The DEC Time description says motor acceleration time; the time from 3000 to 0 RPM is deceleration time."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "DEC Time 的說明印作 motor acceleration time，同列的條件為 3000 to 0 RPM。",
+"en": "the description of DEC Time is printed as motor acceleration time, with the condition 3000 to 0 RPM in the same row."
 },
 {
 "row": 86,
@@ -526,8 +526,8 @@
 "note": "速度物件說明寫成加速度單位；原文照印",
 "excerpt": "607Fh Max profile velocity (最大運動速度) Unsi",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處單位欄印作「使用者定義加速度單位」；此處參數描述的是速度，應為使用者定義速度單位。",
-"en": "The unit field says “使用者定義加速度單位”; these entries describe velocity, so it should be a user-defined velocity unit."
+"zh": "此處單位欄印作「使用者定義加速度單位」，參數說明寫的是速度。",
+"en": "the unit here is printed as the user-defined acceleration unit, while the description is about a speed."
 },
 {
 "row": 90,
@@ -537,8 +537,8 @@
 "note": "速度物件說明寫成加速度單位；原文照印",
 "excerpt": "6080h Max motor speed (最大馬達轉速) Unsigned3",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處單位欄印作「使用者定義加速度單位」；此處參數描述的是速度，應為使用者定義速度單位。",
-"en": "The unit field says “使用者定義加速度單位”; these entries describe velocity, so it should be a user-defined velocity unit."
+"zh": "此處單位欄印作「使用者定義加速度單位」，參數說明寫的是速度。",
+"en": "the unit here is printed as the user-defined acceleration unit, while the description is about a speed."
 },
 {
 "row": 91,
@@ -548,8 +548,8 @@
 "note": "速度物件說明寫成加速度單位；原文照印",
 "excerpt": "6082h End velocity (終點速度) Unsigned32(rw)",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處單位欄印作「使用者定義加速度單位」；此處參數描述的是速度，應為使用者定義速度單位。",
-"en": "The unit field says “使用者定義加速度單位”; these entries describe velocity, so it should be a user-defined velocity unit."
+"zh": "此處單位欄印作「使用者定義加速度單位」，參數說明寫的是速度。",
+"en": "the unit here is printed as the user-defined acceleration unit, while the description is about a speed."
 },
 {
 "row": 92,
@@ -558,9 +558,9 @@
 "kind": "手冊疑似錯誤",
 "note": "appears wrong (notes)",
 "excerpt": "Tb2 Transmission waiting time The time a",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "本頁印作 3~3ms；手冊其他版本列為 3~5ms。",
-"en": "This page prints 3~3ms; other manual versions list 3~5ms."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 93,
@@ -569,9 +569,9 @@
 "kind": "手冊疑似錯誤",
 "note": "wrong term for a deceleration row (notes)",
 "excerpt": "001Ah 27 1 M2 DEC Time Channel 2 motor a",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "M2 DEC Time 印 acceleration time；應為 deceleration time。",
-"en": "The M2 DEC Time description says acceleration time; from 3000 to 0 RPM is deceleration time."
+"state": "DOCUMENT_INFERENCE_LOW_RISK",
+"zh": "M2 DEC Time 的說明印作 acceleration time。",
+"en": "the description of M2 DEC Time is printed as acceleration time."
 },
 {
 "row": 96,
@@ -580,9 +580,9 @@
 "kind": "手冊疑似錯誤",
 "note": "PDF suspect monitor register address",
 "excerpt": "411h 18 Direct IO output status Bit A bi",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 411h；M2 直接 IO 輸出狀態位址應為 4A11h。",
-"en": "This entry prints 411h; the M2 Direct IO output status address should be 4A11h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "M2 直接 IO 輸出狀態的位址此處印作 411h；中文通訊手冊第 18 頁印為 4A11h。",
+"en": "the address of the M2 direct IO output status is printed here as 411h; the Chinese communication manual, p. 18, prints 4A11h."
 },
 {
 "row": 97,
@@ -592,8 +592,8 @@
 "note": "PDF suspect monitor register address",
 "excerpt": "4612h 19 M2 Hall count The count for hal",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4612h；M2 Hall count 位址應為 4A12h。",
-"en": "This entry prints 4612h; the M2 Hall count address should be 4A12h."
+"zh": "M2 Hall count 的位址此處印作 4612h。",
+"en": "the address of M2 Hall count is printed here as 4612h."
 },
 {
 "row": 98,
@@ -603,8 +603,8 @@
 "note": "PDF suspect monitor register address",
 "excerpt": "4613h 20 M2 CMD POS(H) The target positi",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4613h；M2 CMD POS(H) 位址應為 4A13h。",
-"en": "This entry prints 4613h; the M2 CMD POS(H) address should be 4A13h."
+"zh": "M2 CMD POS(H) 的位址此處印作 4613h。",
+"en": "the address of M2 CMD POS(H) is printed here as 4613h."
 },
 {
 "row": 99,
@@ -614,8 +614,8 @@
 "note": "PDF suspect monitor register address",
 "excerpt": "4614h 21 M2 CMD POS(L) The target positi",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4614h；M2 CMD POS(L) 位址應為 4A14h。",
-"en": "This entry prints 4614h; the M2 CMD POS(L) address should be 4A14h."
+"zh": "M2 CMD POS(L) 的位址此處印作 4614h。",
+"en": "the address of M2 CMD POS(L) is printed here as 4614h."
 },
 {
 "row": 100,
@@ -625,8 +625,8 @@
 "note": "PDF suspect monitor register address",
 "excerpt": "4615h 22 M2 POS (H) The position Index/R",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4615h；M2 POS (H) 位址應為 4A15h。",
-"en": "This entry prints 4615h; the M2 POS (H) address should be 4A15h."
+"zh": "M2 POS (H) 的位址此處印作 4615h。",
+"en": "the address of M2 POS (H) is printed here as 4615h."
 },
 {
 "row": 101,
@@ -635,9 +635,9 @@
 "kind": "手冊疑似錯誤",
 "note": "PDF suspect monitor register address",
 "excerpt": "4A616h 23 M2 POS(L) The position Pos/Reg",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處印作 4A616h；M2 POS(L) 位址應為 4A16h。",
-"en": "This entry prints 4A616h; the M2 POS(L) address should be 4A16h."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "M2 POS(L) 的位址此處印作 4A616h；中文通訊手冊第 18 頁印為 4A16h。",
+"en": "the address of M2 POS(L) is printed here as 4A616h; the Chinese communication manual, p. 18, prints 4A16h."
 },
 {
 "row": 103,
@@ -646,9 +646,9 @@
 "kind": "手冊不一致",
 "note": "名稱與序列不符；各處照原文保留",
 "excerpt": "0012h 19 0 to 3 M1 當前轉速 軸 1 馬達轉速。 0 ~ 65",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "0012h 列作 M1 當前轉速；同一位址定義為 M2 當前轉速。",
-"en": "0012h is listed as M1 current speed; the same address is defined as M2 current speed."
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
 },
 {
 "row": 107,
@@ -680,8 +680,8 @@
 "note": "頁面影像即印為「文_v」，同頁其他處為「Vin_v」",
 "excerpt": "文_v 是映射的虛擬電壓[V]。",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處 OCR 文字印作「文_v」；依公式應為 Vin_v。",
-"en": "The text here reads “文_v”; the formula indicates Vin_v."
+"zh": "公式的變數此處印作「文_v」。",
+"en": "the variable in the formula is printed here as \"文_v\"."
 },
 {
 "row": 112,
@@ -691,8 +691,8 @@
 "note": "頁面影像即印為「文_v」，同頁其他處為「Vin_v」",
 "excerpt": "文_v 是映射的虛擬電壓[V]。",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處 OCR 文字印作「文_v」；依公式應為 Vin_v。",
-"en": "The text here reads “文_v”; the formula indicates Vin_v."
+"zh": "公式的變數此處印作「文_v」。",
+"en": "the variable in the formula is printed here as \"文_v\"."
 },
 {
 "row": 113,
@@ -701,9 +701,9 @@
 "kind": "手冊疑似錯誤",
 "note": "bit number repeated",
 "excerpt": "0008h 09 2 to 3 Direct I/O status A bina",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "Direct I/O status 將 Y2、YH 都列為 bit9；序列為 bit9=Y2、bit10=YH。",
-"en": "Direct I/O status assigns both Y2 and YH to bit9; the sequence is bit9=Y2 and bit10=YH."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "直接 IO 狀態此處把 Y2、YH 都列為 bit9；使用手冊第 45 頁的排列為 Y2 在 bit9、YH 在 bit10。",
+"en": "the direct IO status lists both Y2 and YH as bit9 here; the layout on p. 45 of the user manual has Y2 at bit9 and YH at bit10."
 },
 {
 "row": 114,
@@ -712,7 +712,7 @@
 "kind": "手冊不一致",
 "note": "command name differs from ISTOP",
 "excerpt": "DATA1 upper 00h 00h Data is 0 for ISTP c",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "命令名稱印作 ISTP；本章命令表名稱為 ISTOP。",
 "en": "The command name prints ISTP; the command table in this chapter uses ISTOP."
 },
@@ -723,7 +723,7 @@
 "kind": "手冊不一致",
 "note": "command name differs from ISTOP",
 "excerpt": "DATA1 lower 00h 00h Data is 0 for ISTP c",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "命令名稱印作 ISTP；本章命令表名稱為 ISTOP。",
 "en": "The command name prints ISTP; the command table in this chapter uses ISTOP."
 },
@@ -734,7 +734,7 @@
 "kind": "手冊不一致",
 "note": "command name differs from ISTOP",
 "excerpt": "DATA2 upper 00h 00h Data is 0 for ISTP c",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "命令名稱印作 ISTP；本章命令表名稱為 ISTOP。",
 "en": "The command name prints ISTP; the command table in this chapter uses ISTOP."
 },
@@ -745,7 +745,7 @@
 "kind": "手冊不一致",
 "note": "command name differs from ISTOP",
 "excerpt": "DATA2 lower 00h 00h Data is 0 for ISTP c",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "命令名稱印作 ISTP；本章命令表名稱為 ISTOP。",
 "en": "The command name prints ISTP; the command table in this chapter uses ISTOP."
 },
@@ -756,9 +756,9 @@
 "kind": "手冊疑似錯誤",
 "note": "bit number repeated",
 "excerpt": "4 Direct I/O status A binary bit field t",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "Direct I/O status 將 Y2、YH 都列為 bit9；序列為 bit9=Y2、bit10=YH。",
-"en": "Direct I/O status assigns both Y2 and YH to bit9; the sequence is bit9=Y2 and bit10=YH."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "直接 IO 狀態此處把 Y2、YH 都列為 bit9；使用手冊第 45 頁的排列為 Y2 在 bit9、YH 在 bit10。",
+"en": "the direct IO status lists both Y2 and YH as bit9 here; the layout on p. 45 of the user manual has Y2 at bit9 and YH at bit10."
 },
 {
 "row": 123,
@@ -811,9 +811,9 @@
 "kind": "手冊疑似錯誤",
 "note": "數字格式異常；原文照印，未自行校正",
 "excerpt": "設定電壓 0.0.5V → 馬達停止 (0%)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
-"zh": "此處印作 0.0.5V；同手冊速度映射範例列 0.05V 為停止電壓。",
-"en": "This entry prints 0.0.5V; another speed mapping example in the manual uses 0.05V as the stop voltage."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "此處印作 0.0.5V；同手冊第 19 頁的停止電壓印為 0.05V。",
+"en": "it is printed here as 0.0.5V; the stop voltage on p. 19 of the same manual is 0.05V."
 },
 {
 "row": 131,
@@ -822,9 +822,9 @@
 "kind": "手冊不一致",
 "note": "位元名稱不一致",
 "excerpt": "4605h 6 直接 IO 輸入(Xn) 點狀態 Bit 顯示直接 IO 輸入點",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "此處 Bit1 印作 X2；同手冊排列為 Bit1=X1。",
-"en": "This entry prints Bit1=X2; the sequence in the manual is Bit1=X1."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "此處 Bit1 印作 X2；同手冊第 9 頁印作 Bit1=X1。",
+"en": "Bit1 is printed here as X2; p. 9 of the same manual prints Bit1=X1."
 },
 {
 "row": 134,
@@ -878,8 +878,8 @@
 "note": "表頭錯誤（照印）",
 "excerpt": "ID 欄位名稱 暫存器（十六進位） / EEP 暫存器（十六進位） / RAM ",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "表頭連續印兩次「生效」；同格式表格末兩欄為「生效」及「模式」。",
-"en": "The header repeats “生效”; matching tables use “生效” and “模式” as the final columns."
+"zh": "表頭連續印兩次「生效」。",
+"en": "the table heading prints 生效 twice in a row."
 },
 {
 "row": 139,
@@ -899,7 +899,7 @@
 "kind": "手冊不一致",
 "note": "MOTOR-OT vs MOT-OT NTC",
 "excerpt": "Digital input 2 pts: STO1、STO2 (5~30VDC)",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "同一 NTC 輸入在規格表稱 MOTOR-OT，圖面標為 MOT-OT NTC。",
 "en": "The same NTC input is named MOTOR-OT in the specifications and MOT-OT NTC in the diagram."
 },
@@ -910,7 +910,7 @@
 "kind": "手冊不一致",
 "note": "MOTOR-OT vs MOT-OT NTC",
 "excerpt": "TP3 3.3VDC ; MOT-OT NTC",
-"state": "DOCUMENT_INFERENCE_HIGH_RISK",
+"state": "VERIFIED_DOCUMENT_FACT",
 "zh": "同一 NTC 輸入在規格表稱 MOTOR-OT，圖面標為 MOT-OT NTC。",
 "en": "The same NTC input is named MOTOR-OT in the specifications and MOT-OT NTC in the diagram."
 },
@@ -923,7 +923,7 @@
 "excerpt": "",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
 "zh": "手冊此處印 -32767 ~ +32768。",
-"en": "The manual prints -32767 ~ +32768 here."
+"en": "the manual prints -32767 ~ +32768 here."
 },
 {
 "row": 143,
@@ -933,8 +933,8 @@
 "note": "4061h，依同頁前後 4600h、4602h 與 DEV-COM-EN p46 監視資料 4601h 修正",
 "excerpt": "4601h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4061h」；此處依同頁前後的 4600h、4602h 更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from the neighbouring 4600h and 4602h on this page."
+"zh": "手冊此頁印的是「4061h」。",
+"en": "this page prints \"4061h\"."
 },
 {
 "row": 144,
@@ -944,8 +944,8 @@
 "note": "4000h ~ 4004h，依中文版 p19 與同表 RAM = EEP + 3C00h 修正",
 "excerpt": "4000h ~ 4003h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依 BVP 中文通訊手冊第 19 頁更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the Chinese BVP communication manual, p. 19."
+"zh": "手冊此頁印的是「4000h ~ 4004h」； BVP 中文通訊手冊第 19 頁印的是「4000h ~ 4003h」。",
+"en": "this page prints \"4000h ~ 4004h\"; the Chinese BVP communication manual, p. 19 prints \"4000h ~ 4003h\"."
 },
 {
 "row": 145,
@@ -955,8 +955,8 @@
 "note": "4061h，依同份 p15 監視資料表（前後 4600h、4602h）修正",
 "excerpt": "4601h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4061h」；此處依同手冊第 15 頁監視資料表的順序更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from the order of the monitor data table on p. 15 of this manual."
+"zh": "手冊此頁印的是「4061h」。",
+"en": "this page prints \"4061h\"."
 },
 {
 "row": 146,
@@ -966,8 +966,8 @@
 "note": "4061h，依同頁前後 4600h、4602h 與 DEV 英文通訊手冊 p46 M1 Monitor data 4601h（DF1-12） 修正",
 "excerpt": "4601h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4061h」；此處依同頁前後的 4600h、4602h 更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from the neighbouring 4600h and 4602h on this page."
+"zh": "手冊此頁印的是「4061h」。",
+"en": "this page prints \"4061h\"."
 },
 {
 "row": 147,
@@ -977,8 +977,8 @@
 "note": "8，依同份 p3 表 9 = XH2-、8 = X6-KEY-IN 修正",
 "excerpt": "9",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁的圖把 XH2- 印在腳位 8；此處依同手冊第 3 頁的腳位表更正為腳位 9。",
-"en": "the drawing on this page prints XH2- at pin 8; it is corrected here to pin 9 from the pin table on p. 3 of this manual."
+"zh": "手冊此頁的圖把 XH2- 印在腳位 8；同手冊第 3 頁的腳位表為腳位 9。",
+"en": "the diagram on this page prints XH2- at pin 8; the pin table on p. 3 of the same manual gives pin 9."
 },
 {
 "row": 148,
@@ -988,8 +988,8 @@
 "note": "8，依同份 p3 表 9 = XH2- 修正",
 "excerpt": "9",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁的圖把 Differential- 印在腳位 8；此處依同手冊第 3 頁的腳位表更正為腳位 9。",
-"en": "the drawing on this page prints Differential- at pin 8; it is corrected here to pin 9 from the pin table on p. 3 of this manual."
+"zh": "手冊此頁的圖把 Differential- 印在腳位 8；同手冊第 3 頁的腳位表為腳位 9。",
+"en": "the diagram on this page prints Differential- at pin 8; the pin table on p. 3 of the same manual gives pin 9."
 },
 {
 "row": 149,
@@ -999,8 +999,8 @@
 "note": "ms oms ila tr rm ms w sod qs ve f oe so rtso（rtso 在 bit 2、bit 1/0 空白），依中文版 p108 與同頁 rtso (bit 0) 修正",
 "excerpt": "Function",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁的 Function 列印的是「ms oms ila tr rm ms w sod qs ve f oe so rtso」，共 14 格；此處依中文版第 108 頁補成 16 格。",
-"en": "the Function row on this page prints \"ms oms ila tr rm ms w sod qs ve f oe so rtso\", 14 cells; it is completed here to 16 cells from the Chinese edition, p. 108."
+"zh": "手冊此頁的 Function 列印的是「ms oms ila tr rm ms w sod qs ve f oe so rtso」，共 14 格；中文版第 108 頁為 16 格。",
+"en": "the Function row on this page prints \"ms oms ila tr rm ms w sod qs ve f oe so rtso\", 14 cells; the Chinese edition, p. 108, has 16 cells."
 },
 {
 "row": 150,
@@ -1010,8 +1010,8 @@
 "note": "Deceleration，依中文版 canopen-zh p134 609Ah「歸原時的加減速度」與同列名稱 Homing acceleration 修正",
 "excerpt": "Acceleration/Deceleration",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「Deceleration」；此處依中文版第 134 頁更正為「Acceleration/Deceleration」。",
-"en": "this page prints \"Deceleration\"; it is corrected here to \"Acceleration/Deceleration\" from the Chinese edition, p. 134."
+"zh": "手冊此頁印的是「Deceleration」；中文版第 134 頁印的是「Acceleration/Deceleration」。",
+"en": "this page prints \"Deceleration\"; the Chinese edition, p. 134 prints \"Acceleration/Deceleration\"."
 },
 {
 "row": 151,
@@ -1021,8 +1021,8 @@
 "note": "60B7h，依同頁與 p144、p148 表 Torque slope = 6087h 修正",
 "excerpt": "6087h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「60B7h」；此處依同手冊第 144、148 頁更正為「6087h」。",
-"en": "this page prints \"60B7h\"; it is corrected here to \"6087h\" from pp. 144 and 148 of this manual."
+"zh": "手冊此頁印的是「60B7h」；同手冊第 144、148 頁印的是「6087h」。",
+"en": "this page prints \"60B7h\"; pp. 144 and 148 of this manual prints \"6087h\"."
 },
 {
 "row": 152,
@@ -1032,8 +1032,8 @@
 "note": "4061h，依同份 p46 監視資料 M1 4601h、中文版 DEV-通訊手冊 p16 M1 報警 No. 4601h 與同頁前後 4600h、4602h 修正",
 "excerpt": "4601h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4061h」；此處依同手冊第 46 頁更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from p. 46 of this manual."
+"zh": "手冊此頁印的是「4061h」；同手冊第 46 頁印的是「4601h」。",
+"en": "this page prints \"4061h\"; p. 46 of this manual prints \"4601h\"."
 },
 {
 "row": 153,
@@ -1043,8 +1043,8 @@
 "note": "4A61h，依同份 p46 監視資料 M2 4A01h、中文版 DEV-通訊手冊 p17 M2 報警 No. 4A01h 與同頁前後 4A00h、4A02h 修正",
 "excerpt": "4A01h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4A61h」；此處依同手冊第 46 頁更正為「4A01h」。",
-"en": "this page prints \"4A61h\"; it is corrected here to \"4A01h\" from p. 46 of this manual."
+"zh": "手冊此頁印的是「4A61h」；同手冊第 46 頁印的是「4A01h」。",
+"en": "this page prints \"4A61h\"; p. 46 of this manual prints \"4A01h\"."
 },
 {
 "row": 154,
@@ -1054,8 +1054,8 @@
 "note": "0400h ~ 0404h，依中文版 DEV-通訊手冊 p20 0403h／4003h 與 04-01~04-04 共 4 個 ID 修正",
 "excerpt": "0400h ~ 0403h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「0400h ~ 0404h」；此處依 DEV 中文通訊手冊第 20 頁更正為「0400h ~ 0403h」。",
-"en": "this page prints \"0400h ~ 0404h\"; it is corrected here to \"0400h ~ 0403h\" from the Chinese DEV communication manual, p. 20."
+"zh": "手冊此頁印的是「0400h ~ 0404h」； DEV 中文通訊手冊第 20 頁印的是「0400h ~ 0403h」。",
+"en": "this page prints \"0400h ~ 0404h\"; the Chinese DEV communication manual, p. 20 prints \"0400h ~ 0403h\"."
 },
 {
 "row": 155,
@@ -1065,8 +1065,8 @@
 "note": "4000h ~ 4004h，依中文版 DEV-通訊手冊 p20 0403h／4003h 與 04-01~04-04 共 4 個 ID 修正",
 "excerpt": "4000h ~ 4003h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依 DEV 中文通訊手冊第 20 頁更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the Chinese DEV communication manual, p. 20."
+"zh": "手冊此頁印的是「4000h ~ 4004h」； DEV 中文通訊手冊第 20 頁印的是「4000h ~ 4003h」。",
+"en": "this page prints \"4000h ~ 4004h\"; the Chinese DEV communication manual, p. 20 prints \"4000h ~ 4003h\"."
 },
 {
 "row": 156,
@@ -1076,8 +1076,13 @@
 "note": "04-05 ~ 04-08，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "04-09 ~ 04-12",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「04-05 ~ 04-08」；此處依同手冊第 20、21 頁 M2 的編排更正為「04-09 ~ 04-12」。",
-"en": "this page prints \"04-05 ~ 04-08\"; it is corrected here to \"04-09 ~ 04-12\" from the M2 rows on pp. 20 and 21 of this manual."
+"zh": "手冊此頁印的是「04-05 ~ 04-08」。",
+"en": "this page prints \"04-05 ~ 04-08\".",
+"confirm": true,
+"also": {
+"zh": "DEV 中文通訊手冊第 20 頁的編號印為「04-09 ~ 04-12」，位址同為 0404h ~ 0407h",
+"en": "the Chinese DEV communication manual, p. 20, prints the numbers as \"04-09 ~ 04-12\" with the same addresses, 0404h ~ 0407h"
+}
 },
 {
 "row": 157,
@@ -1087,8 +1092,9 @@
 "note": "0404h ~ 0407h，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0408h ~ 040Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0404h ~ 0407h」；此處依同手冊第 20、21 頁 M2 的編排更正為「0408h ~ 040Bh」。",
-"en": "this page prints \"0404h ~ 0407h\"; it is corrected here to \"0408h ~ 040Bh\" from the M2 rows on pp. 20 and 21 of this manual."
+"zh": "手冊此頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0404h ~ 0407h\".",
+"confirm": true
 },
 {
 "row": 158,
@@ -1098,8 +1104,9 @@
 "note": "4004h ~ 4007h，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4008h ~ 400Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4004h ~ 4007h」；此處依同手冊第 20、21 頁 M2 的編排更正為「4008h ~ 400Bh」。",
-"en": "this page prints \"4004h ~ 4007h\"; it is corrected here to \"4008h ~ 400Bh\" from the M2 rows on pp. 20 and 21 of this manual."
+"zh": "手冊此頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4004h ~ 4007h\".",
+"confirm": true
 },
 {
 "row": 159,
@@ -1108,9 +1115,10 @@
 "kind": "原印",
 "note": "04-09 ~ 04-12，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "04-05 ~ 04-08",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「04-09 ~ 04-12」；此處依同手冊第 20、21 頁 M2 的編排更正為「04-05 ~ 04-08」。",
-"en": "this page prints \"04-09 ~ 04-12\"; it is corrected here to \"04-05 ~ 04-08\" from the M2 rows on pp. 20 and 21 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「04-09 ~ 04-12」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「04-05 ~ 04-08」。",
+"en": "this page prints \"04-09 ~ 04-12\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"04-05 ~ 04-08\".",
+"confirm": true
 },
 {
 "row": 160,
@@ -1119,9 +1127,10 @@
 "kind": "原印",
 "note": "0408h ~ 040Bh，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0404h ~ 0407h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0408h ~ 040Bh」；此處依同手冊第 20、21 頁 M2 的編排更正為「0404h ~ 0407h」。",
-"en": "this page prints \"0408h ~ 040Bh\"; it is corrected here to \"0404h ~ 0407h\" from the M2 rows on pp. 20 and 21 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「0408h ~ 040Bh」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0408h ~ 040Bh\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"0404h ~ 0407h\".",
+"confirm": true
 },
 {
 "row": 161,
@@ -1130,9 +1139,10 @@
 "kind": "原印",
 "note": "4008h ~ 400Bh，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4004h ~ 4007h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4008h ~ 400Bh」；此處依同手冊第 20、21 頁 M2 的編排更正為「4004h ~ 4007h」。",
-"en": "this page prints \"4008h ~ 400Bh\"; it is corrected here to \"4004h ~ 4007h\" from the M2 rows on pp. 20 and 21 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「4008h ~ 400Bh」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4008h ~ 400Bh\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"4004h ~ 4007h\".",
+"confirm": true
 },
 {
 "row": 162,
@@ -1142,8 +1152,8 @@
 "note": "3D1Ch，依同份 RAM = EEP + 3C00h（011Dh→3D1Dh）與中文版 DEV-通訊手冊 p23 修正",
 "excerpt": "3D1Dh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「3D1Ch」；此處依同手冊的位址規則（RAM = EEP + 3C00h）更正為「3D1Dh」。",
-"en": "this page prints \"3D1Ch\"; it is corrected here to \"3D1Dh\" from the address rule of this manual (RAM = EEP + 3C00h)."
+"zh": "手冊此頁印的是「3D1Ch」。",
+"en": "this page prints \"3D1Ch\"."
 },
 {
 "row": 166,
@@ -1153,8 +1163,8 @@
 "note": "當 BRAKE 為 ON，依英文版 DEV-COM-EN p15 與同份狀態名 EBRAKE 修正",
 "excerpt": "當 EBRAKE 為 ON",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「當 BRAKE 為 ON」；此處依 DEV 英文通訊手冊第 15 頁更正為「當 EBRAKE 為 ON」。",
-"en": "this page prints \"當 BRAKE 為 ON\"; it is corrected here to \"當 EBRAKE 為 ON\" from the English DEV communication manual, p. 15."
+"zh": "手冊此頁印的是「當 BRAKE 為 ON」； DEV 英文通訊手冊第 15 頁印的是「當 EBRAKE 為 ON」。",
+"en": "this page prints \"當 BRAKE 為 ON\"; the English DEV communication manual, p. 15 prints \"當 EBRAKE 為 ON\"."
 },
 {
 "row": 167,
@@ -1164,8 +1174,8 @@
 "note": "4061h，依英文版 DEV-COM-EN p46 M1 監視資料 4601h 與同頁前後 4600h、4602h 修正",
 "excerpt": "4601h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4061h」；此處依 DEV 英文通訊手冊第 46 頁更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from the English DEV communication manual, p. 46."
+"zh": "手冊此頁印的是「4061h」； DEV 英文通訊手冊第 46 頁印的是「4601h」。",
+"en": "this page prints \"4061h\"; the English DEV communication manual, p. 46 prints \"4601h\"."
 },
 {
 "row": 168,
@@ -1175,8 +1185,14 @@
 "note": "0404h ~ 0407h，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0408h ~ 040Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0404h ~ 0407h」；此處依同手冊第 20、21 頁 M2 的編排更正為「0408h ~ 040Bh」。",
-"en": "this page prints \"0404h ~ 0407h\"; it is corrected here to \"0408h ~ 040Bh\" from the M2 rows on pp. 20 and 21 of this manual."
+"zh": "手冊此頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0404h ~ 0407h\".",
+"confirm": true,
+"id": "04-09 ~ 04-12",
+"also": {
+"zh": "DEV 英文通訊手冊第 20 頁的編號印為「04-05 ~ 04-08」，位址相同",
+"en": "the English DEV communication manual, p. 20, prints the numbers as \"04-05 ~ 04-08\" with the same addresses"
+}
 },
 {
 "row": 169,
@@ -1186,8 +1202,10 @@
 "note": "4004h ~ 4007h，依同份 p20、p21 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4008h ~ 400Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4004h ~ 4007h」；此處依同手冊第 20、21 頁 M2 的編排更正為「4008h ~ 400Bh」。",
-"en": "this page prints \"4004h ~ 4007h\"; it is corrected here to \"4008h ~ 400Bh\" from the M2 rows on pp. 20 and 21 of this manual."
+"zh": "手冊此頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4004h ~ 4007h\".",
+"confirm": true,
+"id": "04-09 ~ 04-12"
 },
 {
 "row": 170,
@@ -1197,8 +1215,8 @@
 "note": "3D1Ch，依同份 RAM = EEP + 3C00h（011Dh→3D1Dh）修正；本頁 p23",
 "excerpt": "3D1Dh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「3D1Ch」；此處依同手冊的位址規則（RAM = EEP + 3C00h）更正為「3D1Dh」。",
-"en": "this page prints \"3D1Ch\"; it is corrected here to \"3D1Dh\" from the address rule of this manual (RAM = EEP + 3C00h)."
+"zh": "手冊此頁印的是「3D1Ch」。",
+"en": "this page prints \"3D1Ch\"."
 },
 {
 "row": 171,
@@ -1208,8 +1226,8 @@
 "note": "20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正",
 "excerpt": "24~70VDC",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「20~70VDC」；此處依新版 DEV 規格書第 1、3 頁更正為「24~70VDC」。",
-"en": "this page prints \"20~70VDC\"; it is corrected here to \"24~70VDC\" from the newer DEV spec sheet, pp. 1 and 3."
+"zh": "手冊此頁印的是「20~70VDC」； DEV 規格書第 1、3 頁印的是「24~70VDC」。",
+"en": "this page prints \"20~70VDC\"; the DEV spec sheet, pp. 1 and 3 prints \"24~70VDC\"."
 },
 {
 "row": 172,
@@ -1219,8 +1237,8 @@
 "note": "20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正",
 "excerpt": "24~70VDC",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「20~70VDC」；此處依新版 DEV 規格書第 1、3 頁更正為「24~70VDC」。",
-"en": "this page prints \"20~70VDC\"; it is corrected here to \"24~70VDC\" from the newer DEV spec sheet, pp. 1 and 3."
+"zh": "手冊此頁印的是「20~70VDC」； DEV 規格書第 1、3 頁印的是「24~70VDC」。",
+"en": "this page prints \"20~70VDC\"; the DEV spec sheet, pp. 1 and 3 prints \"24~70VDC\"."
 },
 {
 "row": 173,
@@ -1229,9 +1247,9 @@
 "kind": "原印",
 "note": "0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正",
 "excerpt": "0400h ~ 0403h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0400h ~ 0404h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「0400h ~ 0403h」。",
-"en": "this page prints \"0400h ~ 0404h\"; it is corrected here to \"0400h ~ 0403h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「0400h ~ 0404h」；DEV 中文通訊手冊第 20 頁印的是「0400h ~ 0403h」。",
+"en": "this page prints \"0400h ~ 0404h\"; the Chinese DEV communication manual, p. 20 prints \"0400h ~ 0403h\"."
 },
 {
 "row": 174,
@@ -1240,9 +1258,9 @@
 "kind": "原印",
 "note": "4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正",
 "excerpt": "4000h ~ 4003h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「4000h ~ 4004h」；DEV 中文通訊手冊第 20 頁印的是「4000h ~ 4003h」。",
+"en": "this page prints \"4000h ~ 4004h\"; the Chinese DEV communication manual, p. 20 prints \"4000h ~ 4003h\"."
 },
 {
 "row": 175,
@@ -1252,8 +1270,13 @@
 "note": "04-05 ~ 04-08，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "04-09 ~ 04-12",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「04-05 ~ 04-08」；此處依同手冊第 17 頁 M2 的編排更正為「04-09 ~ 04-12」。",
-"en": "this page prints \"04-05 ~ 04-08\"; it is corrected here to \"04-09 ~ 04-12\" from the M2 rows on p. 17 of this manual."
+"zh": "手冊此頁印的是「04-05 ~ 04-08」。",
+"en": "this page prints \"04-05 ~ 04-08\".",
+"confirm": true,
+"also": {
+"zh": "DEV 中文通訊手冊第 20 頁的編號印為「04-09 ~ 04-12」，位址同為 0404h ~ 0407h",
+"en": "the Chinese DEV communication manual, p. 20, prints the numbers as \"04-09 ~ 04-12\" with the same addresses, 0404h ~ 0407h"
+}
 },
 {
 "row": 176,
@@ -1263,8 +1286,9 @@
 "note": "0404h ~ 0407h，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0408h ~ 040Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0404h ~ 0407h」；此處依同手冊第 17 頁 M2 的編排更正為「0408h ~ 040Bh」。",
-"en": "this page prints \"0404h ~ 0407h\"; it is corrected here to \"0408h ~ 040Bh\" from the M2 rows on p. 17 of this manual."
+"zh": "手冊此頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0404h ~ 0407h\".",
+"confirm": true
 },
 {
 "row": 177,
@@ -1274,8 +1298,9 @@
 "note": "4004h ~ 4007h，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4008h ~ 400Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4004h ~ 4007h」；此處依同手冊第 17 頁 M2 的編排更正為「4008h ~ 400Bh」。",
-"en": "this page prints \"4004h ~ 4007h\"; it is corrected here to \"4008h ~ 400Bh\" from the M2 rows on p. 17 of this manual."
+"zh": "手冊此頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4004h ~ 4007h\".",
+"confirm": true
 },
 {
 "row": 178,
@@ -1284,9 +1309,10 @@
 "kind": "原印",
 "note": "04-09 ~ 04-12，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "04-05 ~ 04-08",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「04-09 ~ 04-12」；此處依同手冊第 17 頁 M2 的編排更正為「04-05 ~ 04-08」。",
-"en": "this page prints \"04-09 ~ 04-12\"; it is corrected here to \"04-05 ~ 04-08\" from the M2 rows on p. 17 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「04-09 ~ 04-12」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「04-05 ~ 04-08」。",
+"en": "this page prints \"04-09 ~ 04-12\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"04-05 ~ 04-08\".",
+"confirm": true
 },
 {
 "row": 179,
@@ -1295,9 +1321,10 @@
 "kind": "原印",
 "note": "0408h ~ 040Bh，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0404h ~ 0407h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0408h ~ 040Bh」；此處依同手冊第 17 頁 M2 的編排更正為「0404h ~ 0407h」。",
-"en": "this page prints \"0408h ~ 040Bh\"; it is corrected here to \"0404h ~ 0407h\" from the M2 rows on p. 17 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「0408h ~ 040Bh」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0408h ~ 040Bh\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"0404h ~ 0407h\".",
+"confirm": true
 },
 {
 "row": 180,
@@ -1306,9 +1333,10 @@
 "kind": "原印",
 "note": "4008h ~ 400Bh，依同份 p17 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4004h ~ 4007h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4008h ~ 400Bh」；此處依同手冊第 17 頁 M2 的編排更正為「4004h ~ 4007h」。",
-"en": "this page prints \"4008h ~ 400Bh\"; it is corrected here to \"4004h ~ 4007h\" from the M2 rows on p. 17 of this manual."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「4008h ~ 400Bh」；DEV 中文通訊手冊第 21 頁與中文使用手冊第 18 頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4008h ~ 400Bh\"; the Chinese DEV communication manual, p. 21, and user manual, p. 18 prints \"4004h ~ 4007h\".",
+"confirm": true
 },
 {
 "row": 181,
@@ -1318,8 +1346,8 @@
 "note": "20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正",
 "excerpt": "24~70VDC",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「20~70VDC」；此處依新版 DEV 規格書第 1、3 頁更正為「24~70VDC」。",
-"en": "this page prints \"20~70VDC\"; it is corrected here to \"24~70VDC\" from the newer DEV spec sheet, pp. 1 and 3."
+"zh": "手冊此頁印的是「20~70VDC」； DEV 規格書第 1、3 頁印的是「24~70VDC」。",
+"en": "this page prints \"20~70VDC\"; the DEV spec sheet, pp. 1 and 3 prints \"24~70VDC\"."
 },
 {
 "row": 182,
@@ -1329,8 +1357,8 @@
 "note": "20~70VDC，依新版規格書 DEV-SS p1、p3（24~70VDC）修正",
 "excerpt": "24~70VDC",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「20~70VDC」；此處依新版 DEV 規格書第 1、3 頁更正為「24~70VDC」。",
-"en": "this page prints \"20~70VDC\"; it is corrected here to \"24~70VDC\" from the newer DEV spec sheet, pp. 1 and 3."
+"zh": "手冊此頁印的是「20~70VDC」； DEV 規格書第 1、3 頁印的是「24~70VDC」。",
+"en": "this page prints \"20~70VDC\"; the DEV spec sheet, pp. 1 and 3 prints \"24~70VDC\"."
 },
 {
 "row": 183,
@@ -1339,9 +1367,9 @@
 "kind": "原印",
 "note": "0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正",
 "excerpt": "0400h ~ 0403h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0400h ~ 0404h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「0400h ~ 0403h」。",
-"en": "this page prints \"0400h ~ 0404h\"; it is corrected here to \"0400h ~ 0403h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「0400h ~ 0404h」；DEV 中文通訊手冊第 20 頁印的是「0400h ~ 0403h」。",
+"en": "this page prints \"0400h ~ 0404h\"; the Chinese DEV communication manual, p. 20 prints \"0400h ~ 0403h\"."
 },
 {
 "row": 184,
@@ -1350,9 +1378,9 @@
 "kind": "原印",
 "note": "4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID、04-05 起於 0404h 與新版 DEV-通訊手冊 p20 0403h／4003h 修正",
 "excerpt": "4000h ~ 4003h",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「4000h ~ 4004h」；DEV 中文通訊手冊第 20 頁印的是「4000h ~ 4003h」。",
+"en": "this page prints \"4000h ~ 4004h\"; the Chinese DEV communication manual, p. 20 prints \"4000h ~ 4003h\"."
 },
 {
 "row": 185,
@@ -1362,8 +1390,13 @@
 "note": "04-05 ~ 04-08，依同份 p17、p18 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "04-09 ~ 04-12",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「04-05 ~ 04-08」；此處依同手冊第 17、18 頁 M2 的編排更正為「04-09 ~ 04-12」。",
-"en": "this page prints \"04-05 ~ 04-08\"; it is corrected here to \"04-09 ~ 04-12\" from the M2 rows on pp. 17 and 18 of this manual."
+"zh": "手冊此頁印的是「04-05 ~ 04-08」。",
+"en": "this page prints \"04-05 ~ 04-08\".",
+"confirm": true,
+"also": {
+"zh": "DEV 中文通訊手冊第 20 頁的編號印為「04-09 ~ 04-12」，位址同為 0404h ~ 0407h",
+"en": "the Chinese DEV communication manual, p. 20, prints the numbers as \"04-09 ~ 04-12\" with the same addresses, 0404h ~ 0407h"
+}
 },
 {
 "row": 186,
@@ -1373,8 +1406,9 @@
 "note": "0404h ~ 0407h，依同份 p17、p18 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "0408h ~ 040Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0404h ~ 0407h」；此處依同手冊第 17、18 頁 M2 的編排更正為「0408h ~ 040Bh」。",
-"en": "this page prints \"0404h ~ 0407h\"; it is corrected here to \"0408h ~ 040Bh\" from the M2 rows on pp. 17 and 18 of this manual."
+"zh": "手冊此頁印的是「0404h ~ 0407h」。",
+"en": "this page prints \"0404h ~ 0407h\".",
+"confirm": true
 },
 {
 "row": 187,
@@ -1384,8 +1418,9 @@
 "note": "4004h ~ 4007h，依同份 p17、p18 M2 編排修正（操作員 2026-11-23）",
 "excerpt": "4008h ~ 400Bh",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4004h ~ 4007h」；此處依同手冊第 17、18 頁 M2 的編排更正為「4008h ~ 400Bh」。",
-"en": "this page prints \"4004h ~ 4007h\"; it is corrected here to \"4008h ~ 400Bh\" from the M2 rows on pp. 17 and 18 of this manual."
+"zh": "手冊此頁印的是「4004h ~ 4007h」。",
+"en": "this page prints \"4004h ~ 4007h\".",
+"confirm": true
 },
 {
 "row": 188,
@@ -1395,8 +1430,8 @@
 "note": "4061h，依 EV 使用手冊 ev-um p47 Alarm No. 4601h 與同頁前後 4600h、4602h 修正",
 "excerpt": "4601h",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「4061h」；此處依 EV 使用手冊第 47 頁更正為「4601h」。",
-"en": "this page prints \"4061h\"; it is corrected here to \"4601h\" from the EV user manual, p. 47."
+"zh": "手冊此頁印的是「4061h」； EV 使用手冊第 47 頁印的是「4601h」。",
+"en": "this page prints \"4061h\"; the EV user manual, p. 47 prints \"4601h\"."
 },
 {
 "row": 189,
@@ -1406,8 +1441,8 @@
 "note": "Drive RS232 RXD，依中文版 p6 與同頁 I/O 欄 pin 2 = O 修正",
 "excerpt": "Drive RS232 TXD",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「Drive RS232 RXD」；此處依 EV 中文規格書第 6 頁與同頁 I/O 欄更正為「Drive RS232 TXD」。",
-"en": "this page prints \"Drive RS232 RXD\"; it is corrected here to \"Drive RS232 TXD\" from the Chinese EV spec sheet, p. 6, and the I/O column on this page."
+"zh": "手冊此頁印的是「Drive RS232 RXD」； EV 中文規格書第 6 頁與同頁 I/O 欄印的是「Drive RS232 TXD」。",
+"en": "this page prints \"Drive RS232 RXD\"; the Chinese EV spec sheet, p. 6, and the I/O column on this page prints \"Drive RS232 TXD\"."
 },
 {
 "row": 190,
@@ -1417,8 +1452,8 @@
 "note": "Drive RS232 TXD，依中文版 p6 與同頁 I/O 欄 pin 3 = I 修正",
 "excerpt": "Drive RS232 RXD",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「Drive RS232 TXD」；此處依 EV 中文規格書第 6 頁與同頁 I/O 欄更正為「Drive RS232 RXD」。",
-"en": "this page prints \"Drive RS232 TXD\"; it is corrected here to \"Drive RS232 RXD\" from the Chinese EV spec sheet, p. 6, and the I/O column on this page."
+"zh": "手冊此頁印的是「Drive RS232 TXD」； EV 中文規格書第 6 頁與同頁 I/O 欄印的是「Drive RS232 RXD」。",
+"en": "this page prints \"Drive RS232 TXD\"; the Chinese EV spec sheet, p. 6, and the I/O column on this page prints \"Drive RS232 RXD\"."
 },
 {
 "row": 191,
@@ -1428,8 +1463,8 @@
 "note": "ENA-A+，依同頁圖 pin 5 ENC-A+ 修正；本頁 p8",
 "excerpt": "ENC-A+",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「ENA-A+」；此處依同頁的圖更正為「ENC-A+」。",
-"en": "this page prints \"ENA-A+\"; it is corrected here to \"ENC-A+\" from the drawing on this page."
+"zh": "手冊此頁印的是「ENA-A+」；同頁的圖印的是「ENC-A+」。",
+"en": "this page prints \"ENA-A+\"; the drawing on this page prints \"ENC-A+\"."
 },
 {
 "row": 192,
@@ -1438,9 +1473,9 @@
 "kind": "原印",
 "note": "3F0Fhh，依同表 3F08h～3F0Eh 寫法修正；本頁 p20",
 "excerpt": "3F0Fh",
-"state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「3F0Fhh」；此處依同表其他位址的寫法更正為「3F0Fh」。",
-"en": "this page prints \"3F0Fhh\"; it is corrected here to \"3F0Fh\" from the other addresses of this table."
+"state": "VERIFIED_DOCUMENT_FACT",
+"zh": "手冊此頁印的是「3F0Fhh」；EV 使用手冊第 49 頁與英文通訊手冊第 17 頁印的是「3F0Fh」。",
+"en": "this page prints \"3F0Fhh\"; the EV user manual, p. 49, and the English communication manual, p. 17 prints \"3F0Fh\"."
 },
 {
 "row": 193,
@@ -1450,8 +1485,8 @@
 "note": "~4004h，依同份 RAM = EEP + 3C00h（04-01 0400h→4000h、04-09 0408h→4008h；p15 04-05 0404h→4004h）修正",
 "excerpt": "~4003h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「~4004h」；此處依同手冊的位址規則（RAM = EEP + 3C00h）更正為「~4003h」。",
-"en": "this page prints \"~4004h\"; it is corrected here to \"~4003h\" from the address rule of this manual (RAM = EEP + 3C00h)."
+"zh": "手冊此頁印的是「~4004h」。",
+"en": "this page prints \"~4004h\"."
 },
 {
 "row": 194,
@@ -1461,8 +1496,8 @@
 "note": "馬達加速時間數位設定，依同列名稱「數位減速時間」與「轉速: 3000 ~ 0 r/min 的時間」修正；本頁 p14",
 "excerpt": "馬達減速時間數位設定",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「馬達加速時間數位設定」；此處依同列的名稱「數位減速時間」更正為「馬達減速時間數位設定」。",
-"en": "this page prints \"馬達加速時間數位設定\"; it is corrected here to \"馬達減速時間數位設定\" from the name of this row, digital deceleration time."
+"zh": "手冊此頁印的是「馬達加速時間數位設定」。",
+"en": "this page prints \"馬達加速時間數位設定\"."
 },
 {
 "row": 195,
@@ -1472,8 +1507,8 @@
 "note": "6.3，依同份 p1 目錄與 p28 第 5.3 節「Multi-drive 2.0 讀取信息格式」修正",
 "excerpt": "5.3",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「6.3」；此處依同手冊的目錄與第 28 頁更正為「5.3」。",
-"en": "this page prints \"6.3\"; it is corrected here to \"5.3\" from the contents of this manual and p. 28."
+"zh": "手冊此頁印的是「6.3」；同手冊的目錄與第 28 頁印的是「5.3」。",
+"en": "this page prints \"6.3\"; the contents of this manual and p. 28 prints \"5.3\"."
 },
 {
 "row": 196,
@@ -1483,19 +1518,8 @@
 "note": "6.4，依同份 p1 目錄與 p30 第 5.4 節「Multi-drive 2.0 寫入信息格式」修正",
 "excerpt": "5.4",
 "state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「6.4」；此處依同手冊的目錄與第 30 頁更正為「5.4」。",
-"en": "this page prints \"6.4\"; it is corrected here to \"5.4\" from the contents of this manual and p. 30."
-},
-{
-"row": 197,
-"doc": "m1-ss",
-"page": 1,
-"kind": "原印",
-"note": "-20 ~ 45 ℃，依同份 p5 工作環境溫度 0℃ ~ 40℃ 修正",
-"excerpt": "0 ~ 40 ℃",
-"state": "VERIFIED_DOCUMENT_FACT",
-"zh": "手冊此頁印的是「-20 ~ 45 ℃」；此處依同手冊第 5 頁的工作環境溫度（0℃ ~ 40℃）更正為「0 ~ 40 ℃」。",
-"en": "this page prints \"-20 ~ 45 ℃\"; it is corrected here to \"0 ~ 40 ℃\" from the ambient temperature on p. 5 of this manual (0℃ ~ 40℃)."
+"zh": "手冊此頁印的是「6.4」；同手冊的目錄與第 30 頁印的是「5.4」。",
+"en": "this page prints \"6.4\"; the contents of this manual and p. 30 prints \"5.4\"."
 },
 {
 "row": 198,
@@ -1505,8 +1529,8 @@
 "note": "0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14",
 "excerpt": "0400h ~ 0403h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0400h ~ 0404h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「0400h ~ 0403h」。",
-"en": "this page prints \"0400h ~ 0404h\"; it is corrected here to \"0400h ~ 0403h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"zh": "手冊此頁印的是「0400h ~ 0404h」。",
+"en": "this page prints \"0400h ~ 0404h\"."
 },
 {
 "row": 199,
@@ -1516,8 +1540,8 @@
 "note": "4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14",
 "excerpt": "4000h ~ 4003h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"zh": "手冊此頁印的是「4000h ~ 4004h」。",
+"en": "this page prints \"4000h ~ 4004h\"."
 },
 {
 "row": 203,
@@ -1527,8 +1551,8 @@
 "note": "0400h ~ 0404h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14",
 "excerpt": "0400h ~ 0403h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「0400h ~ 0404h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「0400h ~ 0403h」。",
-"en": "this page prints \"0400h ~ 0404h\"; it is corrected here to \"0400h ~ 0403h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"zh": "手冊此頁印的是「0400h ~ 0404h」。",
+"en": "this page prints \"0400h ~ 0404h\"."
 },
 {
 "row": 204,
@@ -1538,8 +1562,8 @@
 "note": "4000h ~ 4004h，依同表 04-01~04-04 共 4 個 ID（同表 03-01~03-04 = 0300h~0303h）、04-05 起於 0404h 修正，同 R6；本頁 p14",
 "excerpt": "4000h ~ 4003h",
 "state": "DOCUMENT_INFERENCE_LOW_RISK",
-"zh": "手冊此頁印的是「4000h ~ 4004h」；此處依同表 04-01 ~ 04-04 共 4 個編號、下一組從 0404h（4004h）開始更正為「4000h ~ 4003h」。",
-"en": "this page prints \"4000h ~ 4004h\"; it is corrected here to \"4000h ~ 4003h\" from the four IDs 04-01 to 04-04 in this table, the next group starting at 0404h (4004h)."
+"zh": "手冊此頁印的是「4000h ~ 4004h」。",
+"en": "this page prints \"4000h ~ 4004h\"."
 },
 {
 "row": 205,
@@ -2089,6 +2113,468 @@
 "excerpt": "",
 "state": "NOT_A_CONFLICT",
 "zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 255,
+"doc": "dev-com-en",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = C3.5 + 10 ms or more；en p3 = C3.5 + 5ms",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 256,
+"doc": "dev-com-en",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = up to 32；en p4 = 1 to 16",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 257,
+"doc": "dev-com-en",
+"page": 7,
+"kind": "中英版不一致",
+"note": "zh p7 = up to 32 consecutive (16 x 32 bits)；en p7 = up to 16 successive (16x16bits)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 258,
+"doc": "dev-com-en",
+"page": 9,
+"kind": "中英版不一致",
+"note": "zh p9 = up to 32 addresses；en p9 = up to 16 successive registers",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 259,
+"doc": "dev-com-en",
+"page": 15,
+"kind": "中英版不一致",
+"note": "zh p15 = 01-15/01-31；en p15 = 01-15/01-13",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 260,
+"doc": "dev-com-en",
+"page": 22,
+"kind": "中英版不一致",
+"note": "zh p22 = A0X/A1X；en p22 = A1X/A2X",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 261,
+"doc": "dev-com-en",
+"page": 32,
+"kind": "中英版不一致",
+"note": "zh p31 = baud rate over 19200 bps；en p32 = baud rate is 19200 bps",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 262,
+"doc": "dev-com-en",
+"page": 33,
+"kind": "中英版不一致",
+"note": "zh p32 = unsigned int (16 bits), range 0 ~ 4000 r/min；en p33 = signed int (16 bits), range -4000 to 4000 r/min",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 263,
+"doc": "dev-com-en",
+"page": 46,
+"kind": "中英版不一致",
+"note": "zh p45 = 0013h；en p46 = 0031h",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 264,
+"doc": "dev-com-zh",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = C3.5 + 10 ms or more；en p3 = C3.5 + 5ms",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 265,
+"doc": "dev-com-zh",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = up to 32；en p4 = 1 to 16",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 266,
+"doc": "dev-com-zh",
+"page": 7,
+"kind": "中英版不一致",
+"note": "zh p7 = up to 32 consecutive (16 x 32 bits)；en p7 = up to 16 successive (16x16bits)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 267,
+"doc": "dev-com-zh",
+"page": 9,
+"kind": "中英版不一致",
+"note": "zh p9 = up to 32 addresses；en p9 = up to 16 successive registers",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 268,
+"doc": "dev-com-zh",
+"page": 15,
+"kind": "中英版不一致",
+"note": "zh p15 = 01-15/01-31；en p15 = 01-15/01-13",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 269,
+"doc": "dev-com-zh",
+"page": 22,
+"kind": "中英版不一致",
+"note": "zh p22 = A0X/A1X；en p22 = A1X/A2X",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 270,
+"doc": "dev-com-zh",
+"page": 31,
+"kind": "中英版不一致",
+"note": "zh p31 = baud rate over 19200 bps；en p32 = baud rate is 19200 bps",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 271,
+"doc": "dev-com-zh",
+"page": 32,
+"kind": "中英版不一致",
+"note": "zh p32 = unsigned int (16 bits), range 0 ~ 4000 r/min；en p33 = signed int (16 bits), range -4000 to 4000 r/min",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 272,
+"doc": "dev-com-zh",
+"page": 45,
+"kind": "中英版不一致",
+"note": "zh p45 = 0013h；en p46 = 0031h",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 273,
+"doc": "dev-um-en",
+"page": 16,
+"kind": "中英版不一致",
+"note": "zh p17 = 01-15/01-31；en p16 = 01-15/01-13",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 274,
+"doc": "dev-um-en",
+"page": 18,
+"kind": "中英版不一致",
+"note": "zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 275,
+"doc": "dev-um-en",
+"page": 20,
+"kind": "中英版不一致",
+"note": "zh p20 = M2 轉速 No.2；en p20 = M2 Speed No.3",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 276,
+"doc": "dev-um-en",
+"page": 23,
+"kind": "中英版不一致",
+"note": "zh p22 = 02-07 Duty上限, 02-08 Duty下限；en p23 = 02-01 Max duty, 02-02 Min duty",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 277,
+"doc": "dev-um-zh",
+"page": 17,
+"kind": "中英版不一致",
+"note": "zh p17 = 01-15/01-31；en p16 = 01-15/01-13",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 278,
+"doc": "dev-um-zh",
+"page": 18,
+"kind": "中英版不一致",
+"note": "zh p18 = 0 = A0X/A1X; options 5, 6 listed；en p18 = 0 = A1X/A2X; options 0-4 only",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 279,
+"doc": "dev-um-zh",
+"page": 20,
+"kind": "中英版不一致",
+"note": "zh p20 = M2 轉速 No.2；en p20 = M2 Speed No.3",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 280,
+"doc": "dev-um-zh",
+"page": 22,
+"kind": "中英版不一致",
+"note": "zh p22 = 02-07 Duty上限, 02-08 Duty下限；en p23 = 02-01 Max duty, 02-02 Min duty",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 281,
+"doc": "m1-um-en",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default \"63 00\"",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 282,
+"doc": "m1-um-zh",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default \"63 00\"",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 283,
+"doc": "bvp-com-en",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p4 = about 3 ~ 5 ms；en p3 = \"about 3 ~ 3ms\"",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 284,
+"doc": "bvp-com-zh",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = about 3 ~ 5 ms；en p3 = \"about 3 ~ 3ms\"",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 285,
+"doc": "dev-com-en",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = about 3 ~ 5 ms；en p3 = about 3 ~ 3ms",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 286,
+"doc": "dev-com-zh",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = about 3 ~ 5 ms；en p3 = about 3 ~ 3ms",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 287,
+"doc": "m1-um-en",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default \"60 00\" (= 6000)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 288,
+"doc": "m1-um-zh",
+"page": 4,
+"kind": "中英版不一致",
+"note": "zh p4 = 1500～6000 (0.01V); default 6000；en p4 = 1,500–60,000 (0.01V); default \"60 00\" (= 6000)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 289,
+"doc": "ev-ss-en",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = 19200, 38400, 57600, 115200 bps；en p3 = 9600, 19200, 38400, 57600, 115200 bps",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 290,
+"doc": "ev-ss-en",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p2 = pulse 100 ~ 2kHz; PWM 100 ~ 500Hz, 1~99% duty；en p3 = pulse 50 ~ 2kHz; PWM 50 ~ 500Hz, 1~99% duty",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 291,
+"doc": "ev-ss-en",
+"page": 15,
+"kind": "中英版不一致",
+"note": "zh p10 = blink 6 times；en p15 = \"Blink 4 times\" (same as code 4)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 292,
+"doc": "ev-ss-zh",
+"page": 2,
+"kind": "中英版不一致",
+"note": "zh p2 = pulse 100 ~ 2kHz; PWM 100 ~ 500Hz, 1~99% duty；en p3 = pulse 50 ~ 2kHz; PWM 50 ~ 500Hz, 1~99% duty",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 293,
+"doc": "ev-ss-zh",
+"page": 3,
+"kind": "中英版不一致",
+"note": "zh p3 = 19200, 38400, 57600, 115200 bps；en p3 = 9600, 19200, 38400, 57600, 115200 bps",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 294,
+"doc": "ev-ss-zh",
+"page": 10,
+"kind": "中英版不一致",
+"note": "zh p10 = blink 6 times；en p15 = \"Blink 4 times\" (same as code 4)",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "改由 page_conflicts.json 說明",
+"en": ""
+},
+{
+"row": 295,
+"doc": "dev-com-en",
+"page": 46,
+"kind": "中英版不一致",
+"note": "zh p45 = absent (only 0003h / 0013h listed)；en p46 = M1 4601h, M2 4A01h",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "中文版這一頁沒有這一欄，不是另一個值",
+"en": ""
+},
+{
+"row": 296,
+"doc": "dev-com-zh",
+"page": 45,
+"kind": "中英版不一致",
+"note": "zh p45 = absent (only 0003h / 0013h listed)；en p46 = M1 4601h, M2 4A01h",
+"excerpt": "",
+"state": "NOT_A_CONFLICT",
+"zh": "中文版這一頁沒有這一欄，不是另一個值",
 "en": ""
 }
 ]

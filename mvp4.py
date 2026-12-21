@@ -1111,12 +1111,13 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "來源遮擋": "注意：原文此處部分內容被遮擋，無法確認完整內容。",
                "pair": "注意：中英文手冊此處記載不同，尚待工程部確認。中文版：{zh}；英文版：{en}。",
                "absent": "注意：中英文手冊此處記載不同（其中一個版本沒有列出），尚待工程部確認。",
-               "newer_pair": "注意：中英文手冊此處記載不同，以較新版為準。較新版（{nl}版）：{new}；較舊版（{ol}版）：{old}。",
-               "surviving_pair": "注意：較舊（{ol}版）此處寫 {old}，以較新（{nl}版）為準。",
-               "older": "注意：此手冊另有較新的{nl}版，此處內容可能不同，請以較新版為準。",
+               "newer_pair": "注意：中英文手冊此處記載不同，手冊沒有說明以哪一版為準。{nl}版：{new}；{ol}版：{old}。",
+               "surviving_pair": "注意：{ol}版此處寫 {old}，與{nl}版不同；手冊沒有說明以哪一版為準。",
+               "older": "注意：此手冊另有{nl}版，此處內容可能不同，請一併查看。",
                "ai": "注意：{}",
-               "ai_inferred": "注意：{}（依手冊前後文推定，尚未經工程部確認）",
-               "newer_spec": "注意：此為舊版印刷值；以新版規格書為準：{}。",
+               "ai_inferred": "注意：{}；此處與同表其他列不一致，請由工程人員確認。",
+               "adopt": "注意：{key} 的{field}採用 {value}（{right}）；{wrong}。",
+               "confirm": "注意：{}；此處與同表其他列不一致，寫入前請由工程人員確認。",
                "page_conflict": "注意：{key} 的{field}，{prints}。",
                "more": "注意：手冊中另有 {n} 項也印有不同的值，這裡未逐項列出，請看出處頁：{places}。"},
         "en": {"手冊不一致": "Note: the manual is inconsistent here; awaiting engineering confirmation.",
@@ -1125,12 +1126,13 @@ NOTE = {"zh": {"手冊不一致": "注意：手冊此處前後記載不一致，
                "來源遮擋": "Note: part of the source text is obscured here; it cannot be confirmed in full.",
                "pair": "Note: the Chinese and English manuals differ here; awaiting engineering confirmation. Chinese: {zh}. English: {en}.",
                "absent": "Note: the Chinese and English manuals differ here (one version does not list this); awaiting engineering confirmation.",
-               "newer_pair": "Note: the Chinese and English manuals differ here; the newer version applies. Newer ({nl}): {new}. Older ({ol}): {old}.",
-               "surviving_pair": "Note: the older ({ol}) edition gives {old} here; the newer ({nl}) edition applies.",
-               "older": "Note: a newer {nl} edition of this manual exists and may differ here; the newer version applies.",
+               "newer_pair": "Note: the Chinese and English manuals differ here, and the manuals do not say which one applies. {nl}: {new}. {ol}: {old}.",
+               "surviving_pair": "Note: the {ol} edition gives {old} here, unlike the {nl} edition; the manuals do not say which one applies.",
+               "older": "Note: this manual also has a {nl} edition, which may differ here; please check both.",
                "ai": "Note: {}",
-               "ai_inferred": "Note: {} (inferred from the manual's context; not yet confirmed by engineering)",
-               "newer_spec": "Note: this is the older printed value; the newer spec sheet applies: {}.",
+               "ai_inferred": "Note: {}; this does not agree with the other rows of the table, so have an engineer confirm it.",
+               "adopt": "Note: for the {field} of {key}, {value} applies ({right}); {wrong}.",
+               "confirm": "Note: {}; this does not agree with the other rows of the table, so have an engineer confirm it before writing.",
                "page_conflict": "Note: for the {field} of {key}, {prints}.",
                "more": "Note: {n} more items are printed with different values in the manuals and are not listed here; see the source pages: {places}."}}
 CONFLICT_FIELD = {"設定範圍": "setting range", "預設值": "default", "工作溫度": "operating temperature", "電源電壓": "power supply voltage",
@@ -1142,7 +1144,15 @@ CONFLICT_FIELD = {"設定範圍": "setting range", "預設值": "default", "工�
                   "直接輸入狀態位元（0008h，09-17 設為 3 時）": "direct input status bits (0008h, 09-17 set to 3)",
                   "暫存器 000Ch 內容（09-17 設為 2 時）": "content of 000Ch (09-17 set to 2)",
                   "暫存器 000Dh 內容（09-17 設為 2 時）": "content of 000Dh (09-17 set to 2)",
-                  "0 號功能（XH1、XH3）": "function No. 0 (XH1, XH3)"}
+                  "0 號功能（XH1、XH3）": "function No. 0 (XH1, XH3)",
+                  "簡易位置保持的參數編號": "parameter numbers of slight position keeping",
+                  "類比調速的輸入端子（01-12、01-28 選項 0）": "analog speed input terminals (01-12, 01-28 option 0)",
+                  "可用選項（01-12、01-28）": "options (01-12, 01-28)", "Duty 上下限的參數編號": "parameter numbers of the duty limits",
+                  "靜止間隔 1.75 ms 的條件": "condition of the 1.75 ms silent interval", "Broadcast 間隔（Tb3）": "broadcasting interval (Tb3)",
+                  "一次讀寫的寄存器數量": "number of registers in one read or write", "Multi-drive 轉速指令範圍": "Multi-drive speed command range",
+                  "03-19 的名稱": "name of 03-19", "05-10 設定範圍": "setting range of 05-10",
+                  "05-11 設定範圍": "setting range of 05-11", "傳送等待時間（Tb2）": "transmission waiting time (Tb2)",
+                  "暫存器 0012h 內容": "content of register 0012h", "RS-485 通訊速度": "RS-485 baud rate", "04-09 的 RAM 位址": "RAM address of 04-09"}
 TWO_VALUES_MAX = 3  # notices that give a second value, per reply; the rest are counted and named by page
 
 
@@ -1159,13 +1169,15 @@ class TwoValues(str):
 
 # PM 2026-11-23 (pm_pending.md decision 4): wording for the R3 note (DEV regen resistor); en is claude_2's translation.
 # Any other [依新版規格書 …] note body is shown as written.
-NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": {
-    "zh": "5 Ω 以上、至少 60 W，實際功率依慣量而定",
-    "en": "5 Ω or more, at least 60 W; the actual power rating depends on the load inertia"}}
+SURVIVING_BEFORE = {  # the sentence of replies stored before 2026-12-21, printed in today's words
+    "zh": "注意：較舊（{ol}版）此處寫 {old}，以較新（{nl}版）為準。",
+    "en": "Note: the older ({ol}) edition gives {old} here; the newer ({nl}) edition applies."}
+NEWER_SPEC = {"p2：5 Ω 以上、至少 60 W、依慣量而定": "回生電阻"}  # the note -> the page_conflicts.json entry with every page's value
 WATT_RX = re.compile(r"(\d+(?:\.\d+)?)\s*(?:[~～-]\s*(\d+(?:\.\d+)?)\s*)?(?:W|w|瓦)(?![A-Za-z])")
 
 
-# decision 25 (2026-11-02): the newer version answers a [中英版不一致] note; pairs decided in
+# decision 25 (2026-11-02): the edition that answers a [中英版不一致] note. Since 2026-12-21 (coordinator) it only picks
+# whose claim is kept; the notice gives both values and calls neither the one to use. Pairs decided in
 # docs/production-hardening/revision-pairs.md; dev-com and ev-ss by the operator's file dates (2026-11-02);
 # bvp-ss is one edition (files a minute apart): both versions stay listed
 NEWER = {"bvp-com": "en", "dev-um": "en", "m1-um": "en", "dev-com": "en", "ev-ss": "zh"}
@@ -1226,7 +1238,8 @@ DEFAULT_RX = re.compile(r"預設|初始|出廠|default|initial|factory", re.I)
 def conflict_notes(lg: str, claim: dict) -> list[str]:
     """One line for a claim that quotes a row a listed entry stands in and states that row's value (the entry's `about`
     is in the claim, or a number of the value): the other places, in this manual or another one of the series, that print
-    another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space."""
+    another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space. An entry
+    with `notice` has its own sentence; with `keep` it says which value to use, so the cap never leaves it out."""
     import lookup_v3
     doc, a, b = claim["cite"]
     listed = [e for e in page_conflicts() if any(v.get("doc_id", e["doc_id"]) == doc for v in e["values"])]
@@ -1238,6 +1251,7 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
             for p, norm, raw in src_lines(doc) if a <= p <= b and norm and (has(q, norm) or has(norm, q))]
     newer_spec = newer_spec_notes(lg, claim, q + " " + claim["text"])
     named = set(lookup_v3.keys(claim["text"])) & {e["parameter"] for e in listed}
+    said_whole = []
     found: dict = {}  # (field, the other prints) -> the parameters they hold for
     for e in listed:
         if named and is_parameter(e) and e["parameter"] not in named:
@@ -1255,6 +1269,13 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
                 own.add(val)
         if e["field"] == "預設值" and not DEFAULT_RX.search(said) and not any(len(n) > 1 for v in e["values"] for n in NUM_RX.findall(v["value"])):
             continue  # a lone digit in the sentence may be a setting, not the default
+        if own and "notice" in e:
+            places = [(v.get("doc_id", e["doc_id"]), v["page"]) for v in e["values"]]
+            said_whole.append(e["notice"][lg] if e.get("keep") else TwoValues.at(e["notice"][lg], places))
+            continue
+        if own and "adopt" in e:
+            said_whole.append(adopt_note(lg, e))
+            continue
         others: dict = {}  # one value -> (as first printed, {manual: its pages})
         for v in sorted(e["values"], key=lambda v: (v.get("doc_id", e["doc_id"]) != doc, v["page"])):
             d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v)
@@ -1271,9 +1292,33 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
                                                for d, ps in docs.items())
                 prints.append(f"手冊另一處（{at}）{'寫為' if value[0] == '「' else '：'}{value}" if zh else f"another place in the manuals ({at}) gives {value}")
             places = tuple((d, int(p)) for _, docs in others.values() for d, ps in docs.items() for p in ps)
-            found.setdefault((e["field"] if zh else CONFLICT_FIELD[e["field"]], ("，" if zh else ", ").join(prints), places), []).append(e["parameter"])
-    return [TwoValues.at(NOTE[lg]["page_conflict"].format(key=("、" if lg == "zh" else ", ").join(sorted(ps)), field=field, prints=prints), places)
+            found.setdefault((spaced(e["field"]) if zh else CONFLICT_FIELD[e["field"]], ("，" if zh else ", ").join(prints), places), []).append(e["parameter"])
+    return said_whole + [TwoValues.at(NOTE[lg]["page_conflict"].format(key=("、" if lg == "zh" else ", ").join(sorted(ps)), field=field, prints=prints), places)
             for (field, prints, places), ps in found.items()]
+
+
+def spaced(field: str) -> str:
+    """A field name after 的: a space before a Latin letter or a digit."""
+    return " " + field if field[0].isascii() else field
+
+
+def pages_text(lg: str, values: list[dict]) -> str:
+    """The manuals and pages of some values of an entry."""
+    docs: dict = {}
+    for d, p in sorted(dict.fromkeys((v["doc_id"], v["page"]) for v in values)):
+        docs.setdefault(d, []).append(str(p))
+    return ("；" if lg == "zh" else "; ").join(f"{titles()[d]}，第 {'、'.join(ps)} 頁" if lg == "zh" else f"{titles()[d]}, p. {', '.join(ps)}" for d, ps in docs.items())
+
+
+def adopt_note(lg: str, e: dict) -> str:
+    """The sentence of an entry whose `adopt` value is the one the company confirmed (operator 2026-12-21); the pages of the other
+    value are named with what they print. Not a TwoValues: it says what to use, so the cap never leaves it out."""
+    show = lambda v: v["shown"] if isinstance(v.get("shown"), dict) else {"zh": v["value"], "en": v["value"]}  # noqa: E731
+    values = [{"doc_id": e["doc_id"]} | v for v in e["values"]]
+    right, wrong = ([v for v in values if (show(v)["zh"] == e["adopt"]) is x] for x in (True, False))
+    at = pages_text(lg, wrong)
+    return NOTE[lg]["adopt"].format(key=e["parameter"], field=spaced(e["field"]) if lg == "zh" else CONFLICT_FIELD[e["field"]], value=show(right[0])[lg], right=pages_text(lg, right),
+                                    wrong=f"（{at}）印為 {show(wrong[0])[lg]}" if lg == "zh" else f"({at}) prints {show(wrong[0])[lg]}")
 
 
 def value_tokens(text: str) -> set[str]:
@@ -1297,14 +1342,16 @@ def states(value: str, other: str, text: str) -> bool:
     return mvp_index.ws(value) in mvp_index.ws(text)
 
 
-CORRECTED_RX = {"zh": re.compile("手冊此頁印的是「(?P<old>[^」]*)」；此處依(?P<why>.*)更正為「(?P<new>[^」]*)」"),
-                "en": re.compile('this page prints "(?P<old>[^"]*)"; it is corrected here to "(?P<new>[^"]*)" from (?P<why>.*)')}
+CORRECTED_RX = {"zh": re.compile("手冊此頁印的是「(?P<old>[^」]*)」(?:；(?P<why>.*)印的是「(?P<new>[^」]*)」)?"),
+                "en": re.compile('this page prints "(?P<old>[^"]*)"(?:; (?P<why>.*) prints? "(?P<new>[^"]*)")?')}
 
 
 def corrected_notes(lg: str, claim: dict, source_index: int | None = None) -> list[str]:
-    """Operator 2026-12-21: a claim that states a value the corpus corrected ([原印 X，依 Y 修正]) says what the page
-    prints and what the correction rests on (the 原印 rows of ai_rulings.json; excerpt: the corrected value); the values
-    of one row with one basis (number, EEP, RAM) share a sentence. A note without a row corrects wording, not a value."""
+    """Operator 2026-12-21, only what is printed counts: a claim on a line whose value the corpus corrected ([原印 X，依 Y
+    修正]) says what the page prints and which page prints the other value (the 原印 rows of ai_rulings.json; excerpt:
+    the corrected value). A corrected value no page prints (DOCUMENT_INFERENCE_*) is not repeated: the printed one is
+    given and an engineer asked for. The values of one row (number, EEP, RAM) share a sentence; for these and for a
+    write address (`confirm`) that is the whole row. A note without a row corrects wording, not a value."""
     doc, a, b = claim["cite"]
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
     said = row_text(lg, claim["row"]) if claim.get("row") else claim.get("text", "")
@@ -1313,21 +1360,33 @@ def corrected_notes(lg: str, claim: dict, source_index: int | None = None) -> li
         has(q, r) or has(r, q) for r in (x[1], mvp_index.ws(retrieve.printed_reading(x[2]))))]
     out = []
     for page, _, raw in lines:
-        texts: dict = {}  # (state, basis) -> the pairs (printed, corrected); a sentence of another form -> itself
-        for m in re.finditer(r"\[原印 ([^\]]*)\]", raw):
-            r = ruling(doc, page, "原印", m[1], raw)
-            printed = re.sub(r"（[^）]*）", "", retrieve.ORIG_RX.fullmatch(m[0])[1])
-            if r and (states(r["excerpt"], printed, said) or states(printed, r["excerpt"], said)):
-                text = r[lg].rstrip("。. ")
-                f = CORRECTED_RX[lg].fullmatch(text)
-                pairs = texts.setdefault((r["state"], f["why"] if f else text), [])
-                if f and (f["old"], f["new"]) not in pairs:
-                    pairs.append((f["old"], f["new"]))
-        for (state, why), pairs in texts.items():
-            old, new = (("、" if lg == "zh" else ", ").join(f"「{x}」" if lg == "zh" else f'"{x}"' for x in xs) for xs in zip(*pairs)) if pairs else ("", "")
-            text = why if not pairs else f"手冊此頁印的是{old}；此處依{why}更正為{new}" if lg == "zh" else f"this page prints {old}; it is corrected here to {new} from {why}"
-            n = NOTE[lg]["ai" if state == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(text)
-            out += [TwoValues.at(n, ())] if n not in out else []
+        found = [(r, re.sub(r"（[^）]*）", "", retrieve.ORIG_RX.fullmatch(m[0])[1])) for m in re.finditer(r"\[原印 ([^\]]*)\]", raw)
+                 if (r := ruling(doc, page, "原印", m[1], raw))]
+        hit = [r for r, was in found if states(r["excerpt"], was, said) or states(was, r["excerpt"], said)]
+        ask = lambda r: r["state"] != "VERIFIED_DOCUMENT_FACT" or r.get("confirm")  # noqa: E731
+        if any(map(ask, hit)):
+            hit = [r for r, _ in found]
+        join = lambda xs: ("、" if lg == "zh" else ", ").join(f"「{x}」" if lg == "zh" else f'"{x}"' for x in xs)  # noqa: E731
+        texts: dict = {}  # (template, the pages of the other value) -> (printed, other); a sentence of another form -> itself
+        for r in hit:
+            f = CORRECTED_RX[lg].fullmatch(text := r[lg].rstrip("。. "))
+            key = "confirm" if r.get("confirm") else "ai_inferred" if ask(r) else "ai"
+            pairs = texts.setdefault((key, f["why"] if f else text), [])
+            if f and (f["old"], f["new"]) not in pairs:
+                pairs.append((f["old"], f["new"]))
+        for (key, why), pairs in texts.items():
+            text = why
+            if pairs:
+                old, new = zip(*pairs)
+                text = f"手冊此頁印的是{join(old)}" if lg == "zh" else f"this page prints {join(old)}"
+                if why:
+                    text += f"；{why}印的是{join(new)}" if lg == "zh" else f"; {why} prints {join(new)}"
+                else:
+                    if any(states(r["excerpt"], was, said) for r, was in found if ask(r)):
+                        text += "，回答寫的不是此頁印的值" if lg == "zh" else ", which is not the value in the answer"
+                    text += "".join(("；" if lg == "zh" else "; ") + r["also"][lg] for r in hit if "also" in r)
+            n = NOTE[lg][key].format(text)
+            out += [TwoValues.at(n, ()) if key == "ai" else n] if n not in out else []
     return out
 
 
@@ -1466,6 +1525,8 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
                 out.append(NOTE[lg]["手冊不一致"])
         elif source_index is not None or not NUM_RX.findall(m.group(2)) or related(m.group(2), said) or on_quote(line, m.start(), q):
             r = ruling(doc, page, m.group(1), m.group(2), line)
+            if r and r["state"] == "NOT_A_CONFLICT":  # page_conflicts.json says it
+                continue
             out.append(NOTE[lg]["ai" if r and r["state"] == "VERIFIED_DOCUMENT_FACT" else "ai_inferred"].format(r[lg].rstrip("。. ")) if r else
                        NOTE[lg]["手冊不一致" if m.group(1) == "中英版不一致" else m.group(1)])
     out.extend(newer_spec_notes(lg, claim, said))
@@ -1488,7 +1549,7 @@ def annotation_line(claim: dict) -> tuple[int, str, list[str]]:
 
 def newer_spec_notes(lg: str, claim: dict, said: str) -> list[str]:
     """PM 2026-11-23: a [依新版規格書 …] ruling note keeps the printed wattage in the text (R3); a claim that states
-    that printed value gets the newer spec sheet's value as a notice. The printed value is the wattage (or range)
+    that printed value gets the values of all pages as a notice (coordinator 2026-12-21: no page is called newer). The printed value is the wattage (or range)
     right before the note, or the last one on the line above when the note stands alone (a figure block); the quote
     holds that line or that wattage. Numbers the note itself gives (60 W) are current and get no notice."""
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
@@ -1512,7 +1573,7 @@ def newer_spec_notes(lg: str, claim: dict, said: str) -> list[str]:
                 continue
             printed = {n for n in watts[-1].groups() if n} - set(re.findall(r"\d+(?:\.\d+)?", body))
             if printed & said_nums and re.search(r"\d\s*(?:W|w|瓦)", said):
-                text = NOTE[lg]["newer_spec"].format(NEWER_SPEC.get(body, {}).get(lg, body))
+                text = next(e["notice"][lg] for e in page_conflicts() if e["field"] == NEWER_SPEC[body])
                 if text not in out:
                     out.append(text)
     return out
@@ -1603,12 +1664,15 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
     notices += conflict_notes(lg, cl)
     for entry in cl.get("revision_notices", []):
         if isinstance(entry, str):  # Historical stored replies used plain strings.
+            for template in (NOTE[lg]["surviving_pair"], SURVIVING_BEFORE[lg]):
+                pattern = re.escape(template)
+                for field in ("nl", "ol", "old"):
+                    pattern = pattern.replace(re.escape("{" + field + "}"), "(?P<" + field + ">.+?)")
+                if match := re.fullmatch(pattern, entry):
+                    entry = TwoValues.at(NOTE[lg]["surviving_pair"].format(**match.groupdict()), ())
+                    pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
+                    break
             notices.append(entry)
-            pattern = re.escape(NOTE[lg]["surviving_pair"])
-            for field in ("nl", "ol", "old"):
-                pattern = pattern.replace(re.escape("{" + field + "}"), "(?P<" + field + ">.+?)")
-            if match := re.fullmatch(pattern, entry):
-                pair_keys[entry] = revision_notice_key(cl["cite"][0], match["old"])
         else:
             d, a, _ = entry.get("cite") or cl["cite"]  # stored replies before 2026-12-21 have no older page
             notices.append(TwoValues.at(entry["text"], [(d, a)]))
@@ -2277,14 +2341,14 @@ def demo() -> None:
     assert notes("en", {"quote": tb3 + "[中英版不一致：zh p4 = C3.5 + 10 ms or more；en p3 = C3.5 plus 5ms]",
                         "cite": ["bvp-com-en", 3, 3]}) == []
     tb2 = "It is about 3 ~ 3ms."
-    n2 = notes("zh", {"quote": tb2, "cite": ["bvp-com-en", 3, 3]})
-    assert any("3~5ms" in x and "尚未經工程部確認" in x for x in n2) and not any("確定" in x for x in n2), n2  # decision 26 value
+    n2 = [x for _, x in claim_notices("zh", {"quote": "Tb2 | Transmission waiting time", "text": tb2, "cite": ["bvp-com-en", 3, 3]})]
+    assert any("3 ~ 5 ms" in x for x in n2) and not any("確定" in x for x in n2), n2  # both printed values
     assert side("en", "bvp-com-en", "zh", "4", "C3.5 + 99 ms") == "C3.5 + 99 ms"  # value not on that page: no page cited
     assert side("en", "ev-um", "en", "3", "1 ms") == "1 ms"  # no English twin: no page cited
     assert "第 " in side("zh", "bvp-com-en", "zh", "5, 10", "up to 32")  # "zh p5, 10 = …": the first page that holds it
     zh3 = [x for _, n, x in src_lines("bvp-com-zh") if "Tb3" in n and "10" in n][0]
     r = render("zh", [{"text": "需 C3.5 + 10 ms 以上。", "quote": mvp_index.ws(zh3), "cite": ["bvp-com-zh", 4, 4]}])
-    assert r.startswith("需 C3.5 + 10 ms 以上。") and "較新版（英文版）：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）" in r, r
+    assert r.startswith("需 C3.5 + 10 ms 以上。") and "英文版：C3.5 plus 5ms（BVP Communication Manual，第 3 頁）" in r, r
     two = [{"text": "需 C3.5 + 10 ms 以上。", "quote": mvp_index.ws(zh3), "cite": ["bvp-com-zh", 4, 4]},
            {"text": "接 A1 與 GND。", "quote": "外部直流電壓連接至 A1、GND。", "cite": ["ev-um", 19, 19]}]
     rc, rd = render("zh", two, "concise"), render("zh", two, "detailed")  # PH-10: same claims and notices, layout only
@@ -2317,8 +2381,8 @@ def demo() -> None:
         [NOTE["en"]["older"].format(nl="Chinese")]  # rows with different notes on the older side: generic notice only
     assert notes("zh", {"quote": "0 - 5 V or 0 - 10 V", "text": "0-5V 或 0-10V", "cite": ["bvp-ss-zh", 4, 4]}) != []  # same note on both rows (new edition spacing, 2026-11-23)
     tb2 = [x for _, n, x in src_lines("bvp-com-zh") if n.startswith("Tb2") and "[中英版不一致" in x][0]
-    r = notes("zh", {"quote": mvp_index.ws(tb2), "text": "約 3 ~ 5 ms", "cite": ["bvp-com-zh", 4, 4]})
-    assert any("尚待工程部確認" in n for n in r) and not any("以較新版為準。較新版" in n for n in r), r  # en row flagged
+    r = [n for _, n in claim_notices("zh", {"quote": mvp_index.ws(tb2), "text": "約 3 ~ 5 ms", "cite": ["bvp-com-zh", 4, 4]})]
+    assert len(r) == 1 and "「3 ~ 3ms」" in r[0], r  # both values, neither called right
     # PH-6: line-break space, table-header numbers, the numbers on another line the model was given
     assert has("「OFF」0.5 秒以上，再設定為", "「OFF」0.5 秒以上， 再設定為") and not has("15 至 31", "15 至 30")
     assert not has("3.6 A 51", "3.6 A 5 1 3 1") and tok_in("24V", {"24VDC"}) and not tok_in("24V", {"24", "240V"})

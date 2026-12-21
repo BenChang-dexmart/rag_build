@@ -13,6 +13,9 @@ Where the print alone does not tell the difference:
   "about" (entry)  a regular expression the claim must hold, in place of a number of the value;
   "shown" (value)  what the notice gives instead of the print: a string is still a print (put together from the cells of
                    the row), {"zh", "en"} says it in our words; values with the same "shown" are one value;
+  "notice" (entry) the whole sentence, {"zh", "en"}; with "keep": true the reply's cap does not leave it out;
+  "adopt" (entry)  the shown (zh) or printed value the operator confirmed; the notice says to use it and
+                   names the pages that print the other one;
   "quiet" (value)  the page counts as a place that says it, but the notice of another page does not name it.
 The entries within one manual were confirmed by two readers on the PDF pages; those across manuals and the
 specification items by one reader (docs/briefs/2026-12-21/both-values.md).
@@ -67,10 +70,10 @@ def candidates() -> list[dict]:
 def on_page(entry: dict, v: dict) -> bool:
     """The value is printed on its page: in the parameter's column, or anywhere for a specification item."""
     doc = v.get("doc_id", entry["doc_id"])
-    if mvp4.is_parameter(entry) and entry["field"] in FIELDS:
+    if mvp4.is_parameter(entry) and entry["field"] in FIELDS and "shown" not in v:
         return same(v["value"]) in map(same, printed(doc).get((entry["parameter"], entry["field"]), {}).get(v["page"], []))
     return any(same(v["value"]) in same(retrieve.printed_reading(raw)) for p, _, raw in mvp4.src_lines(doc)
-               if p == v["page"] and (not mvp4.is_parameter(entry) or entry["parameter"] in raw))
+               if p == v["page"] and (not mvp4.is_parameter(entry) or "shown" in v or entry["parameter"] in lookup_v3.keys(raw)))
 
 
 def wrong(rows: list[dict]) -> list[str]:

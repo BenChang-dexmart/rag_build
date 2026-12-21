@@ -15,6 +15,8 @@ ORIG = re.compile(r"\[原印 ([^\]]*)\]")
 WORDING = ("錯誤! 找不到參照來源", "OFFSET對英")
 # a row the page break cuts: the next page prints the rest, so nothing was corrected
 CUT = {("dev-com-en", 24), ("m1-um-zh", 11)}
+# the page gives another condition or an open print: page_conflicts.json gives both values
+OPEN = {("m1-ss", 1)}
 
 
 def line(doc, page, start):
@@ -27,14 +29,14 @@ def notes(doc, page, start, text, lg="zh"):
 
 def test_a_corrected_value_says_what_the_page_prints_and_why():
     got = notes("m1-ss", 1, "| 工作溫度", "M1 的工作溫度為 0 ~ 40 ℃。")
-    assert len(got) == 1 and "「-20 ~ 45 ℃」" in got[0] and "第 5 頁" in got[0]
+    assert len(got) == 1 and "第 1 頁的「工作溫度」為 -20 ~ 45 ℃" in got[0] and "第 5 頁" in got[0] and "風扇" in got[0] and "更正" not in got[0]
     got = notes("dev-um-en", 3, "| ③", "The supply voltage is 24~70VDC.", "en")
     assert len(got) == 1 and '"20~70VDC"' in got[0] and "DEV" in got[0] and not re.search(r"[一-鿿]", got[0])
 
 
 def test_the_other_place_is_given_from_the_side_that_was_not_corrected():
     got = notes("m1-ss", 5, "| 工作環境溫度", "工作環境溫度為 0℃ ~ 40℃。")
-    assert got == [f"注意：M1 的工作溫度，手冊另一處（{mvp4.titles()['m1-ss']}，第 1 頁）寫為「-20 ~ 45 ℃」。"]
+    assert got == notes("m1-ss", 1, "| 工作溫度", "M1 的工作溫度為 0 ~ 40 ℃。")  # both values, neither called wrong
     got = notes("dev-ss", 1, "|動力電源", "動力電源為 24VDC ~ 70VDC。")
     assert len(got) == 1 and "「20~70VDC」" in got[0] and mvp4.titles()["dev-um-zh"] in got[0]
 
@@ -49,8 +51,8 @@ def test_another_manual_of_the_series_is_given():
 def test_the_newer_edition_gives_the_older_ones_value():
     got = notes("dev-com-en", 46, "| M2", "The M2 alarm code is at 0031h.")
     assert any("0013h" in n for n in got)
-    got = notes("m1-um-en", 4, "| 05-10", "05-10 can be set from 1,500 to 63,000.")
-    assert len(got) == 1 and "6300" in got[0] and "較舊（中文版）" in got[0]
+    got = notes("bvp-com-en", 4, "| 03h", "Read 1 to 16 registers.")
+    assert len(got) == 1 and "up to 32" in got[0] and "手冊沒有說明以哪一版為準" in got[0] and "較" not in got[0]
 
 
 @pytest.mark.parametrize("doc,page,start,text,older", [
@@ -80,7 +82,6 @@ def test_parameters_with_the_same_other_value_share_one_notice():
     ("dev-um-en", 16, "| 04-01", "04-01 的 RAM 位址為 4000h。"),
     ("m1-um-en", 4, "| 05-10", "05-10 的 EEP 位址為 0509h。"),
     ("ev-um", 52, "|05-07", "05-07 設為 0 時持續輸出。"),
-    ("ev-um", 51, "|02-03", "02-03 的預設值為 0。"),  # p. 3: the factory default changed with version C.02
     ("ev-ss-zh", 9, "| 04-01", "數位加減速時間每一格代表 0.1 秒。"),
     ("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "With D1 ON and D0 OFF, the M1 speed is held in 03-03."),
     ("ev-um", 52, "|05-01", "05-01 設為 1 是常閉。"),
@@ -104,7 +105,7 @@ def corrected():
     for doc in sorted(mvp4.titles()):
         for page, _, raw in mvp4.src_lines(doc):
             for m in ORIG.finditer(raw):
-                if not any(w in m[1] for w in WORDING) and (doc, page) not in CUT:
+                if not any(w in m[1] for w in WORDING) and (doc, page) not in CUT | OPEN:
                     yield doc, page, raw, m
 
 
@@ -120,7 +121,7 @@ def test_every_corrected_value_has_its_notice(lg):
             assert any(printed in n for n in got), (doc, page, m[1], got)
         assert not re.search("操作員|PM|DF1|R[0-9]", r["zh"] + r["en"]) and not re.search(r"[一-鿿]", re.sub(r'"[^"]*"', "", r["en"]))
         seen += 1
-    assert seen == 57
+    assert seen == 55
 
 
 def test_the_excerpt_is_the_corrected_text_before_the_note():
@@ -171,9 +172,8 @@ def test_a_difference_that_is_no_second_value_is_silent_on_both_sides(word, docs
 
 def test_every_silent_pair_names_a_note_of_the_corpus():
     rows = [r for r in mvp4.rulings() if r["state"] == "NOT_A_CONFLICT"]
-    assert rows and all(r["kind"] == "中英版不一致" for r in rows)
     for r in rows:
-        assert any(p == r["page"] and f"[中英版不一致：{r['note']}]" in raw for p, _, raw in mvp4.src_lines(r["doc"])), r["row"]
+        assert any(p == r["page"] and f"[{r['kind']}：{r['note']}]" in raw for p, _, raw in mvp4.src_lines(r["doc"])), r["row"]
 
 
 @pytest.mark.parametrize("doc,page,start,text,others,shown", [
@@ -181,7 +181,7 @@ def test_every_silent_pair_names_a_note_of_the_corpus():
     ("ev-ss-en", 13, "| 12 | DIR-OUT", "DIR-OUT 在 CW 時為 OFF。", ["ev-ss-zh 8"], "CW 為 ON、CCW 為 OFF"),
     ("ev-um", 14, "C.02 當馬達轉向為 CW", "CW 時 DIR-OUT 輸出 OFF。", ["ev-ss-zh 8"], "CW 為 ON、CCW 為 OFF"),
     ("ev-um", 14, "馬達轉向為 CCW", "CCW 時 DIR-OUT 輸出 ON。", ["ev-ss-zh 8"], "CW 為 ON、CCW 為 OFF"),
-    ("ev-ss-en", 1, "| EVDR-K045CQ |", "EVDR-K045CQ 為 12 VDC、200 W。", ["ev-ss-zh 1、2", "ev-um 3"], "只列 24 VDC"),
+    ("ev-ss-en", 1, "| EVDR-K045CQ |", "EVDR-K045CQ 為 12 VDC、200 W。", [], "中文規格書第 1、2 頁與使用手冊第 3 頁只列 24 VDC"),
     ("ev-ss-zh", 2, "| 電源輸入 | DC BUS 低電壓下限", "K 型的低電壓下限為 18 VDC。", ["ev-ss-en 2"], "12 V 時為 8 VDC"),
     ("ev-ss-zh", 9, "預設轉速調整方式", "預設以外部類比 A1 調速。", ["ev-ss-en 13"], "C.02 版以前"),
     ("ev-ss-en", 13, "| Internal Potentiometer VR", "預設為內部電位器 VR。", ["ev-ss-zh 1、2、9", "ev-ss-en 4", "ev-um 3"], "C.02 版起為外部類比 A1"),
@@ -214,18 +214,58 @@ def test_the_duty_step_shows_the_unit_of_the_row_and_only_the_page_that_differs(
     assert len(got) == 1 and "03-05、03-21" in got[0] and "「0 ~ 1000 (1=0.01%)」" in got[0]
 
 
-def test_the_number_and_the_addresses_of_one_row_are_one_sentence():
-    got = notes("dev-com-en", 20, "| 04-09", "M1 減速時間為 04-09 ~ 04-12，EEP 0408h ~ 040Bh，RAM 4008h ~ 400Bh。")
-    assert len(got) == 1 and got[0].count("注意") == 1
-    assert "「04-05 ~ 04-08」、「0404h ~ 0407h」、「4004h ~ 4007h」" in got[0] and "「04-09 ~ 04-12」、「0408h ~ 040Bh」、「4008h ~ 400Bh」" in got[0]
-    got = notes("dev-com-en", 20, "| 04-09", "It is 04-09 to 04-12, EEP 0408h ~ 040Bh.", "en")
-    assert len(got) == 1 and '"04-05 ~ 04-08", "0404h ~ 0407h"' in got[0] and "4004h" not in got[0]
+def test_an_address_the_manuals_do_not_agree_on_gives_the_printed_row_and_asks_for_an_engineer():
+    for text in ("M1 減速時間為 04-09 ~ 04-12。", "M1 減速時間的 EEP 位址為 0408h ~ 040Bh。"):
+        got = notes("dev-com-en", 20, "| 04-09", text)
+        assert len(got) == 1 and "印的是「04-05 ~ 04-08」、「0404h ~ 0407h」、「4004h ~ 4007h」" in got[0]
+        assert "0408h" not in got[0] and "4008h" not in got[0]  # no page prints them for this item
+        assert "回答寫的不是此頁印的值" in got[0] and "此處與同表其他列不一致，寫入前請由工程人員確認" in got[0]
+        assert "第 20 頁的編號印為「04-09 ~ 04-12」" in got[0]
+        assert not isinstance(got[0], mvp4.TwoValues)  # the cap never leaves it out
+    got = notes("dev-com-zh", 20, "| 04-09", "位址為 0408h ~ 040Bh。")
+    assert len(got) == 1 and "印的是「0404h ~ 0407h」、「4004h ~ 4007h」" in got[0] and "0408h" not in got[0]
+    got = notes("dev-com-en", 20, "| 04-09", "It is 0408h to 040Bh.", "en")
+    assert len(got) == 1 and "have an engineer confirm" in got[0]
+
+
+def test_corrections_of_one_row_are_one_sentence():
+    got = notes("dev-com-en", 20, "| 04-01", "M1 加速時間為 0400h ~ 0403h，RAM 4000h ~ 4003h。")
+    assert len(got) == 1 and "「0400h ~ 0404h」、「4000h ~ 4004h」" in got[0]
+
+
+def test_a_value_the_operator_confirmed_is_the_one_to_use():
+    for doc, page, start, text in (("dev-com-en", 46, "| M2", "The M2 alarm code is at 0031h."), ("dev-com-zh", 13, "| 0013h", "M2 報警碼在 0013h。")):
+        got = notes(doc, page, start, text)
+        assert len(got) == 1 and "採用 0031h" in got[0] and "印為 0013h" in got[0], got
+        assert f"{mvp4.titles()['dev-com-zh']}，第 13、45 頁" in got[0].split("；（")[-1] and "第 7 頁" in got[0].split("；（")[-1]
+    assert {e["adopt"] for e in mvp4.page_conflicts() if "adopt" in e} == {"0031h", "02-07（上限）、02-08（下限）", "M1 為 A0X、M2 為 A1X"}
+
+
+def test_no_notice_gives_an_address_that_no_page_of_the_series_prints():
+    """Operator 2026-12-21: 不揣測，按照文件走."""
+    printed = lambda s: "\n".join(mvp4.retrieve.printed_reading(x) for f in (mvp4.ROOT / "corpus_v3" / "src").glob(f"{s}*.md") for x in f.read_text("utf-8").splitlines())  # noqa: E731
+    texts: dict = {}
+    for r in mvp4.rulings():
+        texts.setdefault(r["doc"].split("-")[0], []).extend([r["zh"], r["en"], *r.get("also", {}).values()])
+        if r["kind"] == "原印" and r["state"] != "VERIFIED_DOCUMENT_FACT":
+            assert r["excerpt"] not in r["zh"] + r["en"], r["row"]
+    for e in mvp4.page_conflicts():
+        texts.setdefault(e["doc_id"].split("-")[0], []).extend([*e.get("notice", {}).values(), e.get("adopt", "")])
+    for series, ts in texts.items():
+        found, page = set(re.findall(r"\b[0-9A-F]{4}h", " ".join(ts))), printed(series)
+        assert not [x for x in found if x not in page], series
+
+
+def test_no_notice_calls_an_edition_the_newer_one():
+    for lg in ("zh", "en"):
+        for key in ("newer_pair", "surviving_pair", "older"):
+            assert not re.search("較新|較舊|newer|older", mvp4.NOTE[lg][key])
 
 
 def many():
     at = [("dev-um-en", 3, "| ③", "The supply voltage is 24~70VDC."), ("ev-ss-zh", 3, "| 支援傳送速度", "支援 19200、38400、57600、115200 bps。"),
           ("m1-ss", 1, "| 工作溫度", "M1 的工作溫度為 0 ~ 40 ℃。"), ("ev-com-en", 22, "| 05-07", "05-07 的預設值為 5000。"),
-          ("dev-com-en", 46, "| M2", "The M2 alarm code is at 0031h.")]
+          ("bvp-com-en", 4, "| 03h", "Read 1 to 16 registers.")]
     return [{"text": t, "quote": line(d, p, s), "cite": [d, p, p]} for d, p, s, t in at]
 
 
@@ -235,7 +275,7 @@ def test_a_long_reply_says_how_many_are_left_and_where_they_are(lg, kind):
     last = reply.split("\n")[-1]
     assert sum(("注意：" if lg == "zh" else "Note: ") in x for x in reply.split("\n")) == mvp4.TWO_VALUES_MAX + 1
     assert ("另有 2 項" if lg == "zh" else "2 more items") in last
-    for doc, page in (("ev-com-en", 22), ("ev-um", 52), ("dev-com-en", 46), ("dev-com-zh", 45)):
+    for doc, page in (("ev-com-en", 22), ("ev-um", 52), ("bvp-com-en", 4), ("bvp-com-zh", 5)):
         assert mvp4.where(lg, doc, page, page) in last, last
     assert "另有" not in mvp4.render("zh", many()[:3])
 
@@ -250,3 +290,54 @@ def test_the_output_current_is_told_by_condition_not_as_two_values():
     for at in (("dev-ss", 1, "|輸出規格", "外部電源為 5 ~ 60VDC 25mA。"), ("dev-um-zh", 10, "外部限流電阻時", "可使用外部 100 mA。")):
         got = notes(*at)
         assert len(got) == 1 and "寫為" not in got[0] and "第 11 頁" in got[0], got
+
+
+@pytest.mark.parametrize("doc,page,start,text,others,shown", [
+    ("dev-com-en", 46, "| M2 | 0031h", "M2 的報警碼位址為 0031h。", ["dev-com-en 13", "dev-com-zh 13、45", "dev-ss 7"], "0013h"),
+    ("dev-com-en", 15, "| 9 | SLIGHT", "將 01-15/01-13 設為 2。", ["dev-com-en 23", "dev-um-zh 17"], "01-31（M2）"),
+    ("dev-um-en", 18, "| 01-12", "0 為 A1X/A2X 類比輸入。", ["dev-um-en 20、24", "dev-com-zh 22"], "M1 為 A0X、M2 為 A1X"),
+    ("dev-um-en", 20, "| ON | OFF | 2 | 03-03", "03-19 為 M2 Speed No.3。", ["dev-um-en 16", "dev-um-zh 20"], "M2 數位轉速 No.2"),
+    ("dev-um-en", 23, "| 02-01 | Max duty", "02-01 為 Duty 上限。", ["dev-um-en 24", "dev-com-en 23"], "02-07（上限）"),
+    ("dev-com-en", 32, "| C3.5", "19200 bps 時為 1.75 ms。", ["dev-com-en 3", "dev-com-zh 3、31"], "超過 19200 bps"),
+    ("dev-com-zh", 4, "| 03h", "最多讀取 32 筆。", ["dev-com-en 4、7、9"], "最多 16 筆"),
+    ("dev-com-en", 7, "The function code to read", "最多 16 筆。", ["dev-com-zh 4、7、9"], "最多 32 筆"),
+    ("dev-com-zh", 32, "出廠設定範圍", "範圍為 0 ～ 4000。", ["dev-com-zh 31", "dev-com-en 33"], "-4000 ~ 4000"),
+    ("bvp-com-zh", 4, "| Tb2", "Tb2 約為 3 ~ 5 ms。", ["bvp-com-en 3"], "3 ~ 3ms")])
+def test_no_edition_is_called_newer_when_it_is_not_or_prints_the_odd_value(doc, page, start, text, others, shown):
+    """The page check of 2026-12-21: the Chinese DEV communication manual is revision 1.5, and in these rows the English
+    print is contradicted by other pages of the same manual, so the reply must not send the customer to it."""
+    got = notes(doc, page, start, text)
+    assert len(got) == 1 and shown in got[0] and "較新" not in got[0], got
+    for other in others:
+        d, ps = other.split(" ")
+        assert f"{mvp4.titles()[d]}，第 {ps} 頁" in got[0], (other, got)
+
+
+@pytest.mark.parametrize("par,top,volt", [("05-10", "1500 ~ 6300", "63 V"), ("05-11", "1500 ~ 6000", "60 V")])
+def test_the_m1_voltage_limits_never_stand_at_ten_times_the_default(par, top, volt):
+    """m1-um-en p. 4 prints 63,000 and 60,000 (0.01 V): 630 V on a 58 V drive."""
+    printed = {"05-10": "63,000", "05-11": "60,000"}[par]
+    said = {("m1-um-en", printed), ("m1-um-zh", top[-4:])}
+    for doc, value in said:
+        cl = {"text": f"M1 的 {par} 範圍為 1500 ~ {value}（0.01 V）。", "quote": next(x for p, _, x in mvp4.src_lines(doc) if p == 4 and x.startswith(f"| {par}")), "cite": [doc, 4, 4]}
+        got = [n for _, n in mvp4.claim_notices("zh", cl)]
+        assert len(got) == 1 and top in got[0] and printed in got[0] and f"上限 {volt}" in got[0] and "請由工程人員確認" in got[0], got
+        assert got[0] in mvp4.render("zh", [*many(), cl])  # the cap does not leave it out
+
+
+@pytest.mark.parametrize("doc,page,start,text,said", [
+    ("dev-com-zh", 13, "| 0012h", "0012h 為 M1 當前轉速。", ["M2（軸 2）當前轉速", "第 13 頁"]),
+    ("ev-um", 51, "|02-03", "02-03 的預設值為 0。", ["第 20 頁為 4（外部類比 A1）", "C.02"]),
+    ("ev-com-en", 20, "| 02-03", "The default of 02-03 is 4.", ["第 17、25、34、51 頁為 0"]),
+    ("ev-ss-en", 3, "| Speed Setting Method", "Pulse input frequency is 50 ~ 2kHz.", ["第 3 頁的轉速設定方法為 50 Hz", "第 22 頁"]),
+    ("ev-ss-zh", 10, "| 閃爍 6 次", "過溫時閃爍 6 次。", ["第 54 頁為 6 次", "英文規格書第 15 頁為 4 次"]),
+    ("ev-com-en", 14, "| 9 ", "State 9 is SLIGHT-POS-KEEPING.", ["第 11 頁與使用手冊第 47 頁為 8"]),
+    ("ev-um", 47, "|4600h", "8 為 SLIGHT-POS-KEEPING。", ["第 14 頁的狀態表為 9"]),
+    ("ev-com-en", 17, "| 04-09 to 04-16", "RAM 為 4009h to 400Fh。", ["4008h"]),
+    ("ev-um", 28, "|04-09", "04-09 的 RAM 位址為 4008h。", ["4009h", "EV Drive Communication Manual，第 17 頁"]),
+    ("ev-um", 49, "|05-01", "05-01 的預設值為 2。", ["第 58 頁的 8.1 版", "第 18、22 頁為 1"]),
+    ("dev-ss", 2, "|R+", "回生電阻至少 60 W。", ["48 V 400 W 為 60 W（中文第 9 頁）或 100 W（英文第 8 頁）", "200 W"]),
+    ("dev-um-en", 8, "| Applicable shunt", "At least 100 W for 48 V 400 W.", ["規格書第 2 頁為至少 60 W", "200 W"])])
+def test_the_values_found_in_the_independent_page_check_are_given(doc, page, start, text, said):
+    got = [n for n in notes(doc, page, start, text) if all(x in n for x in said)]
+    assert len(got) == 1, notes(doc, page, start, text)

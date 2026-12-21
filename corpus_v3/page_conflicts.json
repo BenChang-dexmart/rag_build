@@ -446,6 +446,12 @@
     {
      "page": 52,
      "value": "0 ~ 1000 (1=0.1 %)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 21,
+     "value": "0 ~ 1000 (1=0.1 %)",
+     "shown": "0 ~ 1000 (1=0.1 %)"
     }
    ]
   },
@@ -465,6 +471,12 @@
     {
      "page": 52,
      "value": "0 ~ 1000 (1=0.1 %)"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 21,
+     "value": "0 ~ 1000 (1=0.1 %)",
+     "shown": "0 ~ 1000 (1=0.1 %)"
     }
    ]
   },
@@ -532,6 +544,35 @@
      "page": 50,
      "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
      "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 19,
+     "value": "13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "page": 14,
+     "value": "[15] VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 13,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 8,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "| 16 | VA-EN-OUT",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     }
    ],
    "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
@@ -550,6 +591,35 @@
      "page": 50,
      "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
      "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 19,
+     "value": "13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "page": 14,
+     "value": "[15] VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 13,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 8,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "| 16 | VA-EN-OUT",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     }
    ],
    "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
@@ -568,6 +638,35 @@
      "page": 50,
      "value": "0: NC<br>1: SPD-OUT<br>2: ALM-OUT<br>3: BUSY-OUT<br>4: VA-OUT<br>5: EN-OUT<br>6: ALM-PULSE<br>7: BUS-ALM-PULSE<br>11: RUN-OUT<br>12: DIR-OUT<br>13: VA-OUT2<br>14: VA-EN-OUT",
      "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 19,
+     "value": "13: VA-OUT2<br>14: VA-EN-OUT",
+     "shown": "13: VA-OUT2、14: VA-EN-OUT"
+    },
+    {
+     "page": 14,
+     "value": "[15] VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 13,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 8,
+     "value": "| 15 | VA-OUT2",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 9,
+     "value": "| 16 | VA-EN-OUT",
+     "shown": "15: VA-OUT2、16: VA-EN-OUT"
     }
    ],
    "about": "VA-OUT2|VA-EN-OUT|(?<!\\d)1[3-6](?!\\d)"
@@ -612,6 +711,12 @@
     {
      "page": 52,
      "value": "0: 無效<br>0 ~ 10000 ms"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 23,
+     "value": "1 ~ 1000 ms",
+     "shown": "0: 無效 0 ~ 1000 ms"
     }
    ]
   },
@@ -626,6 +731,17 @@
     },
     {
      "page": 20,
+     "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 14,
+     "value": "0 ~ 1000 (1 = 0.01%)",
+     "shown": "0 ~ 1000 (1=0.01%)"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 21,
      "value": "0 to 1000 [0.1%]"
     }
    ]
@@ -642,6 +758,17 @@
     {
      "page": 20,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 14,
+     "value": "0 ~ 1000 (1 = 0.01%)",
+     "shown": "0 ~ 1000 (1=0.01%)"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 21,
+     "value": "0 to 1000 [0.1%]"
     }
    ]
   },
@@ -657,6 +784,17 @@
     {
      "page": 20,
      "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 14,
+     "value": "0 ~ 1000 (1 = 0.01%)",
+     "shown": "0 ~ 1000 (1=0.01%)"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 21,
+     "value": "0 to 1000 [0.1%]"
     }
    ]
   },
@@ -671,6 +809,17 @@
     },
     {
      "page": 20,
+     "value": "0 to 1000 [0.1%]"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 14,
+     "value": "0 ~ 1000 (1 = 0.01%)",
+     "shown": "0 ~ 1000 (1=0.01%)"
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 21,
      "value": "0 to 1000 [0.1%]"
     }
    ]
@@ -992,7 +1141,11 @@
      "page": 22,
      "value": "1"
     }
-   ]
+   ],
+   "notice": {
+    "zh": "注意：05-01 的預設值，手冊印了兩個值：EV 使用手冊第 49、52 頁為 2，該手冊第 58 頁的 8.1 版修訂紀錄寫「初始值修改為 2（關閉保護功能）」；英文通訊手冊第 18、22 頁為 1。",
+    "en": "Note: the manuals print two defaults for 05-01: 2 in the EV user manual, pp. 49 and 52 (its revision 8.1, p. 58, changed the default to 2, protection off); 1 in the English communication manual, pp. 18 and 22."
+   }
   },
   {
    "doc_id": "ev-um",
@@ -1058,31 +1211,6 @@
    ]
   },
   {
-   "doc_id": "m1-ss",
-   "parameter": "M1",
-   "field": "工作溫度",
-   "values": [
-    {
-     "page": 1,
-     "value": "-20 ~ 45 ℃"
-    },
-    {
-     "page": 5,
-     "value": "0℃ ~ 40℃"
-    },
-    {
-     "doc_id": "m1-um-zh",
-     "page": 6,
-     "value": "0 ℃至+40 ℃"
-    },
-    {
-     "doc_id": "m1-um-en",
-     "page": 6,
-     "value": "0 ℃ to +40 ℃"
-    }
-   ]
-  },
-  {
    "doc_id": "dev-ss",
    "parameter": "DEV",
    "field": "電源電壓",
@@ -1144,8 +1272,24 @@
      "doc_id": "dev-um-en",
      "page": 28,
      "value": "0031h"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 13,
+     "value": "0013h"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 45,
+     "value": "0013h"
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 46,
+     "value": "0031h"
     }
-   ]
+   ],
+   "adopt": "0031h"
   },
   {
    "doc_id": "dev-ss",
@@ -1248,8 +1392,31 @@
      "page": 10,
      "value": "50 ~ 100W",
      "shown": "R>=5ohm、50 ~ 100W"
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 9,
+     "value": "最小額定功率：60W",
+     "shown": {
+      "zh": "48 V 400 W 最小 60 W、48 V 800 W 最小 200 W（腳位表寫 50 W）",
+      "en": "at least 60 W for 48 V 400 W and 200 W for 48 V 800 W (50 W in the pin table)"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 8,
+     "value": "Miniumn power rating : 100W",
+     "shown": {
+      "zh": "48 V 400 W 最小 100 W、48 V 800 W 最小 200 W（腳位表寫 40 W）",
+      "en": "at least 100 W for 48 V 400 W and 200 W for 48 V 800 W (40 W in the pin table)"
+     }
     }
-   ]
+   ],
+   "notice": {
+    "zh": "注意：DEV 的回生電阻需 5 Ω 以上，功率各頁寫法不同：規格書第 2 頁為至少 60 W；接線圖（規格書第 5 頁、中文使用手冊第 11 頁、英文使用手冊第 10 頁）為 50 ~ 100 W；使用手冊依馬達功率區分，48 V 400 W 為 60 W（中文第 9 頁）或 100 W（英文第 8 頁），48 V 800 W 為 200 W（同兩頁）；腳位表為 50 W（中文第 9 頁）、40 W（英文第 8 頁）。實際功率依負載慣量而定。",
+    "en": "Note: the DEV regenerative resistor is 5 Ω or more; the pages give different power ratings: at least 60 W in the spec sheet, p. 2; 50 to 100 W in the wiring diagrams (spec sheet, p. 5; Chinese user manual, p. 11; English user manual, p. 10); by motor power in the user manuals, 60 W (Chinese, p. 9) or 100 W (English, p. 8) for 48 V 400 W, and 200 W for 48 V 800 W (same pages); 50 W (Chinese, p. 9) and 40 W (English, p. 8) in the pin tables. The actual rating depends on the load inertia."
+   },
+   "about": "(?<![\\d.])(?:40|50|60|100|200) ?[~～-]?[ \\d]*(?:W|w|瓦)"
   },
   {
    "doc_id": "ev-ss-zh",
@@ -1352,15 +1519,6 @@
     },
     {
      "doc_id": "ev-ss-en",
-     "page": 1,
-     "value": "| EVDR-K045CQE | 24 VDC | 350 W",
-     "shown": {
-      "zh": "只列 24 VDC",
-      "en": "24 VDC only"
-     }
-    },
-    {
-     "doc_id": "ev-ss-en",
      "page": 2,
      "value": "K : 24VDC / 12VDC",
      "shown": {
@@ -1376,8 +1534,21 @@
       "zh": "K 型另列 12 VDC／200 W",
       "en": "12 VDC, 200 W as well for the K models"
      }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 1,
+     "value": "| EVDR-K045CQE | 24 VDC | 350 W",
+     "shown": {
+      "zh": "K 型另列 12 VDC／200 W",
+      "en": "12 VDC, 200 W as well for the K models"
+     }
     }
-   ]
+   ],
+   "notice": {
+    "zh": "注意：EV 的電源電壓，英文規格書第 1、2 頁的 K 型另列 12 VDC／200 W（EVDR-K045CQ、EVDR-K045CQE 都可用 24 VDC／350 W 或 12 VDC／200 W）；中文規格書第 1、2 頁與使用手冊第 3 頁只列 24 VDC。",
+    "en": "Note: for the EV supply voltage, the English datasheet, pp. 1 and 2, also lists 12 VDC / 200 W for the K models (EVDR-K045CQ and EVDR-K045CQE: 24 VDC / 350 W or 12 VDC / 200 W); the Chinese datasheet, pp. 1 and 2, and the user manual, p. 3, list 24 VDC only."
+   }
   },
   {
    "doc_id": "ev-ss-zh",
@@ -1852,6 +2023,826 @@
      "shown": {
       "zh": "PWM-IN",
       "en": "PWM-IN"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "簡易位置保持的參數編號",
+   "about": "01-(?:13|31)",
+   "values": [
+    {
+     "page": 15,
+     "value": "01-15/01-13",
+     "shown": {
+      "zh": "01-15（M1）、01-13（M2）",
+      "en": "01-15 (M1), 01-13 (M2)"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 16,
+     "value": "01-15/01-13",
+     "shown": {
+      "zh": "01-15（M1）、01-13（M2）",
+      "en": "01-15 (M1), 01-13 (M2)"
+     }
+    },
+    {
+     "page": 23,
+     "value": "M1 Position keeping<br>M2 Position keeping",
+     "shown": {
+      "zh": "01-15（M1）、01-31（M2）",
+      "en": "01-15 (M1), 01-31 (M2)"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 15,
+     "value": "01-15/01-31",
+     "shown": {
+      "zh": "01-15（M1）、01-31（M2）",
+      "en": "01-15 (M1), 01-31 (M2)"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 17,
+     "value": "01-15/01-31",
+     "shown": {
+      "zh": "01-15（M1）、01-31（M2）",
+      "en": "01-15 (M1), 01-31 (M2)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "類比調速的輸入端子（01-12、01-28 選項 0）",
+   "about": "A[012]X",
+   "values": [
+    {
+     "page": 22,
+     "value": "0: A1X/A2X",
+     "shown": {
+      "zh": "M1 為 A1X、M2 為 A2X",
+      "en": "A1X for M1, A2X for M2"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 18,
+     "value": "0: A1X/A2X (Analog input)",
+     "shown": {
+      "zh": "M1 為 A1X、M2 為 A2X",
+      "en": "A1X for M1, A2X for M2"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 20,
+     "value": "M1: A0X analog input<br>M2: A1X analog input",
+     "shown": {
+      "zh": "M1 為 A0X、M2 為 A1X",
+      "en": "A0X for M1, A1X for M2"
+     }
+    },
+    {
+     "doc_id": "dev-um-en",
+     "page": 24,
+     "value": "M1: A0X analog input<br>M2: A1X analog input",
+     "shown": {
+      "zh": "M1 為 A0X、M2 為 A1X",
+      "en": "A0X for M1, A1X for M2"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 22,
+     "value": "0: A0X/A1X",
+     "shown": {
+      "zh": "M1 為 A0X、M2 為 A1X",
+      "en": "A0X for M1, A1X for M2"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 18,
+     "value": "0 ：A0X/A1X",
+     "shown": {
+      "zh": "M1 為 A0X、M2 為 A1X",
+      "en": "A0X for M1, A1X for M2"
+     }
+    }
+   ],
+   "adopt": "M1 為 A0X、M2 為 A1X"
+  },
+  {
+   "doc_id": "dev-um-en",
+   "parameter": "DEV",
+   "field": "可用選項（01-12、01-28）",
+   "about": "選項|油門|throttle|option|0 ?(?:[~～-]|to|至|到) ?[46](?!\\d)",
+   "values": [
+    {
+     "page": 18,
+     "value": "4: Multi-Drive Lite",
+     "shown": {
+      "zh": "只有 0 ～ 4",
+      "en": "0 to 4 only"
+     }
+    },
+    {
+     "page": 20,
+     "value": "| 5 | M1: A0X as throttle input",
+     "shown": {
+      "zh": "0 ～ 6（5、6 為油門輸入）",
+      "en": "0 to 6 (5 and 6: throttle input)"
+     }
+    },
+    {
+     "page": 24,
+     "value": "| 5 | M1: A0X as throttle input",
+     "shown": {
+      "zh": "0 ～ 6（5、6 為油門輸入）",
+      "en": "0 to 6 (5 and 6: throttle input)"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 18,
+     "value": "6 ：脈波訊號油門",
+     "shown": {
+      "zh": "0 ～ 6（5、6 為油門輸入）",
+      "en": "0 to 6 (5 and 6: throttle input)"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-um-en",
+   "parameter": "DEV",
+   "field": "Duty 上下限的參數編號",
+   "about": "02-0[1278]",
+   "values": [
+    {
+     "page": 23,
+     "value": "| 02-01 | Max duty",
+     "shown": {
+      "zh": "02-01（上限）、02-02（下限）",
+      "en": "02-01 (max), 02-02 (min)"
+     }
+    },
+    {
+     "page": 23,
+     "value": "| 02-02 | Min duty",
+     "shown": {
+      "zh": "02-01（上限）、02-02（下限）",
+      "en": "02-01 (max), 02-02 (min)"
+     }
+    },
+    {
+     "page": 24,
+     "value": "ID: 02-07 Duty Max",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "page": 24,
+     "value": "ID: 02-08 Duty Min",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 22,
+     "value": "| 02-07 | Duty上限",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 22,
+     "value": "| 02-08 | Duty下限",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 23,
+     "value": "| 02-07 | Max duty",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 23,
+     "value": "| 02-08 | Min duty",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 23,
+     "value": "| 02-07 | 調 Duty 上限",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 23,
+     "value": "| 02-08 | 調 Duty 下限",
+     "shown": {
+      "zh": "02-07（上限）、02-08（下限）",
+      "en": "02-07 (max), 02-08 (min)"
+     }
+    }
+   ],
+   "adopt": "02-07（上限）、02-08（下限）"
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "靜止間隔 1.75 ms 的條件",
+   "about": "19200|1\\.75",
+   "values": [
+    {
+     "page": 32,
+     "value": "the baud rate is 19200 bps",
+     "shown": {
+      "zh": "鮑率為 19200 bps 時",
+      "en": "at 19200 bps"
+     }
+    },
+    {
+     "page": 40,
+     "value": "the baud rate is 19200 bps",
+     "shown": {
+      "zh": "鮑率為 19200 bps 時",
+      "en": "at 19200 bps"
+     }
+    },
+    {
+     "page": 3,
+     "value": "the baud rate is over 19200 bps",
+     "shown": {
+      "zh": "鮑率超過 19200 bps 時",
+      "en": "above 19200 bps"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 3,
+     "value": "通訊速度超過 19200 bps",
+     "shown": {
+      "zh": "鮑率超過 19200 bps 時",
+      "en": "above 19200 bps"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 31,
+     "value": "通訊速度超過 19200 bps",
+     "shown": {
+      "zh": "鮑率超過 19200 bps 時",
+      "en": "above 19200 bps"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "Broadcast 間隔（Tb3）",
+   "about": "(?<!\\d)(?:5|10) ?ms",
+   "values": [
+    {
+     "page": 3,
+     "value": "silent interval (C3.5) plus 5ms",
+     "shown": {
+      "zh": "C3.5 + 5 ms",
+      "en": "C3.5 + 5 ms"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 3,
+     "value": "靜止間隔(C3.5) + 10 ms 以上",
+     "shown": {
+      "zh": "C3.5 + 10 ms 以上",
+      "en": "C3.5 + 10 ms or more"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "一次讀寫的寄存器數量",
+   "about": "(?<![\\d(])(?:16|32)(?!\\d)(?! ?(?:bit|位元))",
+   "values": [
+    {
+     "page": 4,
+     "value": "(1 to 16)",
+     "shown": {
+      "zh": "最多 16 筆",
+      "en": "up to 16"
+     }
+    },
+    {
+     "page": 7,
+     "value": "Up to 16 successive registers",
+     "shown": {
+      "zh": "最多 16 筆",
+      "en": "up to 16"
+     }
+    },
+    {
+     "page": 9,
+     "value": "up to 16 successive holding registers",
+     "shown": {
+      "zh": "最多 16 筆",
+      "en": "up to 16"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 4,
+     "value": "最多 32 筆",
+     "shown": {
+      "zh": "最多 32 筆",
+      "en": "up to 32"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 7,
+     "value": "最多可讀取 32 個",
+     "shown": {
+      "zh": "最多 32 筆",
+      "en": "up to 32"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 9,
+     "value": "最多能夠寫入 32 個位址",
+     "shown": {
+      "zh": "最多 32 筆",
+      "en": "up to 32"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "Multi-drive 轉速指令範圍",
+   "about": "4000",
+   "values": [
+    {
+     "page": 33,
+     "value": "-4000 to 4000 (r/min)",
+     "shown": {
+      "zh": "-4000 ~ 4000 r/min",
+      "en": "-4000 to 4000 r/min"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 31,
+     "value": "-4000 ～ 4000 r/min",
+     "shown": {
+      "zh": "-4000 ~ 4000 r/min",
+      "en": "-4000 to 4000 r/min"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 32,
+     "value": "0 ～ 4000 (r/min)",
+     "shown": {
+      "zh": "0 ~ 4000 r/min",
+      "en": "0 to 4000 r/min"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-um-en",
+   "parameter": "DEV",
+   "field": "03-19 的名稱",
+   "about": "03-19|0312h|3F12h",
+   "values": [
+    {
+     "page": 20,
+     "value": "M1 Speed No.2<br>M2 Speed No.3",
+     "shown": {
+      "zh": "M2 數位轉速 No.3",
+      "en": "M2 speed No.3"
+     }
+    },
+    {
+     "page": 16,
+     "value": "| 03-17 ~ 03-20 | M2 Speed No.0 ~ M2 Speed No.3",
+     "shown": {
+      "zh": "M2 數位轉速 No.2",
+      "en": "M2 speed No.2"
+     }
+    },
+    {
+     "doc_id": "dev-um-zh",
+     "page": 20,
+     "value": "| 03-19 | M2 轉速 No.2",
+     "shown": {
+      "zh": "M2 數位轉速 No.2",
+      "en": "M2 speed No.2"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "m1-um-zh",
+   "parameter": "M1",
+   "field": "05-10 設定範圍",
+   "about": "1,?500|6[03],?0?00|範圍|range|上限|最大|max",
+   "keep": true,
+   "notice": {
+    "zh": "注意：M1 的 05-10 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6300（上限 63 V）；英文使用手冊第 4 頁為 1,500 ~ 63,000（等於 630 V）。兩頁的預設值都是 6300（63 V），規格書第 1 頁的過壓報警電壓為 63 VDC。上限請由工程人員確認後再設定。",
+    "en": "Note: the manuals print two setting ranges for M1 05-10 (unit 0.01 V): 1500 to 6300 (upper limit 63 V) in the Chinese user manual, p. 4; 1,500 to 63,000 (equal to 630 V) in the English user manual, p. 4. Both pages give the default 6300 (63 V), and the spec sheet, p. 1, gives 63 VDC for the over-voltage alarm. Have an engineer confirm the upper limit before setting it."
+   },
+   "values": [
+    {
+     "page": 4,
+     "value": "1500～6300（0.01V）",
+     "shown": {
+      "zh": "1500 ~ 6300",
+      "en": "1500 to 6300"
+     }
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 4,
+     "value": "1,500–63,000 ( 0.01V )",
+     "shown": {
+      "zh": "1500 ~ 63000",
+      "en": "1500 to 63000"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "m1-um-zh",
+   "parameter": "M1",
+   "field": "05-11 設定範圍",
+   "about": "1,?500|6[03],?0?00|範圍|range|上限|最大|max",
+   "keep": true,
+   "notice": {
+    "zh": "注意：M1 的 05-11 設定範圍，手冊印了兩個值（單位 0.01 V）：中文使用手冊第 4 頁為 1500 ~ 6000（上限 60 V）；英文使用手冊第 4 頁為 1,500 ~ 60,000（等於 600 V）。兩頁的預設值都是 6000（60 V），規格書第 1 頁的過壓放電電壓為 60 VDC。上限請由工程人員確認後再設定。",
+    "en": "Note: the manuals print two setting ranges for M1 05-11 (unit 0.01 V): 1500 to 6000 (upper limit 60 V) in the Chinese user manual, p. 4; 1,500 to 60,000 (equal to 600 V) in the English user manual, p. 4. Both pages give the default 6000 (60 V), and the spec sheet, p. 1, gives 60 VDC for the over-voltage discharge. Have an engineer confirm the upper limit before setting it."
+   },
+   "values": [
+    {
+     "page": 4,
+     "value": "1500～6000（0.01V）",
+     "shown": {
+      "zh": "1500 ~ 6000",
+      "en": "1500 to 6000"
+     }
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 4,
+     "value": "1,500–60,000 ( 0.01V )",
+     "shown": {
+      "zh": "1500 ~ 60000",
+      "en": "1500 to 60000"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "m1-ss",
+   "parameter": "M1",
+   "field": "工作溫度",
+   "about": "℃|°C|溫度|temperature|deg",
+   "notice": {
+    "zh": "注意：M1 的工作溫度，手冊印了兩個值：規格書第 1 頁的「工作溫度」為 -20 ~ 45 ℃；規格書第 5 頁與中、英文使用手冊第 6 頁的「工作環境溫度」為 0 ~ 40 ℃，高於 40 ℃ 請加風扇散熱。",
+    "en": "Note: the manuals print two operating temperatures for M1: -20 to 45 ℃ in the spec sheet, p. 1; 0 to 40 ℃ (ambient; use a fan above 40 ℃) in the spec sheet, p. 5, and in the Chinese and English user manuals, p. 6."
+   },
+   "values": [
+    {
+     "page": 1,
+     "value": "| 工作溫度 | -20 ~ 45 ℃",
+     "shown": {
+      "zh": "-20 ~ 45 ℃",
+      "en": "-20 to 45 ℃"
+     }
+    },
+    {
+     "page": 5,
+     "value": "0℃ ~ 40℃",
+     "shown": {
+      "zh": "0 ~ 40 ℃",
+      "en": "0 to 40 ℃"
+     }
+    },
+    {
+     "doc_id": "m1-um-zh",
+     "page": 6,
+     "value": "0 ℃至+40 ℃",
+     "shown": {
+      "zh": "0 ~ 40 ℃",
+      "en": "0 to 40 ℃"
+     }
+    },
+    {
+     "doc_id": "m1-um-en",
+     "page": 6,
+     "value": "0 ℃ to +40 ℃",
+     "shown": {
+      "zh": "0 ~ 40 ℃",
+      "en": "0 to 40 ℃"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "bvp-com-en",
+   "parameter": "BVP",
+   "field": "傳送等待時間（Tb2）",
+   "about": "(?<!\\d)3 ?(?:~|～|-|–|to|至|到) ?[35] ?ms|Tb2",
+   "values": [
+    {
+     "page": 3,
+     "value": "It is about 3 ~ 3ms",
+     "shown": "3 ~ 3ms"
+    },
+    {
+     "doc_id": "bvp-com-zh",
+     "page": 4,
+     "value": "約為 3 ~ 5 ms",
+     "shown": "3 ~ 5 ms"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-en",
+   "parameter": "DEV",
+   "field": "傳送等待時間（Tb2）",
+   "about": "(?<!\\d)3 ?(?:~|～|-|–|to|至|到) ?[35] ?ms|Tb2",
+   "values": [
+    {
+     "page": 3,
+     "value": "It is about 3 ~ 3ms",
+     "shown": "3 ~ 3ms"
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 3,
+     "value": "約為 3 ~ 5 ms",
+     "shown": "3 ~ 5 ms"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "parameter": "EV",
+   "field": "脈波與 PWM 輸入的最低頻率",
+   "about": "(?<!\\d)(?:50|100) ?(?:Hz|~|～|–|-|to|至|到)|最低頻率|minimum",
+   "keep": true,
+   "notice": {
+    "zh": "注意：EV 脈波與 PWM 輸入的最低頻率，手冊印了兩個值：英文規格書第 3 頁的轉速設定方法為 50 Hz；同頁的輸入規格為 100 Hz，修訂紀錄 3.0 版（英文規格書第 22 頁、中文規格書第 14 頁、使用手冊第 58 頁）寫最低頻率改為 100 Hz。",
+    "en": "Note: the manuals print two minimum frequencies for the EV pulse and PWM input: 50 Hz in the speed setting method of the English spec sheet, p. 3; 100 Hz in the input specification on the same page, and revision 3.0 (English spec sheet, p. 22; Chinese spec sheet, p. 14; user manual, p. 58) says the minimum was changed to 100 Hz."
+   },
+   "values": [
+    {
+     "page": 3,
+     "value": "Pulse input frequency (50 ~ 2kHz)",
+     "shown": "50 Hz"
+    },
+    {
+     "page": 3,
+     "value": "Pulse input frequency control: 100 ~ 2kHz",
+     "shown": "100 Hz"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 2,
+     "value": "XH 脈波頻率(100 ~ 2kHz)",
+     "shown": "100 Hz"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-en",
+   "parameter": "EV",
+   "field": "驅動器過溫的閃爍次數",
+   "about": "閃|blink|flash",
+   "keep": true,
+   "notice": {
+    "zh": "注意：EV 驅動器過溫（錯誤碼 6）的 ALM LED 閃爍次數，手冊印了兩個值：中文規格書第 10 頁與使用手冊第 54 頁為 6 次；英文規格書第 15 頁為 4 次。",
+    "en": "Note: the manuals print two blink counts of the ALM LED for EV drive overheat (code 6): 6 times in the Chinese spec sheet, p. 10, and the user manual, p. 54; 4 times in the English spec sheet, p. 15."
+   },
+   "values": [
+    {
+     "page": 15,
+     "value": "| 6 | Drive overheat",
+     "shown": "4 次"
+    },
+    {
+     "doc_id": "ev-ss-zh",
+     "page": 10,
+     "value": "| 閃爍 6 次",
+     "shown": "6 次"
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 54,
+     "value": "閃爍 6 次|6|驅動器過溫",
+     "shown": "6 次"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-ss-zh",
+   "parameter": "EV",
+   "field": "RS-485 通訊速度",
+   "about": "9600|19200|115200|鮑率|baud|bps",
+   "values": [
+    {
+     "page": 3,
+     "value": "19200 bps、38400 bps、57600 bps、115200 bps",
+     "shown": {
+      "zh": "19200 ~ 115200 bps，沒有列 9600",
+      "en": "19200 to 115200 bps, without 9600"
+     }
+    },
+    {
+     "doc_id": "ev-ss-en",
+     "page": 3,
+     "value": "9600 bps、19200 bps",
+     "shown": {
+      "zh": "9600 ~ 115200 bps",
+      "en": "9600 to 115200 bps"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 39,
+     "value": "OFF OFF OFF 9600",
+     "shown": {
+      "zh": "9600 ~ 115200 bps",
+      "en": "9600 to 115200 bps"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-com-en",
+   "parameter": "EV",
+   "field": "04-09 的 RAM 位址",
+   "about": "400[89]h|RAM",
+   "values": [
+    {
+     "page": 17,
+     "value": "0408h to 040Fh | 4009h to 400Fh",
+     "shown": {
+      "zh": "4009h",
+      "en": "4009h"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 22,
+     "value": "04-09|4008h",
+     "shown": {
+      "zh": "4008h",
+      "en": "4008h"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 28,
+     "value": "0408h (4008h)",
+     "shown": {
+      "zh": "4008h",
+      "en": "4008h"
+     }
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 49,
+     "value": "0408h|4008h",
+     "shown": {
+      "zh": "4008h",
+      "en": "4008h"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "02-03",
+   "field": "預設值",
+   "notice": {
+    "zh": "注意：02-03 的預設值，手冊印了兩個值：EV 使用手冊第 17、25、34、51 頁為 0（內部電位器 VR）；英文通訊手冊第 20 頁為 4（外部類比 A1）。中文規格書第 1、2 頁寫產品版本 C.02 起出廠預設改為外部類比 A1。",
+    "en": "Note: the manuals print two defaults for 02-03: 0 (internal potentiometer VR) in the EV user manual, pp. 17, 25, 34 and 51; 4 (external analog A1) in the English communication manual, p. 20. The Chinese datasheet, pp. 1 and 2, says the factory default is external analog A1 from product version C.02."
+   },
+   "values": [
+    {
+     "page": 17,
+     "value": "0"
+    },
+    {
+     "page": 25,
+     "value": "0"
+    },
+    {
+     "page": 34,
+     "value": "0"
+    },
+    {
+     "page": 51,
+     "value": "0"
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 20,
+     "value": "4"
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-com-en",
+   "parameter": "EV",
+   "field": "簡易位置保持的狀態編號",
+   "about": "(?=.*(?:SLIGHT|位置保持|position.keeping))(?=.*(?<!\\d)[89](?!\\d))",
+   "notice": {
+    "zh": "注意：EV 簡易位置保持（SLIGHT-POS-KEEPING）的狀態編號，手冊印了兩個值：英文通訊手冊第 14 頁的狀態表為 9；同頁的 4600h、第 11 頁與使用手冊第 47 頁為 8。",
+    "en": "Note: the manuals print two state numbers for EV slight position keeping (SLIGHT-POS-KEEPING): 9 in the state table of the English communication manual, p. 14; 8 for 4600h on the same page, on p. 11, and in the user manual, p. 47."
+   },
+   "values": [
+    {
+     "page": 14,
+     "value": "| SLIGHT-POS-KEEPING |",
+     "shown": "9"
+    },
+    {
+     "page": 14,
+     "value": "8: SLIGHT-POS-KEEPING",
+     "shown": "8"
+    },
+    {
+     "page": 11,
+     "value": "8: SLIGHT-POS-KEEPING",
+     "shown": "8"
+    },
+    {
+     "doc_id": "ev-um",
+     "page": 47,
+     "value": "8: SLIGHT-POS-KEEPING",
+     "shown": "8"
+    }
+   ]
+  },
+  {
+   "doc_id": "dev-com-zh",
+   "parameter": "DEV",
+   "field": "暫存器 0012h 內容",
+   "about": "0012h|當前轉速|current speed",
+   "values": [
+    {
+     "page": 13,
+     "value": "| 19 | 0 to 3 | M1 當前轉速 | 軸 1 馬達轉速",
+     "shown": {
+      "zh": "M1（軸 1）當前轉速",
+      "en": "the current speed of M1 (channel 1)"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 13,
+     "value": "| 0012h | 19 | 0 to 3 | M2 Speed",
+     "shown": {
+      "zh": "M2（軸 2）當前轉速",
+      "en": "the current speed of M2 (channel 2)"
      }
     }
    ]

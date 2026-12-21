@@ -69,7 +69,7 @@ def given_alone(entry, place, val):
 
 def shipped_notes(lg, entry):
     """The notices of a shipped entry, from a claim on each of its lines that states the line's value."""
-    out, field = [], entry["field"] if lg == "zh" else mvp4.CONFLICT_FIELD[entry["field"]]
+    out, field = [], entry["field"] if lg == "zh" else mvp4.CONFLICT_FIELD.get(entry["field"], entry["field"])
     for v in entry["values"]:
         doc = v.get("doc_id", entry["doc_id"])
         for p, _, raw in mvp4.src_lines(doc):
@@ -80,7 +80,7 @@ def shipped_notes(lg, entry):
                 item = f"{entry['parameter']} {entry['field']}"  # alone too: a value that names its version gets no notice
                 texts = (f"{item} {v['value']} {shown['zh'] if isinstance(shown, dict) else shown}", item)
                 got = [mvp4.conflict_notes(lg, {"text": t, "quote": raw, "cite": [doc, p, p]}) for t in texts]
-                out += [((doc, p), n) for n in got[0] or got[1] if entry["parameter"] in n and field in n]
+                out += [((doc, p), n) for n in got[0] or got[1] if (n == entry["notice"][lg] if "notice" in entry else n == mvp4.adopt_note(lg, entry) if "adopt" in entry else entry["parameter"] in n and field in n)]
     return out
 
 
@@ -92,6 +92,8 @@ def test_no_shipped_notice_shows_a_tag_and_every_part_of_a_value_is_kept_apart(l
         assert notes, e
         for place, note in notes:
             assert not re.search(r"<[^>]*>", note), note
+            if "notice" in e or "adopt" in e:
+                continue  # its own sentence: the pages are in it
             own = {mvp4.conflict_value(e, v) for v in e["values"] if (v.get("doc_id", e["doc_id"]), v["page"]) == place}
             for val in {mvp4.conflict_value(e, v) for v in e["values"]} - own:
                 same = [v.get("shown", v["value"]) for v in e["values"] if mvp4.conflict_value(e, v) == val and not v.get("quiet")]

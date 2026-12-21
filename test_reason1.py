@@ -1621,14 +1621,14 @@ class Flow1Item17Test(unittest.TestCase):
     OLDER = {"text": "Modbus function 03h: 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) X",
              "quote": "| 03h | 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) | X |",
              "doc_id": "bvp-com-zh", "pages": [5, 5], "cite": ["bvp-com-zh", 5, 5]}
-    SURVIVING = "Note: the older (Chinese) edition gives up to 32（manual p） here; the newer (English) edition applies."
+    SURVIVING = "Note: the Chinese edition gives up to 32（manual p） here, unlike the English edition; the manuals do not say which one applies."
     # rd-011 (step 1, think:reasoning): dev-um-zh is the older edition, its row carries a 中英版不一致 note
     RD011 = [{"text": "若要讓輸入功能僅影響軸 1，需將功能值加上 100。", "doc_id": "dev-um-zh", "pages": [12, 12],
               "quote": "功能值+100：僅影響軸1。", "cite": ["dev-um-zh", 12, 12]},
              {"text": "若要讓輸入功能僅影響軸 2，需將功能值加上 200。", "doc_id": "dev-um-zh", "pages": [12, 12],
               "quote": "功能值+200：僅影響軸2。", "cite": ["dev-um-zh", 12, 12]}]
-    OLDER_NOTE = {"zh": "注意：此手冊另有較新的英文版，此處內容可能不同，請以較新版為準。",
-                  "ev": "注意：此手冊另有較新的中文版，此處內容可能不同，請以較新版為準。"}
+    OLDER_NOTE = {"zh": "注意：此手冊另有英文版，此處內容可能不同，請一併查看。",
+                  "ev": "注意：此手冊另有中文版，此處內容可能不同，請一併查看。"}
 
     def test_reasoning_drops_superseded_claim_and_advice_resting_on_it(self):
         obj = {"facts": [], "calc": None, "advice": [
