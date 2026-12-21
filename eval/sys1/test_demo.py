@@ -1,6 +1,8 @@
 """demo_up.sh / demo_host.py / demo_bridge.py on CPU: a real HTTPS service with a fake engine behind the bridge. No aws, no ssh."""
 import asyncio
+import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -88,6 +90,45 @@ class TestDemo(unittest.TestCase):
         sh = str(Path(__file__).with_name("demo_up.sh"))
         for args in (["HEAD"], ["HEAD", "--until", "23:00"], ["nope", "--until", "21:00"], ["HEAD", "--what"]):
             self.assertNotEqual(subprocess.run(["bash", sh, *args, "--dry-run"], capture_output=True).returncode, 0)
+
+    def test_down_and_extend(self):
+        """aws, ssh and systemctl are fakes; ssh runs the host's command here with a fake sudo, or fails."""
+        b, out = self.d / "bin", self.d / "out"
+        b.mkdir()
+        fakes = {"aws": 'echo "aws $*" >>$FAKE/calls', "systemctl": "exit 0", "journalctl": "echo journal", "uptime": "echo 2020-01-01",
+                 "shutdown": 'echo "shutdown $*" >>$FAKE/calls', "sudo": 'exec "$@"',
+                 "ssh": '[ -z "$DEAD" ] || exit 255; exec bash -c "${*: -1}"'}
+        for name, body in fakes.items():
+            (b / name).write_text(f"#!/bin/bash\n{body}\n")
+            (b / name).chmod(0o755)
+        (self.d / "logs").mkdir()
+        (self.d / "logs" / "seg.jsonl").write_text("{}\n")
+        sh = self.d / "demo_up.sh"
+        sh.write_text(Path(__file__).with_name("demo_up.sh").read_text().replace("OUT=/data/Dexmart/rag/gpu_job/sys1/demo\n", f"OUT={out}\n")
+                      .replace("/var/lib/dexmart-rag/logs", str(self.d / "logs")))
+        self.assertIn(f"OUT={out}\n", sh.read_text())
+
+        def run(*args, dead=""):
+            (self.d / "calls").write_text("")
+            p = subprocess.run(["bash", str(sh), *args], capture_output=True, text=True, timeout=60, cwd=self.d,
+                               env=os.environ | {"PATH": f"{b}:{os.environ['PATH']}", "FAKE": str(self.d), "DEAD": dead})
+            return p.returncode, p.stdout + p.stderr, (self.d / "calls").read_text()
+        rc, text, calls = run("--down")
+        self.assertEqual((rc, "stop-instances" in calls, "NOT FETCHED" in text), (0, True, False), text)
+        self.assertEqual(len(list(out.rglob("seg.jsonl"))), 1)
+        self.assertEqual(len(list(out.rglob("web.log"))), 1)
+        self.assertEqual({p.stat().st_mode & 0o777 for p in (out, *out.glob("records-*"))}, {0o700})
+        rc, text, calls = run("--down", dead="1")
+        self.assertEqual((rc, "stop-instances" in calls, "NOT FETCHED" in text), (0, True, True), text)
+        for hhmm in ("00:00", "23:00", "x"):
+            self.assertEqual((run("--extend", hhmm)[0], run("--extend", hhmm)[2]), (1, ""))
+        now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
+        if now.hour < 21:
+            until = f"{now + dt.timedelta(minutes=30):%H:%M}"
+            rc, _, calls = run("--extend", until)
+            self.assertEqual((rc, calls.startswith("shutdown -h +")), (0, True))
+            rc, text, _ = run("--extend", until, dead="1")
+            self.assertEqual((rc, "NOT extended" in text), (1, True))
 
 
 if __name__ == "__main__":
