@@ -74,7 +74,11 @@ def fixed(choice: str, question: str, fact: dict) -> dict:
     adds the sales line as ask_live does, handoff adds HANDOFF_LINE, ask_condition adds CONDITION_LINE, ask_product
     keeps it as it is. ask_condition is for a fact answer only: any other fact reply is kept."""
     if choice == "ask_condition":
-        return fact if fact.get("status") != "answer" else {**fact, "reply": fact["reply"] + "\n" + CONDITION_LINE[mvp4.lang(question)]}
+        if fact.get("status") != "answer":
+            return fact
+        # the question waits for the case (as infer_scope's ask-back): the service joins the next turn to it
+        return {**fact, "reply": fact["reply"] + "\n" + CONDITION_LINE[mvp4.lang(question)],
+                "state": {"pending": question, "candidates": [], "inferred": False}}
     if choice == "business":
         line = reason.routing_reply(question)
         if fact.get("status") == "answer":

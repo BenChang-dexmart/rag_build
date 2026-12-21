@@ -222,6 +222,26 @@ class AskConditionTest(unittest.TestCase):
                                  ("answer", ANSWER["claims"], {"next": "ask_condition", "reason": "because"}))
                 self.assertNotIn("live", seen)
 
+    def test_the_ask_back_keeps_the_question_and_the_next_turn_answers_it(self):
+        from demo.server import resolve_followup_question
+        first = "ZX-100 的通訊線最長多少？"
+        with patch.object(flow, "alarm_lookup", lambda *a: False):
+            reply, _ = run(ANSWER, ctl("ask_condition"), first)
+        self.assertEqual(reply["state"], {"pending": first, "candidates": [], "inferred": False})
+        asked = []
+        engine = Engine(ANSWER)
+        engine._ask_fact = lambda q: asked.append(q) or dict(ANSWER)
+        with patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("finish")), \
+                patch.object(flow, "alarm_lookup", lambda *a: False):
+            second = flow.ask(engine, resolve_followup_question("RS-485", reply["state"], engine))
+        self.assertEqual(asked, ["RS-485 " + first])  # the condition word alone is joined to the question asked back
+        self.assertNotIn("state", second)
+
+    def test_the_state_passes_the_service_check(self):
+        state = flow.fixed("ask_condition", "q", ANSWER)["state"]
+        types = {"pending": str, "candidates": list, "inferred": bool}  # deploy/app.py state_ok
+        self.assertTrue(all(isinstance(v, types[k]) for k, v in state.items()))
+
     def test_the_line_states_no_number(self):
         for line in flow.CONDITION_LINE.values():
             self.assertNotRegex(line, r"[0-9\n]")
