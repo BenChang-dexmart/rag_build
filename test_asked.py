@@ -153,6 +153,19 @@ class Item17CanBus(unittest.TestCase):
 
 
 # --- item 5 ---
+class Item5LongerName(unittest.TestCase):
+    def test_a_split_dev_is_not_ev(self):
+        for x in ("D-EV 04-01", "D EV 電源", "D_EV 電源", "Ｄ－ＥＶ 電源", "d-ev power", "D-EV□-F050CE", "請問D-EV電源"):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), ["dev"])
+                self.assertEqual([p.casefold() for p in reason.named_products(x, ENGINE)], ["dev"])
+        self.assertEqual(exact("D-EV 04-01"), exact("DEV 04-01"))
+
+    def test_the_short_name_on_its_own_and_other_products_stay(self):
+        for x, want in (("EV 電源", ["ev"]), ("3-D EV", ["ev"]), ("DEV 和 EV", ["dev", "ev"]),
+                        ("Mac M1 上要設定 BVP", ["bvp", "m1"]), ("OMS-1", ["oms1"])):
+            with self.subTest(x):
+                self.assertEqual(RULE.route(x), want)
 
 
 # --- item 16 ---

@@ -176,6 +176,25 @@ def can_bus(question: str) -> bool:
 
 
 # --- item 5: D-EV is DEV, not EV ---
+@functools.cache
+def _split_names() -> tuple[tuple[re.Pattern, str], ...]:
+    """Registry names that end in another product's name (DEV, EV): in two parts they are the long name, never the short
+    one without a word. 3-D EV is not split from D-EV."""
+    of = {a.casefold(): (k, a) for k, v in _products().items() for a in v["aliases"]}
+    out = []
+    for low, (product, alias) in of.items():
+        for i in range(1, len(low)):
+            if low[i:] in of and of[low[i:]][0] != product:
+                out.append((re.compile(rf"(?<![0-9A-Za-z])(?<![0-9]-)"
+                                       rf"{re.escape(low[:i])}[\s{_DASH}]{re.escape(low[i:])}(?![0-9A-Za-z])", re.I), alias))
+    return tuple(out)
+
+
+@NAMES.append
+def _long_names(q: str) -> str:
+    for rx, alias in _split_names():
+        q = rx.sub(alias, q)
+    return q
 
 
 # --- item 16: a whole new question while another one waits for the model ---
