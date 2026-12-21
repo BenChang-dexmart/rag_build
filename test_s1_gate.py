@@ -232,8 +232,7 @@ class S1ByGroup(unittest.TestCase):
         self.assertNotIn("inferred", got["state"])
         self.assertIn("DEV", got["state"]["candidates"])
         self.assertNotIn("OMS1", got["state"]["candidates"])
-        self.assertEqual([c["text"] for c in got["claims"]], ["OMS1、OMS2 系列：運轉環境海拔 < 1000 m。"])  # one line for both
-        self.assertIn("各系列頁碼：OMS1（", got["reply"])
+        self.assertEqual(len(got["claims"]), 2)
         messages, schema, max_tokens = calls[0]
         self.assertEqual(schema["properties"]["claims"]["maxItems"], len({scope.passage_scope(p) for p in passages}))
         self.assertEqual(mvp4.SCHEMA["properties"]["claims"]["maxItems"], 4)  # the shared schema is untouched

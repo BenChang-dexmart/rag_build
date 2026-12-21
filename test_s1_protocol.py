@@ -53,51 +53,39 @@ class Commands(unittest.TestCase):
     def test_one_series_with_the_plain_and_the_lite_code_is_no_conflict(self):
         for cmd in ("JG", "FREE", "SVON", "ISTOP"):
             with self.subTest(cmd=cmd):
-                got, _ = ask(f"Multi-Drive 的 {cmd} 指令碼是多少", *(command(cmd, d, x) for d in ("bvp-com-zh", "dev-com-zh") for x in (False, True)))
-                self.assertEqual(got["status"], "answer", got["reply"])
+                got, gate = ask(f"Multi-Drive 的 {cmd} 指令碼是多少", *(command(cmd, d, x) for d, x in (
+                    ("bvp-com-zh", False), ("dev-com-zh", False), ("dev-com-zh", True))), command("ALM-RST", "lc1-com", True))
+                self.assertEqual((got["status"], gate), ("answer", "s1_differ"), got["reply"])
                 texts = [c["text"] for c in got["claims"]]
-                self.assertEqual(len(texts), 2, texts)  # one line per protocol, not per series
-                for t in texts:
-                    self.assertTrue(t.startswith("BVP、DEV 系列："), t)
-                self.assertEqual(sum("Lite" in t for t in texts), 1)
-                for c in got["claims"]:  # every series' page is given
-                    self.assertIn(f"第 {c['cite'][1]}", got["reply"])
-                self.assertEqual(got["reply"].count("DEV 驅動器通訊說明書"), 2)
+                self.assertEqual([t[2:5] for t in texts], ["BVP", "DEV", "DEV", "LC1"])  # one line per sentence
+                self.assertEqual(["Lite" in t for t in texts], [False, False, True, True])
 
-    def test_the_same_code_in_the_lite_chapter_only(self):
-        for cmd in ("ALM-RST", "BRAKE"):
-            with self.subTest(cmd=cmd):
-                got, _ = ask(f"Multi-Drive Lite 的 {cmd} 指令碼", *(command(cmd, d, True) for d in ("bvp-com-zh", "dev-com-zh", "lc1-com")))
-                # BVP keeps its own line: its notice (a newer English edition) is about that manual only
-                self.assertEqual(got["status"], "answer")
-                self.assertTrue(all("BVP" in c["text"][:7] or c["text"].startswith("DEV、LC1 系列：") for c in got["claims"]), got["reply"])
-                self.assertLess(len(got["claims"]), 3)
-
-    def test_a_sentence_that_leaves_lite_out_gets_the_chapters_name(self):
+    def test_a_sentence_that_leaves_the_protocol_out_gets_the_chapters_name(self):
         said = "在 {s} 系列中，{c} 指令碼為 {n}。"
-        got, _ = ask("Multi-Drive 的 JG 指令碼是多少", *(command("JG", d, x, said) for d in ("bvp-com-zh", "dev-com-zh") for x in (False, True)))
-        self.assertEqual(got["status"], "answer")
-        self.assertEqual([("Lite" in c["text"], "01h" in c["text"]) for c in got["claims"]], [(False, False), (True, True)])
+        got, _ = ask("Multi-Drive 的 JG 指令碼是多少", *(command("JG", d, x, said) for d, x in (
+            ("bvp-com-zh", False), ("bvp-com-zh", True), ("dev-com-zh", False))))
+        self.assertEqual([c["text"].split("：")[0] for c in got["claims"]], ["BVP（Multi-drive）", "BVP（Multi-drive Lite）", "DEV（Multi-drive）"])
 
     def test_two_values_for_one_protocol_in_one_series_still_ask_back(self):
         a = command("JG", "bvp-com-zh", False)
         b = ("在 BVP 系列中，Multi-drive 的 JG 指令碼為 110 (6Eh)。", a[1], find("bvp-com-zh", "| JG |", PLAIN)[1])
         got, _ = ask("Multi-Drive 的 JG 指令碼是多少", a, b, command("JG", "dev-com-zh", False))
         self.assertEqual((got["status"], got["claims"]), ("clarify", []))
-        echo = [(f"在 BVP 系列中，JG 的 {w} 指令碼為 {n}。", a[1], a[2]) for w, n in (("Echo", "10 (0Ah)"), ("NoEcho", "110 (6Eh)"))]
+        echo = [(f"在 BVP 系列中，JG 的 {w} 指令碼為 {n}。", a[1], q) for w, n, q in (("Echo", "10 (0Ah)", a[2]), ("NoEcho", "110 (6Eh)", b[2]))]
         self.assertEqual(ask("Multi-Drive 的 JG 指令碼是多少", *echo, command("JG", "dev-com-zh", False))[0]["status"], "answer")
 
-    def test_a_series_that_differs_keeps_its_own_line(self):
-        a, b = command("JG", "bvp-com-zh", False), command("JG", "dev-com-zh", False)
-        c = command("FREE", "lc1-com", True)  # another value, another protocol
-        got, _ = ask("Multi-Drive 的指令碼是多少", a, b, c)
-        self.assertEqual([x["text"][:6] for x in got["claims"]], ["BVP、DE", "在 LC1 "])
+    def test_a_sentence_about_the_other_protocol_than_its_chapter_is_left_out(self):
+        for lite, name in ((False, "Multi-drive Lite"), (True, "Multi-drive")):  # both ways round
+            with self.subTest(says=name):
+                wrong = command("JG", "bvp-com-zh", lite, "在 {s} 系列中，" + name + " 的 {c} 指令碼為 {n}。")
+                got, _ = ask("Multi-Drive 的 JG 指令碼是多少", wrong, command("JG", "dev-com-zh", True), command("FREE", "lc1-com", True))
+                self.assertEqual([c["text"][2:5] for c in got["claims"]], ["DEV", "LC1"])
 
     def test_english(self):
-        said = "For the {s} series, the {v} code of {c} is {n}."
-        got, _ = ask("What is the Multi-Drive command code of JG?", *(command("JG", d, False, said) for d in ("bvp-com-zh", "dev-com-zh")))
-        self.assertEqual(got["claims"][0]["text"], "BVP, DEV series: The Multi-drive code of JG is 10 (0Ah).")
-        self.assertIn("Pages by series", got["reply"])
+        said = "For the {s} series, the code of {c} is {n}."
+        got, _ = ask("What is the Multi-Drive command code of JG?", command("JG", "bvp-com-zh", False, said), command("JG", "dev-com-zh", True, said))
+        self.assertEqual([c["text"] for c in got["claims"]], ["BVP (Multi-drive): For the BVP series, the code of JG is 10 (0Ah).",
+                                                              "DEV (Multi-drive Lite): For the DEV series, the code of JG is 01h."])
 
 
 class SharedManual(unittest.TestCase):
@@ -107,22 +95,20 @@ class SharedManual(unittest.TestCase):
         c, line = find("bvp-com-zh", "| 09-22 |")
         return "BVP 系列的參數 09-22 CAN Baud-Rate 預設值為 4（1000K）。", c, line
 
-    def shared(self, text="參數 09-22 CAN Baud-Rate 的預設值為 4（1000K）。"):
+    def test_the_shared_manual_has_a_line_of_its_own_and_reserved_is_not_listed(self):
         c, line = find("canopen-zh", "09-22: CAN Baud-Rate")
-        return text, c, line.strip()
+        got, _ = ask(self.Q, self.bvp(), ("參數 09-22 CAN Baud-Rate 的預設值為 4（1000K）。", c, line.strip()),
+                     ("DEV 系列的參數 09-22 為保留。", find("dev-com-zh", "| 09-22")[0], "4515h ~<br>4518h | 保留 | - | - | - |"))
+        self.assertEqual(got["status"], "answer")
+        self.assertEqual([x["text"].split(" ")[0] for x in got["claims"]], ["BVP", "共用協定手冊（CANopen）：參數"])
+        self.assertIn("\nDEV 的手冊標為保留。", got["reply"])
 
-    def test_the_shared_manual_with_the_same_value_joins_the_line(self):
-        reserved = find("dev-com-zh", "| 09-22")[0]  # DEV prints the number as reserved: neither listed nor in the way
-        got, _ = ask(self.Q, self.bvp(), self.shared(), extra=(reserved,))
-        self.assertEqual((got["status"], len(got["claims"])), ("answer", 1), got["reply"])
-        self.assertIn("CANopen", got["reply"])
-        self.assertIn(f"第 {self.shared()[1]['pages'][0]}", got["reply"])
-        self.assertNotIn("DEV", got["reply"])
-
-    def test_the_shared_manual_with_another_value_is_no_second_series(self):
-        c, line = find("canopen-zh", "09-19: RS485/CAN ID")
-        got, _ = ask(self.Q, self.bvp(), ("參數 09-19 是 RS485/CAN ID。", c, line.strip()))
-        self.assertEqual(got["status"], "clarify")
+    def test_reserved_is_said_only_where_the_manual_prints_it(self):
+        lc1 = find("lc1-com", "| 09-22")[0]  # no sentence about LC1: its row is read by the program
+        got, _ = ask(self.Q, self.bvp(), extra=(lc1, find("dev-com-zh", "| 09-22")[0], find("ev-com-en", "| JG |")[0]))
+        self.assertEqual((got["status"], len(got["claims"])), ("answer", 1))
+        self.assertRegex(got["reply"], r"\n(?:LC1、DEV|DEV、LC1) 的手冊標為保留。")
+        self.assertNotIn("EV、", got["reply"].replace("DEV、", ""))
 
     def test_one_series_alone_still_asks_back(self):
         self.assertEqual(ask(self.Q, self.bvp())[0]["status"], "clarify")
@@ -135,24 +121,56 @@ class SharedManual(unittest.TestCase):
         self.assertRegex(got["reply"], "LC1.*本次未能確認")
 
 
-class Exceptions(unittest.TestCase):
-    def test_the_exception_response_code(self):
-        for q, fc, normal, sect in (("Multi-Drive Lite 條件不符的時候驅動器回什麼", "43h", "41h", LITE), ("Multi-Drive 指令沒辦法執行會回哪個功能碼", "67h", "65h", PLAIN)):
-            with self.subTest(fc=fc):
-                claims = []
-                for d in ("bvp-com-zh", "dev-com-zh"):
-                    c, line = find(d, f"| {fc} |", sect)
-                    claims.append((f"{SERIES[d]} 系列驅動器收到 {normal} 後若無法正常執行，會以 {fc} 應答。", c, line))
-                got, _ = ask(q, *claims)
-                self.assertEqual((got["status"], len(got["claims"])), ("answer", 1), got["reply"])
-                self.assertTrue(got["claims"][0]["text"].startswith("BVP、DEV 系列"))
-                self.assertEqual("Lite" in got["claims"][0]["text"], fc == "43h")
+    def test_the_word_in_an_editors_note_or_a_description_is_no_reserved_mark(self):
+        m1, dev, lc1 = frozenset({"m1"}), frozenset({"dev"}), frozenset({"lc1"})
+        marks = infer_scope._row_marks()
+        self.assertFalse(marks[m1, "02-02"])  # '[手冊不一致：…各處照原文保留]' is ours; the row has a value
+        self.assertTrue(marks[dev, "09-22"] and marks[lc1, "09-22"] and marks[dev, "02-04"])  # 保留; '(保留參數)'
 
+
+class Exceptions(unittest.TestCase):
     def test_both_protocols_in_one_series(self):
-        claims = [(f"{SERIES[d]} 系列 {v} 的例外應答功能碼為 {fc}。", *find(d, f"| {fc} |", s)) for d in ("bvp-com-zh", "dev-com-zh")
-                  for v, fc, s in (("Multi-drive", "67h", PLAIN), ("Multi-drive Lite", "43h", LITE))]
+        claims = [(f"{SERIES[d]} 系列 {v} 的例外應答功能碼為 {fc}。", *find(d, f"| {fc} |", s)) for d, v, fc, s in (
+            ("bvp-com-zh", "Multi-drive", "67h", PLAIN), ("bvp-com-zh", "Multi-drive Lite", "43h", LITE), ("dev-com-zh", "Multi-drive", "67h", PLAIN))]
         got, _ = ask("Multi-Drive 例外回應的功能碼", *claims)
-        self.assertEqual((got["status"], len(got["claims"])), ("answer", 2), got["reply"])
+        self.assertEqual((got["status"], len(got["claims"])), ("answer", 3), got["reply"])
+
+
+class HostOutputs(unittest.TestCase):
+    """The model's own outputs on the host (version 3, 2026-12-21), replayed: they were asked back or not found."""
+    RUNS = {next(k for k in ("JG", "09-22", "條件不符", "09-26") if k in x["question"]): x
+            for x in json.loads((mvp4.ROOT / "eval/sys1/proto_host.json").read_text("utf-8"))}
+
+    def replay(self, key: str) -> dict:
+        x = self.RUNS[key]
+        passages = [mvp4.passage(c, CHUNKS) for c in x["chunk_ids"]]
+        ans = mvp4.answer({"id": "t", "question": x["question"]}, {"text": x["llm_raw"]}, passages, route="s1")
+        got, gate, _ = infer_scope.s1_reply(x["question"], x["llm_raw"], ans, passages, [scope.passage_scope(p) for p in passages])
+        self.assertEqual(gate, x["gate"])
+        return got
+
+    def test_jg(self):
+        texts = [c["text"] for c in self.replay("JG")["claims"]]
+        self.assertEqual(len(texts), 6)
+        for t in texts:  # each line: the plain code with Multi-drive, the Lite code with Lite
+            self.assertEqual("Lite" in t.replace("lite", "Lite"), "01h" in t, t)
+        self.assertTrue(texts[-1].startswith("共用協定手冊（CANopen）（Multi-drive Lite）："), texts[-1])
+
+    def test_09_22(self):
+        got = self.replay("09-22")
+        self.assertEqual(len(got["claims"]), 2)
+        self.assertTrue(got["claims"][1]["text"].startswith("共用協定手冊（CANopen）："))
+        self.assertRegex(got["reply"], r"\nDEV、LC1 的手冊標為保留。$")
+        self.assertNotRegex(" ".join(c["text"] for c in got["claims"]), "DEV|LC1|保留")
+
+    def test_the_exception_response(self):
+        got = self.replay("條件不符")
+        self.assertEqual(len(got["claims"]), 2)
+        self.assertNotIn("67h", got["reply"])  # the model said Lite of the Multi-drive chapter's note
+        self.assertTrue(got["claims"][0]["text"].startswith("EV"))
+
+    def test_09_26_stays_not_found(self):
+        self.assertEqual(self.replay("09-26")["status"], "abstain")
 
 
 if __name__ == "__main__":
