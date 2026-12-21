@@ -27,20 +27,22 @@ KEY_HEAD = ("ID", "Index", "Object", "寄存器", "Register", "暫存器", "位�
 PARAM = r"(?<![0-9.\-])(\d{2})-(\d{2})(?![0-9])"
 HEX = r"(?<![0-9A-Za-z])(?:0x([0-9A-Fa-f]{1,4})(?![0-9A-Za-z])|(?=[0-9A-Fa-f]{0,3}[0-9])([0-9A-Fa-f]{3,4})[hH](?![0-9A-Za-z]))"
 TOKEN = re.compile(PARAM + "|" + HEX)
-RANGE = re.compile(r"(\d{2})-(\d{2})\s*(?:~|～|-)\s*(?:<br>)?\s*(\d{2})-(\d{2})")
-HEX_RANGE = re.compile(r"\b([0-9A-Fa-f]{4})h\s*(?:~|～)\s*(?:<br>)?\s*([0-9A-Fa-f]{4})h")
+GAP = r"(?:\s|<br>)*"  # a cell breaks its line on either side of the sign
+RANGE = re.compile(rf"(?<![0-9.\-])(\d{{2}})-(\d{{2}}){GAP}(~|～|-|\bto\b){GAP}(\d{{2}})-(\d{{2}})(?![0-9])")
+HEX_RANGE = re.compile(rf"\b([0-9A-Fa-f]{{4}})h{GAP}(~|～|\bto\b){GAP}([0-9A-Fa-f]{{4}})h")
 
 
-def keys(cell: str) -> list[str]:
-    """Normalized identifiers in one cell: 06-01, 1400h (0x1400 -> 1400h, 0x3 -> 0x3); a range 03-01 ~ 03-04 expands."""
+def keys(cell: str, to: bool = True) -> list[str]:
+    """Normalized identifiers in one cell: 06-01, 1400h (0x1400 -> 1400h, 0x3 -> 0x3); a range 03-01 ~ 03-04 expands, and
+    03-01 to 03-04 unless `to` is off (a question: the rows of its two ends, as before)."""
     out, cell = [], re.sub(r"\[(?:手冊|中英版|待確認|原印 |截圖印 |依新版規格書 )[^\]]*\]", "", cell)  # cleaner notes are not keys
     for m in RANGE.finditer(cell):
-        a, b, c, d = map(int, m.groups())
-        if a == c and b < d <= b + 64:
+        a, b, c, d = (int(m[i]) for i in (1, 2, 4, 5))
+        if a == c and b < d <= b + 64 and (to or m[3] != "to"):
             out += [f"{a:02d}-{x:02d}" for x in range(b, d + 1)]
     for m in HEX_RANGE.finditer(cell):
-        a, b = int(m.group(1), 16), int(m.group(2), 16)
-        if a < b <= a + 64:
+        a, b = int(m.group(1), 16), int(m.group(3), 16)
+        if a < b <= a + 64 and (to or m[2] != "to"):
             out += [f"{x:04X}h" for x in range(a, b + 1)]
     for m in TOKEN.finditer(cell):
         if m.group(1):
@@ -56,7 +58,7 @@ def keys(cell: str) -> list[str]:
 def bare(cell: str) -> bool:
     """A later key column counts only when its cell is identifiers alone, not a sentence that mentions one."""
     rest = TOKEN.sub("", re.sub(r"\[(?:手冊|中英版|待確認|原印 |截圖印 |依新版規格書 )[^\]]*\]|<br>", " ", cell))
-    return not re.sub(r"[\s~～()（）/,、*-]", "", rest)
+    return not re.sub(r"\bto\b|[\s~～()（）/,、*-]", "", rest)
 
 
 def cells(line: str) -> list[str]:
@@ -88,6 +90,18 @@ def numbered(names: list[str]) -> list[str]:
     return out
 
 
+def row_keys(head: list[str], row: list[str]) -> list[str]:
+    """The identifiers of a row's key cells: the first column, and a later key column whose cell is identifiers alone."""
+    kcols = [0] + [j for j, h in enumerate(head) if j and any(w in h for w in KEY_HEAD)]
+    return list(dict.fromkeys(x for j in kcols if j < len(row) and (j == 0 or bare(row[j])) for x in keys(row[j])))
+
+
+def names_itself(key: str, row: dict) -> bool:
+    """The row prints the key, not only a range that holds it (1000h to 1029h for 1017h)."""
+    ends = keys(RANGE.sub(r"\1-\2 \4-\5", HEX_RANGE.sub(r"\1h \3h", " ".join(row["row"]))))
+    return row["cont"] or key in ends
+
+
 def records(doc: str) -> list[dict]:
     """Every identifier-keyed row of one manual, in file order. `header` is the table header as printed; `names` (only
     when it differs) are the column names a row's cells pair with: a sub-header row's Bit names (DA-04), repeated names
@@ -115,7 +129,6 @@ def records(doc: str) -> list[dict]:
         elif ln.startswith("|") and i + 1 < len(lines) and SEP.match(lines[i + 1]):
             head = cells(ln)
             names = numbered(head)
-            kcols = [0] + [j for j, h in enumerate(head) if j and any(w in h for w in KEY_HEAD)]
             i += 2
             prev = carry if gap_clean and carry and len(carry["row"]) == len(head) else None
             last: list[str] = prev["key"] if prev else []
@@ -125,7 +138,7 @@ def records(doc: str) -> list[dict]:
                     page = int(m.group(1)); i += 1; continue
                 row = cells(lines[i])
                 i += 1
-                k = list(dict.fromkeys(x for j in kcols if j < len(row) and (j == 0 or bare(row[j])) for x in keys(row[j])))
+                k = row_keys(head, row)
                 cont = not row or not row[0].strip("* ")  # merged key cell: the row belongs to the key above
                 sub = subheader(row)
                 if sub:  # the Bit names of the rows that follow it
@@ -233,12 +246,28 @@ def build() -> list[dict]:
 def load() -> list[dict]:
     if not OUT.exists():
         return build()
-    return [json.loads(x) for x in OUT.read_text("utf-8").splitlines()]
+    return rekey([json.loads(x) for x in OUT.read_text("utf-8").splitlines()])
+
+
+def rekey(recs: list[dict]) -> list[dict]:
+    """The keys keys() reads now, on a table stored before a change to it: what build() would store. A row under a
+    merged key cell has the key of the row above it."""
+    last: list[str] = []
+    for r in recs:
+        if r["kind"] == "section":
+            r["key"] = keys(r["section"])
+        elif not r["cont"]:
+            r["key"] = row_keys(r["header"], r.get("parts", [r])[0]["row"])
+        elif last:
+            r["key"] = last
+        last = r["key"]
+    return recs
 
 
 def lookup(question: str, recs: list[dict], products: set[str] | None = None) -> list[dict]:
     """Rows whose key the question names (only from `products` when given), in corpus order."""
-    want = set(keys(question))
+    import asked
+    want = set(asked.keys(question))
     return [r for r in recs if want & set(r["key"]) and (not products or r["product"] in products)]
 
 

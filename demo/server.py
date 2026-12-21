@@ -34,6 +34,7 @@ except ImportError:
                 sys.path.append(str(sp))
     import torch  # noqa: F401
 
+import asked  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
 import mvp3_gpu  # noqa: E402
@@ -83,7 +84,7 @@ def resolve_followup_question(question: str, state, engine) -> str:
     if not isinstance(state, dict) or not isinstance(state.get("pending"), str):
         return question
     pending = state["pending"].strip()
-    if not pending:
+    if not pending or (state.get("inferred") is not True and asked.new_question(question, pending)):
         return question
     if state.get("inferred") is True:
         import reason
@@ -120,7 +121,7 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if not _series_followup(state):
+    if not _series_followup(state) or asked.new_question(question, state["pending"]):
         return None
     named = scope.series_named(question)
     if not named or any(fams for _, fams in named):
@@ -176,14 +177,11 @@ def search_route(route: list[str]) -> list[str]:
     return list(route) + [f for f in (*SHARED_MANUALS, *scope.manuals_for(route)) if f not in route]
 
 
-CAN_RX = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # case-sensitive: English "can" is not the bus
-
-
 def question_search_route(route: list[str], question: str) -> list[str]:
     """search_route; with S1 on (spec_s1_gate.md section 3; DEXRAG_S1=0 turns it off) a question naming CiA 402 and writing CAN or
     CANopen also searches the CANopen manual (its chapters 16-17 are CiA 402 over CAN; dev dl-012)."""
     out = search_route(route)
-    if (mvp4.s1_on() and "cia402" in out and "canopen" not in out and CAN_RX.search(question)):
+    if (mvp4.s1_on() and "cia402" in out and "canopen" not in out and asked.can_bus(question)):
         out = out + ["canopen"]
     return out
 
@@ -194,7 +192,7 @@ def series_over_general(question: str, hits: list) -> list:
     (review 2026-11-25 🟢 2, a series Lookup row's key only, was tried and fails C6: the series chapters print a
     parameter such as 09-26 as a condition, not as a row key; eval/facttable1/c6_v3_rowkey.out)."""
     import lookup_v3
-    want = set(lookup_v3.keys(question))
+    want = set(asked.keys(question))
     if not want:
         return hits
     sc = [scope.passage_scope(c) for _, c in hits]
@@ -340,7 +338,7 @@ class DemoEngine:
         if not route:
             return [], [], []
         qk = retrieve.emb_key("query", question)
-        names = scope.named(question, route)
+        names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
         with self.lock:
             previous_route = self.forced[0]
@@ -497,7 +495,7 @@ class DemoEngine:
         r0 = time.perf_counter()
         route, _ids, passages = retrieved if retrieved is not None else self.retrieve_chunks(question)
         series = None
-        if retrieved is None and not scope.named(question, route):
+        if retrieved is None and not scope.named(asked.names(question), route):
             # Fact-Table-1 FT-3a (fable-facttable1-decision.md 3.2): nothing named, an object the series chapters of
             # the shared manual print differently -> ask for the model, no model call; not when the question writes
             # the general section it means
@@ -700,7 +698,8 @@ def make_handler(engine: DemoEngine):
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
                 return
-            self._send_json(HTTPStatus.OK, res)
+            self._send_json(HTTPStatus.OK, {**res, "question": question}
+                            if res.get("status") == "clarify" and payload.get("state") else res)
 
     return DemoHandler
 

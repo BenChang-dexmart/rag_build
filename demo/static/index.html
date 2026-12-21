@@ -821,7 +821,7 @@
     const up = node("button", "", "👍");
     const down = node("button", "", "👎");
     const hand = node("button", data.ticket_offer ? "offer" : "", data.ticket_offer ? "建議轉人工" : "轉人工");
-    const msg = node("span", "trial-msg", "");
+    const msg = node("span", "trial-msg", data.route === "hr_handoff" ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : "");
     [up, down, hand].forEach(function (b) { b.type = "button"; row.appendChild(b); });
     up.title = "有幫助"; down.title = "沒幫助或有錯";
     row.appendChild(msg);
@@ -916,8 +916,9 @@
       if (data.state && data.state.pending) {
         setPending(data.state, assistantMessage);
       } else if (data.status === "clarify") {
-        const clarifiedQuestion = requestState && requestState.inferred !== true
-          ? turn + " " + requestState.pending : turn;
+        // the question the service asked: it drops the pending one when the turn is a new question
+        const clarifiedQuestion = typeof data.question === "string" ? data.question
+          : requestState && requestState.inferred !== true ? turn + " " + requestState.pending : turn;
         setPending({ pending: clarifiedQuestion, inferred: false }, assistantMessage);
       }
     } catch (error) {

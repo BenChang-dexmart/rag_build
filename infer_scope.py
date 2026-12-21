@@ -20,6 +20,7 @@ import json
 import os
 import re
 
+import asked
 import mvp4
 import reason
 import retrieve
@@ -67,8 +68,7 @@ def one_series(question: str, chunks: list[dict]) -> str | None:
     """The one product family whose manuals print every key the question writes, else None (no key, a key printed
     nowhere, in >= 2 families, in a protocol manual or a manual with no family, or a 3-digit h form in the question,
     which lookup_v3.keys reads as a register but may be hours: '運轉 410h')."""
-    import lookup_v3
-    keys = lookup_v3.keys(question)
+    keys = asked.keys(question)
     if not keys or SHORT_HEX_RX.search(question):  # review 🟢: '410h' may be hours, not register 0410h
         return None
     index = key_families(chunks)
@@ -81,9 +81,8 @@ def one_series(question: str, chunks: list[dict]) -> str | None:
 
 def one_series_lead(family: str, question: str, lang: str) -> str:
     """The first line of a W2 reply: what the manuals print, not an inference from the search."""
-    import lookup_v3
     name = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"][family]["aliases"][0]
-    keys = lookup_v3.keys(question)
+    keys = asked.keys(question)
     return (f"No model was named; among our manuals only the {name} series manuals list {', '.join(keys)}, so this "
             f"follows the {name} manual. Tell me if you use another model." if lang == "en" else
             f"您未寫明型號；手冊中只有 {name} 系列的手冊有 {'、'.join(keys)} 這個編號，以下依 {name} 系列手冊回答；"
@@ -271,7 +270,7 @@ def s1_printed(question: str, quote: str, passage_text: str = "") -> frozenset[s
     Not the claim's sentence: 'parameter 02-10 sets …' carries the id, not what the series prints for it."""
     import lookup_v3
     import mvp_index
-    keys = lookup_v3.keys(question)
+    keys = asked.keys(question)
     if not keys:
         return s1_tokens(quote)
 
@@ -293,7 +292,7 @@ def s1_values(question: str, claims: dict, passages: list[dict]) -> dict:
     import lookup_v3
     values = {g: frozenset().union(*(s1_printed(question, cl["quote"], passages[cl["passage"] - 1].get("text") or "")
                                     for cl in cls)) for g, cls in claims.items()}
-    keys = set(lookup_v3.keys(question)) if values else set()  # no passed claim at all: s1_none as before
+    keys = set(asked.keys(question)) if values else set()  # no passed claim at all: s1_none as before
     for p in passages:
         g = s1_group(scope.passage_scope(p))
         if g not in values and keys & set(lookup_v3.keys(p.get("text") or "")):

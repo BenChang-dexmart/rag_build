@@ -1,0 +1,235 @@
+"""How a customer's question is read when it is matched: one place for spellings the manuals do not use.
+
+names(question): spellings of characters and products. reading(question): names, then parameter and object numbers.
+Both return text for matching only (routes, lookup keys, BM25 terms). The model, the vectors, the reranker, the stored
+replays and the log get the question as typed; the manuals' text never passes through here. A question already written as
+the manuals write it comes back unchanged. Each rule is one function, applied in the order written here."""
+from __future__ import annotations
+
+import functools
+import json
+import re
+
+NAMES: list = []
+NUMBERS: list = []
+
+
+@functools.lru_cache(maxsize=4096)
+def names(question: str) -> str:
+    for rule in NAMES:
+        question = rule(question)
+    return question
+
+
+@functools.lru_cache(maxsize=4096)
+def reading(question: str) -> str:
+    question = names(question)
+    for rule in NUMBERS:
+        question = rule(question)
+    return question
+
+
+def keys(question: str) -> list[str]:
+    """The parameter numbers, objects and codes the question names, as lookup_v3.keys writes them."""
+    import lookup_v3
+    return lookup_v3.keys(reading(question), to=False)
+
+
+# --- shared by the rules below ---
+# a number followed by one of these is a quantity, not a parameter or an object
+_QUANTITY = (r"(?!\s*(?:rpm|r/min|k?hz|[kmu]?s(?:ec)?\b|m?a\b|m?v(?:dc|ac)?\b|k?w\b|mm|m\b|k?bps|kbit|bits?\b|%|pulses?|ppr|counts?|"
+             r"個|筆|次|組|台|顆|條|秒|年|版|伏|安|瓦|公尺|轉))")
+_DASH = "\\-‐‑‒–—―−﹣－_＿"  # what stands for a hyphen
+_WIDE = {c + 0xFEE0: c for c in (*range(0x30, 0x3A), *range(0x41, 0x5B), *range(0x61, 0x7B))} | {0x3000: 0x20}
+
+
+@NAMES.append
+def _wide(q: str) -> str:
+    return q.translate(_WIDE)
+
+
+@functools.cache
+def _printed() -> dict[str, frozenset[str]]:
+    """Every key of the lookup table -> the product families whose manuals print it."""
+    import lookup_v3
+    out: dict[str, set] = {}
+    for r in lookup_v3.load():
+        for k in r["key"]:
+            out.setdefault(k, set()).add(r["product"])
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+@functools.cache
+def _products() -> dict:
+    import retrieve
+    return json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
+
+
+@functools.cache
+def _router():
+    import retrieve
+    return retrieve.Analyzer(retrieve.DEFAULT)
+
+
+# --- item 14: other dashes, joined digits ---
+_SPLIT_PARAM = re.compile(rf"(?<![0-9.{_DASH}/年])(\d{{2}})[{_DASH}](\d{{2}})(?![0-9]|[{_DASH}/.][0-9])" + _QUANTITY, re.I)
+_JOINED_PARAM = re.compile(r"((?:參數|参数|\bparam(?:eter)?s?)\s*(?:編號|编号|號碼|no\.?|number)?\s*[:：#]?\s*|(?<![A-Za-z0-9])P)"
+                           r"(\d{2})(\d{2})(?![0-9A-Za-z.\-_:：])" + _QUANTITY, re.I)
+_JOINED_BEFORE = re.compile(r"(?<![0-9A-Za-z.\-_:：/])(\d{2})(\d{2})(?=\s*(?:號|号|這個|这个)?\s*(?:參數|参数|parameter\b))", re.I)
+
+
+@NUMBERS.append
+def _parameters(q: str) -> str:
+    """04_01 and 04–01 are 04-01 when the table has that parameter; 0401 only next to the word parameter, and only when
+    a manual of the products the question names (of any product when it names none) prints 04-01."""
+    import retrieve
+    import scope
+    q = _SPLIT_PARAM.sub(lambda m: f"{m[1]}-{m[2]}" if f"{m[1]}-{m[2]}" in _printed() else m[0], q)
+    if not (_JOINED_PARAM.search(q) or _JOINED_BEFORE.search(q)):
+        return q
+    named = {p for p in _router().route(q) if p not in scope.PROTOCOL_FAMILIES}
+
+    def known(a: str, b: str) -> bool:
+        fams = _printed().get(f"{a}-{b}", frozenset())
+        return bool(fams & named if named else fams)
+
+    q = _JOINED_PARAM.sub(lambda m: f"{m[1]} {m[2]}-{m[3]}" if known(m[2], m[3]) else m[0], q)
+    return _JOINED_BEFORE.sub(lambda m: f"{m[1]}-{m[2]}" if known(m[1], m[2]) else m[0], q)
+
+
+# --- item 10: 0X6040, and 6040 next to a word that says it is an object ---
+_BIG_X = re.compile(r"(?<![0-9A-Za-z])0X(?=[0-9A-Fa-f]{1,4}(?![0-9A-Za-z]))")
+_NUMBER = r"(?<![0-9A-Za-z.\-])([0-9][0-9A-Fa-f]{3})(?![0-9A-Za-z.\-]|\s*[0-9A-Fa-f]{4}(?![0-9A-Za-z]))" + _QUANTITY
+_OBJECT_WORD = r"(?:物件|\bobject|(?<!sub-)(?<!sub)(?<!sub )\bindex|(?<!子)索引)"
+_PROTOCOL_WORD = r"(?:canopen|can open|cia ?402|ds402|\bsdo|\bpdo)"
+_AFTER_OBJECT = re.compile(rf"({_OBJECT_WORD}\s*(?:字典|編號)?\s*[:：]?\s*)" + _NUMBER, re.I)
+_BEFORE_OBJECT = re.compile(_NUMBER + r"(?=\s*(?:這個|号|號)?\s*(?:物件|object\b))", re.I)
+_AFTER_PROTOCOL = re.compile(rf"({_PROTOCOL_WORD}\s*(?:的|讀取?|读取?|read)?\s*)" + _NUMBER, re.I)
+_NEXT_OBJECT = re.compile(r"([0-9A-Fa-f]{4}h\s*(?:和|與|跟|及|、|,|/|and|or)\s*)" + _NUMBER, re.I)
+
+
+@NUMBERS.append
+def _objects(q: str) -> str:
+    """The object must be in the table. After a protocol's name alone, a round number, a year or a parameter's digits
+    (1000, 2026, 0401) can be something else and stays as typed, unless a sub-index follows (1400:03)."""
+    q = _BIG_X.sub("0x", q)
+    known = lambda n: f"{n.upper()}h" in _printed()  # noqa: E731
+
+    def clear(m: re.Match) -> bool:
+        n, sub = m[2], re.match(r"[:：][0-9A-Fa-f]{2}(?![0-9])", m.string[m.end():])
+        plain = n.isdigit() and (int(n) % 100 == 0 or 1900 <= int(n) <= 2100 or f"{n[:2]}-{n[2:]}" in _printed())
+        return known(n) and (bool(sub) or not plain)
+
+    q = _AFTER_OBJECT.sub(lambda m: f"{m[1]}{m[2]}h" if known(m[2]) else m[0], q)
+    q = _BEFORE_OBJECT.sub(lambda m: f"{m[1]}h" if known(m[1]) else m[0], q)
+    q = _AFTER_PROTOCOL.sub(lambda m: f"{m[1]}{m[2]}h" if clear(m) else m[0], q)
+    return _NEXT_OBJECT.sub(lambda m: f"{m[1]}{m[2]}h" if clear(m) else m[0], q)
+
+
+# --- item 12: 1400h:03h, 1400h:0x03, 1400h sub 03h ---
+_OBJECT = r"(?<![0-9A-Za-z])((?:0x[0-9A-Fa-f]{4}|[0-9A-Fa-f]{4}[hH]))"
+_SUB_COLON = re.compile(_OBJECT + r"(?:\s*[:：]\s*(?:0x([0-9A-Fa-f]{1,2})h?|([0-9A-Fa-f]{1,2})h)|[:：]([0-9A-Fa-f]{2}))(?![0-9A-Za-z])", re.I)
+_SUB_WORD = re.compile(r"(?:\bsub[- ]?(?:index|idx)|(?<=[0-9A-Fa-f]h )sub|子索引)\s*[:：]?\s*(?:0x([0-9A-Fa-f]{1,2})h?|([0-9A-Fa-f]{2})h?)(?![0-9A-Za-z])", re.I)
+
+
+@NUMBERS.append
+def _sub_index(q: str) -> str:
+    q = _SUB_COLON.sub(lambda m: f"{m[1]} sub-index {(m[2] or m[3] or m[4]).upper().zfill(2)}h", q)
+    return _SUB_WORD.sub(lambda m: f"sub-index {(m[1] or m[2]).upper().zfill(2)}h", q)
+
+
+# --- item 15: CiA 402 next to Chinese, CAN-open ---
+@functools.cache
+def _spaced() -> tuple[tuple[re.Pattern, str], ...]:
+    """Registry aliases of two words: also written with - or _ between them, or, before digits, with any space next to
+    Chinese ('問CiA 402怎'); read as the alias without the space when the registry has it."""
+    aliases = [a for v in _products().values() for a in v["aliases"]]
+    joined = {a.casefold(): a for a in aliases if " " not in a}
+    out = []
+    for a in aliases:
+        m = re.fullmatch(r"([A-Za-z]+) ([A-Za-z]+|\d+)", a)
+        if m:
+            gap = rf"[\s{_DASH}]+" if m[2].isdigit() else rf"[{_DASH}]"
+            out.append((re.compile(rf"(?<![0-9A-Za-z]){m[1]}{gap}{m[2]}(?![0-9A-Za-z])", re.I), joined.get((m[1] + m[2]).casefold(), a)))
+    return tuple(out)
+
+
+@NAMES.append
+def _protocols(q: str) -> str:
+    for rx, alias in _spaced():
+        q = rx.sub(alias, q)
+    return q
+
+
+# --- item 17: can, the bus ---
+_CAN = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # in capitals it is the bus
+_CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
+                      r"|\b(?:over|via|through)\s+(?:a\s+|the\s+)?can(?![A-Za-z'’])"
+                      r"|(?<![A-Za-z])can(?=\s*(?:[?？。.!,，]?\s*$|[\u3400-\u9fff]))"  # nothing to do after it: not the verb
+                      r"|(?<![A-Za-z])can(?=\s+(?:0x)?[0-9A-Fa-f]{4}h?(?![0-9A-Za-z])(?!.*[A-Za-z]{2}))", re.I)
+
+
+def can_bus(question: str) -> bool:
+    """Whether the question writes CAN, the bus. In small letters only where the English verb cannot stand."""
+    q = names(question)
+    return bool(_CAN.search(q) or _CAN_BUS.search(q))
+
+
+# --- item 5: D-EV is DEV, not EV ---
+@functools.cache
+def _split_names() -> tuple[tuple[re.Pattern, str], ...]:
+    """Registry names that end in another product's name (DEV, EV): in two parts they are the long name, never the short
+    one without a word. 3-D EV is not split from D-EV."""
+    of = {a.casefold(): (k, a) for k, v in _products().items() for a in v["aliases"]}
+    out = []
+    for low, (product, alias) in of.items():
+        for i in range(1, len(low)):
+            if low[i:] in of and of[low[i:]][0] != product:
+                out.append((re.compile(rf"(?<![0-9A-Za-z])(?<![0-9]-)"
+                                       rf"{re.escape(low[:i])}[\s{_DASH}]{re.escape(low[i:])}(?![0-9A-Za-z])", re.I), alias))
+    return tuple(out)
+
+
+@NAMES.append
+def _long_names(q: str) -> str:
+    for rx, alias in _split_names():
+        q = rx.sub(alias, q)
+    return q
+
+
+# --- item 16: a whole new question while another one waits for the model ---
+_SWITCH = re.compile(r"改問|改问|另外問|換個問題|換一題|忽略(?:上|前|剛)[^，,。]*|不管(?:上|前|剛)[^，,。]*|另一個問題|"
+                     r"\b(?:new|another|different) question\b|\bignore (?:the |my )?(?:last|previous)(?: question| one)?", re.I)
+_ASKS = re.compile(r"多[少大久長高快重遠]|還是|何|什麼|什么|怎麼|怎么|如何|嗎|吗|哪|幾|是否|查|\b(?:what|how|which|where|when|why|does|is|are|can)\b", re.I)
+# words that ask about the pending question, or fill a reply to it; what is left is the subject of a new one
+_NOT_SUBJECT = re.compile(
+    r"不清楚|不確定|不知道|不然|沒錯|多[少大久長高快重遠]|還是|什麼|什么|怎麼|怎么|如何|哪裡|哪個|哪一|哪|幾|嗎|吗|是否|有沒有|有没有|差別|不同|應該|可能|好像|查看|看|查|請問|请问|告訴我|"
+    r"預設值?|默认值?|參考值|數值|值|範圍|单位|單位|意思|位址|參數|物件|型號|韌體|版本|設定|設|這個|那個|這|那|此|它|我們|我|你|您|說|呢|吧|啊|的|是|為|在|有|用|還|也|要|會|可以|"
+    r"\b(?:what|how|which|where|when|why|does|do|is|are|can|the|a|an|of|for|in|on|it|its|this|that|about|i|we|you|my|our|use|using|have|"
+    r"default|value|range|unit|meaning|mean|address|parameter|object|sub-?index|model|series|drive|driver|and|or|please|tell|me|to|with)\b", re.I)
+
+
+def new_question(turn: str, pending: str) -> bool:
+    """Whether the turn is a question of its own, not a reply to the ask-back on `pending`: it names another object or
+    parameter than the pending one, or it asks (or says it changes the subject) and has a subject that is not a product,
+    a number or a word of the pending question. In doubt it is a reply (「我用 M1，電壓範圍呢？」)."""
+    import mvp_answer
+    mine, theirs = set(keys(turn)), set(keys(pending))
+    if mine and theirs and not mine & theirs:
+        return True
+    text = reading(turn)
+    switched = _SWITCH.search(text)
+    if not switched and not _ASKS.search(text):
+        return False
+    if switched and mine and not mine & theirs:
+        return True
+    text = _SWITCH.sub(" ", text)
+    for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
+        text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
+    text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
+    known = pending.casefold()
+    for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
+        for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
+            if word.casefold() not in known:
+                return True
+    return False

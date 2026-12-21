@@ -145,22 +145,35 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
     Simplify-1 S2) leaves rows out before the cut to 3, so a row left out takes no place. `series_first` (Fact-Table-1
     FT-3b, a question that names a product): a general-chapter row of a key that also has a series-chapter row is left
     out, whether or not that series row is itself held by a retrieved chunk."""
+    import asked
     import lookup_v3
-    if not (LOOKUP and products and lookup_v3.keys(question)):
+    if not (LOOKUP and products and asked.keys(question)):
         return []
     held = {(by_id[c]["doc_id"], p) for x in ids for c in x.split("+") for p in range(by_id[c]["pages"][0], by_id[c]["pages"][-1] + 1)}
     found = [r for r in lookup_v3.lookup(question, list(lookup_recs().values()), set(products)) if keep is None or keep(r["id"])]
     if series_first:
         import scope
-        want, sc = set(lookup_v3.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
+        want, sc = set(asked.keys(question)), {r["id"]: scope.passage_scope(passage(r["id"], by_id)) for r in found}
         series = {k for r in found if any(x.startswith("series:") for x in sc[r["id"]]) for k in want & set(r["key"])}
         found = [r for r in found if sc[r["id"]] or not want & set(r["key"]) & series]
+    # a row whose range only holds the key (an overview, 1000h to 1029h) is left out when its manual has a row of the key
+    asked_keys = set(asked.keys(question))
+    own = {(r["doc_id"], k) for r in found for k in asked_keys & set(r["key"]) if lookup_v3.names_itself(k, r)}
+    found = [r for r in found if any((r["doc_id"], k) not in own or lookup_v3.names_itself(k, r) for k in asked_keys & set(r["key"]))]
     hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
     other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
     for r in hits:  # rows of the question's language first, then one row per product in turn
         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
         seen[r["product"]] += 1
-    return [r["id"] for r in sorted(hits, key=lambda r: rank[r["id"]])][:LOOKUP_MAX]
+    hits.sort(key=lambda r: rank[r["id"]])
+    import series_check
+    if subs := series_check.named_subs(question):  # the row of a named sub-index before the cut; with no product named
+        # only inside its own table: another chapter's row of that sub-index has the value of another mapping
+        table = {}
+        for r in hits:
+            table.setdefault((r["doc_id"], r["section"]), len(table))
+        hits.sort(key=lambda r: (0 if series_first else table[r["doc_id"], r["section"]], not subs & series_check.printed_subs(r)))
+    return [r["id"] for r in hits][:LOOKUP_MAX]
 
 
 def widen(ids: list[str], by_id: dict[str, dict]) -> list[str]:

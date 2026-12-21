@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import asked
 import cases
 import mvp4
 import retrieve
@@ -1425,7 +1426,7 @@ def resolve_products(question: str, recs: list[dict] | None = None) -> list[str]
 
 def named_products(question: str, engine=None) -> list[str]:
     """Resolve explicit model/family names, including configured query aliases."""
-    products = resolve_products(question)
+    products = resolve_products(asked.names(question))
     if products or engine is None or not hasattr(engine, "rule"):
         return products
     # Only spec products count as named; protocol ids from the rule router (canopen, cia402, omx) do not.
