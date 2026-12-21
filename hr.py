@@ -27,12 +27,15 @@ LAYOUT = {('afs-ss-en',25): {'path':['Interface'], 'above':[]},  # p7: CN6 is th
                         ('STA LED',201,205), ('ALM LED',206,210), ('PWR LED',211,213), ('接地螺絲',214,214)]},  # p5
           ('ev-um',21): {'headerless':True}}  # p9
 # Notes the editors wrote into the source: what the PDF prints is the value before them.
-MARK = re.compile(r'\s*\[(?:(?:中英版不一致|手冊疑似錯誤|手冊不一致|來源遮擋)[：:]|原印 |依新版規格書 )[^\]]*\]')
+MARK = re.compile(r'\s*\[(?:(?:中英版不一致|手冊疑似錯誤|手冊不一致|來源遮擋)[：:]|原印 |截圖印 |依新版規格書 )[^\]]*\]')
+# A name the editors gave to a value of a drawing: the page prints none.
+JUDGED = re.compile(r'\[判讀\]\s*([^|\n]*[^|\s])')
 RULE = re.compile(r'\|(?:\s*:?-+:?\s*\|)+$')
 
 
-def unmarked(s):
-    return MARK.sub('', s)
+def unmarked(s, lg):
+    """A source line without the editors' marks; a name they read from the drawing says so."""
+    return JUDGED.sub(r'\1（依圖判讀，手冊未印名稱）' if lg == 'zh' else r'\1 (read from the drawing; no name printed)', MARK.sub('', s))
 
 
 def see(lg, what, page):
@@ -179,12 +182,12 @@ def render(t, lg):
     lines = [raw for _,_,raw in sl[tab['first']:tab['last']+1] if raw.startswith('|')]
     short = t['rows'] > 30 or len('\n'.join(lines+tab['notes'])) > 2500
     path, above, below = surroundings(doc, t['table'])
-    above, below = ([unmarked(re.sub(r'^#+\s+','',sl[i][2])) for i in x] for x in (above,below))
+    above, below = ([unmarked(re.sub(r'^#+\s+','',sl[i][2]), lg) for i in x] for x in (above,below))
     page = LAYOUT.get((doc,t['table']),{})
     where = ('接線圖','wiring diagram') if picture(doc, t['table']) == 'wiring' else page.get('see')
     head = [see(lg, where, t['pages'][0])] if where else []
     body = [] if picture(doc, t['table']) == 'wiring' else [t['header']] if short else table_lines(doc, t['table'])
-    parts = ['\n'.join(x) for x in (head+above, [unmarked(x) for x in body], below) if x]
+    parts = ['\n'.join(x) for x in (head+above, [unmarked(x, lg) for x in body], below) if x]
     return {k:t[k] for k in ('doc_id','pages','section','rows')} | dict(
         title=path[-1], path=path, above=above, below=below, text='\n\n'.join(parts), long=short)
 
