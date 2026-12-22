@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 from eval.a2 import score
-from eval.a2.run import ON, sample
+from eval.a2.run import ON, sample, stored_rows
+from eval.a2.sample import changed_by_the_switch
 
 S = sample()
 AUTO = {"hand-over: kept row not handed over": [], "controller choice changed": [], "whole-table reply changed": []}
@@ -60,4 +61,14 @@ def test_judges(tmp_path):
 def test_the_job_leaves_the_host_as_it_is():
     code = "\n".join(x for x in Path("gpu_a2.sh").read_text("utf-8").splitlines() if not x.lstrip().startswith("#"))
     assert not re.search(r"shutdown|poweroff|reboot|halt\b|on-active|aws|gpu_up", code)
-    assert ON["properties"]["cases"]["maxItems"] == 8 and len({i for v in S.values() for i in v}) == 263 and len(S["plain"]) == 200
+    assert ON["properties"]["cases"]["maxItems"] == 8 and len({i for v in S.values() for i in v}) == 270 and len(S["plain"]) == 200
+
+
+def test_the_whole_table_line_can_fail():
+    """Every question of its group asks for a whole table by the test score.py applies, and the switch changes its request."""
+    rows = {x["id"]: x for x in stored_rows()}
+    with score.r.assemble.other_index(score.r.INDEX) as chunks:
+        whole = [i for i, x in rows.items() if any(score.r.mvp4.whole_table(x["question"], (chunks.get(c.split("+")[0]) or {}).get("section_title") or "")
+                                                   for c in x["fact"]["trace"].get("chunk_ids") or [])]
+    assert sorted(whole) == sorted(S["whole_table"]) and len(whole) == 7
+    assert all(changed_by_the_switch(rows[i]["fact"]["trace"]) and rows[i]["groups"] == ["whole_table"] for i in whole)

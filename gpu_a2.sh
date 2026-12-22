@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The A2 small test (eval/a2/README.md): stored evidence of 263 questions read with DEXRAG_CASES off and on, no
+# The A2 small test (eval/a2/README.md): stored evidence of 270 questions read with DEXRAG_CASES off and on, no
 # retrieval. Made from gpu_value.sh, without its shutdowns: this job never starts, stops or schedules a stop of the
 # host. Whoever starts it brings the host up first (gpu_up.sh) and stops it afterwards.
 #   bash gpu_a2.sh [--dry-run] [cap minutes, 90]
