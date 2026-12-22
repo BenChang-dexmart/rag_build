@@ -36,7 +36,7 @@ TEMPLATES = {
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
 {% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>{% if t.urgent %} <b>緊急</b>{% endif %}
 （{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}
-提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.reply %}<div>系統回覆：{{ render(t.reply) }}</div>{% endif %}{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
+提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.question_asked %}<div>連同前文：{{ t.question_asked }}</div>{% endif %}{% if t.reply %}<div>系統回覆：{{ render(t.reply) }}</div>{% endif %}{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
 {% if t.answer %}<div>回覆（{{ t.answered_by }}，{{ t.answered_ts }}）：{{ t.answer }}</div>{% endif %}
 <form method="post" action="/rd/tickets/answer"><input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="request_id" value="{{ t.request_id }}"><textarea name="ticket_answer" rows="2" cols="60" maxlength="4000"></textarea>
@@ -66,6 +66,7 @@ class Tickets:
         self.offer: dict[str, str] = {}
         self.urgent: set[str] = set()  # request ids of a reported accident (desk.py)
         self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
+        self.asked: dict[str, str] = {}  # request_id -> the question with the one before it, when that is not what was typed
 
     def add(self, rec: dict) -> None:
         k, rid = rec.get("kind"), rec.get("request_id")
@@ -77,6 +78,9 @@ class Tickets:
                 self.urgent.add(rid)
             if rec.get("reply"):
                 self.reply[rid] = rec["reply"]
+            whole = rec.get("question_asked")
+            if whole and inputs.clean(whole) != rec.get("question"):
+                self.asked[rid] = whole
         elif k == CREATED:
             u = rec.get("user") if isinstance(rec.get("user"), dict) else {}
             self.t[rid] = {"request_id": rid, "ticket": rid[:8], "ts": rec.get("ts"), "username": u.get("username"),
@@ -163,6 +167,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
 
     def queue(u: dict) -> list[dict]:
         out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"]),
+                    "question_asked": T.asked.get(x["request_id"]),
                     "urgent": x["request_id"] in T.urgent}
                for x in T.t.values()]
         out.sort(key=lambda x: x["ts"] or "", reverse=True)
