@@ -14,6 +14,7 @@ product family is an ask-back (gate product_off). The protocol branch is always 
 Every reply still goes through mvp4.answer's claim check; this module only picks the passages."""
 from __future__ import annotations
 
+import contextlib
 import copy
 import functools
 import json
@@ -177,6 +178,12 @@ def s1_group_name(sc: frozenset, lang: str) -> str:
     return name
 
 
+def rronce_on() -> bool:
+    """DEXRAG_RRONCE=1: the searches of s1_passages rerank each distinct chunk once (demo/server.py rerank_once). Off
+    until the GPU host shows the same scores (docs/briefs/2026-12-22/speed-options.md)."""
+    return os.environ.get("DEXRAG_RRONCE") == "1"
+
+
 def s1_passages(engine, question: str, k: int = S1_K, max_chars: int = S1_MAX_CHARS) -> tuple[list[dict], list[frozenset]]:
     """(passages for the model, the groups searched). One retrieve_chunks_for_products per product family and one over
     the protocol manuals; each call's passages are split by scope.passage_scope and the first k of each group kept;
@@ -184,10 +191,12 @@ def s1_passages(engine, question: str, k: int = S1_K, max_chars: int = S1_MAX_CH
     of every group is kept before rank 2 of any."""
     products, protocols = s1_families()
     by_group: dict[frozenset, list[dict]] = {}
-    for fams in [[f] for f in products] + [protocols]:
-        _route, _ids, got = engine.retrieve_chunks_for_products(question, fams)
-        for p in got:
-            by_group.setdefault(scope.passage_scope(p), []).append(p)
+    searches = [[f] for f in products] + [protocols]
+    with engine.rerank_once(question, searches) if rronce_on() else contextlib.nullcontext():
+        for fams in searches:
+            _route, _ids, got = engine.retrieve_chunks_for_products(question, fams)
+            for p in got:
+                by_group.setdefault(scope.passage_scope(p), []).append(p)
     groups = [frozenset({f}) for f in products if frozenset({f}) in by_group]
     groups += sorted((g for g in by_group if g not in groups), key=lambda g: (not g, sorted(g)))
     seen, ranked = set(), []
