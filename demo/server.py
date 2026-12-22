@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import sys
 import threading
 import time
+import types
 import urllib.error
 import urllib.request
 from http import HTTPStatus
@@ -47,6 +49,8 @@ DEMO_DIR = Path(__file__).resolve().parent
 STATIC_INDEX = DEMO_DIR / "static" / "index.html"
 QUESTIONS_FILE = DEMO_DIR / "questions.json"
 MAX_QUESTION_CHARS = 500
+RRONCE_PAIRS = 4 * gpu.RR_GPU_BATCH  # rerank_once: pairs per hold of the engine lock
+TOKENS_RX = re.compile(r"[A-Za-z]+|[^A-Za-z\s]")  # rerank_once: about how many tokens a text has, for the length order
 INSUFFICIENT_JSON = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
 
 
@@ -329,7 +333,7 @@ class DemoEngine:
         self.fused = retrieve.Fused(self.bm, self.dense, self.colb)
         self.ix = retrieve.Reranked(
             self.fused,
-            lambda q, cs: [s for s, _ in self.sc([(q, retrieve.prefix_text(c, c["text"])) for c in cs])],
+            self._ce,
             "rr",
             mvp3_gpu.N,
         )
@@ -420,16 +424,64 @@ class DemoEngine:
             else:
                 self._route_local.products = previous
 
-    def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
+    def _ce(self, text: str, chunks: list[dict]) -> list[float]:
+        """The reranker's score of each chunk. With DEXRAG_RRONCE this thread's last scores are kept for rerank_once."""
+        import infer_scope
+        got = [s for s, _ in self.sc([(text, retrieve.prefix_text(c, c["text"])) for c in chunks])]
+        if infer_scope.rronce_on():
+            self._route_local.last_ce = (text, {c["chunk_id"]: s for c, s in zip(chunks, got)})
+        return got
+
+    @contextlib.contextmanager
+    def rerank_once(self, question: str, searches: list[list[str]]):
+        """DEXRAG_RRONCE, infer_scope.s1_passages only: inside it, retrieve_chunks_for_products answers these product
+        lists from one rerank of their distinct chunks. The chunks infer has just scored are not scored again; the
+        rest go to the reranker in one order of estimated tokens, a batch of the scorer per call (it would sort a longer
+        list by characters again, which pads more), RRONCE_PAIRS per hold of the lock."""
         text = asked.searched(question)
         qk = retrieve.emb_key("query", text)
+        last, pools = getattr(self._route_local, "last_ce", None), {}
+        ce = dict(last[1]) if last and last[0] == text else {}
         with self.lock:
             try:
                 self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
-                hits = self.ix.search(text, 10)
+                for products in searches:
+                    self._route_local.products = list(products)
+                    pools[tuple(products)] = self.fused.search(text, self.ix.n), self.fused.last_route
             finally:
+                self._route_local.__dict__.pop("products", None)
                 self.dense.store.pop(qk, None)
                 self.colb.scores.pop(qk, None)
+        todo = {c["chunk_id"]: c for hits, _ in pools.values() for _, c in hits if c["chunk_id"] not in ce}
+        todo = sorted(todo.values(), key=lambda c: len(TOKENS_RX.findall(retrieve.prefix_text(c, c["text"]))))
+        for i in range(0, len(todo), RRONCE_PAIRS):
+            with self.lock:
+                for j in range(i, min(i + RRONCE_PAIRS, len(todo)), gpu.RR_GPU_BATCH):
+                    part = todo[j:j + gpu.RR_GPU_BATCH]
+                    ce.update(zip((c["chunk_id"] for c in part), self._ce(text, part)))
+        self._route_local.once = {
+            products: retrieve.Reranked(types.SimpleNamespace(search=lambda _q, _k, hits=hits: hits, last_route=route),
+                                        lambda _q, cs: [ce[c["chunk_id"]] for c in cs], self.ix.mode, self.ix.n)
+            for products, (hits, route) in pools.items()}
+        try:
+            yield
+        finally:
+            del self._route_local.once
+
+    def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
+        text = asked.searched(question)
+        qk = retrieve.emb_key("query", text)
+        once = getattr(self._route_local, "once", {}).get(tuple(route))
+        if once is not None:  # inside rerank_once: scored already, nothing shared is touched
+            hits = once.search(text, 10)
+        else:
+            with self.lock:
+                try:
+                    self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
+                    hits = self.ix.search(text, 10)
+                finally:
+                    self.dense.store.pop(qk, None)
+                    self.colb.scores.pop(qk, None)
         hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
         page_scores = {}
         for score, chunk in hits:
