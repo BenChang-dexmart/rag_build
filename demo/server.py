@@ -364,7 +364,7 @@ class DemoEngine:
             "rr",
             mvp3_gpu.N,
         )
-        asked.spelling("DVE")  # reads the manuals' words once, before the first question
+        asked.spelling("DVE"), asked.likely("DVE paramter")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:

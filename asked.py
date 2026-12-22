@@ -6,12 +6,14 @@ replays and the log get the question as typed; the manuals' text never passes th
 the manuals write it comes back unchanged. Each rule is one function, applied in the order written here.
 
 spelling(question) is the exception: a product name mistyped in a question that names no product. DemoEngine.ask puts the
-right name into the question before anything reads it, or asks which product is meant."""
+right name into the question before anything reads it, or asks which product is meant. likely(question): other words
+mistyped, added to the search and told to the model."""
 from __future__ import annotations
 
 import functools
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -308,7 +310,7 @@ def meant(question: str) -> tuple[Reading, ...]:
     if later := about(question):  # a follow-up: the question before it counts only for a clue the turn gives (那 RS485 呢)
         whole = meant(f"{later[1]} {later[0]}")
         return meant(later[0]) or tuple(r for r in whole if len(whole) == 1 and r.clue and (r.clue.search(later[0]) or can_bus(later[0])))
-    q = names(plain(question))
+    q = names(mended(plain(question)))
     for asks, other, readings in _TWO_READINGS:
         if asks.search(q) and not other.search(q) and not any(r.named.search(q) for r in readings) and not keys(q):
             picked = tuple(r for r in readings if r.clue and (r.clue.search(q) or r.key == "bus speed" and can_bus(q)))
@@ -318,8 +320,8 @@ def meant(question: str) -> tuple[Reading, ...]:
 
 def searched(question: str) -> str:
     """The text the lanes and the reranker get: the question without a language request, with the manuals' words for a
-    word that has two readings."""
-    return " ".join([plain(question), *(r.terms for r in meant(question))])
+    word that has two readings and for one that is likely mistyped."""
+    return " ".join([plain(question), *(word for _, word in likely(question)), *(r.terms for r in meant(question))])
 
 
 # --- item 5: D-EV is DEV, not EV; D EV can be either ---
@@ -454,6 +456,12 @@ def _meant_by(word: str, question: str) -> tuple[tuple[str, ...], bool]:
     return tuple(names.values()), sure
 
 
+def _whole_code(read: tuple[str, ...], after: str) -> bool:
+    """With the rest of a model code behind it (0MS2C-N015RE), the whole code must be one of ours: ELVDR-K020CQ is not EVDR."""
+    code = re.match(r"-[A-Za-z0-9]+", after)
+    return not code or any(f"{n}{code[0]}".casefold() == a.casefold() for n in read for v in _products().values() for a in v["aliases"])
+
+
 @functools.lru_cache(maxsize=4096)
 def spelling(question: str) -> Spelling | None:
     """The mistyped product names of a question that names no product; None when it names one or nothing is close. Of a
@@ -464,7 +472,7 @@ def spelling(question: str) -> Spelling | None:
     found = {}
     for m in _TOKEN.finditer(turn):
         if (m[0] not in found and not (len(m[0]) == 2 and re.search(r"[0-9]\s*$|/$", turn[:m.start()]) or turn[m.end():m.end() + 1] == "/" and len(m[0]) == 2)
-                and (got := _meant_by(m[0], turn))[0]):
+                and (got := _meant_by(m[0], turn))[0] and _whole_code(got[0], turn[m.end():])):
             found[m[0]] = got
     if not found or scope.named(names(turn), _router().route(turn)) or either(turn):
         return None
@@ -528,6 +536,121 @@ def chosen(turn: str, pending: str) -> str | None:
     if later := about(out):
         out = follow_up(*later) or out
     return out if want in (None, language(out)[0]) else f"{out}（請用{_IN[want]}回答）"
+
+
+# --- another word mistyped: 街角 for 接腳, 過鴨 for 過壓, paramter ---
+_SMALL_WORDS = frozenset("是的在個為有與及或用以於由要會可不把和跟就都也這那我你您請問幾多少一二三四五六七八九十什麼怎但嗎到")
+
+
+@functools.cache
+def _typo_data() -> dict:
+    return json.loads((Path(__file__).resolve().parent / "typo.json").read_text("utf-8"))
+
+
+@functools.cache
+def _readings() -> tuple[dict[str, frozenset[str]], dict[str, frozenset[str]]]:
+    """Character -> its readings; the same without the tones."""
+    exact: dict[str, set] = {}
+    for r, chars in _typo_data()["sounds"].items():
+        for c in chars:
+            exact.setdefault(c, set()).add(r)
+    bare = lambda r: "".join(c for c in unicodedata.normalize("NFD", r) if c == "\u0308" or not unicodedata.combining(c))  # noqa: E731
+    return {c: frozenset(v) for c, v in exact.items()}, {c: frozenset(map(bare, v)) for c, v in exact.items()}
+
+
+@functools.cache
+def _english_words() -> frozenset[str]:
+    """The words of five letters and more the manuals print at least five times."""
+    import collections
+    import retrieve
+    n = collections.Counter(w.casefold() for c in retrieve.load_chunks() for w in re.findall(r"(?<![A-Za-z0-9])[A-Za-z]{5,}(?![A-Za-z0-9])", c["text"]))
+    return frozenset(w for w, k in n.items() if k >= 5)
+
+
+@functools.cache
+def _manual_words() -> tuple[dict, dict, frozenset[str], frozenset[str]]:
+    """(terms by their sounds, terms by their sounds without tones, every pair of characters the manuals print, every
+    English word they print). A term is what a table cell or a heading of the manuals holds alone, ten times or more;
+    without tones only the words customers ask with (_ITEM, terminology.json) are found."""
+    import collections
+    import itertools
+    import retrieve
+    zh = "\u3400-\u9fff"
+    cells, pairs, english = collections.Counter(), set(), set()
+    for c in retrieve.load_chunks():
+        text = "\n".join([c["text"], *(c.get("section_path") or [])])
+        cells.update(re.findall(rf"(?<![{zh}A-Za-z0-9])[{zh}]{{2,4}}(?![{zh}A-Za-z0-9])", text))
+        for run in re.findall(rf"[{zh}]+", text):
+            pairs.update(run[i:i + 2] for i in range(len(run) - 1))
+        english.update(w.casefold() for w in re.findall(r"[A-Za-z]{5,}", text))
+    groups = json.loads((Path(__file__).resolve().parent / "terminology.json").read_text("utf-8"))["groups"].values()
+    asked_with = {w for w in (*re.findall(rf"[{zh}]{{2,4}}", _ITEM.pattern), *(t for g in groups for t in g["terms"]), "幾伏")
+                  if re.fullmatch(rf"[{zh}]{{2,4}}", w)}
+    exact, bare = _readings()
+
+    def by_sound(terms, readings) -> dict:
+        out: dict[tuple, set] = {}
+        for t in terms:
+            for key in itertools.product(*(readings.get(c, ()) for c in t)):
+                out.setdefault(key, set()).add(t)
+        return out
+    return by_sound({t for t, n in cells.items() if n >= 10} | asked_with, exact), by_sound(asked_with, bare), frozenset(pairs), frozenset(english)
+
+
+def _one_slip(word: str, known: frozenset[str]) -> list[str]:
+    """The known words one letter lost, added, changed or swapped away; the first letter is right."""
+    out = set()
+    for i in range(1, len(word) + 1):
+        a, b = word[:i], word[i:]
+        near = {a + b[1:], a + b[1:2] + b[:1] + b[2:]} | {a + c + x for c in "abcdefghijklmnopqrstuvwxyz" for x in (b, b[1:])}
+        out |= near & known
+    return sorted(out - {word})
+
+
+@functools.lru_cache(maxsize=4096)
+def likely(question: str) -> tuple[tuple[str, str], ...]:
+    """(as typed, the word it is likely to be) for the words of a question the manuals never print that sound like, or are
+    one letter away from, exactly one word they do. The question itself stays as typed: the word is added to the search
+    and told to the model as likely."""
+    import itertools
+    exact, bare, pairs, english = _manual_words()
+    text, out = plain(question), []
+    for m in re.finditer(r"[\u3400-\u9fff]{2,}", text):
+        run, used = m[0], set()
+        for size, i in ((s, i) for s in (4, 3, 2) for i in range(len(m[0]) - s + 1)):
+            word = run[i:i + size]
+            if used & set(range(i, i + size)) or all(word[k:k + 2] in pairs for k in range(size - 1)):
+                continue
+            terms: set = set()
+            for table, readings in zip((exact, bare), _readings()):
+                terms = terms or set().union(*(table.get(key, ()) for key in itertools.product(*(readings.get(c, ()) for c in word))))
+            if len(terms) != 1 or word in terms:
+                continue
+            term = next(iter(terms))
+            changed = [i + k for k in range(size) if word[k] != term[k]]
+            if any(run[k] in _SMALL_WORDS or run[k - 1:k + 1] in pairs or run[k:k + 2] in pairs for k in changed):
+                continue  # a word of the sentence, or part of one the manuals print
+            used |= set(range(i, i + size))
+            out.append((word, term))
+    for m in re.finditer(r"(?<![A-Za-z0-9_.\-])[A-Za-z]{5,}(?![A-Za-z0-9_\-])", text):
+        word = m[0].casefold()
+        if word in english or word in _typo_words():
+            continue
+        if len(near := _one_slip(word, _english_words())) == 1 and near[0] not in (word + "s", word[:-1] if word.endswith("s") else ""):
+            out.append((m[0], "CANopen" if near[0] == "canopen" else near[0]))
+    return tuple(out[:4])
+
+
+@functools.cache
+def _typo_words() -> frozenset[str]:
+    return frozenset(_typo_data()["words"].split())
+
+
+def mended(question: str) -> str:
+    """The question with the likely words in place, for the rules that look for a word (meant)."""
+    for typed, word in likely(question):
+        question = question.replace(typed, word)
+    return question
 
 
 # --- item 16: a whole new question while another one waits for the model ---

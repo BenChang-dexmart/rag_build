@@ -1,13 +1,13 @@
-"""A product name mistyped (asked.spelling), docs/briefs/2026-12-22/10-typo.md part A and C."""
+"""A product name or another word mistyped (asked.spelling, asked.likely), docs/briefs/2026-12-22/10-typo.md."""
 import os
 import re
 import unittest
-from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 os.environ.setdefault("DEXRAG_MVP", "3")
 import asked
+import build_typo
 import desk
 import flow
 import mvp4
@@ -27,7 +27,7 @@ ASK = [("BV 的 PWM 頻率是多少？", ("BVP",)), ("DEVX 的額定電流", ("D
 SAME = [  # one product written for another, numbers, codes, words the manuals print, English, other makers' models
     "OMS3 的額定電流", "OMJ2 的額定電流", "RMS2 校正", "LC2 腳位", "M2 的額定電流", "PJI57 的重量", "04-01 預設值", "6040h 是什麼", "警報 E5", "CN3 腳位", "BV 油門怎麼設",
     "How do I use the BV throttle?", "REV 是什麼意思", "DEC 是什麼", "VE 這個 bit 是什麼", "RS 485 接線", "MIN 跟 MAX", "I've got a drive", "5 ml", "What is the limit of it",
-    "The mic is broken", "LCD 螢幕", "EVE 電池", "ABB ACS355 的電流", "M1A 接頭", "LC1D09 接觸器", "Emit a signal on DO1", "dv/dt 是多少", "AF 跟 AFT", "多少 VE"]
+    "The mic is broken", "LCD 螢幕", "EVE 電池", "ABB ACS355 的電流", "M1A 接頭", "LC1D09 接觸器", "Emit a signal on DO1", "dv/dt 是多少", "ELVDR-K020CQ 最大電流是多少", "AF 跟 AFT", "多少 VE"]
 NAMED = ["DEV 跟 DVE 差在哪", "bvp 的 bv 油門", "OMS 2 的額定電流是多少？", "ＯＭＳ２ 的額定電流是多少？", "D EV 的警報 5", "OMSX 的 BV"]
 
 
@@ -64,10 +64,9 @@ class Reading(unittest.TestCase):
         asked.spelling.cache_clear()
 
     def test_the_english_words_are_all_there(self):
-        files = [Path("/usr/share/dict/american-english"), Path("/usr/share/hunspell/en_US.dic")]
-        if not all(f.exists() for f in files):
+        if not all(f.exists() for f in build_typo.DICTIONARIES):
             self.skipTest("no dictionary here")
-        words = {w.split("/")[0].strip().casefold() for f in files for w in f.read_text("utf-8", "replace").splitlines()}
+        words = build_typo.dictionary()
         names = {n.upper() for n in asked._model_names()} | {n.upper() for n in asked.registry_names()}
         near = {w for w in words if re.fullmatch("[a-z0-9]{2,8}", w) and w.upper() not in names and any(asked.slip(w, n) for n in asked._model_names())}
         self.assertEqual(near, asked._ENGLISH_WORDS)
@@ -162,6 +161,36 @@ class Conversation(unittest.TestCase):
         self.assertEqual(said("DEV", pending=got, candidates=["DEV"]), "DEV 的電源電壓範圍是多少？")
         got = said("那 DEVX 的保險絲要多大", last=self.EV)
         self.assertEqual((asked.spelling(got).ask, RULE.route(got)), (True, []))
+
+
+class Words(unittest.TestCase):
+    LIKELY = [("LC1 CN3街角", ["接腳"]), ("LC1 CN3接角", ["接腳"]), ("DEV 過鴨報警是幾伏？", ["過壓"]), ("DEV 過壓報警是幾福？", ["幾伏"]),
+              ("M1 digtal ouput functions", ["digital", "output"]), ("m1 paramter 04-01 defualt value", ["parameter", "default"]),
+              ("EV CANopne node id 預設", ["CANopen"]), ("BVP 編碼氣解析度", ["編碼器"]), ("EV 抱率設定", ["鮑率"]), ("DEV 斷子定義", ["端子"])]
+    NONE = ["LC1 CN3 接腳定義", "DEV 的站號怎麼設？", "孔直徑多少", "型號不清楚但位置要準", "這是錯誤嗎", "EV 安裝在現場要注意什麼", "殺車怎麼接",  # 煞車 or 剎車
+            "Which motors and valves work with it?", "Does the EV support PROFINET?", "Where is the writer of this manual?", "0MS2 J7", "MB-", "EVDR-K045CQ"]
+
+    def test_a_word_that_sounds_like_or_is_one_letter_from_one_of_the_manuals(self):
+        for q, want in self.LIKELY:
+            with self.subTest(q):
+                self.assertEqual([w for _, w in asked.likely(q)], want)
+                self.assertEqual(asked.searched(q), " ".join([q, *want]))
+                user = mvp4.messages(q, [])[1]["content"]
+                self.assertTrue(q in user and all(f"可能是「{w}」" in user for w in want))
+                self.assertIn(f"可能是「{want[0]}」", flow.messages(q, {})[1]["content"].split("\n")[1])
+
+    def test_other_words_stay(self):
+        for q in self.NONE:
+            with self.subTest(q):
+                self.assertEqual((asked.likely(q), asked.searched(q), mvp4.told(q)), ((), q, ""))
+
+    def test_a_reading_is_found_behind_the_typing_error(self):
+        self.assertEqual([r.key for r in asked.meant("EV 可以接幾福？")], [r.key for r in asked.meant("EV 可以接幾伏？")])
+
+    def test_the_word_list_is_the_manuals(self):
+        if not all(f.exists() for f in build_typo.DICTIONARIES):
+            self.skipTest("no dictionary here")
+        self.assertEqual(asked._typo_data()["words"].split(), build_typo.words(), "the manuals changed: run build_typo.py")
 
 
 class CodeAlone(unittest.TestCase):
