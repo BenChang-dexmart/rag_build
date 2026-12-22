@@ -146,6 +146,15 @@ const FAKE = {
     assert.deepStrictEqual([S.asked.map((x) => x.question), w.input, w.note], [["DEV 電壓"], "客人新打的字", ""]);
     assert(w.replies[0].text.includes("合成回答"));
   },
+  async retry_is_in_sight({ p, front }) {  // not under the composer, also below a long conversation on a phone
+    await p.setViewportSize({ width: 390, height: 844 });
+    for (let i = 0; i < 6; i++) await send(p, "第 " + i + " 題");
+    await front.down();
+    await send(p, "DEV 電壓");
+    await noteSays(p, DOWN); await sleep(1500);
+    const [button, note] = await p.evaluate(() => [[...document.querySelectorAll(".message.assistant .chip")].pop(), document.querySelector("#service-note")].map((e) => e.getBoundingClientRect().toJSON()));
+    assert(button.top > 110 && button.bottom <= note.top, JSON.stringify([button, note]));
+  },
   async sent_again_from_the_box({ p, S, front }) {
     S.ask = () => ({ body: Object.assign({}, OK, { status: "clarify", desk: "model", state: { pending: "電壓多少", candidates: [], inferred: false } }) });
     await send(p, "電壓多少");
