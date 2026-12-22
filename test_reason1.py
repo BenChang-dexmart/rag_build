@@ -1621,14 +1621,14 @@ class Flow1Item17Test(unittest.TestCase):
     OLDER = {"text": "Modbus function 03h: 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) X",
              "quote": "| 03h | 讀取器存器資料(最多 32 筆[中英版不一致：zh p5, 8 = up to 32；en p4, 7 = up to 16]) | X |",
              "doc_id": "bvp-com-zh", "pages": [5, 5], "cite": ["bvp-com-zh", 5, 5]}
-    SURVIVING = "Note: the older (Chinese) edition gives up to 32 here; the newer (English) edition applies."
+    SURVIVING = "Note: the Chinese edition gives up to 32（manual p） here, unlike the English edition; the manuals do not say which one applies."
     # rd-011 (step 1, think:reasoning): dev-um-zh is the older edition, its row carries a 中英版不一致 note
     RD011 = [{"text": "若要讓輸入功能僅影響軸 1，需將功能值加上 100。", "doc_id": "dev-um-zh", "pages": [12, 12],
               "quote": "功能值+100：僅影響軸1。", "cite": ["dev-um-zh", 12, 12]},
              {"text": "若要讓輸入功能僅影響軸 2，需將功能值加上 200。", "doc_id": "dev-um-zh", "pages": [12, 12],
               "quote": "功能值+200：僅影響軸2。", "cite": ["dev-um-zh", 12, 12]}]
-    OLDER_NOTE = {"zh": "注意：此手冊另有較新的英文版，此處內容可能不同，請以較新版為準。",
-                  "ev": "注意：此手冊另有較新的中文版，此處內容可能不同，請以較新版為準。"}
+    OLDER_NOTE = {"zh": "注意：此手冊另有英文版，此處內容可能不同，請一併查看。",
+                  "ev": "注意：此手冊另有中文版，此處內容可能不同，請一併查看。"}
 
     def test_reasoning_drops_superseded_claim_and_advice_resting_on_it(self):
         obj = {"facts": [], "calc": None, "advice": [
@@ -1644,7 +1644,7 @@ class Flow1Item17Test(unittest.TestCase):
         self.assertNotIn("最多 32 筆", got["reply"])
         self.assertNotIn("[2]", got["reply"])
         self.assertEqual(got["reply"].count(self.SURVIVING), 1)
-        self.assertIn("No（manual p）\nx\n" + self.SURVIVING, got["reply"])  # the fact claim's stored notice too
+        self.assertIn("No（manual p）\n" + self.SURVIVING + "\nx", got["reply"])  # the fact claim's stored notice too
         self.assertEqual([c["doc_id"] for c in got["claims"]], ["bvp-com-en"])
         self.assertEqual([d["reason"] for d in got["dropped"]][:1], ["superseded by kept winning-revision claim"])
         self.assertEqual([(d["status"], d["reason"]) for d in got["advice_decisions"]],
@@ -1654,7 +1654,8 @@ class Flow1Item17Test(unittest.TestCase):
 
     def test_reasoning_prints_claim_notes_once(self):
         obj = {"facts": [], "advice": [], "calc": None}
-        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="手冊 p12"):
+        with patch.object(reason, "evidence", return_value=[]), patch.object(mvp4, "where", return_value="手冊 p12"), \
+                patch.object(mvp4, "no_conflict", return_value=False):  # how a note is printed, not which notes the corpus keeps
             got = reason.reasoning("DEV 的輸入功能怎麼只影響軸 1？", FakeLLM(obj), [], ["dev"], verified_claims=self.RD011)
         self.assertIn("[1] " + self.RD011[0]["text"] + "（手冊 p12）\n" + self.OLDER_NOTE["zh"] + "\n[2] ", got["reply"])
         self.assertEqual(got["reply"].count(self.OLDER_NOTE["zh"]), 1)
@@ -1672,7 +1673,8 @@ class Flow1Item17Test(unittest.TestCase):
         rows = self.selection_rows(("EVDR-N045CQE", "48", "ev-ss-en", "| EVDR-N045CQE<br>EVER-N045CQE | 48 VDC | 750 W"),
                                    ("EVDR-K045CQE", "24", "ev-ss-en", "| EVDR-K045CQE | 24 VDC |"))
         p = {"field": "supply_voltage", "lo": 48.0, "hi": 48.0, "mode": "contains"}
-        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="手冊 p1"):
+        with patch.object(reason, "selection_params", return_value=p), patch.object(mvp4, "where", return_value="手冊 p1"), \
+                patch.object(mvp4, "no_conflict", return_value=False):
             got = reason.selection("哪款 EV 驅動器支援 48V 供電？", FakeLLM({"verdict": "yes"}), [], rows)
         self.assertEqual(got["status"], "answer")
         self.assertIn("EVDR-N045CQE：48 V（手冊 p1）\n" + self.OLDER_NOTE["ev"] + "\n不符合條件的已列型號：EVDR-K045CQE",

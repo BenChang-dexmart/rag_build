@@ -323,7 +323,7 @@ class FlaggedRevision(unittest.TestCase):
                 self.assertEqual([c["text"] for c in result["dropped"]], ["Limit 32 registers."])
                 self.assertEqual(result["dropped"][0]["reason"], "superseded by kept winning-revision claim")
                 self.assertEqual(len(result["claims"][0]["revision_notices"]), 1)
-                self.assertIn("older (Chinese)", result["reply"])
+                self.assertIn("the Chinese edition gives", result["reply"])
 
     def test_flagged_old_claim_stays_without_winner(self):
         result = self.response(older_flag="[手冊不一致：32 registers]", winner=False)
@@ -443,8 +443,7 @@ class PrintedReading(unittest.TestCase):
 class NewerSpecNotice(unittest.TestCase):
     """PM 2026-11-23 (pm_pending.md decision 4): a claim that states the old printed regen-resistor wattage next to an
     R3 [依新版規格書 …] note gets the newer spec sheet's value as a notice; the current 60 W gets none. Real corpus_v3 src."""
-    ZH = "注意：此為舊版印刷值；以新版規格書為準：5 Ω 以上、至少 60 W，實際功率依慣量而定。"
-    EN = "Note: this is the older printed value; the newer spec sheet applies: 5 Ω or more, at least 60 W; the actual power rating depends on the load inertia."
+    ZH, EN = (next(e["notice"][lg] for e in M.page_conflicts() if e["field"] == "回生電阻") for lg in ("zh", "en"))
 
     def notes(self, lg, text, quote, doc, page):
         return M.notes(lg, {"text": text, "quote": quote, "cite": [doc, page, page]})
