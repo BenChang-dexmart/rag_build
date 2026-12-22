@@ -589,7 +589,8 @@ def chosen(turn: str, pending: str) -> str | None:
     again = spelling(kept)
     text = names(corrected(kept))
     if mvp_answer._FILLER.sub("", _YES.sub(" ", _SAYING.sub(" ", _NO.sub(" ", _models().sub(" ", text))))):
-        return None
+        # it says more: without the names it turns down (不是 DEV，是別家的), or as it is
+        return None if kept == names(turn) else f"{kept.strip(' ,，。')} {_without(pending, got.typed[0])}"
     models = list({m[0].casefold(): m[0] for m in _models().finditer(text)}.values())
     if not models and (kept != names(turn) or _NO.search(turn)):
         return _without(pending, got.typed[0]) or pending

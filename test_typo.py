@@ -165,6 +165,9 @@ class Conversation(unittest.TestCase):
                 (en, "no, not the DEV, it's the EV", "What is the rated current of the EV?"), (en, "DEV and EV", "What is the rated current of the DEV and EV?")):
             with self.subTest(pending=pending, turn=turn):
                 self.assertEqual(said(turn, pending=pending, candidates=["DEV"]), want)
+        for turn, route in (("不是 DEV，是別家的", []), ("不是 DEV，是 EV 的重量", ["ev"]), ("not the DEV, some other drive", [])):  # it says more
+            with self.subTest(turn):
+                self.assertEqual(RULE.route(said(turn, pending=devx, candidates=["DEV"])), route)
         for turn in ("OMS1、RMS1", "OMS1/RMS1", "OMS1 & RMS1", "OMS1 跟 RMS1", "OMS1, RMS1", "OMS1 RMS1", "OMS1 和 RMS1 都要"):
             with self.subTest(turn):
                 self.assertEqual(said(turn, pending=ms, candidates=["OMS1", "RMS1"]), "OMS1 跟 RMS1 減速比")
