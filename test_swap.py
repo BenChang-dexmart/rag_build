@@ -1,5 +1,6 @@
 """corpus_v3/swap.py: what a swap of manuals must not miss (docs/MANUAL-SWAP.md)."""
-import collections
+import contextlib
+import io
 import json
 import os
 import sys
@@ -90,6 +91,21 @@ class Errata(unittest.TestCase):
             self.assertEqual(self.one(item("04-02 DEC Time 0401h", fix), new), swap.READ, fix)
         self.assertEqual(self.one(item(None, "9"), new), swap.READ)
         self.assertEqual(self.one(item(None, "9", page=3), new), swap.SAME)
+
+    def test_the_workbook_engineering_sends_back(self):
+        import openpyxl
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "勘誤表"
+        for r in ([], [], [], ["編號", "系列", "項目", "正確內容"], [1, "S", "i", "0403h"], [2, "S", "unknown", "1"]):
+            ws.append(r or [None])
+        with tempfile.TemporaryDirectory() as d:
+            wb.save(f"{d}/r.xlsx")
+            items, said = {"k": item("x", "0402h")}, io.StringIO()
+            with contextlib.redirect_stdout(said):
+                swap.returned(Path(f"{d}/r.xlsx"), items)
+        self.assertEqual(items["k"]["fix"], "0403h")
+        self.assertIn("[2]", said.getvalue())
 
     def test_a_manual_that_did_not_come_back_is_unchanged(self):
         self.assertEqual(swap.errata({"k": item("x", "y")}, {"a.pdf": "a"}, {})[0]["state"], swap.SAME)
