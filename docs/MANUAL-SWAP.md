@@ -21,6 +21,8 @@
    unset PYTHONPATH
    ```
 
+   由 Claude 修改時，先把這個路徑登記到 `/data/Dexmart/rag/.claude/hooks/rag_guard_override.json`（路徑、到期時間、理由、操作員原話），不然編輯會被擋。
+
 2. **程式**：把現行索引與測試要用的檔案補進來（索引不在 git 裡）。印出 `MISSING` 或 `DIFFERS` 就先處理。
 
    ```
@@ -75,7 +77,7 @@ W=/data/tmp/dx/swap-NEW-work
 - **影像不同，要看圖**：文字層沒變，圖變了。
 - **沒改**：語料裡的修正與註記保留。
 
-有新的手冊（`diff.md` 的「清單上沒有的 PDF」，而且不是改檔名）時，先在 `corpus_v3/docs.json`、`corpus_v3/corpus.json`、`corpus_v3/product_registry.json` 加一筆，再從第 1 步開始。工具不處理新增手冊的登記。
+`diff.md` 列出「清單上沒有的 PDF」，而且不是改檔名時，那是新增的手冊。這份流程不處理：先把改版的手冊換完，再另外開工作加入新手冊，做法見 `corpus_v3/UPDATE-2026-11-22.md` 的 `omj1e-ss`。先登記再跑會停在 `snapshot`，因為它還沒有版面檔。
 
 ### 4. 列出受影響的地方（程式，約 5 秒）
 
@@ -83,7 +85,7 @@ W=/data/tmp/dx/swap-NEW-work
 /data/Dexmart/rag/.venv/bin/python corpus_v3/swap.py impact --work $W
 ```
 
-結果在 `$W/impact.md`。後面第 7、10、11 步照它做。
+結果在 `$W/impact.md`。第 7、10、11 步照它做。
 
 ### 5. 登記新 PDF（程式）
 
@@ -140,7 +142,21 @@ W=/data/tmp/dx/swap-NEW-work
 
 表格完全沒變的，原來的登記會自動沿用。清單列出 `layout` 時，`hr.py` 的 `LAYOUT` 寫死了那本手冊的表號與行號，要手動核對。
 
-### 10. 改寫死的地方（人判讀）
+### 10. 開發題答案鍵（人判讀）
+
+要在驗證之前做。`verify` 會檢查答案鍵的引文還在不在原頁，沒改就會報新增問題。
+
+1. **程式**：語料改好後再列一次，這次才看得到「引文現在在 pN」「新語料找不到引文」：
+
+   ```
+   /data/Dexmart/rag/.venv/bin/python corpus_v3/swap.py impact --work $W
+   ```
+
+2. 照 `$W/impact.md` 的「開發題答案鍵」逐題對新頁面，改頁碼、引文或答案。工具只列出，不會改。
+3. 「原本拒答或反問的題」看新版是不是補上了答案。
+4. 沒寫手冊與頁碼的題組（清單只給數量）程式對不到，要另外看。
+
+### 11. 改寫死的地方（人判讀）
 
 照 `$W/impact.md` 的「程式與設定」「測試」逐行看。測試執行器的索引指紋由程式改：
 
@@ -148,7 +164,7 @@ W=/data/tmp/dx/swap-NEW-work
 /data/Dexmart/rag/.venv/bin/python corpus_v3/swap.py pin --work $W
 ```
 
-### 11. 驗證（程式，約 2 分，加上全套測試）
+### 12. 驗證（程式，約 2 分，加上全套測試）
 
 ```
 /data/Dexmart/rag/.venv/bin/python corpus_v3/swap.py verify --work $W
@@ -158,7 +174,7 @@ W=/data/tmp/dx/swap-NEW-work
 
 | 代碼 | 意思 | 接著做 |
 |---|---|---|
-| 0 | 全部跑過，沒有新增問題 | 第 12 步 |
+| 0 | 全部跑過，沒有新增問題 | 第 13 步 |
 | 1 | 有新增問題 | 照清單修，從第 8 步重跑 |
 | 3 | 沒有新增問題，但有檢查沒執行 | 補跑；沒補之前不算通過 |
 
@@ -168,23 +184,21 @@ W=/data/tmp/dx/swap-NEW-work
 [{"line": "bvp-ss-zh p5: 語料有、頁面沒有 4", "why": "4-phi5 是圖形，沒有文字層，已看圖"}]
 ```
 
-### 12. 答案鍵與封存題（人判讀）
+### 13. 封存題
 
-- 開發題：照 `$W/impact.md` 的「開發題答案鍵」逐題對新頁面，改頁碼、引文或答案；「原本拒答或反問的題」看新版是不是補上了答案。工具只列出，不會改。
-- 沒寫手冊與頁碼的題組（清單最後一項的數量）程式對不到，要另外看。
-- 封存題：由 sealed-judge 處理。
+由 sealed-judge 處理。
 
-### 13. 提交（程式）
+### 14. 提交（程式）
 
-只 stage 明確路徑：`corpus_v3/`、`hr_list.json`、`hr_registry.json`、`run_tests.py`、改過的登記與題組。提交後，在這個 commit 上寫 GPU 啟動器要核對的索引證明，再提交一次：
+只 stage 明確路徑：`corpus_v3/`、`hr_list.json`、`hr_registry.json`、`run_tests.py`、`typo.json`（有的話）、`hr.py`（有改的話）、改過的登記與題組。提交後，在這個 commit 上寫 GPU 啟動器要核對的索引證明，再提交一次：
 
 ```
 /usr/bin/python3 eval/flow1/data1_index_check.py --write eval/flow1/cand2_index.json $(git rev-parse HEAD)
 ```
 
-然後照專案流程送 `rag-reviewer` 審。
+它會把 `note` 寫成 `--final1` 的固定說明，不影響核對。然後照專案流程送 `rag-reviewer` 審。
 
-### 14. GPU 主機（GPU，約 1.5～2.5 小時）
+### 15. GPU 主機（GPU，約 1.5～2.5 小時）
 
 以下三項本機做不了，每次換版都要做：
 
@@ -194,7 +208,7 @@ W=/data/tmp/dx/swap-NEW-work
 
 用 `bash gpu_up.sh` 開機，照 `docs/GPU-RUNBOOK.md`。跑完一定確認主機已停。
 
-### 15. 換上去之後
+### 16. 換上去之後
 
 - `/data/tmp/dx/cand3/{index,index_mvp3}` 是目前產品索引的唯一來源。新索引要放到新的資料夾，並更新列出這個路徑的文件；不要蓋掉舊的，退版要用。
 - `CLAUDE.md`、`docs/CODEX_BRIEF.md` 寫的「現行版 `驅動器手冊2/`」改成新資料夾。
@@ -225,15 +239,15 @@ W=/data/tmp/dx/swap-NEW-work
 | 舊勘誤檔 | `errata.json`（目前是空的） | 不用處理 |
 | 勘誤表 | `docs/engineering-confirm-v5/rows.json` | 程式逐項判定，部分由人 |
 | 測試執行器的索引指紋 | `run_tests.py` 的 `INDEX_SHA` | 程式（`pin`） |
-| GPU 啟動器的索引證明 | `eval/flow1/cand2_index.json` | 程式（第 13 步） |
+| GPU 啟動器的索引證明 | `eval/flow1/cand2_index.json` | 程式（第 14 步） |
 | 一次性工具的指紋 | `eval/v1fast/pool.py`、`gpu_prod1.py` 的 `CHUNKS_SHA`、`eval/h1/` | 不改；它們指的是過去的執行結果，重用工具時才更新 |
 | 測試寫死的值 | `impact.md` 的「測試」 | 人 |
 | 開發題答案鍵 | `eval/*/dev_*.jsonl`、`eval/mvp3_dev.jsonl` 等 | 程式列出，人改 |
 | 產生題組的程式裡的引文 | `eval/*/build_*.py`、`items_*.py` | 人；只有要重新產生題組時才需要 |
 | 封存題 | — | 由 sealed-judge 處理 |
-| 向量、ColBERT、重排分數 | GPU 主機 | GPU（第 14 步） |
+| 向量、ColBERT、重排分數 | GPU 主機 | GPU（第 15 步） |
 | 重放用的存檔回答 | `gpu_job/run2/out` | 不用改；只比「和換版前相比有沒有變」 |
-| 測試基準 | `docs/testing/baseline.json` | 程式（第 15 步） |
+| 測試基準 | `docs/testing/baseline.json` | 程式（第 16 步） |
 
 ## 檢查抓不到的事
 
@@ -242,4 +256,4 @@ W=/data/tmp/dx/swap-NEW-work
 - `gen_gates.py` 遇到不符的 PDF 只印 `SKIP`，結束代碼仍是 0；經由 `swap.py gates` 執行會停下。
 - `eval.replay.replay` 預設讀 cand3 的索引；經由 `swap.py verify` 執行才會讀新索引。
 - 單獨執行 `corpus_v3/verify.py`（不帶手冊名）會重寫建好的語料檔，不要在主目錄跑。
-- 本機驗證不包含檢索與回答的品質，那要等第 14 步。
+- 本機驗證不包含檢索與回答的品質，那要等第 15 步。
