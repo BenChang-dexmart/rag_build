@@ -320,6 +320,15 @@ def high_risk(question: str, raw: str | None, claims: list[dict], passages: list
     return hr.apply(probe, mvp4.lang(question), question) is not probe
 
 
+def high_risk_dropped(question: str, dropped: list[dict], passages: list[dict]) -> bool:
+    """high_risk for sentences the check dropped, read as hr.apply reads those of a reply without an answer."""
+    if not hr_on() or not dropped:
+        return False
+    import hr
+    probe = {"status": "abstain", "trace": {"chunk_ids": [p.get("chunk_id") for p in passages], "dropped": dropped}}
+    return hr.apply(probe, mvp4.lang(question)) is not probe
+
+
 def hr_on() -> bool:
     return os.environ.get("DEXRAG_HR") == "1"
 
