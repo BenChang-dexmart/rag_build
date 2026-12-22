@@ -44,6 +44,7 @@ main{width:min(100% - 5rem,62rem);margin:0 auto;padding:2.4rem 0 3rem}h1{font-si
 .rail .logo{height:1.4rem;margin:.2rem 0}.t{display:none}.go{margin-left:auto;padding:.25rem .7rem;font-size:.9rem}.more{padding:0}.foot{width:100%;margin:0;padding:.5rem 0 0}
 main{width:calc(100% - 2rem);padding:1.2rem 0 2rem}h1{font-size:1.4rem}.ticket h2{font-size:1.08rem}}
 </style></head><body><div class="app"><nav class="rail">{% include "logo.svg" %}<p class="t">技術支援助理</p><a class="go" href="/">回到對話</a>
+<a class="more" href="/history">我的紀錄</a>
 {% if user.role in ('rd','admin') %}<a class="more" href="/rd/tickets">轉人工佇列</a>{% endif %}{% if user.role in ('curator','rd') %}<a class="more" href="/rd">文件缺口</a>{% endif %}
 {% if user.role == 'admin' %}<a class="more" href="/admin">管理</a>{% endif %}
 <form class="foot" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><span>{{ user.display_name }}</span><button>登出</button></form></nav>

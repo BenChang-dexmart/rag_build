@@ -371,8 +371,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     async def logout(request: Request):
         f = await form(request)
         u, s, err = need(request, f.get("csrf"))
-        if err:
-            return err
+        if err:  # no session left: nothing to end. The cookie stays: a post from another site comes without it (SameSite)
+            return RedirectResponse("/login", status_code=303) if err.status_code == 401 else err
         await run_in_threadpool(auth.logout, request.cookies.get(COOKIE))
         auth_event("logout", u["username"], u["display_name"], request)
         resp = RedirectResponse("/login", status_code=303)

@@ -306,6 +306,18 @@ const FAKE = {
     await p.fill("#question-input", "");
     assert.strictEqual(await height(), one);
   },
+  async the_selected_quote_is_bold({ p, S }) {  // its table's first row too; the other quotes are not
+    const claim = (n) => ({ text: "句" + n, title: "手冊", doc_id: "d", pages: [n, n], quote: "項目" + n + " | " + n + " A\n| 次列" + n + " | 1 |" });
+    S.ask = () => ({ body: Object.assign({}, OK, { claims: [claim(1), claim(2)], sections: { notes: [], next: [],
+      answer: [{ text: "句1", refs: [1] }, { text: "句2", refs: [2] }], sources: [1, 2].map((n) => ({ n, title: "手冊", page: "第 " + n + " 頁" })) } }) });
+    await send(p, "電流");
+    const weights = () => p.evaluate(() => [...document.querySelectorAll(".ev-item")].map((i) => [...i.querySelectorAll("td")].map((d) => getComputedStyle(d).fontWeight)));
+    const bold = Array(4).fill("600"), plain = Array(4).fill("400");
+    await p.locator("button.ref").nth(0).click();
+    assert.deepStrictEqual(await weights(), [bold, plain]);
+    await p.locator("button.ref").nth(1).click();
+    assert.deepStrictEqual(await weights(), [plain, bold]);
+  },
   async long_answer({ p, S }) {
     S.ask = async () => { await sleep(SPEC.wait_s * 1000); return { body: OK }; };
     const t = Date.now(), v = await send(p, "慢");
