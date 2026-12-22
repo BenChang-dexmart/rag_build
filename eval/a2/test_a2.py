@@ -91,6 +91,9 @@ def test_a_condition_in_the_question_is_respected(chunks, said):
     *((f"EV rated power, {no} encoder", ["encoder", "hall"], []) for no in ("no", "non-", "excluding", "never an", "minus the")),
     ("EV 無刷驅動器帶編碼器的額定功率", ["編碼器", "一般機種"], ["編碼器"]),  # these words rule nothing out
     ("EV 帶編碼器的電壓和功率分別是多少？運轉資料 No.0", ["編碼器", "一般機種"], ["編碼器"]),
+    *((f"EV {no}編碼器的額定功率", ["編碼器", "一般機種"], []) for no in ("去掉", "扣掉", "拆掉", "拿掉", "去除", "免", "少了", "w/o ", "W/O ")),
+    ("EV rated power w/o encoder", ["encoder", "hall"], []), ("EV rated power without encoder", ["encoder", "hall"], []),
+    ("EV rated power w/ encoder", ["encoder", "hall"], ["encoder"]),
     ("DEV 的設定", ["EV", "M1"], []), ("第 2 頁的設定", ["2", "3"], []), ("06-031 設定", ["CN06-03", "06-03"], []),
     ("C 版以前的 ID", ["C 版", "C 版以前", "D 版以後"], ["C 版以前"]),
     ("J2 和 J3 的第 1 腳", ["J2", "J3", "J4"], ["J2", "J3"])])
@@ -135,9 +138,43 @@ def test_a_listed_table_is_always_handed_over(chunks):
         assert "handoff" not in ask(chunks, "DEV 和 BVP 的設定？", [LED, SW2_C], raw(cases), route=("dev", "bvp"), hr="0")[0]
 
 
+def listed_row(chunks):
+    return next(x for x in chunks[SW2_C]["text"].split("\n") if re.match(r"\|\s*\d", x))
+
+
+@pytest.mark.parametrize("status", ["cases", "answer", "insufficient"])
+def test_a_listed_row_anywhere_in_the_cases_is_handed_over(chunks, status):
+    cases = [BLINK[2], ("C 版以前", "如該列。", 2, listed_row(chunks))]
+    claim = [] if status != "answer" else [{"text": BLINK[2][1], "passage": 1, "quote": BLINK[2][3]}]
+    said = "DEV 和 BVP 的 PWR LED 慢速閃爍是什麼意思？"  # writes the first case's condition: the listed one is filtered out
+    assert [c["condition"] for c in mvp4.given_cases(said, [{"condition": c[0]} for c in cases])] == ["慢速閃爍"]
+    args = dict(question=said, ids=[LED, SW2_C], out=raw(cases, status, claim), route=("dev", "bvp"))
+    got, _ = ask(chunks, **args)
+    assert "handoff" in got and got["claims"] == [] and "state" not in got and "Alarm" not in got["reply"]
+    assert "handoff" not in ask(chunks, **args, hr="0")[0]
+    got, _ = ask(chunks, **args | {"out": raw(cases[:1], status, claim)})  # no listed row: nobody is asked
+    assert "handoff" not in got
+
+
+def test_a_listed_row_of_the_older_edition_is_handed_over(chunks):
+    cases = [BLINK[2], ("C 版以前", "如該列。", 2, listed_row(chunks))]
+    with patch.object(mvp4, "filter_revisions", lambda kept, lg: ([c for c in kept if c["passage"] == 1], [])):
+        got, _ = ask(chunks, "DEV 和 BVP 的設定？", [LED, SW2_C], raw(cases), route=("dev", "bvp"))
+    assert "handoff" in got and got["claims"] == []
+
+
 def test_eight_cases_and_one_case(chunks):
-    got, _ = ask(chunks, Q, [LED, LED_EN], raw([(f"{'甲乙丙丁戊己庚辛'[i]}情況", *BLINK[i % 3][1:]) for i in range(8)]))
-    assert len(got["claims"]) == 8
+    import desk
+    eight = [(f"{'甲乙丙丁戊己庚辛'[i]}情況", *BLINK[i % 3][1:]) for i in range(8)]
+    full = mvp4.CASES_SAID["zh"]["full"].format(n=8)
+    got, _ = ask(chunks, Q, [LED, LED_EN], raw(eight))
+    assert len(got["claims"]) == 8 and got["reply"].count(full) == 1
+    assert [x["text"] for x in desk.layout(got, Q)["sections"]["notes"]].count(full) == 1
+    assert full in ask(chunks, Q, [LED, LED_EN], raw(eight[:7] + [("辛情況", "x", 1, "這一句手冊沒有")]))[0]["reply"]  # seven shown
+    assert full not in ask(chunks, Q, [LED, LED_EN], raw(eight[:7]))[0]["reply"]
+    assert full not in ask(chunks, "甲情況的 " + Q, [LED, LED_EN], raw(eight))[0]["reply"]
+    english = ask(chunks, "What does the BVP PWR LED blinking mean?", [LED, LED_EN], raw(eight))[0]["reply"]
+    assert mvp4.CASES_SAID["en"]["full"].format(n=8) in english
     got, _ = ask(chunks, Q, [LED], raw(BLINK[:1]))
     assert got["status"] == "answer" and mvp4.CASES_SAID["zh"]["ask"] not in got["reply"] and "state" not in got
 

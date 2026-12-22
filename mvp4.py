@@ -66,10 +66,13 @@ CASES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["c
                                "claims": SCHEMA["properties"]["claims"], "answer_type": SCHEMA["properties"]["answer_type"]}}
 CASES_SAID = {"zh": {"lead": "答案要看是哪一種情況，手冊印的各情況如下：",
                      "left": "另有 {n} 種情況的內容無法自動確認，沒有列出，請由工程人員確認。",
+                     "full": "一次最多列 {n} 種情況，手冊可能還印有其他情況，可以請工程人員確認。",
                      "ask": "請告訴我您的是哪一種情況。"},
               "en": {"lead": "The answer depends on which case applies; the manuals print:",
                      "left": "Not listed: {n} more case(s) that could not be confirmed automatically; please have an engineer confirm.",
+                     "full": "At most {n} cases are listed at a time; the manuals may print more, and an engineer can confirm.",
                      "ask": "Please tell me which case is yours."}}
+CASES_MAX = CASES_SCHEMA["properties"]["cases"]["maxItems"]
 CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
@@ -1214,7 +1217,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
 
 # A question that rules a case out names it too (不含兩側安裝耳), so a question with any negation is not narrowed: every case
 # is listed. A negation of something else (馬達不轉) also lists them all, which hides no value.
-RULED_OUT = re.compile(r"[不未非沒没]|[無无](?!刷)|(?<!分)[別别][用帶带走接]|除了|[扣排撇]除|除外|以外|之外|"
+RULED_OUT = re.compile(r"[不未非沒没免]|[無无](?!刷)|(?<!分)[別别][用帶带走接]|除了|[扣排撇去拆移]除|[去扣拆拿拔]掉|少了|除外|以外|之外|\bw/o(?:ut)?\b|"
                        r"\b(?:not|cannot|non|none|never|neither|nor|without|exclud\w*|except|minus|unless|besides|apart from|other than|instead of|rather than)\b|"
                        r"\bno\b(?!\.?\s*\d)|n['’]t\b", re.I)
 
@@ -1250,15 +1253,26 @@ def listed_cases(question: str, cases: list[dict], lg: str) -> tuple[list[dict],
     return out, bool(given)
 
 
-def cases_reply(question: str, lg: str, kept: list[dict], left: int, given: bool) -> dict:
+def raw_cases(text: str) -> list[dict]:
+    """Every case the model wrote, whatever its status says and before any check or filter."""
+    try:
+        got = json.loads(text)["cases"]
+        return [c for c in got if isinstance(c.get("passage"), int) and isinstance(c.get("quote"), str) and isinstance(c.get("text"), str)]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
+def cases_reply(question: str, lg: str, kept: list[dict], left: int, given: bool, full: bool = False) -> dict:
     """The reply that lists the cases. status `answer`, as infer_scope.s1_list: hr.apply and the controller read answers
     only. The state makes the next turn, which may say only the condition, part of this question. `left`: the cases the
-    check dropped; the reply never reads as the whole list without them."""
+    check dropped; the reply never reads as the whole list without them. `full`: the model listed as many as it may."""
     said = CASES_SAID[lg]
     ask = not given and (left or len({re.sub(r"\s+", "", c["condition"]).casefold() for c in kept}) > 1)
     lines = ([said["lead"]] if ask else []) + [render(lg, kept, "concise" if len(kept) == 1 else "detailed")]
     if left:
         lines.append(said["left"].format(n=left))
+    if full and not given:
+        lines.append(said["full"].format(n=CASES_MAX))
     if ask:
         lines.append(said["ask"])
     return {"reply": "\n".join(lines), "cases": {"shown": len(kept), "left": left, "given": given, "ask": said["ask"] if ask else None},
@@ -1293,7 +1307,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
     return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
             "answer_type": (o or {}).get("answer_type"), "layout": kind,
-            **(cases_reply(q["question"], lg, kept, left, given) if by_case else {})}
+            **(cases_reply(q["question"], lg, kept, left, given, len(o["cases"]) >= CASES_MAX) if by_case else {})}
 
 
 TAG_RX = re.compile(r"\[(中英版不一致|手冊不一致|手冊疑似錯誤|待確認|來源遮擋)[：:]([^\]]*)\]")

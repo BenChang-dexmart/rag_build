@@ -569,11 +569,13 @@ class DemoEngine:
                                                             {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
             llm_s = time.perf_counter() - l0
             ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
-            import infer_scope
-            if ans.get("cases") and infer_scope.high_risk_dropped(question, ans["dropped"], passages):
-                # a listed case on a hand-over table that the check dropped: hr.apply reads the claims of an answer only
-                ans = {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [],
-                       "dropped": ans["dropped"] + [c | {"reason": "listed beside a case on a hand-over table"} for c in ans["claims"]]}
+            if by_case and (listed := mvp4.raw_cases(llm_text)):
+                # a row of a hand-over table anywhere in the model's cases, also one the check, the question's condition or the
+                # older edition took out, or beside another status: hr.apply reads only the claims of an answer, or `dropped`
+                import infer_scope
+                if infer_scope.high_risk_dropped(question, listed, passages):
+                    ans = {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [],
+                           "dropped": ans["dropped"] + [c | {"reason": "listed beside a case on a hand-over table"} for c in ans["claims"] + listed]}
             ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
         # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
         trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
