@@ -86,7 +86,7 @@ INJECT = """<style>
 
 def key(question: str) -> str:
     """The question without case, width, spaces and punctuation. What tells two questions apart stays: a separator between
-    two digits (1.5 is not 15) and a sign after a letter or digit or before a number (MB+ is not MB-)."""
+    two digits (1.5 is not 15) and a sign after a letter or digit or before a number (MB+ is not MB-), but RS-485 is RS485."""
     q = "".join(c for c in unicodedata.normalize("NFKC", question).casefold() if unicodedata.category(c) != "Cf")
     q = re.sub(r"[‐-―−]", "-", q)
     q = re.sub(r"(?<=\d)(?:\s*[^\w.%+]\s*|\s+)(?=\d)", "-", q)  # 09-22, 09 22, 09/22
@@ -95,7 +95,7 @@ def key(question: str) -> str:
         c, a, b = m[0], q[m.start() - 1:m.start()], q[m.end():m.end() + 1]
         word = lambda x: bool(re.match(r"[a-z0-9]", x))
         keep = (c.isalnum() or c in "%°<>=" or c == "." and a.isdigit() and b.isdigit()
-                or c in "+-" and (word(a) and not word(b) or b.isdigit()))
+                or c in "+-" and (word(a) and not word(b) or b.isdigit() and not (c == "-" and "a" <= a <= "z")))
         out.append(c if keep else "")
     return "".join(out)
 

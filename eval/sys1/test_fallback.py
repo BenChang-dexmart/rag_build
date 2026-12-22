@@ -56,17 +56,18 @@ class Case(unittest.TestCase):
 
 class TestRecords(Case):
     def test_same_question(self):
-        for a, b in (("BVP 的電壓是多少？", "bvp的電壓 是多少"), ("ＯＭＳ２，防水等級", "oms2 防水等級!"), ("09-22 預設值", "09－22預設值。"), ("「M1」電流～", "m1電流")):
+        for a, b in (("BVP 的電壓是多少？", "bvp的電壓 是多少"), ("ＯＭＳ２，防水等級", "oms2 防水等級!"), ("09-22 預設值", "09－22預設值。"), ("「M1」電流～", "m1電流"),
+                     ("LC1 RS-485 的 A B 線", "lc1 rs485的AB線")):
             self.assertEqual(fallback.key(a), fallback.key(b), (a, b))
         for a, b in (("1.5 A 可以嗎", "15 A 可以嗎"), ("LC1 MB+", "LC1 MB-"), ("-10 度可以用嗎", "10 度可以用嗎"), ("OMS1 電壓", "OMS2 電壓"), ("50% 負載", "50 負載")):
             self.assertNotEqual(fallback.key(a), fallback.key(b), (a, b))
 
     def test_what_is_played(self):
         got, skipped = fallback.load(self.write(
-            record(1, "BVP 電壓", "舊的回答"), record(3, "bvp電壓？", "新的回答"), record(2, "NMT 要怎麼讓 node 進 operational", cid="c"),
-            record(4, "那 pre-op 的碼呢", cid="c"), record(5, "DEV", state={"pending": "電壓多少"}), record(6, "M1 電流", cid="c"),
+            record(1, "BVP 電壓", "舊的回答"), record(3, "bvp電壓？", "新的回答"), record(2, "BVP 額定功率", cid="c"),
+            record(4, "那 DEV 呢", cid="c"), record(5, "DEV", state={"pending": "電壓多少"}), record(6, "M1 電流", cid="c"),
             {"kind": "request_start", "ts_start": "x"}, {k: v for k, v in record(7, "沒有留下畫面的題目").items() if k != "view"}))
-        self.assertEqual([r["question"] for r in got.values()], ["NMT 要怎麼讓 node 進 operational", "bvp電壓？", "M1 電流"])
+        self.assertEqual([r["question"] for r in got.values()], ["BVP 額定功率", "bvp電壓？", "M1 電流"])
         self.assertEqual((skipped, got[fallback.key("BVP 電壓")]["reply"]["reply"]), (2, "新的回答"))
 
     def test_the_reply_is_the_recorded_one(self):
