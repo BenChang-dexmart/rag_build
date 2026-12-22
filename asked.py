@@ -243,7 +243,7 @@ def _protocols(q: str) -> str:
 
 # --- item 17: can, the bus ---
 _CAN = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # in capitals it is the bus
-_CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
+_CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|baud|bit\s?rate|heartbeat|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
                       r"|\b(?:over|via|through)\s+(?:a\s+|the\s+)?can(?![A-Za-z'’])"
                       r"|(?<![A-Za-z])can(?=\s*(?:[?？。.!,，]?\s*$|[\u3400-\u9fff]))"  # nothing to do after it: not the verb
                       r"|(?<![A-Za-z])can(?=\s+(?:0x)?[0-9A-Fa-f]{4}h?(?![0-9A-Za-z])(?!.*[A-Za-z]{2}))", re.I)
@@ -687,7 +687,7 @@ def _own_subject(text: str, known: str) -> bool:
     import mvp_answer
     for a in sorted((a for v in _products().values() for a in v["aliases"]), key=len, reverse=True):
         text = re.sub(rf"(?<![A-Za-z0-9]){re.escape(a)}(?![A-Za-z0-9])", " ", text, flags=re.I)
-    text = re.sub(r"\b[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?:M0X|OMSX)\b", " ", text)
+    text = re.sub(r"\b(?=[A-Z.-]*\d)[A-Z0-9]+[-.][A-Z0-9.-]+\b|\b\d[0-9A-Fa-f.]*h?\b|\b(?i:M0X|OMSX)\b", " ", text)
     for part in re.split(r"[\W_]+", _NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))):
         for word in re.findall(r"[\u3400-\u9fff]{2,}|[A-Za-z]{3,}", part):
             if word.casefold() not in known:
@@ -705,7 +705,7 @@ def new_question(turn: str, pending: str) -> bool:
         return True
     text, known = reading(turn), pending.casefold()
     switched, asks = _SWITCH.search(text), _ASKS.search(text)
-    if not switched and (_KIND.search(text) or _router().route(text) or re.search(r"M0X|OMSX", text)):
+    if not switched and (_KIND.search(text) or _router().route(text) or re.search(r"M0X|OMSX", text, re.I)):
         if mine:  # its own number, and the pending question has another subject
             return bool(asks and not theirs and _ITEM.search(pending))
         new = any(m[0].casefold() not in known for m in _ITEM.finditer(_THIS_ONE.sub(" ", text)))
@@ -774,6 +774,7 @@ def follow_up(turn: str, last: str) -> str | None:
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
+    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), x) for x in (turn, last))
     turn = _THANKING.sub("", turn)
     lead, tail = _LEAD.match(turn), _TAIL.search(turn)
     body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
@@ -800,8 +801,9 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
                     return swapped
                 last = swapped
     if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out
-        written = reading(last)
-        if (was := theirs.copy().pop()) in written:
+        was = theirs.pop()
+        written = re.sub(_OBJECT, lambda m: was if keys(m[0]) == [was] else m[0], reading(last))  # 6040H, 0x6040: as printed
+        if was in written:
             last = written.replace(was, next(iter(mine)) if len(mine) == 1 else "")
             if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
                 return last

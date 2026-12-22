@@ -360,8 +360,11 @@ def models(text: str) -> list[str]:
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
     t = unicodedata.normalize("NFKC", text)
+    # RATED CURRENT: a sentence all in capitals; a word that is only letters says nothing about being a model there
+    shouted = not re.search(r"[a-z\u3400-\u9fff]", t) and len(re.findall(r"(?<![A-Za-z0-9-])[A-Z]{2,}(?![A-Za-z0-9-])", t)) > 1
+    plain = lambda w: w.isalpha() and (shouted or w.isupper() and asked._ITEM.fullmatch(w))  # noqa: E731
     return [w for w in re.findall(r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", t)
-            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w)]
+            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
 def joined(turn: str, state: dict | None) -> dict | None:

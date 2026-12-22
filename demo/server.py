@@ -135,7 +135,7 @@ def _resolve(question: str, state, engine) -> str:
     # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
     # A series with no family never gets here: followup_handoff answers it first.
     route = engine.rule.route(merged)
-    aliases = [a for _, fams in scope.series_named(question) for a in fams if a.casefold() not in route]
+    aliases = [a for _, fams in scope.series_named(asked.names(question)) for a in fams if a.casefold() not in route]
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
 
 

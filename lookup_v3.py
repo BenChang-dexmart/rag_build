@@ -29,7 +29,7 @@ HEX = r"(?<![0-9A-Za-z])(?:0x([0-9A-Fa-f]{1,4})(?![0-9A-Za-z])|(?=[0-9A-Fa-f]{0,
 TOKEN = re.compile(PARAM + "|" + HEX)
 GAP = r"(?:\s|<br>)*"  # a cell breaks its line on either side of the sign
 RANGE = re.compile(rf"(?<![0-9.\-])(\d{{2}})-(\d{{2}}){GAP}(~|～|-|\bto\b){GAP}(\d{{2}})-(\d{{2}})(?![0-9])")
-HEX_RANGE = re.compile(rf"\b([0-9A-Fa-f]{{4}})h{GAP}(~|～|\bto\b){GAP}([0-9A-Fa-f]{{4}})h")
+HEX_RANGE = re.compile(rf"\b([0-9A-Fa-f]{{4}})[hH]{GAP}(~|～|\bto\b){GAP}([0-9A-Fa-f]{{4}})[hH]")
 
 
 def keys(cell: str, to: bool = True) -> list[str]:
