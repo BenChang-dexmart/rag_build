@@ -1011,11 +1011,11 @@ def replay(log: Path) -> dict:
     return {"exit": r["exit"], "seconds": r["seconds"], "said": f"{n} 題，與存檔不一致 {len(bad)} 題", "bad": bad or ([r["err"][-200:]] if r["exit"] and not issues else [])}
 
 
-def tests(log: Path) -> dict:
+def tests(log: Path, lock: Path | None = None) -> dict:
     """The full test runner (run_tests.py --compare, docs/testing/README.md); it belongs to another piece of work."""
     if not (RAG / "run_tests.py").exists():
         return {"exit": None, "said": "未執行：run_tests.py 不在這個 checkout", "bad": [], "seconds": 0}
-    r = run("tests", [VENV, "run_tests.py", "--compare", "docs/testing/baseline.json"], log)
+    r = run("tests", [VENV, "run_tests.py", "--compare", "docs/testing/baseline.json", *(["--lock", lock] if lock else [])], log)
     if r["exit"] == 2:
         return {"exit": None, "said": "未執行：run_tests.py 不認得這份索引，先跑 swap.py pin", "bad": [], "seconds": r["seconds"]}
     return {"exit": r["exit"], "seconds": r["seconds"], "said": next((x for x in r["out"].splitlines() if x.startswith("{'passed'")), "")[:160], "bad": r["out"].split("與基準比對")[-1].splitlines()[1:] or [r["err"]] if r["exit"] else []}
@@ -1027,7 +1027,7 @@ def step_verify(a) -> None:
         stop(f"索引在 rebuild 之後變了：{stale}")
     before = load(a.work / "old/checks.json")
     now = checks(a.work / "logs/after", skip=a.skip)
-    now["tests"] = tests(a.work / "logs/after") if "tests" not in a.skip else {"exit": None, "said": "未執行（--skip）", "bad": [], "seconds": 0}
+    now["tests"] = tests(a.work / "logs/after", a.lock) if "tests" not in a.skip else {"exit": None, "said": "未執行（--skip）", "bad": [], "seconds": 0}
     seen = {x["line"] for x in load(a.work / "numbers_seen.json") if x.get("why")} if (a.work / "numbers_seen.json").exists() else set()
     now["numbers"]["seen"] = [b for b in now["numbers"]["bad"] if b in seen]
     now["numbers"]["bad"] = [b for b in now["numbers"]["bad"] if b not in seen]
@@ -1066,6 +1066,7 @@ def main() -> None:
     p.add_argument("--errata", type=Path, default=ERRATA, help="diff: rows.json of the errata workbook")
     p.add_argument("--xlsx", type=Path, help="diff: the errata workbook engineering sent back")
     p.add_argument("--skip", action="append", default=[], help="snapshot, verify: leave out one check")
+    p.add_argument("--lock", type=Path, help="verify: flock file for the test files that load a model, on a machine with other work")
     a = p.parse_args()
     a.work = a.work.resolve()
     if a.step == "diff" and not a.new:
