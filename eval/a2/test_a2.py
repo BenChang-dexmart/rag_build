@@ -134,12 +134,11 @@ def test_eight_cases_and_one_case(chunks):
 
 
 def test_the_older_edition_is_filtered_as_for_claims(chunks):
-    one = {"text": "甲。", "passage": 1, "quote": BLINK[0][3]}
     seen = []
     real = mvp4.filter_revisions
     with patch.object(mvp4, "filter_revisions", lambda kept, lg: (seen.append(len(kept)), real(kept, lg)[0][:1], [c | {"reason": "older"} for c in kept[1:]])[1:]):
         got, _ = ask(chunks, Q, [LED], raw(BLINK))
-    assert seen == [3] and len(got["claims"]) == 1 and "另有" not in got["reply"] and mvp4.CASES_SAID["zh"]["ask"] not in got["reply"], one
+    assert seen == [3] and len(got["claims"]) == 1 and "另有" not in got["reply"] and mvp4.CASES_SAID["zh"]["ask"] not in got["reply"]
 
 
 @pytest.mark.parametrize("out", ["not json", "{}", '{"status":"cases"}', '{"status":"cases","cases":[],"claims":[]}', '{"status":"cases","cases":[{"text":"x"}],"claims":[]}'])
