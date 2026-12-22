@@ -16,20 +16,40 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MAIN = Path("/data/Dexmart/rag")
 PY = str(MAIN / ".venv/bin/python")
 PY_DEPLOY = str(MAIN / "deploy/.venv/bin/python")  # has fastapi
-DEPLOY_FILES = ("deploy/tests/",)  # path prefixes that need PY_DEPLOY
+DEPLOY_FILES = ("deploy/tests/", "eval/run2/test_s5.py", "eval/sys1/")  # path prefixes that need PY_DEPLOY
+OLD_INDEX = ("deploy/tests/test_answer.py", "deploy/tests/test_app.py", "deploy/tests/test_e2e.py", "deploy/tests/test_ops.py",
+             "deploy/tests/test_t48.py", "deploy/tests/test_tiers.py", "deploy/tests/test_trial_ops.py", "test_answer_check.py", "test_llm1.py",
+             "test_llm1_host.py", "test_lookup.py", "test_package.py", "test_package2.py")  # files that test the path on the old index (index/chunks.jsonl): DEXRAG_MVP stays unset; all others get 3
+HEAVY = ("demo/test_demo.py", "deploy/tests/test_concurrent.py", "deploy/tests/test_e2e.py",
+         "deploy/tests/test_pins.py", "deploy/tests/test_t48.py", "eval/h1/test_h1.py",
+         "eval/replay/test_reader.py", "eval/replay/test_replay.py", "eval/run2/test_assemble.py",
+         "eval/run3/test_assemble3.py", "eval/v1fast/test_v1fast.py", "test_answer1.py", "test_asked.py",
+         "test_demo_switch.py", "test_flow.py", "test_llm1_host.py", "test_oneseries.py",
+         "test_phrasing.py", "test_reason1.py", "test_rowprint_server.py", "test_s1_gate.py",
+         "test_section_named.py", "test_truth_check.py")  # files that load torch or a model: never two at once
 INDEX_SHA = {"index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
              "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75"}
 # Git-ignored inputs of the tests. --setup copies each from the first source directory that has it.
 SETUP = ["index_mvp3/blocks.jsonl", "index_mvp3/chunks.jsonl", "index_mvp3/report.json", "index_mvp3/cleaned",
          "index/cases.jsonl", "index/graph1.jsonl", "index/graph_r.jsonl", "index/graph_r2.jsonl",
          "index/graph_r2_export", "index/graph_r2_report.json", "index/graph_r_export", "index/graph_r_report.json",
-         "index/lookup_v3.jsonl", "index/spec_v3.dropped.jsonl", "index/spec_v3.jsonl"]
+         "index/lookup_v3.jsonl", "index/spec_v3.dropped.jsonl", "index/spec_v3.jsonl",
+         # the old index
+         "index/blocks.jsonl", "index/chunks.jsonl", "index/cleaned", "index/report.json", "index/lookup.jsonl",
+         "index/lookup.meta.json", "index/embeddings/granite", "index/rerank/gte-rr/meta.json", "index/rerank/gte-rr/scores.jsonl",
+         # stored host runs
+         "gpu_job/mvp4_out/qwen3.6-27b.jsonl", "gpu_job/mvp4_out_run12", "gpu_job/mvp4_requests_run12.jsonl", "gpu_job/fact2_recheck", "gpu_job/out/s2.json",
+         *(f"gpu_job/reason1_out/night_2026-11-06{night}/{qs}_{name}.jsonl" for qs in ("ai_dev", "dev_g3", "dev_g4")
+           for night, run in (("", "g2g"), ("c", "g2i")) for name in (f"off_qwen3.6-27b-int4_{run}", f"{run}.verdict")),
+         # test_verify_v3.py compares these older spec sheets; they are no source of facts
+         *(f"tech file/{n}.pdf" for n in ("BVP-SpecSheet_SS-01-S0595", "DEV-SpecSheet_SS-01-S0571", "EV-UserManual_UM-01-S0271"))]
 
 
 def sha(path: Path) -> str | None:
@@ -50,8 +70,10 @@ def setup(sources: list[Path]) -> int:
             print(f"MISSING  {rel}: in none of the sources")
             bad = 1
             continue
+        size = 0
         for f in sorted(p for p in src.rglob("*") if p.is_file()) if src.is_dir() else [src]:
             dst = ROOT / rel / f.relative_to(src) if src.is_dir() else ROOT / rel
+            size += f.stat().st_size
             if dst.exists():
                 if sha(dst) != sha(f):
                     print(f"DIFFERS  {dst} is not {f}; left as it is")
@@ -59,7 +81,7 @@ def setup(sources: list[Path]) -> int:
                 continue
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, dst)
-        print(f"ok       {rel}  <- {src}")
+        print(f"{size / 1e6:8.1f} MB  {rel}  <- {src}")
     return bad
 
 
@@ -119,7 +141,9 @@ def child(test_file: str, out: str) -> int:
     sys.addaudithook(guard)
     code = pytest.main([test_file, "-q", "--tb=short", "-p", "no:cacheprovider", "-c", "/dev/null", f"--rootdir={ROOT}",
                         f"--basetemp={os.environ['TMPDIR']}/pt"], plugins=[Plugin()])
-    emit(exit=int(code))
+    import resource
+    peak = max(resource.getrusage(w).ru_maxrss for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)) // 1024
+    emit(exit=int(code), peak_mb=peak, torch="torch" in sys.modules)
     return int(code)
 
 
@@ -133,12 +157,14 @@ def scratch_base() -> Path:
     return base
 
 
-def test_env(tmp: str) -> dict:
+def test_env(test_file: str, tmp: str) -> dict:
     """Nothing of the caller's shell but the account; ROS, DEXRAG_*, AWS and proxy settings stay out."""
     env = {k: os.environ[k] for k in ("HOME", "USER", "LOGNAME", "SHELL") if k in os.environ}
     keep = [p for p in os.environ.get("PATH", "").split(":") if "/.claude/rm-guard/" in p]  # Claude's rm guard stays first
+    if test_file not in OLD_INDEX:
+        env["DEXRAG_MVP"] = "3"
     return env | {"PATH": ":".join([*keep, "/usr/local/bin", "/usr/bin", "/bin"]), "LANG": "C.UTF-8", "TMPDIR": tmp,
-                  "DEXRAG_TEST_TMP": tmp, "DEXRAG_MVP": "3", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+                  "DEXRAG_TEST_TMP": tmp, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                   "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1"}
 
 
@@ -148,14 +174,15 @@ def remove(tmp: str) -> None:
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str]:
+def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str, dict]:
+    began = time.monotonic()
     tmp = tempfile.mkdtemp(prefix="dxt-", dir=base)  # short: a unix socket path has a length limit
     events, console = Path(tmp, "events.jsonl"), Path(tmp, "console.txt")
     python = PY_DEPLOY if test_file.startswith(DEPLOY_FILES) else PY
     try:
         with console.open("wb") as f:
             p = subprocess.Popen([python, str(ROOT / "run_tests.py"), "--child", test_file, str(events)], cwd=ROOT,
-                                 env=test_env(tmp), stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+                                 env=test_env(test_file, tmp), stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
             try:
                 p.wait(timeout)
                 end = f"process ended with {p.returncode} before pytest finished"
@@ -168,10 +195,11 @@ def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str]:
                     pass
                 p.wait()
         text = console.read_text("utf-8", "replace")
-        results, running, exit_code = {}, None, None
+        results, running, exit_code, cost = {}, None, None, {}
         for e in map(json.loads, events.read_text("utf-8").splitlines() if events.exists() else []):
             if "exit" in e:
                 exit_code = e["exit"]
+                cost = {"peak_mb": e["peak_mb"], "torch": e["torch"]}
             elif "start" in e:
                 running = e["start"]
             else:
@@ -190,7 +218,7 @@ def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str]:
         for r in results.values():
             if "error" in r:
                 r["error"] = r["error"].replace(tmp, "<tmp>")
-        return {k.replace(tmp, "<tmp>"): v for k, v in results.items()}, text
+        return {k.replace(tmp, "<tmp>"): v for k, v in results.items()}, text, {"seconds": round(time.monotonic() - began, 1)} | cost
     finally:
         remove(tmp)
 
@@ -222,7 +250,8 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="result JSON (default: a new file in /var/tmp)")
     ap.add_argument("--log", type=Path, help="append each file's pytest output here")
     ap.add_argument("--timeout", type=int, default=1200, help="seconds per file")
-    ap.add_argument("--lock", type=Path, help="hold this flock file while a test file runs")
+    ap.add_argument("--lock", type=Path, help="hold this flock file while a heavy test file runs")
+    ap.add_argument("--jobs", type=int, default=3, help="test files at the same time (1 = serial)")
     a = ap.parse_args()
     if a.setup:
         return setup([s.resolve() for s in a.setup])
@@ -244,29 +273,36 @@ def main() -> int:
     out = a.out or Path(tempfile.mkstemp(prefix="dexrag-tests-", suffix=".json", dir=base)[1])
     dirty = git("status", "--porcelain").splitlines()
     result = {"commit": git("rev-parse", "HEAD"), "clean": not dirty, "index": index, "only": a.only and files,
-              "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "counts": {}, "seconds": {}, "tests": {}}
-    for n, f in enumerate(files, 1):
-        lock = a.lock and open(a.lock, "a")
-        if lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-        t = time.monotonic()
-        tests, text = run_file(f, a.timeout, base)
-        if lock:
-            lock.close()
-        result["seconds"][f] = round(time.monotonic() - t, 1)
-        result["tests"].update(sorted(tests.items()))
-        if a.log:
-            with a.log.open("a", encoding="utf-8") as g:
-                g.write(f"\n===== {f}\n{text}")
-        c = [r["status"] for r in tests.values()]
-        print(f"[{n}/{len(files)}] {f}: " + ", ".join(f"{c.count(s)} {s}" for s in ("passed", "failed", "error", "skipped") if s in c)
-              + f" ({result['seconds'][f]} s)", flush=True)
+              "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "counts": {}, "files": {}, "tests": {}}
+
+    def heavy(f: str):
+        with open(a.lock or os.devnull, "a") as g:
+            if a.lock:
+                fcntl.flock(g, fcntl.LOCK_EX)
+            return run_file(f, a.timeout, base)
+
+    began = time.monotonic()
+    # One worker for the heavy files, the others for the light ones; --jobs 1 is a serial run.
+    with ThreadPoolExecutor(1) as one, ThreadPoolExecutor(max(1, a.jobs - 1)) as rest:
+        jobs = {one.submit(heavy, f) if f in HEAVY else (rest if a.jobs > 1 else one).submit(run_file, f, a.timeout, base): f for f in files}
+        for n, job in enumerate(as_completed(jobs), 1):
+            f = jobs[job]
+            tests, text, result["files"][f] = job.result()
+            result["tests"].update(tests)
+            if a.log:
+                with a.log.open("a", encoding="utf-8") as g:
+                    g.write(f"\n===== {f}\n{text}")
+            c = [r["status"] for r in tests.values()]
+            print(f"[{n}/{len(files)}] {f}: " + ", ".join(f"{c.count(s)} {s}" for s in ("passed", "failed", "error", "skipped") if s in c)
+                  + f" ({result['files'][f]['seconds']} s)", flush=True)
     status = [r["status"] for i, r in result["tests"].items() if " SUBTEST(" not in i]
     result["counts"] = {s: status.count(s) for s in ("passed", "failed", "error", "skipped")}
     result["counts"]["failed_subtests"] = sum(" SUBTEST(" in i for i in result["tests"])
     result["changed_by_run"] = sorted(set(git("status", "--porcelain").splitlines()) - set(dirty))
+    result["tests"] = dict(sorted(result["tests"].items()))
+    result["files"] = dict(sorted(result["files"].items()))
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    print(f"\n{result['counts']}  {sum(result['seconds'].values()):.0f} s\n結果：{out}")
+    print(f"\n{result['counts']}  {time.monotonic() - began:.0f} s\n結果：{out}")
     if result["changed_by_run"]:
         print(f"注意：測試改動了工作樹：{result['changed_by_run']}")
     return compare(baseline, result, set(files)) if baseline else 0
