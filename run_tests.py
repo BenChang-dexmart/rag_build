@@ -35,7 +35,8 @@ HEAVY = ("deploy/tests/test_app.py", "deploy/tests/test_e2e.py", "deploy/tests/t
 # Files that load a model: embed.py refuses to load one with less than 2.5 GB available, which looks like a broken service.
 MODEL_FILES, MODEL_FREE_GB = ("deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_tiers.py"), 3.0
 # Tests that pass and fail on the same commit (README): --compare shows them apart and never counts them.
-UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",)
+UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",
+            "deploy/tests/test_prod1_job.py::TestWorkerDrain::test_9_stop_lets_the_running_job_finish_before_the_queue_drains")
 INDEX_SHA = {"index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
              "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75"}
 # Git-ignored inputs of the tests. --setup copies each from the first source directory that has it.

@@ -72,6 +72,8 @@ exit 0＝沒有新增失敗，也沒有通過的測試消失；1＝有；2＝索
 
 `test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch`：單跑這個檔 5 次，3 次通過、2 次失敗（`3 != 2`）。推測是假伺服器會收到兩次 SIGTERM（`timeout` 對整組送一次、腳本的 cleanup 再送一次），第二次來得快就多記一筆。`--compare` 會另外列出它，不列入判定。
 
+`deploy/tests/test_prod1_job.py::TestWorkerDrain::test_9_stop_lets_the_running_job_finish_before_the_queue_drains`：合併樹（`77f8bdc`，`deploy/` 與基準相同）那次失敗一次，同一天其他各次都通過。原因是測試只等 socket 檔案出現就連線，而服務先 `bind`（檔案出現）才 `listen`；機器忙時連線落在兩者之間，得到 `ConnectionRefusedError`（紀錄裡有）。同樣不列入判定，修好測試前它也不再擋得住退步。
+
 ### 跳過
 
 | 測試 | 原因 |
