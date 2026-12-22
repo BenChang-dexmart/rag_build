@@ -1194,6 +1194,48 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     return kept
 
 
+def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] | None:
+    """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several table rows -> one claim
+    per row, as the manual prints it and each through check(); the model's sentence is not kept, it may give one row's cell
+    to another. Every line must be a whole row of the same table of the cited passage, and every number and code of the
+    sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
+    import lookup_v3
+
+    def cells(line: str) -> tuple[str, ...]:
+        got = [mvp_index.ws(x) for x in lookup_v3.cells("|" + re.sub(r"^\||\|$", "", line.strip()) + "|")]
+        while got and not got[-1]:
+            got.pop()
+        return tuple(got)
+
+    lines = [x for x in re.split(r"\n|\\n", claim["quote"]) if x.strip()]
+    if len(lines) < 2 or any("|" not in x for x in lines) or not 1 <= claim["passage"] <= len(chunks):
+        return None
+    want, tables = [cells(x) for x in lines], set()
+    for items in _lists(chunks[claim["passage"] - 1]["text"]):
+        printed = [(line, said) for line, said, _ in items if line.startswith("|")]
+        hits = [[x for x in printed if cells(x[0]) == w] for w in want]
+        if all(len(h) == 1 for h in hits):
+            tables.add(tuple(h[0] for h in hits))
+    if len(tables) != 1 or len(set(want)) != len(want):
+        return None
+    rows = tables.pop()
+    if any(re.match(CIRCLED.pattern + ":", said) or retrieve.NOTE_RX.search(said) for _, said in rows):
+        return None  # the table's first row was read as its header; or an editors' note is left in the cell
+    text, shown = claim["text"], " ".join(mvp_index.ws(line) for line, _ in rows)
+    asked_for = {plural_key(t) for t in num_tokens(question)}
+    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {question}") or any(
+            not tok_in(t, num_tokens(shown)) and plural_key(t) not in asked_for for t in num_tokens(text)):
+        return None
+    out = []
+    for line, said in rows:
+        cl = {"text": said, "passage": claim["passage"], "quote": line}
+        r = check(cl, chunks, question, route="fact")
+        if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
+            return None
+        out.append(cl | {"cite": list(r)})
+    return out
+
+
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
     """S1 compares groups by checked sentences and calls with route='s1'."""
     lg = lang(q["question"])
@@ -1204,11 +1246,15 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         claims = o["claims"] if o and o["status"] == "answer" else []
     except (ValueError, KeyError, TypeError):
         o, claims = None, []
-    kept, dropped = [], []
+    kept, dropped, split = [], [], False
     for cl in claims:
         r = check(cl, chunks, q["question"], route=route)
+        if route == "fact" and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"])):
+            split = True
+            kept += [x for x in rows if not any((x["passage"], x["quote"]) == (k["passage"], k["quote"]) for k in kept)]
+            continue
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
-    if route == "fact":
+    if route == "fact" and not split:
         kept = rest_of_list(q["question"], claims, kept, chunks)
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
