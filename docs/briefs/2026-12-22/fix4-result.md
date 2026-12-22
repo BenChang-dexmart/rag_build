@@ -60,7 +60,7 @@
 | `demo/test_demo.py` | 20 過、2 失敗、1 略過 | 21 過、1 失敗、1 略過 |
 
 - `demo/test_demo.py`：第 1 項讓 `test_ask_no_product_returns_clarify` 由失敗變通過。仍失敗的 `test_ask_dev_pass_question_matches_run12` 前後相同（頁碼 39 與 58 不同）。這個檔要 `gpu_job/` 的資料，worktree 裡沒有，所以在暫存複本裡連結主目錄的檔來跑。
-- `eval/sys1/test_sys1.py`：`test_every_number_of_the_report` 靠執行時序，修正前後的版本各出現過一次同樣的失敗（修正前 5 次跑中 1 次，修正後 4 次跑中 1 次），其餘都過。
+- `eval/sys1/test_sys1.py`：`test_every_number_of_the_report` 靠執行時序，修正前後的版本各出現過一次同樣的失敗（修正前 4 次跑中 1 次，修正後 4 次跑中 1 次），其餘都過。
 - `test_t48.py` 那 4 項失敗的原因沒有查。
 - 四個 commit 各自單獨 revert 都沒有衝突，其餘三項的測試通過。
 
