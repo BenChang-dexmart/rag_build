@@ -93,7 +93,7 @@ class TestDesk(Base):
         for q, status in (("HTTP500", "error_llm"), ("REFUSED 電壓", "error_llm"), ("BROKEN", "error_internal")):
             code, body, _ = self.svc.ask({"question": q})
             self.assertEqual((body["status"], body["desk"], body["ticket_offer"]), (status, "trouble", "engineering"))
-            self.assertEqual(body["lang"], "zh" if "電壓" in q else "en")
+            self.assertEqual(body["lang"], "en" if q == "BROKEN" else "zh")  # HTTP500, a code alone: Chinese
             self.assertEqual(self.ticket(body), 200)
         self.svc.w.stop()
         code, body, _ = self.svc.ask({"question": "電壓多少"})
