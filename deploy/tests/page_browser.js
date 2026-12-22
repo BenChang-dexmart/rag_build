@@ -63,7 +63,7 @@ async function shot(p, name) {
   if (!SPEC.shots) return;
   for (const [w, h, k] of [[1440, 900, "desktop"], [390, 844, "phone"]]) {
     await p.setViewportSize({ width: w, height: h });
-    await p.evaluate(() => { const m = document.querySelector("#messages").lastElementChild; if (m) m.scrollIntoView({ block: "end", behavior: "instant" }); });
+    await p.evaluate(() => { const m = document.querySelector("#messages").lastElementChild; if (m) m.scrollIntoView({ block: "start", behavior: "instant" }); });
     await sleep(300);
     await p.screenshot({ path: path.join(SPEC.shots, name + "-" + k + ".png") });
   }
@@ -154,6 +154,18 @@ const FAKE = {
     await noteSays(p, DOWN); await sleep(1500);
     const [button, note] = await p.evaluate(() => [[...document.querySelectorAll(".message.assistant .chip")].pop(), document.querySelector("#service-note")].map((e) => e.getBoundingClientRect().toJSON()));
     assert(button.top > 110 && button.bottom <= note.top, JSON.stringify([button, note]));
+  },
+  async an_earlier_question_retried_after_another({ p, S, front }) {  // the later answer stays on the page
+    await front.down();
+    await send(p, "第一題");
+    await front.up();
+    await noteSays(p, BACK);
+    S.ask = () => ({ body: Object.assign({}, OK, { conversation_id: "c1" }) });
+    await send(p, "第二題");
+    await p.getByRole("button", { name: "重試" }).click(); await sleep(50); await settled(p);
+    const v = await view(p);
+    assert.deepStrictEqual([v.users, v.replies.length], [["第二題", "第一題"], 2]);
+    assert.deepStrictEqual(S.asked.map((x) => [x.question, x.conversation_id]), [["第二題", null], ["第一題", "c1"]]);
   },
   async sent_again_from_the_box({ p, S, front }) {
     S.ask = () => ({ body: Object.assign({}, OK, { status: "clarify", desk: "model", state: { pending: "電壓多少", candidates: [], inferred: false } }) });

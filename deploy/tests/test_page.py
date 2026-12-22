@@ -77,7 +77,7 @@ class TestFailures(Browser):
         self.drive(["service_errors"], errors=errors())
 
     def test_the_service_cannot_be_reached(self):
-        self.drive(["unreachable_and_back", "retry_is_in_sight", "sent_again_from_the_box", "gateway_page_and_broken_off_reply", "back_but_not_ready", "page_moved_on"])
+        self.drive(["unreachable_and_back", "retry_is_in_sight", "an_earlier_question_retried_after_another", "sent_again_from_the_box", "gateway_page_and_broken_off_reply", "back_but_not_ready", "page_moved_on"])
 
     def test_session_and_login(self):
         self.drive(["session_unknown_at_load", "token_renewal_while_down", "login_expired_and_reload"])
