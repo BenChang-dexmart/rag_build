@@ -33,7 +33,8 @@
 - 舊頁面（`DEXRAG_PAGE=<a895b40 的 index.html>`）：8 個測試中 6 個失敗，共 16 個情境。**長時間等待與 206 筆真實回覆在舊頁面本來就會過**，這兩項沒有「先失敗」可看。
 - 真實回覆含客人的問題，不進 git；用 `DEXRAG_PAGE_REPLIES=/data/tmp/dx/sys1/tmp-page/replies.json` 指定，由 `/data/tmp/dx/sys1/tmp-page/convert.py` 產生。沒指定時該項略過。
 - 改版外觀後請重跑 `test_page.py`：它靠 `#service-note`、`.status-tag`、`.chip` 與按鈕文字辨認畫面。
-- 既有測試前後比較：@@COMPARE@@
+- 既有測試前後比較：沒有找到這次改動造成的新增失敗。跑 `deploy/tests` 全部 20 檔、`demo/test_demo.py`、`test_phrasing`、`test_asked`、`test_desk`，共 398 項：355 過、23 失敗、15 錯誤、5 略過。起點版本由三份結果拼成（測試 agent 的 `tmp-tests/run0.json`、我在 a895b40 另跑的 11 檔、`demo/test_demo.py`），逐項比對後只有一項不同：`test_prod1_job` 的 `test_fix8_a_load_user_that_dies…` 在整批執行時失敗一次；單獨重跑，起點與新版各 3 次都過，看來與機器忙碌有關。
+  - 起點就跑不起來、所以**無法證明有沒有影響**的：`test_answer`（3）、`test_e2e`（5）、`test_tiers`（7）全部，以及 `test_app` 14 項中的 13 項；`test_app`、`test_e2e` 缺舊搜尋索引，`test_answer` 被模型凍結檔檢查擋下，`test_tiers` 記憶體不足。
 - 截圖：`page-shots/`，三種錯誤與恢復，電腦 1440 與手機 390 寬。
 
 ## 已知限制
