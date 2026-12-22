@@ -201,7 +201,7 @@ class Steps(unittest.TestCase):
 
     def test_a_step_refuses_without_the_one_before(self):
         with tempfile.TemporaryDirectory() as d:
-            for step in ("diff", "impact", "register", "gates", "draft", "rebuild", "verify"):
+            for step in ("diff", "impact", "register", "gates", "draft", "rebuild", "pin", "verify"):
                 a = mock.Mock(work=Path(d), docs=[], skip=[])
                 with self.subTest(step), self.assertRaisesRegex(SystemExit, "停止"):
                     getattr(swap, f"step_{step}")(a)
@@ -210,6 +210,19 @@ class Steps(unittest.TestCase):
         r = mock.Mock(stdout="SKIP a: PDF sha differs\n", stderr="", returncode=0)
         with mock.patch.object(swap.subprocess, "run", return_value=r), self.assertRaisesRegex(SystemExit, "停止"):
             swap.step_gates(mock.Mock(docs=["a"], work=Path("/nowhere")))
+
+    def test_pin_writes_the_new_index_where_the_old_one_was_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, h = Path(d), "0" * 64
+            for f in swap.INDEXES:
+                (root / f).parent.mkdir(exist_ok=True)
+                (root / f).write_text(f)
+            (root / "run_tests.py").write_text(f'INDEX_SHA = {{"index_mvp3/chunks.jsonl": "{h}",\n "index/lookup_v3.jsonl": "{h}"}}\nOTHER = "{h}"\n')
+            swap.save(root / "w/rebuild.json", {"sha256": {f: swap.sha(root / f) for f in swap.INDEXES}, "hr": {"ok": True}})
+            with mock.patch.object(swap, "RAG", root):
+                swap.step_pin(mock.Mock(work=root / "w"))
+            text = (root / "run_tests.py").read_text()
+            self.assertEqual((text.count(h), text.count(swap.sha(root / "index/lookup_v3.jsonl"))), (1, 1))
 
     def test_the_verdict(self):
         c = lambda e, *bad: {"exit": e, "bad": list(bad), "said": "", "seconds": 0}

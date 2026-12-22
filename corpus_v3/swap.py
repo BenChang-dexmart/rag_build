@@ -8,10 +8,11 @@
   swap.py gates    --work W                     docling and figure crops of the new PDFs (gen_gates.py)
   swap.py draft    --work W                     src of the changed manuals with whole moved pages renumbered, for the cleaning
   swap.py rebuild  --work W                     corpus, index, lookup, spec, graphs, high-risk table; old and new chunks
+  swap.py pin      --work W                     the new index into run_tests.py, which refuses any other
   swap.py verify   --work W                     every check on one page, against the snapshot
 
 W holds what the steps hand to each other. A step refuses to run when what it needs is missing or no longer fits, and can
-be run again. diff and impact change nothing outside W; register, gates and rebuild write into this checkout.
+be run again. diff and impact change nothing outside W; register, gates, rebuild and pin write into this checkout.
 Run with .venv/bin/python (pypdfium2, numpy, PIL).
 """
 import argparse
@@ -891,6 +892,22 @@ def step_rebuild(a) -> None:
         sys.exit(2)
 
 
+def step_pin(a) -> None:
+    """What rebuild made, written where the test runner names its index. The GPU launcher's proof is written after the
+    commit, by eval/flow1/data1_index_check.py --write."""
+    built = need(a.work, "rebuild.json", "rebuild")
+    if stale := [f for f in INDEXES if sha(RAG / f) != built["sha256"][f]]:
+        stop(f"索引在 rebuild 之後變了：{stale}")
+    if not built["hr"]["ok"]:
+        stop("高風險附表還沒重建，先填 hr_answers.json 再跑 rebuild")
+    text = (RAG / "run_tests.py").read_text("utf-8")
+    new, n = re.subn(r'("(index(?:_mvp3)?/[\w.]+)":\s*)"[0-9a-f]{64}"', lambda m: f'{m[1]}"{sha(RAG / m[2])}"', text)
+    if n != 2:
+        stop(f"run_tests.py 的 INDEX_SHA 應有 2 筆，找到 {n} 筆；程式改過，手動更新")
+    (RAG / "run_tests.py").write_text(new, "utf-8")
+    print(f"run_tests.py 的 INDEX_SHA：{'沒變' if new == text else '已更新'}")
+
+
 def layout_keys() -> list:
     sys.path.insert(0, str(RAG)) if str(RAG) not in sys.path else None
     import hr
@@ -1000,7 +1017,7 @@ def tests(log: Path) -> dict:
         return {"exit": None, "said": "未執行：run_tests.py 不在這個 checkout", "bad": [], "seconds": 0}
     r = run("tests", [VENV, "run_tests.py", "--compare", "docs/testing/baseline.json"], log)
     if r["exit"] == 2:
-        return {"exit": None, "said": "未執行：run_tests.py 的 INDEX_SHA 還是舊索引", "bad": [], "seconds": r["seconds"]}
+        return {"exit": None, "said": "未執行：run_tests.py 不認得這份索引，先跑 swap.py pin", "bad": [], "seconds": r["seconds"]}
     return {"exit": r["exit"], "seconds": r["seconds"], "said": next((x for x in r["out"].splitlines() if x.startswith("{'passed'")), "")[:160], "bad": r["out"].split("與基準比對")[-1].splitlines()[1:] or [r["err"]] if r["exit"] else []}
 
 
@@ -1041,7 +1058,7 @@ def verdict(before: dict, now: dict, hr_ok: bool) -> tuple[str, int]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("step", choices=["snapshot", "diff", "impact", "register", "gates", "draft", "rebuild", "verify"])
+    p.add_argument("step", choices=["snapshot", "diff", "impact", "register", "gates", "draft", "rebuild", "pin", "verify"])
     p.add_argument("docs", nargs="*", help="diff, gates, draft: only these doc_ids")
     p.add_argument("--work", type=Path, required=True)
     p.add_argument("--new", type=Path, help="diff: folder with the new PDFs")
