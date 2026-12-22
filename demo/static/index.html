@@ -1083,8 +1083,8 @@
     if (!display(false, data, ask.question, ask.state)) { fail(ask, "unreadable", user); return; }
     putBack(ask.question);
     setPending(ask.state);
-    const mine = Object.assign(ask, { lost: false, user: user, error: messages.lastElementChild });
-    mine.conversation = data.status === "not_found" ? null : data.conversation_id || ask.conversation;
+    const mine = Object.assign(ask, { lost: false, gone: data.status === "not_found", user: user, error: messages.lastElementChild });
+    mine.conversation = data.conversation_id || ask.conversation;
     failed = mine;
     if (!data.sections && data.status !== "rejected_input" && data.status !== "refused_level") {
       const chips = node("div", "chips ask"), again = chips.appendChild(node("button", "chip", data.status === "not_found" ? "在新對話中再問" : "重試"));
@@ -1129,9 +1129,10 @@
       setBusy(false);
       if (found) { stopWatch(); showFound(ask, found); return; }
     }
+    const here = document.body.contains(ask.user);  // then it goes into the conversation on the page, whatever was asked since
     [ask.user, ask.error].forEach(function (el) { el.remove(); });
-    if (withList && ask.conversation !== currentId) {
-      if (!ask.conversation) { clearPage(true); setCurrent(null); }
+    if (withList && (ask.gone || !here && ask.conversation !== currentId)) {
+      if (ask.gone || !ask.conversation) { clearPage(true); setCurrent(null); }
       else {
         await openConversation(ask.conversation, true);
         if (currentId !== ask.conversation) return;
