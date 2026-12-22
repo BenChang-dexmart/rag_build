@@ -20,10 +20,10 @@ ENGINE = SimpleNamespace(rule=RULE)
 READ = [("DVE 過壓報警是幾伏？", "DEV 過壓報警是幾伏？"), ("DEVV 過壓報警是幾伏？", "DEV 過壓報警是幾伏？"), ("BPV 的 PWM 頻率是多少？", "BVP 的 PWM 頻率是多少？"),
         ("LCl CN3 接腳定義", "LC1 CN3 接腳定義"), ("0MS2 的額定電流是多少？", "OMS2 的額定電流是多少？"), ("RSM1 校正", "RMS1 校正"),
         ("dve過壓報警是幾伏", "DEV過壓報警是幾伏"), ("What is the PWM frequency of the bpv?", "What is the PWM frequency of the BVP?"),
-        ("DVE 的 PDO 怎麼設", "DEV 的 PDO 怎麼設"), ("0MS2C-N015RE 的額定電流", "OMS2C-N015RE 的額定電流"), ("Ml 的額定電流", "M1 的額定電流"),
+        ("DVE 的 PDO 怎麼設", "DEV 的 PDO 怎麼設"), ("0MS2C-N015RE 的額定電流", "OMS2C-N015RE 的額定電流"), ("0MS1C-NO10RE 的過電壓", "OMS1C-N010RE 的過電壓"), ("MlC-NO16RE 的過壓", "M1C-N016RE 的過壓"), ("Ml 的額定電流", "M1 的額定電流"),
         ("OMSl 減速比", "OMS1 減速比"), ("BPV 跟 DVE 差在哪", "BVP 跟 DEV 差在哪")]
 ASK = [("BV 的 PWM 頻率是多少？", ("BVP",)), ("DEVX 的額定電流", ("DEV",)), ("DV 的額定電流", ("DEV",)), ("OS1 減速比", ("OMS1",)), ("MS1 減速比", ("OMS1", "RMS1")),
-       ("EEV 的電源電壓", ("EV", "DEV")), ("MOX 的警報", ("M0X", "OMX"))]
+       ("EEV 的電源電壓", ("EV", "DEV")), ("AFSR-U500RA 的額定功率", ("AFSDR-U500RA",)), ("MOX 的警報", ("M0X", "OMX"))]
 SAME = [  # one product written for another, numbers, codes, words the manuals print, English, other makers' models
     "OMS3 的額定電流", "OMJ2 的額定電流", "RMS2 校正", "LC2 腳位", "M2 的額定電流", "PJI57 的重量", "04-01 預設值", "6040h 是什麼", "警報 E5", "CN3 腳位", "BV 油門怎麼設",
     "How do I use the BV throttle?", "REV 是什麼意思", "DEC 是什麼", "VE 這個 bit 是什麼", "RS 485 接線", "MIN 跟 MAX", "I've got a drive", "5 ml", "What is the limit of it",

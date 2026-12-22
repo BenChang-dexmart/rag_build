@@ -456,10 +456,16 @@ def _meant_by(word: str, question: str) -> tuple[tuple[str, ...], bool]:
     return tuple(names.values()), sure
 
 
-def _whole_code(read: tuple[str, ...], after: str) -> bool:
-    """With the rest of a model code behind it (0MS2C-N015RE), the whole code must be one of ours: ELVDR-K020CQ is not EVDR."""
-    code = re.match(r"-[A-Za-z0-9]+", after)
-    return not code or any(f"{n}{code[0]}".casefold() == a.casefold() for n in read for v in _products().values() for a in v["aliases"])
+_GLYPHS = str.maketrans("OIL", "011")
+
+
+def _whole_code(head: str, code: str) -> tuple[tuple[str, ...], bool]:
+    """_meant_by for a word with the rest of a model code behind it: the code must be a whole one of ours but for the slip
+    in its first part and 0 / O, 1 / l / I (0MS1C-NO10RE); ELVDR-K020CQ is not EVDR-K045CQ."""
+    glyphs = lambda x: x.upper().translate(_GLYPHS)  # noqa: E731
+    near = {a: k for v in _products().values() for a in v["aliases"] if "-" in a and glyphs(a.partition("-")[2]) == glyphs(code)
+            and (k := _slip_kinds(head, a.partition("-")[0]) - {"other"})}
+    return tuple(sorted(near)), len(near) == 1 and bool(next(iter(near.values())) & {"glyph", "swap", "double"})
 
 
 @functools.lru_cache(maxsize=4096)
@@ -471,9 +477,11 @@ def spelling(question: str) -> Spelling | None:
     turn, last = about(question) or (plain(question), "")
     found = {}
     for m in _TOKEN.finditer(turn):
-        if (m[0] not in found and not (len(m[0]) == 2 and re.search(r"[0-9]\s*$|/$", turn[:m.start()]) or turn[m.end():m.end() + 1] == "/" and len(m[0]) == 2)
-                and (got := _meant_by(m[0], turn))[0] and _whole_code(got[0], turn[m.end():])):
-            found[m[0]] = got
+        if (m[0] not in found and not (len(m[0]) == 2 and re.search(r"[0-9]\s*$|/$", turn[:m.start()]) or turn[m.end():m.end() + 1] == "/" and len(m[0]) == 2)):
+            code = re.match(r"-([A-Za-z0-9]+)", turn[m.end():])
+            got = _whole_code(m[0], code[1]) if code else _meant_by(m[0], turn)
+            if got[0]:
+                found[m[0] + (code[0] if code else "")] = got
     if not found or scope.named(names(turn), _router().route(turn)) or either(turn):
         return None
     if unsure := next((w for w, (_, sure) in found.items() if not sure), None):
