@@ -132,7 +132,7 @@ class TestDesk(Base):
 class TestPage(Base):
     def test_the_page_shows_its_logo_and_no_example_questions(self):
         r = self.svc.c.get("/")
-        self.assertIn('src="data:image/png;base64,', r.text)
+        self.assertIn('<svg xmlns="http://www.w3.org/2000/svg" class="logo" role="img" aria-label="DEXMART"', r.text)
         self.assertIn("img-src 'self' data:", r.headers["content-security-policy"])
         for gone in ("/questions", "範例", "例如："):
             self.assertNotIn(gone, r.text)

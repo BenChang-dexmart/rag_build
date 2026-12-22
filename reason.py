@@ -123,14 +123,9 @@ def _supersede(claims: list[dict], lg: str) -> tuple[list[dict], list[dict]]:
     return [cl for cl in claims if id(cl) not in gone], superseded
 
 
-def _notice_lines(lg: str, cl: dict, seen: set) -> list[str]:
-    """The notices of one manual claim not yet printed in this reply (mvp4.render's de-duplication key)."""
-    out = []
-    for key, text in mvp4.claim_notices(lg, cl) if _manual(cl) else []:
-        if key not in seen:
-            seen.add(key)
-            out.append(text)
-    return out
+def _notice_lines(cl: dict, notices: mvp4.Notices) -> list[str]:
+    """The notices of one manual claim not yet printed in this reply."""
+    return [text for _, text in notices.of(cl)] if _manual(cl) else []
 
 
 def route(question: str, llm) -> tuple[str, bool]:
@@ -858,10 +853,10 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     at: dict[int, list[dict]] = {}
     for i, j in line_of:
         at.setdefault(i, []).append(claims[j])
-    seen, shown = set(), []
+    notices, shown = mvp4.Notices(mvp4.lang(question)), []
     for i, line in enumerate(lines):
-        shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(mvp4.lang(question), cl, seen))]
-    lines = shown
+        shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(cl, notices))]
+    lines = shown + notices.last()
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
         return _selection_hand_off(question, "no_condition") if asked else \
@@ -1351,13 +1346,14 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             reply += "\n" + _general_followup(question)
         return {"status": "abstain", "reply": reply, "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
-    fact_lines, seen = [], set()
+    fact_lines, notices = [], mvp4.Notices(mvp4.lang(question))
     for n, cl in by_index.items():
         c = passages[cl["passage"] - 1] if isinstance(cl.get("passage"), int) and 1 <= cl["passage"] <= len(passages) else None
         cite = (f"工程案例 #{c['case']['id']}" if c and "case" in c else
                 mvp4.where(mvp4.lang(question), *cl["cite"]) if cl.get("cite") else "")
         fact_lines.append(f"[{n}] {cl['text']}（{cite}）" if cite else f"[{n}] {cl['text']}")
-        fact_lines += _notice_lines(mvp4.lang(question), cl, seen)
+        fact_lines += _notice_lines(cl, notices)
+    fact_lines += notices.last()
     zh = mvp4.lang(question) == "zh"
     def short_premise(ref):
         if isinstance(ref, int):

@@ -177,6 +177,23 @@ class TestTickets(Base):
             self.svc.store.accepting = True
         self.assertEqual((c, b["error"]), (503, "closed"))
 
+    def test_the_tickets_page_leads_to_the_own_records(self):
+        for client in (self.svc.c, self.rd):
+            self.assertIn('href="/history"', client.get("/tickets").text)
+        self.assertEqual(self.svc.c.get("/history").status_code, 200)
+
+    def test_logout_after_the_session_ended_leads_to_the_login_page(self):
+        out = lambda csrf: self.svc.c.post("/logout", data={"csrf": csrf}, follow_redirects=False)
+        token = self.svc.c.headers["x-csrf-token"]
+        for wrong in ("", "wrong"):
+            self.assertEqual(out(wrong).status_code, 403)
+        self.assertEqual(self.svc.c.get("/api/session").status_code, 200)  # still logged in
+        self.svc.clock.advance(hours=8, minutes=1)
+        r = out(token)
+        self.assertEqual((r.status_code, r.headers["location"]), (303, "/login"))
+        self.assertNotIn("set-cookie", r.headers)
+        self.assertIn("登入已逾時", self.svc.c.get("/login").text)
+
     def test_redaction_and_every_reader_after_it(self):
         from deploy import curate, docgap, redact
         _, body, _ = self.svc.ask({"question": "M1 TRACE"})

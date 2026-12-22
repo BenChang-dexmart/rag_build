@@ -1,0 +1,4526 @@
+{
+ "devcom38": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "Modbus ASCII 模式（09-18=1）沒有任何訊息格式說明",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 28,
+    "printed": "1: MODBUS ASCII",
+    "check": "1: MODBUS ASCII"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 29,
+    "printed": "1: MODBUS ASCII",
+    "check": "1: MODBUS ASCII"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "可設定 ASCII 但全部 DEV 手冊只說明 RTU 封包格式與 CRC-16",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devcom40": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "NET-X15（1400h bit 15）沒有對應的功能參數",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 11,
+    "printed": "NET-X15 NET-X14 NET-X13 NET-X12 NET-X11 NET-X10 NET-X9 NET-X8",
+    "check": "NET-X15"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 11,
+    "printed": "NET-X15 NET-X14 NET-X13 NET-X12 NET-X11 NET-X10 NET-X9 NET-X8",
+    "check": "NET-X15"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 28,
+    "printed": "09-15 NET-X14 輸入功能 090Eh 450Eh 0 C S/D/P",
+    "check": "09-15 NET-X14 輸入功能"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 29,
+    "printed": "09-15 NET-X14 function 090Eh 450Eh 0 C S/D/P",
+    "check": "09-15 NET-X14 function"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "09-01~09-15 只涵蓋 NET-X0~X14，bit 15 用不到或缺參數",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devcom45": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "Multi-drive 最多控制台數（4 台驅動器 vs 4 顆馬達＝2 台 DEV）",
+  "places": [
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 2,
+    "printed": "2. Multi-drive(Encoder only): Customized protocol based on the standard Modbus for position/speed control up to 4 motors (2 DEV drives)",
+    "check": "up to 4 motors \\(2 DEV drives\\)"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 31,
+    "printed": "With Multi-drive, one can control up to 4 different drives with different operations in one message to reduce the communication delay. And",
+    "check": "up to 4 different drives"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 30,
+    "printed": "可用一個封包，控制 1 ~ 4 台驅動器進行不同的運轉行為。並可指定各個驅動器回應資料，節省通訊資料量。",
+    "check": "控制 1 ~ 4 台驅動器"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "每台 DEV 有 M1、M2 兩軸；「4 台」與「2 台」說法不同",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devcom49": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "「DEV 通訊手冊」未列入 08-16／08-32 ENC-OUT 分頻器",
+  "places": [
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 28,
+    "printed": "07-20 M2 Velocity Ctrl. Const. 2 0713h 4313h Value: 1 ~ 65535 0 C S/D/P",
+    "check": "07-20 M2 Velocity Ctrl\\. Const\\. 2 0713h 4313h"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 28,
+    "printed": "07-20 M2 速度控制常數 2 0713h 4313h 數值: 1 ~ 65535 0 C S/D/P",
+    "check": "07-20 M2 速度控制常數 2 0713h 4313h"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 14,
+    "printed": "08-16 M1: ENC-OUT divider 080Fh 440Fh SPD-OUT output divider for encoder feedback. 0 C S/D/P",
+    "check": "08-16 M1: ENC-OUT divider"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 15,
+    "printed": "08-16 M1：ENC-OUT 分頻器 080Fh 440Fh 用於編碼器回授的 SPD-OUT 輸出分頻器。 0 C S/D/P",
+    "check": "08-16 M1：ENC-OUT 分頻器"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "使用手冊有 08-16/08-32（080Fh/081Fh），通訊手冊參數表無 08 群",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devum36": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "輸入功能 25 CW-LIMIT、26 CCW-LIMIT 不在 06-01～06-08 的功能列表",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 13,
+    "printed": "CW-LIMIT [Func No. 25]、CCW-LIMIT [Func No. 26]",
+    "check": "CW-LIMIT \\[Func No\\. 25\\]"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 11,
+    "printed": "功能列表只到 21: EXT-ERROR",
+    "check": "21: EXT-ERROR"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 14,
+    "printed": "[25] CW-LIMIT、[26] CCW-LIMIT",
+    "check": "\\[25\\] CW-LIMIT"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 12,
+    "printed": "功能列表只到 21: EXT-ERROR",
+    "check": "21: EXT-ERROR"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "輸入功能含 CW-LIMIT、CCW-LIMIT",
+    "check": "CW-LIMIT、CCW-LIMIT"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "功能有說明，但客戶無法從參數表得知可否設到 X0～X7",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devum37": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "輸入功能 9 STOP-MODE2 沒有任何說明",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 11,
+    "printed": "9: STOP-MODE2",
+    "check": "9: STOP-MODE2"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 12,
+    "printed": "9 : STOP-MODE2",
+    "check": "9 : STOP-MODE2"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 12,
+    "printed": "3.5.2 功能說明段落依序為 FWD/REV、FREE、STOP-MODE、…（無 STOP-MODE2）",
+    "check": "STOP-MODE \\[Func No\\. 6\\]"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "名稱列在功能表，使用手冊與通訊手冊都沒有說明用途",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devum38": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "警報 10 提到的「MOT-OT 端子」（馬達過溫輸入端子）沒有任何說明",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 28,
+    "printed": "10 Motor overheat … (The MOT-OT terminal has been set to ON state.)",
+    "check": "MOT-OT terminal"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 28,
+    "printed": "10 馬達過溫 … (馬達過溫輸入端子為作動狀態)",
+    "check": "馬達過溫輸入端子為作動狀態"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 7,
+    "printed": "10 馬達過溫 … (馬達過溫輸入端子為作動狀態)",
+    "check": "馬達過溫輸入端子為作動狀態"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 8,
+    "printed": "CN7 腳位表沒有 MOT-OT 或馬達過溫輸入",
+    "check": "XH3\\+ Differential input XH3"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 46,
+    "printed": "10 Motor overheat … The MOT-OT terminal has been set to ON state.",
+    "check": "The MOT-OT terminal has been set to ON state"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 45,
+    "printed": "10 馬達過溫 馬達溫度過高(馬達過溫輸入端子為作動狀態)。",
+    "check": "馬達過溫輸入端子為作動狀態"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "CN7 腳位與輸入功能表都沒有這個輸入，客戶無法接線或設定",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devum41": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "油門參數 02-26、02-28、02-29、02-30 沒有任何說明",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 21,
+    "printed": "ID: 02-26 Throttle Max、ID: 02-28 Throttle DeadBand（圖）；V_neutral 式中 ID:02-26",
+    "check": "ID:02-26"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 22,
+    "printed": "ID: 02-30 Throttle Pulse Min、ID: 02-29 Throttle Pulse Max、02-28（圖）",
+    "check": null
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 26,
+    "printed": "同上（圖）",
+    "check": "ID:02-26"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 21,
+    "printed": "圖：02-26、02-28",
+    "check": "ID:02-26"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 22,
+    "printed": "圖：02-30、02-29、02-28",
+    "check": null
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 24,
+    "printed": "02-20～02-32 Reserved",
+    "check": "02-20 Reserved 0213h 3E13h"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "油門模式要調這些值，但參數表只有 02-25",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "devum52": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "輸出功能 [17] SAFETY-STOP-OUT 只在中文使用手冊有說明",
+  "places": [
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 16,
+    "printed": "[17] SAFETY- STOP - OUT 當異常發生時，可根據參數05-26/05-27觸發Fault Reaction機制…",
+    "check": "SAFETY- STOP - OUT"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 14,
+    "printed": "06-17～06-22 功能列表只到 14: VA-EN-OUT",
+    "check": "14: VA-EN-OUT"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "輸出功能列表（無 SAFETY-STOP-OUT）",
+    "check": "VA-EN-OUT"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 15,
+    "printed": "英文 3.6.2 沒有此功能",
+    "check": "VA-EN-OUT \\[Func No\\. 16\\]"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "中文說明了功能 17，功能表、規格書、英文版與通訊手冊都沒有，客戶不知功能值可否設 17",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc117": {
+  "type": "B",
+  "series": "M1",
+  "importance": "中",
+  "item": "02-26、02-28、02-29、02-30（油門最大值、死區、脈衝最小／最大）只出現在公式或圖，沒有參數表",
+  "places": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 18,
+    "printed": "ID: 02-11 ID:02-26（V_neutral 公式）；圖 ID: 02-26 Throttle Max、ID: 02-28 Throttle DeadBand",
+    "check": "ID: 02-11 ID:02-26"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 18,
+    "printed": "圖：ID: 02-26 Throttle Max、ID: 02-28 Throttle DeadBand",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 19,
+    "printed": "圖：ID: 02-30 Throttle Pulse Min、ID: 02-29 Throttle Pulse Max",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 19,
+    "printed": "圖：ID: 02-30 Throttle Pulse Min、ID: 02-29 Throttle Pulse Max",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 22,
+    "printed": "圖：ID: 02-26／02-28／02-29／02-30",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 23,
+    "printed": "圖：ID: 02-30／02-29／02-26／02-28",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "客戶無法設定這些值",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc155": {
+  "type": "B",
+  "series": "LC1",
+  "importance": "中",
+  "item": "Multi-drive 2.0 的啟用參數與 09-26「PDO Mapping」沒有說明（09-22～09-32 印保留）",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 2,
+    "printed": "Multi-drive2.0 與 Multi-drive lite 控制，需要設定參數後才可使用。",
+    "check": "Multi-drive2\\.0 與 Multi-drive lite 控制，需要設定參數後才可使用"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 21,
+    "printed": "09-22 保留 0915h 4515h … 09-32 091Fh 451Fh",
+    "check": "09-22 保留 0915h 4515h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 30,
+    "printed": "09-26: CANOPen/MultiDrive2 PDO Mapping = 0 時",
+    "check": "09-26: CANOPen/MultiDrive2 PDO Mapping = 0"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 31,
+    "printed": "09-26: CANOpen/MultiDrive2 PDO Mapping = 1 時",
+    "check": "09-26: CANOpen/MultiDrive2 PDO Mapping = 1"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 28,
+    "printed": "設定由 DATA Mapping 參數來決定",
+    "check": "DATA Mapping 參數"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "客戶不知如何啟用與切換 Mapping",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc156": {
+  "type": "B",
+  "series": "LC1",
+  "importance": "低",
+  "item": "NET-X 虛擬輸入：暫存器 1400h 有 NET-X0～X15，參數 09-01～09-15 只到 NET-X14",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 8,
+    "printed": "Bit 15 NET-X15 … 每個 bit 的功能可由參數 09-01 ~ 09-15 設定",
+    "check": "每個 bit 的功能可由參數 09-01 ~ 09-15 設定"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 21,
+    "printed": "09-15 NET-X14 輸入功能 090Eh 450Eh；Bit14: NET-X14",
+    "check": "09-15 NET-X14 輸入功能 090Eh 450Eh"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "NET-X15 沒有功能參數",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc160": {
+  "type": "B",
+  "series": "M1",
+  "importance": "低",
+  "item": "尺寸圖標示 CN5（8 腳連接器），腳位說明、規格書與使用手冊文字都沒有 CN5",
+  "places": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 5,
+    "printed": "安裝尺寸圖（M1C）標示 CN5，8…1 腳",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 7,
+    "printed": "3.2 安裝尺寸圖標示 CN5",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 7,
+    "printed": "3.2 安裝尺寸圖標示 CN5",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "CN5 用途與腳位無說明",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc116b": {
+  "type": "A",
+  "series": "M1",
+  "importance": "中",
+  "item": "M1 使用手冊引用 05-26／05-27，但沒有任何手冊說明這兩個參數",
+  "places": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 13,
+    "printed": "parameters 05-26/05-27（Fault Reaction）",
+    "check": "parameters 05-26/05-27"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 13,
+    "printed": "參數05-26/05-27觸發Fault Reaction機制",
+    "check": "參數05-26/05-27"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "內文說由 05-26／05-27 觸發 Fault Reaction，參數表卻沒有這兩個編號。請補上說明，或寫明應刪除該句。",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "bvp35": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "低",
+  "item": "直接 IO 輸入狀態 Bit 欄位少了 Bit12",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 15,
+    "printed": "Bit10=X11(STO1), Bit11=X12(STO2), Bit13~Bit15=Reserved",
+    "check": "Bit11=X12\\(STO2\\), Bit13~Bit15=Reserved"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 13,
+    "printed": "Bit10=X11(STO1), Bit11=X12(STO2), Bit13~Bit15=保留",
+    "check": "Bit11=X12\\(STO2\\), Bit13~Bit15=保留"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 16,
+    "printed": "Bit10=X11(STO1), Bit11=X12(STO2), Bit13~Bit15=保留",
+    "check": "Bit11=X12\\(STO2\\), Bit13~Bit15=保留"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "Bit11 後直接跳到 Bit13，Bit12 沒有定義；手冊沒有印出 Bit12 的內容",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "bvp39": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "低",
+  "item": "輸出功能 BATT-GAUGE1、BATT-GAUGE2 只出現在規格書，通訊手冊沒有對應功能碼",
+  "places": [
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 2,
+    "printed": "Output Functions … BATT-GAUGE1、BATT-GAUGE2、RGN-OUT",
+    "check": "BATT-GAUGE1"
+   },
+   {
+    "file": "BVP-SpecSheet_SS-01-S0595.pdf",
+    "page": 1,
+    "printed": "輸出功能 … BATT-GAUGE1、BATT-GAUGE2、RGN-OUT",
+    "check": "BATT-GAUGE1、BATT-GAUGE2"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 25,
+    "printed": "06-17～06-23 輸出功能選項 0~21 無 BATT-GAUGE",
+    "check": "7: BUS-ALM-PULSE"
+   }
+  ],
+  "why": "客戶無法設定此功能：06-17～06-23 的選項表沒有 BATT-GAUGE，手冊也沒有說明",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "bvp41": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "低",
+  "item": "「cross-channel alarm」／「報警狀態相依」設定沒有任何參數說明",
+  "places": [
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 6,
+    "printed": "15 External stop … When cross-channel alarm is set to on, alarm of one channel will trigger the EXT-ERROR alarm of the other channel.",
+    "check": "When cross-channel alarm is set to on"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 45,
+    "printed": "報警狀態相依設定為 1 時，一軸報警，則另一軸觸發外部停止報警。",
+    "check": "報警狀態相依設定為 1 時"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "BVP 為單軸驅動器，參數表（01~09 群組）沒有此設定，客戶無法使用",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "ev81": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "KEY-SWITCH 一詞出現在 Multi-drive Lite 作動條件，全部手冊都沒有定義",
+  "places": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 36,
+    "printed": "KEY-SWITCH = OFF",
+    "check": "KEY-SWITCH = OFF"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 36,
+    "printed": "FREE、EBRAKE 與 KEY-SWITCH 為直接 IO",
+    "check": "FREE、EBRAKE 與 KEY-SWITCH 為直接 IO"
+   },
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 33,
+    "printed": "SVOFF ... Any operation. (parameter 02-14 not 0)",
+    "check": "Servo off\\. Can use to reset alarms\\."
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "名稱未在任何手冊說明",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others21": {
+  "type": "B",
+  "series": "OMX",
+  "importance": "低",
+  "item": "回傳訊框 Byte[0] 低 4 位元與 motor_id 的關係沒有說明",
+  "places": [
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 4,
+    "printed": "0x21 ~ 0x2F 0x41 ~ 0x4F 0x61 ~ 0x6F",
+    "check": "0x21 ~ 0x2F 0x41 ~ 0x4F 0x61 ~ 0x6F"
+   },
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 7,
+    "printed": "Byte[0] = (error_code << 4) | motor_id",
+    "check": "Byte\\[0\\] = \\(error_code << 4\\) \\| motor_id"
+   },
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 9,
+    "printed": "同一 CAN Bus 最多 60 顆",
+    "check": "同一 CAN Bus 最多 60 顆"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "motor_id 可到 0x6F，但 Byte[0] 低 4 位元只能放 0x0～0xF。第 9 頁寫靠 CAN arbitration ID 辨識；建議補一句 Byte[0] 只放 motor_id 的低 4 位元，請確認。",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others22": {
+  "type": "A",
+  "series": "OMX",
+  "importance": "低",
+  "item": "第 3 頁「基本架構」只有一行字，圖面空白",
+  "places": [
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 3,
+    "printed": "基本架構 Based on MIT Mode 整理 , 目前只支援 CANBus（整頁其餘空白）",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "標題後應有架構圖，實際整頁空白",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others26": {
+  "type": "B",
+  "series": "OMS1",
+  "importance": "中",
+  "item": "CAN 連接器：外觀圖標 J4/J5 兩個，介面表只有 J4",
+  "places": [
+   {
+    "file": "OMS1-SpecSheet-20261006.pdf",
+    "page": 4,
+    "printed": "J4/J5: CANBUS Ports",
+    "check": null
+   },
+   {
+    "file": "OMS1-SpecSheet-20261006.pdf",
+    "page": 5,
+    "printed": "CANBUS - J4",
+    "check": "CANBUS - J4"
+   },
+   {
+    "file": "OMS1-SpecSheet-20261006.pdf",
+    "page": 3,
+    "printed": "CANBUS: SM02B-GHS-TB(LF)(SN)",
+    "check": "CANBUS: SM02B-GHS-TB\\(LF\\)\\(SN\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "OMS2-SpecSheet-20260312.pdf",
+    "page": 5,
+    "printed": "CANBUS - J5 / J6",
+    "check": "CANBUS - J5 / J6"
+   }
+  ],
+  "why": "OMS1 只有一組 CAN 腳位，圖卻標兩個埠",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others28": {
+  "type": "B",
+  "series": "OMS2、OMJ1E、RMS1、CIA402",
+  "importance": "中",
+  "item": "EtherCAT 支援的運作模式清單缺 CSV",
+  "places": [
+   {
+    "file": "OMS2-SpecSheet-20260312.pdf",
+    "page": 2,
+    "printed": "EtherCAT: CiA402 (EtherCAT model only) CSP, PP, PV, CST, PT, HM",
+    "check": "EtherCAT: CiA402 \\(EtherCAT model only\\) CSP, PP, PV, CST, PT, HM"
+   },
+   {
+    "file": "OMJ1E-SpecSheet-20260414.pdf",
+    "page": 2,
+    "printed": "EtherCAT: CiA402 (EtherCAT model only) CSP, PP, PV, CST, PT, HM",
+    "check": "EtherCAT: CiA402 \\(EtherCAT model only\\) CSP, PP, PV, CST, PT, HM"
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 2,
+    "printed": "CSP, PP, PV, CST, PT, HM",
+    "check": "CSP, PP, PV, CST, PT, HM"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 41,
+    "printed": "8 Cyclic synchronous velocity mode (CSV)",
+    "check": "8 Cyclic synchronous velocity mode \\(CSV\\)"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 7,
+    "printed": "9 = Cyclic sync velocity mode",
+    "check": "9 = Cyclic sync velocity mode"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "CIA402 有 CSV，規格書沒列",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others35": {
+  "type": "A",
+  "series": "OMS2",
+  "importance": "中",
+  "item": "接線圖有 EM BRAKE（MB+、MB-、TP1、TP2），規格表與介面表沒有煞車接點",
+  "places": [
+   {
+    "file": "OMS2-SpecSheet-20260312.pdf",
+    "page": 6,
+    "printed": "接線圖：TP1 MB+、TP2 MB-、EM BRAKE",
+    "check": null
+   },
+   {
+    "file": "OMS2-SpecSheet-20260312.pdf",
+    "page": 3,
+    "printed": "Motor Power connectors Wire solder through holes",
+    "check": "Motor Power connectors Wire solder through holes"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "OMJ1E-SpecSheet-20260414.pdf",
+    "page": 3,
+    "printed": "MBRAKE connecotor BM02B",
+    "check": "MBRAKE connecotor BM02B"
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 5,
+    "printed": "MBRAKE Pin Function",
+    "check": "MBRAKE Pin Function"
+   }
+  ],
+  "why": "OMJ1E、RMS1 有煞車接點說明，OMS2 沒有",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others37": {
+  "type": "A",
+  "series": "RMS1",
+  "importance": "低",
+  "item": "1.5 OMX 校正參數說明：缺少畫面上的項目，且「步驟 2 計算」指向不明",
+  "places": [
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 5,
+    "printed": "主馬達粗調值 = 主馬達粗調值(步驟 2 計算)",
+    "check": "主馬達粗調值 = 主馬達粗調值\\(步驟 2 計算\\)"
+   },
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 5,
+    "printed": "1.5 附錄: OMX 校正參數說明",
+    "check": "1\\.5 附錄: OMX 校正參數說明"
+   },
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 5,
+    "printed": "畫面有「運轉電流(A) 6」「設定馬達極數」「啟用輔助 Encoder」，附錄沒有",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 5,
+    "printed": "4. 點擊 \"開始校正\" 5. 等待完成",
+    "check": "4\\. 點擊 \"開始校正\" 5\\. 等待完成"
+   }
+  ],
+  "why": "附錄漏列運轉電流等項；步驟 2 在本文是開 Com Port",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others46": {
+  "type": "A",
+  "series": "AFS",
+  "importance": "低",
+  "item": "第 3 頁輸出功能 15 VA-OUT2、16 VA-EN-OUT 不在輸出功能清單",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 3,
+    "printed": "[ SPD-OUT ]、[ ALM-OUT ]、BUSY-OUT、VA-OUT、EN-OUT",
+    "check": "\\[ SPD-OUT \\]、\\[ ALM-OUT \\]、BUSY-OUT、VA-OUT、EN-OUT"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 13,
+    "printed": "15 VA-OUT2 *",
+    "check": "15 VA-OUT2 \\*"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 13,
+    "printed": "16 VA-EN-OUT *",
+    "check": "16 VA-EN-OUT \\*"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "清單漏列兩個功能，且 * 無註解",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others47": {
+  "type": "A",
+  "series": "AFS",
+  "importance": "中",
+  "item": "EXT-ERROR 輸入出現在第 2 頁清單與第 15 頁警報，第 13 頁輸入功能表沒有",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 2,
+    "printed": "EXT-ERROR Digital Output",
+    "check": "EXT-ERROR Digital Output"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 15,
+    "printed": "15 External stop EXT-ERROR input is ON.",
+    "check": "15 External stop EXT-ERROR input is ON\\."
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 13,
+    "printed": "Input Functions IO signal logic can be programmed",
+    "check": "Input Functions IO signal logic can be programmed"
+   }
+  ],
+  "why": "輸入功能表未說明此功能",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others53": {
+  "type": "B",
+  "series": "AFS",
+  "importance": "低",
+  "item": "腳註 *2（第 9-11 頁）、*4（第 3 頁）、*3（第 2、3 頁）編號沒有對應標記",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 9,
+    "printed": "*2 To control electromagnetic brake with Y1,Y2",
+    "check": "\\*2 To control electromagnetic brake with Y1,Y2"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 10,
+    "printed": "*2 To control electromagnetic brake with Y1,Y2",
+    "check": "\\*2 To control electromagnetic brake with Y1,Y2"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 11,
+    "printed": "*2 To control electromagnetic brake with Y1,Y2",
+    "check": "\\*2 To control electromagnetic brake with Y1,Y2"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 3,
+    "printed": "*4. The torque limiting value",
+    "check": "\\*4\\. The torque limiting value"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 2,
+    "printed": "Input Function*3",
+    "check": "Input Function\\*3"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "腳註沒有對應標記或重複使用編號",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others55": {
+  "type": "A",
+  "series": "CIA402",
+  "importance": "中",
+  "item": "Quick stop option code 被引用，但沒有 605Ah 物件表；各 code 的行為也沒說明",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 17,
+    "printed": "圖：Quick-stop option code (605Ah)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 113,
+    "printed": "圖：Quick-stop option code (605Ah)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 115,
+    "printed": "圖：Quick-stop option code (605Ah)",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 7,
+    "printed": "快速停止功能完成(quick stop option code = 1,2,3,4)",
+    "check": "快速停止功能完成\\(quick stop option code = 1,2,3,4\\)"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 20,
+    "printed": "當 Quick stop option code = 2 或 6 時使用",
+    "check": "當 Quick stop option code = 2 或 6 時使用"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 39,
+    "printed": "配合 Quick stop option code 使用",
+    "check": "配合 Quick stop option code 使用"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "引用 code 1-8 卻無物件表",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others56": {
+  "type": "A",
+  "series": "CIA402",
+  "importance": "中",
+  "item": "圖中出現 6076h（Motor rated torque）但整份手冊沒有 6076h 物件表",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 22,
+    "printed": "圖：Motor rated torque (6076h)",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 43,
+    "printed": "圖：Motor rated torque (6076h)",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 47,
+    "printed": "圖：Motor rated torque (6076h)",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "扭矩換算基準未定義",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others58": {
+  "type": "A",
+  "series": "CIA402、CANopen",
+  "importance": "中",
+  "item": "Halt option code：控制字 bit 8 引用，沒有物件表也沒有索引",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 29,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 38,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 43,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 47,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 51,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 125,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 136,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 140,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 143,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 146,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 123,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 132,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 136,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 139,
+    "printed": "halt option code",
+    "check": "halt option code"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 142,
+    "printed": "halt option code",
+    "check": "halt option code"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 18,
+    "printed": "Controlword",
+    "check": "6040h|Controlword"
+   }
+  ],
+  "why": "各模式 Halt 位元靠它，無 code 定義",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others59": {
+  "type": "A",
+  "series": "CIA402、CANopen",
+  "importance": "中",
+  "item": "圖中的 607Bh Position range limit、6086h Motion profile type、6088h Torque profile type：全部手冊無物件表",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 17,
+    "printed": "圖：Position range limit (607Bh)；Motion profile type (6086h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 115,
+    "printed": "圖：Position range limit (607Bh)；Motion profile type (6086h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 113,
+    "printed": "圖：Position range limit (607Bh)；Motion profile type (6086h)",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 47,
+    "printed": "圖：Torque profile type (6088h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 143,
+    "printed": "圖：Torque profile type (6088h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 139,
+    "printed": "圖：Torque profile type (6088h)",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 37,
+    "printed": "支援不同的運動曲線類型 (Motion profile type)",
+    "check": "支援不同的運動曲線類型 \\(Motion profile type\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 135,
+    "printed": "支援不同的運動曲線類型 (Motion profile type)",
+    "check": "支援不同的運動曲線類型 \\(Motion profile type\\)"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 131,
+    "printed": "Supports different motion profile types",
+    "check": "Supports different motion profile types"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 123,
+    "printed": "Position range (607Bh)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 140,
+    "printed": "Motor rated torque (6076h)",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "索引只在圖出現，無型別、預設、可用值",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others60": {
+  "type": "A",
+  "series": "CIA402、CANopen",
+  "importance": "中",
+  "item": "速度公式用 Velocity Encoder Resolution，但沒有此物件的索引或物件表，設定步驟也漏列",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 10,
+    "printed": "Velocity Encoder Resolution × Gear Ratio",
+    "check": "Velocity Encoder Resolution × Gear Ratio"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 12,
+    "printed": "Position 和 Velocity Encoder Resolution",
+    "check": "Position 和 Velocity Encoder Resolution"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 109,
+    "printed": "Velocity Encoder Resolution × Gear Ratio",
+    "check": "Velocity Encoder Resolution × Gear Ratio"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 111,
+    "printed": "Position 和 Velocity Encoder Resolution",
+    "check": "Position 和 Velocity Encoder Resolution"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 107,
+    "printed": "Velocity Encoder Resolution × Gear Ratio",
+    "check": "Velocity Encoder Resolution × Gear Ratio"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 108,
+    "printed": "Position and Velocity Encoder Resolution",
+    "check": "Position and Velocity Encoder Resolution"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 12,
+    "printed": "依序寫入 608Fh, 6091h, 6092h 等",
+    "check": "依序寫入 608Fh, 6091h, 6092h 等"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 37,
+    "printed": "可選擇使用位置編碼器微分或獨立速度感測器(目前暫不支援)",
+    "check": "可選擇使用位置編碼器微分或獨立速度感測器\\(目前暫不支援\\)"
+   }
+  ],
+  "why": "公式與 Q1 要求分開設定，卻無物件可寫",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "others61": {
+  "type": "A",
+  "series": "CIA402",
+  "importance": "中",
+  "item": "Basic Joint Control 的 3043h 子索引 15h（Kp）、16h（Ks）：任何手冊都沒有對應參數說明",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 55,
+    "printed": "Sub-index 15h: Kp ( Unit: 0.1% )",
+    "check": "Sub-index 15h: Kp \\( Unit: 0\\.1% \\)"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 55,
+    "printed": "Sub-index 16h: Ks ( Unit: 0.1% )",
+    "check": "Sub-index 16h: Ks \\( Unit: 0\\.1% \\)"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 55,
+    "printed": "0x30431510 map Joint control Kp",
+    "check": "0x30431510 map Joint control Kp"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 50,
+    "printed": "3043h 參數 RAM: 07-XX 00h Read Only unsigned8 20h",
+    "check": "3043h 參數 RAM: 07-XX 00h Read Only unsigned8 20h"
+   }
+  ],
+  "why": "無 07-21、07-22 的定義",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen19": {
+  "type": "B",
+  "series": "DEV、M0X、BVP、OMSX",
+  "importance": "中",
+  "item": "8.2 Dexmart drive 參數表列出的物件：301Eh、3047h、3049h 與 300Bh～3013h、3015h～301Dh、301Fh～3027h，各機種 OD 與其他手冊都沒有說明",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 38,
+    "printed": "8.2 表：301Eh Net-IO Yout、3047h Warning History、3049h Monitor Data2、Parameter Default／Max／Min（表為圖片）",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 36,
+    "printed": "301Eh VAR R DexmartNet-IO Yout",
+    "check": "301Eh VAR R DexmartNet-IO Yout"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 36,
+    "printed": "3047h ARRAY R DexmartWarning History",
+    "check": "3047h ARRAY R DexmartWarning History"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 36,
+    "printed": "3049h ARRAY R DexmartMonitor Data2",
+    "check": "3049h ARRAY R DexmartMonitor Data2"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 49,
+    "printed": "DEV 9.3 只列 3001h～3009h、300Ah、3014h、3033h、303Dh～3045h、3046h、304Ah、3048h",
+    "check": "300Ah 維修命令"
+   }
+  ],
+  "why": "名稱出現但沒有任何 OD 表說明用法、範圍與讀寫方式，客戶無法使用",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen117": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "低",
+  "item": "中文版第 13 章 BVP OD（第 65～77 頁）整章為英文，沒有中文",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 65,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 66,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 67,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 68,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 69,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 70,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 71,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 72,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 73,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 74,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 75,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 76,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 77,
+    "printed": "13 BVP OD 各頁的表格說明欄為英文（Number of Entries. The highest Sub-Index supported. 等）",
+    "check": "Data Type Example\\s+Remark|Data\\s+Example\\s+Remark|Data Type\\s+Example Remark"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一本其他機種章節是中英對照，BVP 章沒有中文說明",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen215": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "16.2、16.3 CiA402 PDO Mapping 只列「09-26 = 0」",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 98,
+    "printed": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+    "check": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 101,
+    "printed": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+    "check": "當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 93,
+    "printed": "4(CIA402EtherCAT) CIA402 ECat PDO Mapping",
+    "check": "4\\(CIA402EtherCAT\\) CIA402 ECat PDO Mapping"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 96,
+    "printed": "When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows",
+    "check": "When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "Mapping 依 Control Mode、09-26",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen218": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "Quick stop option code、Halt option code 沒有物件編號與可設值",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 106,
+    "printed": "快速停止功能完成(quick stop option code = 1,2,3,4)",
+    "check": "快速停止功能完成\\(quick stop option code = 1,2,3,4\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 117,
+    "printed": "當 Quick stop option code = 2 或 6",
+    "check": "當 Quick stop option code = 2 或 6"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 125,
+    "printed": "1：根據 halt option code 停止軸",
+    "check": "1：根據 halt option code 停止軸"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 140,
+    "printed": "Quick-stop option code (605Ah)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 136,
+    "printed": "Quick-stop option code (605Ah)",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "605Ah 只在圖裡；halt 無編號",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen220": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "Velocity Encoder Resolution 出現在公式與 Q1，沒有物件說明",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 109,
+    "printed": "Velocity Encoder Resolution × Gear Ratio",
+    "check": "Velocity Encoder Resolution × Gear Ratio"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 111,
+    "printed": "Q1: 為什麼需要分開設定 Position 和 Velocity Encoder Resolution",
+    "check": "Q1: 為什麼需要分開設定 Position 和 Velocity Encoder Resolution"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 107,
+    "printed": "Velocity Encoder Resolution × Gear Ratio",
+    "check": "Velocity Encoder Resolution × Gear Ratio"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 112,
+    "printed": "608Fh Position encoder resolution",
+    "check": "608Fh Position encoder resolution"
+   }
+  ],
+  "why": "物件表只有 608Fh 位置解析度",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen221": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "17.12 增益名稱 Ks，及 3043h 子索引 15h／16h 沒有參數說明",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 172,
+    "printed": "map Joint control Ks",
+    "check": "map Joint control Ks"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 172,
+    "printed": "Sub-index 16h: Ks ( Unit: 0.1% )",
+    "check": "Sub-index 16h: Ks \\( Unit: 0.1% \\)"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 168,
+    "printed": "map Joint control Ks",
+    "check": "map Joint control Ks"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 55,
+    "printed": "map Joint control Ks",
+    "check": "map Joint control Ks"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 171,
+    "printed": "Ks",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 8,
+    "printed": "Kd × (v_des - v_actual)",
+    "check": "Kd × \\(v_des - v_actual\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 88,
+    "printed": "3043h 參數 RAM: 07-XX",
+    "check": "3043h 參數 RAM: 07-XX"
+   }
+  ],
+  "why": "MIT 速度項是 Kd；07-21、07-22 無說明",
+  "image": true,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen222": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "6060h Modes of operation = -1 沒列在支援的運作模式",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 172,
+    "printed": "Set Modes of Operation (Object 6060h) to -1",
+    "check": "Set Modes of Operation \\(Object 6060h\\) to -1"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 107,
+    "printed": "10 = Cyclic sync torque mode",
+    "check": "10 = Cyclic sync torque mode"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 168,
+    "printed": "Set Modes of Operation (Object 6060h) to -1",
+    "check": "Set Modes of Operation \\(Object 6060h\\) to -1"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "17.1.3 清單只有 1、3、4、6、8、9、10",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "canopen225": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "Control Mode 表只列 0-5，OMX MIT 手冊的 01-11 另有 6 = MIT_Mode",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 93,
+    "printed": "5(CIA402CANBUS) CIA402 CAN PDO Mapping",
+    "check": "5\\(CIA402CANBUS\\) CIA402 CAN PDO Mapping"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 91,
+    "printed": "5(CIA402CANBUS) CIA402 CAN PDO Mapping",
+    "check": "5\\(CIA402CANBUS\\) CIA402 CAN PDO Mapping"
+   },
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 10,
+    "printed": "6 = MIT_Mode",
+    "check": "6 = MIT_Mode"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "CANopen 的 Control Mode 表沒有 6",
+  "image": false,
+  "reason": "沒有說明或清單沒列，不是印錯"
+ },
+ "m1lc15": {
+  "type": "A",
+  "series": "LC1",
+  "importance": "高",
+  "item": "06-04～06-08 輸入功能參數的 EEP／RAM 位址多出 1（06-01 起每號 +1 的規律被打破）",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 19,
+    "printed": "06-04 輸入 X3 功能 0604h 4204h",
+    "check": "06-04 輸入 X3 功能 0604h 4204h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 19,
+    "printed": "06-05 輸入 X4 功能 0605h 4205h",
+    "check": "06-05 輸入 X4 功能 0605h 4205h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 19,
+    "printed": "06-06 輸入 X5 ( A0X )功能 0606h 4206h",
+    "check": "06-06 輸入 X5 \\( A0X \\)功能 0606h 4206h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 19,
+    "printed": "06-07 保留 0607h 4207h",
+    "check": "06-07 保留 0607h 4207h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 19,
+    "printed": "06-08 X7(常駐 ON 輸入 0) 0608h 4208h",
+    "check": "06-08 X7\\(常駐 ON 輸入 0\\) 0608h 4208h"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "06-04～06-08 印 0604h～0608h，與本表 06-01 起的位址不連續，06-14 又印 060Dh。LC1 手冊沒有印出正確位址；M1 使用手冊第 9 頁同編號印 0603h～0606h，供參考。",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "bvp3": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "高",
+  "item": "02-31、02-32 的 EEP 位址",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 23,
+    "printed": "02-31 Throttle scale mode 201Eh 3E1Eh",
+    "check": "02-31 Throttle scale mode 201Eh"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 23,
+    "printed": "02-32 Internal logic supply 201Fh 3E1Fh",
+    "check": "02-32 Internal logic supply 201Fh"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 22,
+    "printed": "02-31 油門限制模式 201Eh 3E1Eh",
+    "check": "02-31 油門限制模式 201Eh"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 22,
+    "printed": "02-32 內部邏輯電源控制 201Fh 3E1Fh",
+    "check": "02-32 內部邏輯電源控制 201Fh"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 23,
+    "printed": "02-30 Pulse throttle min 021Dh 3E1Dh（EEP 位址依序遞增，RAM 為 3E1Eh、3E1Fh）",
+    "check": "02-30 Pulse throttle min 021Dh 3E1Dh"
+   }
+  ],
+  "why": "與同表 02-30（021Dh）及 RAM 3E1Eh 規律不一致；手冊沒印正確值",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "bvp13": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "中",
+  "item": "直接 IO 輸出狀態 Bit 欄位：Bit2＝Y9",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 13,
+    "printed": "Bit0=Y1, Bit1=Y2, Bit2=Y9, Bit3=Y4(DIO1)",
+    "check": "Bit2=Y9"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 15,
+    "printed": "Bit0=Y1, Bit1=Y2, Bit2=Y9, Bit3=Y4(DIO1)",
+    "check": "Bit2=Y9"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 14,
+    "printed": "Bit0=Y1, Bit1=Y2, Bit2=Y9, Bit3=Y4(DIO1)",
+    "check": "Bit2=Y9"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 16,
+    "printed": "Bit0=Y1, Bit1=Y2, Bit2=Y9, Bit3=Y4(DIO1)",
+    "check": "Bit2=Y9"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 12,
+    "printed": "Unit=Y1, ten=Y2, hundred=Y3, thousand=Y4, Ten thousand=Y5",
+    "check": "hundred=Y3"
+   },
+   {
+    "file": "BVP-SpecSheet_SS-01-S0595.pdf",
+    "page": 1,
+    "printed": "3 組數位輸出 SINK 邏輯 (Y1, Y2, Y3)",
+    "check": "Y1, Y2, Y3"
+   }
+  ],
+  "why": "BVP 沒有 Y9，輸出為 Y1、Y2、Y3…；Bit2 應是 Y3，手冊沒有印出正確寫法",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "bvp29": {
+  "type": "A",
+  "series": "BVP",
+  "importance": "中",
+  "item": "Multi-drive lite Echo-BITF 的 Direct IO 欄位用了 BVP 沒有的端子名稱",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 41,
+    "printed": "Upper BR2 BR1 YH3 YH2 YH1 YH0 Y1 Y0；lower XH3 XH2 XH1 XH0 A1X A0X X1 X0",
+    "check": "Upper BR2 BR1 YH3 YH2 YH1 YH0 Y1 Y0"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 41,
+    "printed": "上位 BR2 BR1 YH3 YH2 YH1 YH0 Y1 Y0；下位 XH3 XH2 XH1 XH0 A1X A0X X1 X0",
+    "check": "上位 BR2 BR1 YH3 YH2 YH1 YH0 Y1 Y0"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 15,
+    "printed": "4605h Bit0=X1, Bit1=X2, Bit2=X3, Bit3=X4, Bit4=X5(DIO1) … Bit9=X10(XH2)",
+    "check": "Bit0=X1, Bit1=X2, Bit2=X3, Bit3=X4"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 3,
+    "printed": "CN4 腳位只有 X1~X4、X6、DIO1、XH1、XH2、Y1~Y3",
+    "check": "8 X6-KEY-IN Programmable digital input X6"
+   }
+  ],
+  "why": "X0、A0X、XH0、XH3、Y0、YH0~YH3、BR1、BR2 在規格書與其他監視資料都不存在；手冊沒有印出 BVP 的正確位元對應",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others50": {
+  "type": "A",
+  "series": "AFS",
+  "importance": "低",
+  "item": "CN4 腳 11 訊號名 HU-",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 8,
+    "printed": "11 HU- Motor Hall U(S1)",
+    "check": "11 HU- Motor Hall U\\(S1\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "其他霍爾腳不帶負號，應為 HU；沒有頁印出更正值",
+  "image": true,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others32": {
+  "type": "B",
+  "series": "RMS1",
+  "importance": "低",
+  "item": "第 3 頁 EtherCAT 連接器型號 M04B-SRSS-TB(LF)(SN)",
+  "places": [
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 3,
+    "printed": "M04B-SRSS-TB(LF)(SN)",
+    "check": "M04B-SRSS-TB\\(LF\\)\\(SN\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "OMJ1E-SpecSheet-20260414.pdf",
+    "page": 3,
+    "printed": "UART: BM03B-SRSS-TB",
+    "check": "UART: BM03B-SRSS-TB"
+   }
+  ],
+  "why": "手冊未印正確型號（BM 或 SM 皆可能），請確認",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others4": {
+  "type": "B",
+  "series": "CIA402",
+  "importance": "中",
+  "item": "6.5.4 Method 5 Start Position Case1 第 2 步：起點 Home Switch=On，卻等待「觸發 = On」",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 31,
+    "printed": "Method 5 動作流程： Start Position Case1： 1. 若 Home Switch = On → 往右移動 2. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點",
+    "check": "Method 5 動作流程： Start Position Case1： 1\\. 若 Home Switch = On → 往右移動 2\\. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 129,
+    "printed": "Method 5 動作流程： Start Position Case1： 1. 若 Home Switch = On → 往右移動 2. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點",
+    "check": "Method 5 動作流程： Start Position Case1： 1\\. 若 Home Switch = On → 往右移動 2\\. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 126,
+    "printed": "Method 5 motion ： Start Position Case1： 1. if Home Switch = On → right motion 2. Home SwitchTrigger = On, right theone Z Pulse → Is click",
+    "check": "Method 5 motion ： Start Position Case1： 1\\. if Home Switch = On → right motion 2\\. Home SwitchTrigger = On, right theone Z Pulse → Is click"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "Case1 起點已是 On 卻等待 On；Case2 結尾為 Off，正確值手冊未印",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "canopen27": {
+  "type": "A",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "17.6.5.4 Method 5 Start Position Case1 第 2 步的 Home Switch 觸發條件",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 129,
+    "printed": "2. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點",
+    "check": "2\\. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 126,
+    "printed": "2. Home SwitchTrigger = On, right theone Z Pulse → Is click",
+    "check": "2\\. Home SwitchTrigger = On, right theone Z Pulse"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 31,
+    "printed": "2. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse → 設為原點",
+    "check": "2\\. 當 Home Switch 觸發 = On 時, 尋找右邊第一個 Z Pulse"
+   }
+  ],
+  "fix": "2. 當 Home Switch 觸發 = Off 時, 尋找右邊第一個 Z Pulse → 設為原點",
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 129,
+    "printed": "3. 當 Home Switch 再次觸發 = Off 時, 尋找右邊第一個 Z Pulse → 設為原點",
+    "check": "3\\. 當 Home Switch 再次觸發 = Off 時, 尋找右邊第一個 Z Pulse"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 130,
+    "printed": "圖 Mode5: Start Position Case1：起點在 On 區，向右移動，到 Off 區的 Index pulse 停（圖下方 Home switch 左側 On、右側 Off）",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 32,
+    "printed": "同一張圖（Mode5 Case1，Home switch 左 On 右 Off）",
+    "check": null
+   }
+  ],
+  "why": "Case1 起點已是 On，向右離開開關時是 Off 觸發",
+  "image": true,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others12": {
+  "type": "A",
+  "series": "CIA402",
+  "importance": "低",
+  "item": "10.8 重要注意事項末尾混入 TwinCAT 連結步驟",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 53,
+    "printed": "建立連結 Target Position",
+    "check": "建立連結 Target Position"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "17.11 TwinCAT3 使用 BeckHoff EK1100 + EL6751 與驅動器連線",
+    "check": "17\\.11 TwinCAT3 使用 BeckHoff EK1100 \\+ EL6751 與驅動器連線"
+   }
+  ],
+  "why": "此段屬 CANopen 17.11，與 CST 無關",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "devum43": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "油門類型 2 與 3 的方向列完全相同",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 21,
+    "printed": "2 (Wig-wag) Vin < V_neutral : CW／Vin > V neutral : CCW；3 (Wig-wag reverse) Vin < V_neutral : CW／Vin > V neutral : CCW",
+    "check": "3 \\(Wig-wag reverse\\) Vin < V_neutral : CW"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 26,
+    "printed": "同上",
+    "check": "3 \\(Wig-wag reverse\\) Vin < V_neutral : CW"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 21,
+    "printed": "3 （Wig-wag reverse） Vin < V_neutral : CW",
+    "check": "3 （Wig-wag reverse） Vin < V_neutral : CW"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 26,
+    "printed": "3 (Wig-wag reverse) Vin < V_neutral : CW",
+    "check": "3 \\(Wig-wag reverse\\) Vin < V_neutral : CW"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "reverse 應與一般方向相反，兩列相同",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "devum49": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "高",
+  "item": "CN1 煞車連接器接線圖的腳位順序與腳位表不同",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 10,
+    "printed": "接線圖 CN1：M1 煞車 1＝MB+、2＝MB-；M2 煞車 2+、2-（圖）",
+    "check": null
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 11,
+    "printed": "接線圖 CN1 同上（圖）",
+    "check": null
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 5,
+    "printed": "連接圖 CN1 同上（圖）",
+    "check": null
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 7,
+    "printed": "MB1- MB1+ MB2- MB2+（腳位表）",
+    "check": "MB1- Motor 1 MB control output"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 2,
+    "printed": "MB1-、MB1+、MB2-、MB2+（腳位表與連接器圖）",
+    "check": "MB1- 馬達 1 抱閘\\(剎車\\)輸出"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "腳位表依序為 -、+、-、+，接線圖為 +、-，煞車極性可能接反",
+  "image": true,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "devcom46": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "Multi-drive／lite 詢問封包範例 CMD1 = 0Ch 不在指令列表中",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 33,
+    "printed": "CMD1 0Ch 1 對第 1 台驅動器/軸 1 下的運轉指令。",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 34,
+    "printed": "CMD1 0Ch 1 The command to the first slave (drive).",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 39,
+    "printed": "CMD1 0Ch 1 對第 1 台驅動器/軸 1 下達的指令。",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 41,
+    "printed": "CMD1 0Ch 1 The command to the first slave (drive).",
+    "check": "CMD1 0Ch"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 34,
+    "printed": "JG 10 (0Ah) 110 (6Eh) 0",
+    "check": "JG 10 \\(0Ah\\)"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 41,
+    "printed": "JG 01h 1",
+    "check": "JG 01h 1"
+   }
+  ],
+  "why": "範例碼 0Ch 沒有定義",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "bvp44": {
+  "type": "B",
+  "series": "BVP",
+  "importance": "低",
+  "item": "Multi-drive 範例指令 CMD 0Ch 不在指令列表中",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 32,
+    "printed": "CMD1 0Ch 1 The command to the first slave (drive).（Multi-drive 詢問格式範例）",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 39,
+    "printed": "CMD1 0Ch 1 The command to the first slave (drive).（Multi-drive lite 詢問格式範例）",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 33,
+    "printed": "CMD1 0Ch 1 對第 1 台驅動器/軸 1 下的運轉指令。",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 39,
+    "printed": "CMD1 0Ch 1 對第 1 台驅動器/軸 1 下達的指令。",
+    "check": "CMD1 0Ch"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 33,
+    "printed": "Multi-drive 指令列表：ISTOP 0 (00h)、IMR 11 (0Bh)、CS 14 (0Eh)、CMR 15 (0Fh)，沒有 0Ch",
+    "check": "ISTOP 0 \\(00h\\)"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 34,
+    "printed": "Multi-drive 指令列表：ISTOP 0 (00h)…沒有 0Ch",
+    "check": "ISTOP 0 \\(00h\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "範例格式表的 CMD1 填 0Ch，但指令列表（00h、05h～0Fh 中無 0Ch）沒有此代碼；手冊沒印正確值",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "m1lc149": {
+  "type": "B",
+  "series": "LC1",
+  "importance": "低",
+  "item": "Multi-drive lite 詢問格式範例的 CMD1「0Ch」不在指令列表",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 23,
+    "printed": "CMD1 0Ch 1 對第 1 台驅動器下達的指令。",
+    "check": "CMD1 0Ch 1 對第 1 台驅動器下達的指令"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 24,
+    "printed": "4.6 指令列表：ISTOP 00h、JG 01h、FREE 05h … NULL 63h（無 0Ch）",
+    "check": "NULL 63h 99"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "範例指令碼不是已定義指令",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others15": {
+  "type": "B",
+  "series": "CIA402",
+  "importance": "低",
+  "item": "Homing 支援的方法數",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 28,
+    "printed": "支援 37 種標準方法（Method 1-37）",
+    "check": "支援 37 種標準方法（Method 1-37）"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 36,
+    "printed": "1~37: 標準方法",
+    "check": "1~37: 標準方法"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 28,
+    "printed": "僅Z相 Method 33-34",
+    "check": "僅Z相 Method 33-34"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 28,
+    "printed": "當前位置 Method 37",
+    "check": "當前位置 Method 37"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 35,
+    "printed": "6.5.10 Method 35: 基於相容性需求",
+    "check": "6\\.5\\.10 Method 35: 基於相容性需求"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 124,
+    "printed": "支援 37 種標準方法（Method 1-37）",
+    "check": "支援 37 種標準方法（Method 1-37）"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "稱 37 種，實際只列 32 種",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "canopen217": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "17.6.1 「支援 37 種標準方法（Method 1-37）」與實際列出的方法",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 124,
+    "printed": "支援 37 種標準方法（Method 1-37）",
+    "check": "支援 37 種標準方法（Method 1-37）"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 134,
+    "printed": "1~37: 標準方法",
+    "check": "1~37: 標準方法"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 125,
+    "printed": "當前位置 Method 37",
+    "check": "當前位置 Method 37"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 124,
+    "printed": "僅開關訊號（無 Z 相） Method 17-30",
+    "check": "僅開關訊號（無 Z 相） Method 17-30"
+   }
+  ],
+  "why": "列出的方法缺 15、16、31、32、36",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "canopen216": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "PP 設定點序列：「僅支援兩個 Set-Points」與「所有位置點／多個位置點」",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 116,
+    "printed": "(目前僅支援兩個 Set-Points)",
+    "check": "\\(目前僅支援兩個 Set-Points\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 116,
+    "printed": "6. 驅動器會依序執行所有位置點",
+    "check": "6\\. 驅動器會依序執行所有位置點"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 114,
+    "printed": "連續定位：支援多個位置點的緩衝執行",
+    "check": "連續定位：支援多個位置點的緩衝執行"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 114,
+    "printed": "(currently supports only two set-points)",
+    "check": "\\(currently supports only two set-points\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同節說只支援兩個，又說執行所有位置點",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "ev73": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "09-13/09-15 範圍 1~10 次，初始值 0 在範圍外",
+  "places": [
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 23,
+    "printed": "1 ~ 10 times",
+    "check": "1 ~ 10 times"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 28,
+    "printed": "09-13 090Ch RS-485 通訊異常超過此設定值啟動 Alarm 1 ~ 10 次 0",
+    "check": "09-13 090Ch RS-485 通訊異常超過此設定值啟動 Alarm 1 ~ 10 次 0"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 39,
+    "printed": "09-13 RS-485 通訊異常次數 1 ~ 10 次 0",
+    "check": "09-13 RS-485 通訊異常次數 1 ~ 10 次 0"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 53,
+    "printed": "1 ~ 10 次 0 C",
+    "check": "1 ~ 10 次 0 C"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "初始值不在範圍內",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "ev78": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "可連接台數最多 14 台，但 SW1 站號可設 1~15",
+  "places": [
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 3,
+    "printed": "Number of Connection Units 14 units max.",
+    "check": "Number of Connection Units 14 units max\\."
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 3,
+    "printed": "連接台數 最多 14 台",
+    "check": "連接台數 最多 14 台"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 39,
+    "printed": "連接台數 最多 14 台",
+    "check": "連接台數 最多 14 台"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 5,
+    "printed": "1 ~ F: 對應站號(SlaveID)1 ~ 15",
+    "check": "1 ~ F: 對應站號\\(SlaveID\\)1 ~ 15"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "台數上限與站號範圍不同",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others43": {
+  "type": "B",
+  "series": "AFS",
+  "importance": "中",
+  "item": "額定連續輸入電流 3.5 A（單/三相 220VAC）與 5.5 A（單相 110/220VAC）數值範圍重疊",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 2,
+    "printed": "3.5 (1/3 Phase 220VAC) 4.3 (1/3 Phase 220VAC) 9.2 (1/3 Phase 220VAC) Rated Continuous Input Current A 5.5 (1 Phase 110/220VAC)",
+    "check": "3\\.5 \\(1/3 Phase 220VAC\\) 4\\.3 \\(1/3 Phase 220VAC\\) 9\\.2 \\(1/3 Phase 220VAC\\) Rated Continuous Input Current A 5\\.5 \\(1 Phase 110/220VAC\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "單相 220VAC 同時印 3.5 A 與 5.5 A",
+  "image": false,
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "others19": {
+  "type": "B",
+  "series": "CANopen、OMX",
+  "importance": "中",
+  "item": "01-11 控制模式的預設值：OMX 手冊印 6（MIT_Mode），CANopen 17.11 範例印 5",
+  "places": [
+   {
+    "file": "OMX_MIT_Mode_v10.1.pdf",
+    "page": 10,
+    "printed": "01-11: 控制模式 6 0 = Speed",
+    "check": "01-11: 控制模式 6 0 = Speed"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "參數 01-11: M1 控制模式 = 5 (CIA402_CAN) ▪ Indexv= 0x3001 ( 0x3000 + 01 ) ▪ SubIndex = 0x0B ( 11 ) ▪ 預設值 = 5",
+    "check": "參數 01-11: M1 控制模式 = 5 \\(CIA402_CAN\\) ▪ Indexv= 0x3001 \\( 0x3000 \\+ 01 \\) ▪ SubIndex = 0x0B \\( 11 \\) ▪ 預設值 = 5"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 145,
+    "printed": "01-11: M1 Control Mode = 5 (CIA402_CAN)",
+    "check": "01-11: M1 Control Mode = 5 \\(CIA402_CAN\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "不同產品，請確認是否為設計差異",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "others29": {
+  "type": "B",
+  "series": "OMJ1E、RMS1",
+  "importance": "中",
+  "item": "MBRAKE 腳位名稱與極性：OMJ1E 表（腳1 B+、腳2 B-）、OMJ1E 接線圖（J3 腳1 MB+、腳2 MB-）、RMS1 表（腳1 MB-、腳2 MB+）",
+  "places": [
+   {
+    "file": "OMJ1E-SpecSheet-20260414.pdf",
+    "page": 6,
+    "printed": "MBRAKE Pin Function 1 B+",
+    "check": "MBRAKE Pin Function 1 B\\+"
+   },
+   {
+    "file": "OMJ1E-SpecSheet-20260414.pdf",
+    "page": 7,
+    "printed": "接線圖 J3：MB+、MB-",
+    "check": null
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 5,
+    "printed": "MBRAKE Pin Function 1 MB- 2 1 2 MB+",
+    "check": "MBRAKE Pin Function 1 MB- 2 1 2 MB\\+"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "不同產品，請確認是否為設計差異；OMJ1E 表名 B+ 另與電源同名",
+  "image": true,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev70": {
+  "type": "B",
+  "series": "EV",
+  "importance": "中",
+  "item": "EVDR-K045CQ 電壓與功率：EE 含 12 VDC 200 W，EZ 只有 24 VDC 350 W",
+  "places": [
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 1,
+    "printed": "12 VDC 200 W",
+    "check": "12 VDC 200 W"
+   },
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 2,
+    "printed": "Rated Output Power W 350 200 750",
+    "check": "Rated Output Power W 350 200 750"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 1,
+    "printed": "24 VDC 350 W EVM5K200",
+    "check": "24 VDC 350 W EVM5K200"
+   },
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 2,
+    "printed": "Power Supply Voltage K : 24VDC / 12VDC",
+    "check": "K : 24VDC / 12VDC"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 1,
+    "printed": "電源電壓 K : 24VDC N: 48VDC",
+    "check": "電源電壓 K : 24VDC N: 48VDC"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 22,
+    "printed": "Added 12VDC supply voltage specifications",
+    "check": "Added 12VDC supply voltage specifications"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 2,
+    "printed": "額定輸入電壓 VDC 24",
+    "check": "額定輸入電壓 VDC 24"
+   }
+  ],
+  "why": "兩本規格書列的電壓/功率不同，可能是版本差異",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devcom42": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "05-01 保留參數的預設值與模式",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 24,
+    "printed": "05-01 保留 0500h 4100h 保留 - - -",
+    "check": "05-01 保留 0500h 4100h 保留 - - -"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 24,
+    "printed": "05-01 Reserved 0500h 4100h Reserved 2 C S/D/P",
+    "check": "05-01 Reserved 0500h 4100h Reserved 2 C S/D/P"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同為保留，英文印預設 2",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "bvp47": {
+  "type": "B",
+  "series": "BVP",
+  "importance": "低",
+  "item": "01-24、01-25 的預設值",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 20,
+    "printed": "01-08／01-24 Reserved 0107h／0117h 預設 10；01-09／01-25 Reserved 0108h／0118h 預設 35",
+    "check": "01-24 0117h 3D17h"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 21,
+    "printed": "01-17 ~ 01-32 Reserved 0110h ~ 011Fh 預設 0",
+    "check": "01-17 Reserved 0110h 3D10h Reserved 0"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 21,
+    "printed": "01-17 ~ 01-32 保留 0110h ~ 011Fh 預設 0",
+    "check": "01-17 保留 0110h 3D10h 保留 0"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "英文第 20 頁 01-24 預設 10、01-25 預設 35，第 21 頁 01-17～01-32（含 01-24、01-25）預設 0；中文第 21 頁印 0",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devcom50": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "修訂紀錄 1.5 沒有日期，封面日期與 1.4 相同",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 1,
+    "printed": "1.5 11 August 2023 電話:+886-2-7729-5227 傳真:+886-2-2225-9656 網址: https://www.dexmart.com.tw",
+    "check": "1\\.5 11 August 2023"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 46,
+    "printed": "1.4 20230811 01-01、01-17 參數說明修正。新增參數 02-15、02-19 說明。更新轉矩限制(03-13/03-29)與電流保護( 05-",
+    "check": "1\\.4 20230811"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 46,
+    "printed": "1.5 數位減速時間位址修正",
+    "check": "^ ?1\\.5 數位減速時間位址修正"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "版次與日期對不上；且 1.5 說已修正減速時間位址，p20 仍有誤",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "bvp43": {
+  "type": "B",
+  "series": "BVP",
+  "importance": "低",
+  "item": "規格書版本與發行日期",
+  "places": [
+   {
+    "file": "BVP-SpecSheet_SS-01-S0595.pdf",
+    "page": 1,
+    "printed": "Revision 1.6　Release Date 15 November 2026",
+    "check": "1\\.6 15 November 2026"
+   },
+   {
+    "file": "BVP-SpecSheet_SS-01-S0595.pdf",
+    "page": 6,
+    "printed": "修訂紀錄 1.6 20250714 機種修訂",
+    "check": "1\\.6 20250714"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 1,
+    "printed": "Revision 1.7　Release Date 17 July 2025",
+    "check": "1\\.7 17 July 2025"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 6,
+    "printed": "Revision History 1.7 20250717 Model Revision",
+    "check": "1\\.7 20250717"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "中文版頁尾發行日 2026-11-15 與同頁修訂紀錄 1.6＝2025-07-14 不符；英文版為 1.7，中英文版本不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev80": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "修訂紀錄日期：EE 1.0/2.0 為 20160801，EZ 為 20160130、20160620",
+  "places": [
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 22,
+    "printed": "1.0 20160801 1st Release",
+    "check": "1\\.0 20160801 1st Release"
+   },
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 22,
+    "printed": "2.0 20160801 2nd Release",
+    "check": "2\\.0 20160801 2nd Release"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 14,
+    "printed": "1.0 20160130 1st Release",
+    "check": "1\\.0 20160130 1st Release"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 14,
+    "printed": "2.0 20160620 2nd Release",
+    "check": "2\\.0 20160620 2nd Release"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "兩本修訂日期不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev83": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "規格書頁尾發行日與修訂表 6.4/5.3 日期不同",
+  "places": [
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 14,
+    "printed": "6.4 20240814",
+    "check": "6\\.4 20240814"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 14,
+    "printed": "6.4 14 October 2025",
+    "check": "6\\.4 14 October 2025"
+   },
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 22,
+    "printed": "5.3 20240814",
+    "check": "5\\.3 20240814"
+   },
+   {
+    "file": "EV-SpecSheet-EN_SS-01-S0265.pdf",
+    "page": 22,
+    "printed": "5.3 26 August 2024",
+    "check": "5\\.3 26 August 2024"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "頁尾日期與修訂表不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devum46": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "規格書電話號碼與使用手冊不同",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "電話: +886-2-2225-9655",
+    "check": "電話: \\+886-2-2225-9655"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 1,
+    "printed": "TEL: +886-2-7729-5227",
+    "check": "TEL: \\+886-2-7729-5227"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 2,
+    "printed": "電話:+886-2-7729-5227",
+    "check": "電話:\\+886-2-7729-5227"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "聯絡電話兩種",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "m1lc135": {
+  "type": "B",
+  "series": "M1、LC1",
+  "importance": "低",
+  "item": "公司電話：規格書 2225-9655，使用手冊／LC1 文件 7729-5227",
+  "places": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 1,
+    "printed": "電話: +886-2-2225-9655",
+    "check": "電話: \\+886-2-2225-9655"
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 1,
+    "printed": "Telephone: + 886-2-7729-5227",
+    "check": "Telephone: \\+ 886-2-7729-5227"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 1,
+    "printed": "電話:+886-2-7729-5227",
+    "check": "電話:\\+886-2-7729-5227"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 1,
+    "printed": "電話: +886-2-7729-5227",
+    "check": "電話: \\+886-2-7729-5227"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 1,
+    "printed": "電話: +886-2-7729-5227",
+    "check": "電話: \\+886-2-7729-5227"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "聯絡電話兩種",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devum47": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "英文使用手冊列的規格書文件號碼",
+  "places": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 2,
+    "printed": "DEV Series Dual Channel BLDC Motor Drive Specifications SS-01-S0583",
+    "check": "SS-01-S0583"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 2,
+    "printed": "DEV(I04)系列雙通道 BLDC 馬達驅動器規格 SS-01-S0571",
+    "check": "SS-01-S0571"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "SS-01-S0571",
+    "check": "SS-01-S0571"
+   }
+  ],
+  "why": "資料夾內只有 S0571 規格書；S0583 沒有對應文件（未知是否為英文版）",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "bvp42": {
+  "type": "B",
+  "series": "BVP",
+  "importance": "低",
+  "item": "規格書型號看法與實際型號 BVPC-F190CE 的字母順序不符",
+  "places": [
+   {
+    "file": "BVP-SpecSheet_SS-01-S0595.pdf",
+    "page": 1,
+    "printed": "產品型號看法：BVP／C／F／190／保留碼 -／E；型號 BVPC-F190CE",
+    "check": "保留碼 -"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 1,
+    "printed": "Product Number Code：BVP／C／F／190／Reserved -／E；Model BVPC-F190CE",
+    "check": "Reserved -"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "型號看法圖與表格 ⑤ 為「-」，圖中字母卻是 C，與型號 BVPC-F190CE 不符",
+  "image": true,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "others11": {
+  "type": "B",
+  "series": "CIA402",
+  "importance": "低",
+  "item": "封面標題「EtherCat - CIA402 說明手冊」，內文同時含 CIA402 CAN",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 1,
+    "printed": "EtherCat - CIA402 說明手冊",
+    "check": "EtherCat - CIA402 說明手冊"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 9,
+    "printed": "5(CIA402CAN)",
+    "check": "5\\(CIA402CAN\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "封面只寫 EtherCat，內文含 CAN，頁首印 CIA402 說明手冊，請確認",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "others31": {
+  "type": "B",
+  "series": "RMS1",
+  "importance": "低",
+  "item": "外形尺寸：規格表 OD60、高 30，外觀圖 OD57、高 22.57",
+  "places": [
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 3,
+    "printed": "Dimension (60) * (60) * (30) mm (OD60, ID18)",
+    "check": "Dimension \\(60\\) \\* \\(60\\) \\* \\(30\\) mm \\(OD60, ID18\\)"
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 4,
+    "printed": "圖：57、18、22.57",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "數值不同，未說明規格表是否為上限",
+  "image": true,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "m1lc161": {
+  "type": "B",
+  "series": "M1",
+  "importance": "低",
+  "item": "外形高度：規格書印 (30) mm，尺寸圖印 32.62 mm（M1E 圖印 32.7）",
+  "places": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 1,
+    "printed": "尺寸 (90) * (75) * (30) mm",
+    "check": "尺寸 \\(90\\) \\* \\(75\\) \\* \\(30\\) mm"
+   },
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 5,
+    "printed": "M1C 側視圖高度 32.62",
+    "check": null
+   },
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 6,
+    "printed": "M1E 側視圖高度 32.7",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 7,
+    "printed": "側視圖高度 32.62",
+    "check": null
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 7,
+    "printed": "側視圖高度 32.62",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "文字 30 與圖 32.62 不同",
+  "image": true,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "m1lc158": {
+  "type": "B",
+  "series": "LC1",
+  "importance": "中",
+  "item": "LC1 RS485 通訊速率：規格書 115200 bps，通訊手冊 09-20 可設到 230400",
+  "places": [
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 1,
+    "printed": "RS485: 115200 bps, Modbus RTU/ASCII, (Multi-drive Lite/ Multi-drive 2.0)",
+    "check": "RS485: 115200 bps"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 21,
+    "printed": "09-20 RS485 Baud-Rate … 4=115200, 5=230400",
+    "check": "5=230400"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "最高速率兩處不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "m1lc115": {
+  "type": "B",
+  "series": "M1",
+  "importance": "低",
+  "item": "「M2 ID 為 M1 ID +1」只在中文版，且 M1 為單軸",
+  "places": [
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 23,
+    "printed": "注意 使用多驅動器時，M2 ID 為 M1 ID +1。",
+    "check": "M2 ID 為 M1 ID \\+1"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 23,
+    "printed": "英文版 4.6 節沒有此句（只有 notes Only encoder models support the Multi-drive protocol.）",
+    "check": "Only encoder models support the Multi-drive protocol"
+   }
+  ],
+  "why": "英文版沒有；M1 無 M2 軸",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devum34": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "類比輸入的電壓範圍",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "類比輸入 2 組 0~5 VDC (轉速控制)",
+    "check": "類比輸入 2 組 0~5 VDC"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 19,
+    "printed": "02-09 Analog input range 0: 0 to 5V／1: 0 to 10V",
+    "check": "1: 0 to 10V"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 19,
+    "printed": "02-09 類比輸入範圍 0 ：0 ~ 5V／1 ：0 ~ 10V",
+    "check": "1 ：0 ~ 10V"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "規格書只列 0～5 V，參數可選 0～10 V",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devum45": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "警報 7 起動失敗的原因",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 7,
+    "printed": "7 起動失敗 馬達無法起動，馬達動力 UVW 連接不良或 STO 參數錯誤。",
+    "check": "UVW 連接不良或 STO 參數錯誤"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 27,
+    "printed": "7 起動失敗 馬達無法起動。馬達動力UVW連接不良。",
+    "check": "馬達動力UVW連接不良"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 28,
+    "printed": "7 Startup fault … The motor cable is not connected correctly.",
+    "check": "The motor cable is not connected correctly"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 46,
+    "printed": "7 Startup fault The motor failed to start. The motor cable is not connected correctly.",
+    "check": "Startup fault The motor failed to start\\. The motor cable is not connected correctly"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 45,
+    "printed": "7 起動失敗 馬達無法起動。馬達動力 UVW 連接不良。",
+    "check": "7 起動失敗 馬達無法起動。馬達動力 UVW 連接不良。"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "只有規格書第 7 頁多寫「STO 參數錯誤」，使用手冊與通訊手冊都沒有。",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev77": {
+  "type": "B",
+  "series": "EV",
+  "importance": "中",
+  "item": "動力線與信號線間距：30 cm 或 100 mm",
+  "places": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 6,
+    "printed": "動力線與信號線相距至少 30 cm",
+    "check": "動力線與信號線相距至少 30 cm"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 9,
+    "printed": "請距離感應負載、電源及馬達等動力線 100 mm 以上",
+    "check": "請距離感應負載、電源及馬達等動力線 100 mm 以上"
+   },
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 6,
+    "printed": "100mm 以上",
+    "check": "100mm 以上"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "間距建議不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "others45": {
+  "type": "B",
+  "series": "AFS",
+  "importance": "中",
+  "item": "RS485 實體層：第 3 頁寫可由開關設定，SW1 沒有此功能，F.00 寫固定",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 3,
+    "printed": "Physical Layer(default) UART can be set by switch",
+    "check": "Physical Layer\\(default\\) UART can be set by switch"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 2,
+    "printed": "RS485 physical layer fixed and support for fixed ID (255).",
+    "check": "RS485 physical layer fixed and support for fixed ID \\(255\\)\\."
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 7,
+    "printed": "Setting Switch SW1 Crimping Terminal No.2: Set RS485 terminal resistor (120Ω)",
+    "check": "Setting Switch SW1 Crimping Terminal No\\.2: Set RS485 terminal resistor \\(120Ω\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "SW1 只有電源與 120Ω 終端電阻",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "canopen17": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "DEV 節點 ID 設定：Rev A 的設定方式",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 57,
+    "printed": "DEV Rev A：由參數 09-19 來設定；Rev B/C 用 SW2",
+    "check": "DEV Rev A 由參數 09-19 來設定"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 54,
+    "printed": "DEV Rev A：Parameter 09-19 to Setting",
+    "check": "DEV Rev A Parameter 09-19 toSetting"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 4,
+    "printed": "SW2 通訊 ID 設定 (C 版以前)（未區分 Rev A）",
+    "check": "SW2 通訊 ID 設定 \\(C 版以前\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "Rev A 依 CANopen 說明用 09-19，依規格書屬「C 版以前」用 SW2，兩者不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "canopen214": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "17.11 TwinCAT3 範例的 09-22（CAN 鮑率，預設 4）、09-32、01-11 與 DEV 通訊手冊的參數表不同（DEV 表 09-22 為保留、鮑率在 09-20），範例標題未寫機種",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "參數 09-22: CAN Baud-Rate = 4 (1000K)",
+    "check": "參數 09-22: CAN Baud-Rate = 4 \\(1000K\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "參數 09-32: RS485/CAN 選擇 = 1 (CAN)",
+    "check": "參數 09-32: RS485/CAN 選擇 = 1 \\(CAN\\)"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "參數 01-11: M1 控制模式 = 5 (CIA402_CAN)",
+    "check": "參數 01-11: M1 控制模式 = 5 \\(CIA402_CAN\\)"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 145,
+    "printed": "Parameter 09-22: CAN Baud-Rate = 4 (1000K)",
+    "check": "Parameter 09-22: CAN Baud-Rate = 4 \\(1000K\\)"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 28,
+    "printed": "09-20 RS485/CAN Baud-Rate 0913h 4513h 單位: BPS 4",
+    "check": "09-20 RS485/CAN Baud-Rate 0913h 4513h 單位: BPS 4"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 29,
+    "printed": "09-22 保留 0915h 4515h 保留",
+    "check": "09-22 保留 0915h 4515h 保留"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 29,
+    "printed": "09-32 RS485/CAN 選擇 091Fh 451Fh 0=RS485 0",
+    "check": "09-32 RS485/CAN 選擇 091Fh 451Fh 0=RS485 0"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 22,
+    "printed": "01-11 M1 控制模式 010Ah 3D0Ah 0: 速度控制 (Speed) 0",
+    "check": "01-11 M1 控制模式 010Ah 3D0Ah 0: 速度控制 \\(Speed\\) 0"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 28,
+    "printed": "09-22 CAN Baud-Rate 0915h 4515h 單位: BPS 4",
+    "check": "09-22 CAN Baud-Rate 0915h 4515h 單位: BPS 4"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 27,
+    "printed": "09-22 CAN Baud-Rate 0915h 4515h unit: BPS 4",
+    "check": "09-22 CAN Baud-Rate 0915h 4515h unit: BPS 4"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "範例的鮑率參數與預設值，DEV 與 BVP 手冊寫法不同",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev-new1": {
+  "type": "A",
+  "series": "EV",
+  "importance": "低",
+  "item": "EU p23 轉矩限制範例：設定電壓 3V 印 127.3%，依 p22 公式算為 127.2%",
+  "places": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 23,
+    "printed": "設定電壓 3V → 轉矩限制 127.3%",
+    "check": "設定電壓 3V → 轉矩限制 127\\.3%"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 22,
+    "printed": "轉矩限制 = (設定電壓 – 0.1VDC ) * 190 / 4.7 + 10.0 %",
+    "check": "\\(設定電壓 – 0\\.1VDC \\) \\* 190 / 4\\.7 \\+ 10\\.0 %"
+   }
+  ],
+  "why": "公式算得 (3−0.1)×190/4.7+10=127.23，不論捨去或四捨五入都是 127.2，印 127.3；手冊未印正確值",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "ev-new2": {
+  "type": "A",
+  "series": "EV",
+  "importance": "低",
+  "item": "EU p27 PWM 調 Duty 範例：設定 Duty 50% 印目標 48.38%，依公式算為 48.387%",
+  "places": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 27,
+    "printed": "設定 Duty 50% → 目標 Duty 48.38%",
+    "check": "設定 Duty 50% → 目標 Duty 48\\.38%"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 27,
+    "printed": "目標 Duty = (設定 PWM – 5) * 100.0/(98-5) + 0 %",
+    "check": "\\(設定 PWM – 5\\) \\* 100\\.0/\\(98-5\\) \\+ 0 %"
+   }
+  ],
+  "why": "(50−5)×100/93=48.387；四捨五入應 48.39，印 48.38（同冊 5.4 範例有的捨去、有的四捨五入，進位規則不一致）；手冊未印正確值",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devcom83": {
+  "type": "A",
+  "series": "DEV",
+  "importance": "低",
+  "item": "中文 5 開頭的 NOTE 寫 Multi-drive，應為 Multi-drive lite",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 38,
+    "printed": "NOTE 使用 Multi-drive 時軸 2 的 ID 為軸 1 ID+1。",
+    "check": "NOTE 使用 Multi-drive 時軸 2"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 39,
+    "printed": "NOTE When using Multi-drive, the M2 ID is M1 ID +1.",
+    "check": "When using Multi-drive, the M2 ID"
+   }
+  ],
+  "fix": "Multi-drive lite",
+  "basis": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 2,
+    "printed": "NOTE 使用 Multi-drive/Multi-drive lite 時軸 2 的 ID 為軸 1 ID+1。",
+    "check": "使用 Multi-drive/Multi-drive lite 時"
+   }
+  ],
+  "why": "章節是 lite",
+  "image": false,
+  "reason": "版本、產品、條件或進位不同，不能證明是錯"
+ },
+ "devcom43": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "05-17 逾時參數的名稱（RS485／RS232／CAN）",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 3,
+    "printed": "驅動器監視詢問的間隔。當間隔時間超過「RS-485 通訊逾時」參數(05-17)設定的時間，會發生通訊逾時",
+    "check": "「RS-485 通訊逾時」參數\\(05-17\\)"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 25,
+    "printed": "05-17 RS485/CAN 通訊逾時 0510h 4110h 0: 無效 0 C S/D/P",
+    "check": "05-17 RS485/CAN 通訊逾時"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 25,
+    "printed": "05-17 RS485 timeout 0510h 4110h 0: Disabled 0 C S/D/P",
+    "check": "05-17 RS485 timeout"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 31,
+    "printed": "Timeout If the slave does not receive any query over the interval set by the parameter “05-17 RS485/RS232 timeout”,",
+    "check": "05-17 RS485/RS232 timeout"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 39,
+    "printed": "Timeout If the slave does not receive any query over the interval set by the parameter “05-17 RS485/RS232 timeout”,",
+    "check": "05-17 RS485/RS232 timeout"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 25,
+    "printed": "05-19 RS232 timeout 0512h 4112h 0: Disabled 0 C S/D/P",
+    "check": "05-19 RS232 timeout"
+   }
+  ],
+  "why": "各處名稱不同；05-19 另有 RS232 逾時",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "devum35": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "中",
+  "item": "數位輸入／輸出功能名稱（規格書 vs 使用手冊）",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "輸入功能：S/S(FWD)、DIR(REV)、…、EBRAKE/RUN、SERVO-ON、…（沒有 STOP-MODE2、STO）",
+    "check": "EBRAKE/RUN"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 11,
+    "printed": "功能 13: EBRAKE、14: SERVO-EN、9: STOP-MODE2、1: START/STOP (FWD)、2: CCW/CW (REV)",
+    "check": "14: SERVO-EN"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 16,
+    "printed": "SERVO-ON (input or command)（狀態表用 SERVO-ON）",
+    "check": "SERVO-ON \\(input or command\\)"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一功能名稱不一（EBRAKE/RUN 與 EBRAKE；SERVO-ON 與 SERVO-EN）",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "devum50": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "主電源地的腳位名稱：B- 或 GND",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 2,
+    "printed": "B- 主電源地 (TB4)",
+    "check": "B- 主電源地 \\(TB4\\)"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 7,
+    "printed": "GND Main Power GND (TB4)",
+    "check": "GND Main Power GND \\(TB4\\)"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 10,
+    "printed": "接線圖標示 B-（圖）",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一端子兩種名稱",
+  "image": true,
+  "reason": "用詞不統一，意思相同"
+ },
+ "m1lc133": {
+  "type": "B",
+  "series": "M1",
+  "importance": "低",
+  "item": "輸入／輸出功能清單：規格書 1.3 節與 3.3、3.4 節的選項不同",
+  "places": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 1,
+    "printed": "輸入功能：… EBRAKE/RUN、SERVO-ON、STOP …",
+    "check": "EBRAKE/RUN、SERVO-ON"
+   },
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 6,
+    "printed": "14: SERVO-EN",
+    "check": "14: SERVO-EN"
+   },
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 1,
+    "printed": "輸出功能：… VA-EN-OUT、STO-OUT、STO-OUT-RETURN",
+    "check": "VA-EN-OUT、STO-OUT、STO-OUT-RETURN"
+   },
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 7,
+    "printed": "17: RELAY-OUT 20: RGN-OUT（沒有 STO-OUT）",
+    "check": "20: RGN-OUT"
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 11,
+    "printed": "18: SAFETY_STOP_OUT 22: STO-OUT 23: STO-OUT2",
+    "check": "22: STO-OUT"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 1,
+    "printed": "SERVO-ON",
+    "check": "SERVO-ON、STOP"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 6,
+    "printed": "14: SERVO-EN",
+    "check": "14: SERVO-EN"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一規格書選項名稱與編號清單不一致",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "bvp40": {
+  "type": "B",
+  "series": "BVP",
+  "importance": "低",
+  "item": "規格書與通訊手冊的輸入／輸出功能名稱不同",
+  "places": [
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 1,
+    "printed": "Input Functions … EBRAKE/RUN、SERVO-ON；Output Functions … BUSY-ALM-PULSE",
+    "check": "EBRAKE/RUN、SERVO-ON"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 2,
+    "printed": "Output Functions … BUSY-ALM-PULSE",
+    "check": "BUSY-ALM-PULSE"
+   },
+   {
+    "file": "BVP-SpecSheet-EN_SS-01-S0596.pdf",
+    "page": 3,
+    "printed": "14 POUT1 … PWR-RELAY-OUT；16 POUT2 … MBRAKE-OUT",
+    "check": "14 POUT1 High power output 1 \\(2A\\) PWR-RELAY-OUT"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 24,
+    "printed": "06-06 … 9: STOP-MODE2；13: EBRAKE；14: SERVO-EN",
+    "check": "14: SERVO-EN"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 25,
+    "printed": "7: BUS-ALM-PULSE；13: MBRAKE；17: RELAY-OUT",
+    "check": "7: BUS-ALM-PULSE"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 14,
+    "printed": "6 WAIT/INHIBIT … SERVO-ON (input or command)",
+    "check": "SERVO-ON \\(input or command\\) is OFF"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一個功能有 SERVO-ON／SERVO-EN、BUSY-ALM-PULSE／BUS-ALM-PULSE、PWR-RELAY-OUT／RELAY-OUT 等不同寫法；規格書的 EBRAKE/RUN 在通訊手冊找不到對應選項",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "ev75": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "Multi-drive Lite 命令碼 06h／07h 名稱：EC 寫 SVON／SVOFF，EU 寫 EN-ON／EN-OFF",
+  "places": [
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 33,
+    "printed": "SVON 06h 6 Servo on",
+    "check": "SVON 06h 6 Servo on"
+   },
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 33,
+    "printed": "SVOFF 07h 7 Servo off",
+    "check": "SVOFF 07h 7 Servo off"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 36,
+    "printed": "EN-ON 06h 6 馬達使能",
+    "check": "EN-ON 06h 6 馬達使能"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 36,
+    "printed": "EN-OFF 07h 7 馬達禁能",
+    "check": "EN-OFF 07h 7 馬達禁能"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一命令兩種名稱",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "ev76": {
+  "type": "B",
+  "series": "EV",
+  "importance": "低",
+  "item": "NET-IO 功能 14 的名稱：SERVO-ON、SERVO-EN 或 DRV-EN",
+  "places": [
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 18,
+    "printed": "14: SERVO-ON",
+    "check": "14: SERVO-ON"
+   },
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 23,
+    "printed": "14: DRV-EN",
+    "check": "14: DRV-EN"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 12,
+    "printed": "14: SERVO-EN",
+    "check": "14: SERVO-EN"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 17,
+    "printed": "14: SERVO-ON",
+    "check": "14: SERVO-ON"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 50,
+    "printed": "14: SERVO-EN",
+    "check": "14: SERVO-EN"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 13,
+    "printed": "[14] SERVO-ON (DRV-EN)輸入",
+    "check": "\\[14\\] SERVO-ON \\(DRV-EN\\)輸入"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一功能三種名稱",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "others34": {
+  "type": "B",
+  "series": "OMS1、OMS2、RMS1",
+  "importance": "低",
+  "item": "目錄標題用中文且各份不同：內容／目錄",
+  "places": [
+   {
+    "file": "OMS1-SpecSheet-20261006.pdf",
+    "page": 1,
+    "printed": "內容",
+    "check": "內容"
+   },
+   {
+    "file": "OMS2-SpecSheet-20260312.pdf",
+    "page": 1,
+    "printed": "內容",
+    "check": "內容"
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 1,
+    "printed": "目錄",
+    "check": "目錄"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "英文規格書目錄標題混用中文，且兩種寫法",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "others54": {
+  "type": "A",
+  "series": "AFS",
+  "importance": "低",
+  "item": "第 2 頁 MBRAKE-OUT 不是功能表中的名稱（功能名為 MBRAKE）",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 2,
+    "printed": "FREE Input can release MBRAKE-OUT output when in alarm status",
+    "check": "FREE Input can release MBRAKE-OUT output when in alarm status"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 3,
+    "printed": "MBRAKE-RELEASE",
+    "check": "MBRAKE-RELEASE"
+   }
+  ],
+  "why": "名稱與輸出功能清單不同",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "canopen18": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "Hall 馬達範例的回應欄位名稱：Motor Current 與 PDO Mapping 的 Shunt I",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 55,
+    "printed": "M1: Current Speed／M1: Motor Current／M1: Hall Cnt",
+    "check": "Motor Current\\s+Hall Cnt"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 56,
+    "printed": "M2: Current Speed／M2: Motor Current／M2 Hall Cnt",
+    "check": "Motor Current\\s+Hall Cnt"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 47,
+    "printed": "09-26=1 的 TPDO1 第 4 項：M1: Shunt I（3046h/0Ah）",
+    "check": "M1: Shunt I"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 52,
+    "printed": "Hall 範例：M1: Motor Current",
+    "check": "Motor Current\\s+Hall Cnt"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一個資料（3046h/0Ah）兩處名稱不同，客戶找不到對應",
+  "image": false,
+  "reason": "用詞不統一，意思相同"
+ },
+ "canopen226": {
+  "type": "A",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "歸原圖內標籤寫「Mode3」「Mode19」，文字說明寫 Method",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 128,
+    "printed": "Mode3: Start Position Case1；Mode4: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 130,
+    "printed": "Mode5: Start Position Case1；Mode6: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 133,
+    "printed": "Mode19: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 125,
+    "printed": "Mode3: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 126,
+    "printed": "Mode5: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 128,
+    "printed": "Mode19: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 31,
+    "printed": "圖內標籤 Mode3: Start Position Case1；Mode4: Start Position Case1",
+    "check": null
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 32,
+    "printed": "圖內標籤 Mode5: Start Position Case1；Mode6: Start Position Case1",
+    "check": null
+   }
+  ],
+  "fix": "圖內標籤 Mode 改為 Method（例：Method3: Start Position Case1）",
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 127,
+    "printed": "Method 3 動作流程",
+    "check": "Method 3 動作流程"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 129,
+    "printed": "Method 5 動作流程",
+    "check": "Method 5 動作流程"
+   }
+  ],
+  "why": "圖與說明用詞不同（Mode 另指運作模式）",
+  "image": true,
+  "reason": "用詞不統一，意思相同"
+ },
+ "4061h（BVP、LC1）": {
+  "type": "A",
+  "series": "BVP、DEV、EV",
+  "importance": "高",
+  "item": "監視資料：報警碼位址",
+  "places": [
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 15,
+    "printed": "4061h",
+    "check": "4061h"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 46,
+    "printed": "4061h",
+    "check": "4061h"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 16,
+    "printed": "4061h",
+    "check": "4061h"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 11,
+    "printed": "4061h 2 報警 No. 目前作動異常保護的錯誤碼。",
+    "check": "4061h 2 報警 No\\."
+   }
+  ],
+  "fix": "4601h",
+  "basis": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 47,
+    "printed": "",
+    "check": "4601h\\s+Alarm"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 46,
+    "printed": "",
+    "check": "M1\\s+0003h\\s+4601h"
+   }
+  ],
+  "why": "EV 使用手冊第 47 頁、DEV 英文通訊手冊第 46 頁印 4601h；BVP 手冊本身沒有印出 4601h，請確認",
+  "image": false,
+  "ok": false,
+  "basis_text": "EV 使用手冊第 47 頁、DEV 英文通訊手冊第 46 頁印 4601h；BVP 手冊本身沒有印出 4601h，請確認",
+  "reason": "依規律或邏輯推論，手冊沒有證據"
+ },
+ "devum16": {
+  "type": "A",
+  "series": "DEV",
+  "importance": "低",
+  "item": "報警狀態暫存器位址表頭「監視資料」（0003h／0013h 實為 Dynamic data）",
+  "places": [
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 7,
+    "printed": "軸號 監視資料 M1 0003h M2 0013h",
+    "check": "軸號 監視資料\\s+M1 0003h"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 45,
+    "printed": "軸號 監視資料 M1 0003h M2 0013h",
+    "check": "軸號 監視資料\\s+M1 0003h"
+   }
+  ],
+  "fix": "動態資料（Dynamic data）",
+  "basis": [
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 46,
+    "printed": "Channel Dynamic data Monitor data M1 0003h 4601h",
+    "check": "Dynamic data Monitor data\\s+M1 0003h 4601h"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 11,
+    "printed": "3.3.1 Dynamic data",
+    "check": "3\\.3\\.1 Dynamic data"
+   }
+  ],
+  "why": "英文通訊手冊第 46 頁把 0003h 歸 Dynamic data，監視資料是另一欄（4601h／4A01h），規格書與中文通訊手冊表頭只寫監視資料。",
+  "image": false,
+  "reason": "獨立複核：DEV-通訊手冊_UM-01-S0577.pdf 第 11 頁 3.3「監視命令寄存器」：「監視資料為驅動器的內部資訊…」為總稱，含 3.3.1 Dynamic data；第 45 頁表頭「監視資料」指同一章，不是與英文版矛盾；且建議的「動態資料」中文詞手冊未印"
+ },
+ "m1lc123": {
+  "type": "A",
+  "series": "M1",
+  "importance": "低",
+  "item": "[6] ALM-PULSE 說明：「預防功能」應為「保護功能」",
+  "places": [
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 13,
+    "printed": "當有預防功能（警報）運作時，ALM-PULSE",
+    "check": "當有預防功能（警報）運作時"
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 13,
+    "printed": "When the preventative function (alarm) is active",
+    "check": "When the preventative function \\(alarm\\) is active"
+   }
+  ],
+  "fix": "保護功能（protection function）",
+  "basis": [
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 13,
+    "printed": "當警報產生時（保護功能啟動且馬達停止）",
+    "check": "保護功能啟動且馬達停止"
+   }
+  ],
+  "why": "用詞與全手冊不一致",
+  "image": false,
+  "reason": "獨立複核：M1-UserManual-EN_UM-0713-S.pdf 第 13 頁英文印 \"preventative function (alarm)\"，中文「預防功能（警報）」與其對應；只是與他處「保護功能」用詞不同，屬用詞不統一，非錯字"
+ },
+ "m1lc141": {
+  "type": "A",
+  "series": "LC1",
+  "importance": "低",
+  "item": "LC1 規格書 1.3 節標題與 1.2 重複",
+  "places": [
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 1,
+    "printed": "1.3. 基本規格（內容為輸入輸出規格）",
+    "check": "1\\.3\\. 基本規格"
+   }
+  ],
+  "fix": "1.3. 輸入輸出",
+  "basis": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 1,
+    "printed": "1.3. 輸入輸出",
+    "check": "1\\.3\\. 輸入輸出"
+   }
+  ],
+  "why": "1.2 與 1.3 兩節標題都印「基本規格」，1.3 的內容是輸入輸出規格。",
+  "image": false,
+  "reason": "獨立複核：LC1-SpecSheet_SS-01-S0699.pdf 第 1 頁 1.2、1.3 兩節同標題「基本規格」只是重複標題，沒有矛盾；建議標題「輸入輸出」取自 M1 規格書（別的產品），LC1 手冊未印"
+ },
+ "ev47": {
+  "type": "A",
+  "series": "EV",
+  "importance": "低",
+  "item": "EZ ALM-RESET 名稱應為 ALM-RST",
+  "places": [
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 10,
+    "printed": "ALM-RESET",
+    "check": "ALM-RESET"
+   }
+  ],
+  "fix": "ALM-RST",
+  "basis": [
+   {
+    "file": "EV-SpecSheet_SS-01-S0264.pdf",
+    "page": 8,
+    "printed": "ALM-RST",
+    "check": "ALM-RST"
+   }
+  ],
+  "why": "拼字",
+  "image": false,
+  "reason": "獨立複核：EV-SpecSheet_SS-01-S0264.pdf 第 10 頁「ALM-RESET 輸入」是說明文字的稱呼，第 8 頁功能名為 ALM-RST；意思相同，屬用詞不統一（DEV 手冊同樣如此），非錯字"
+ },
+ "m1lc113": {
+  "type": "B",
+  "series": "M1",
+  "importance": "中",
+  "item": "警報重置步驟：ALM-RST 最後是 ON 還是再回到 OFF",
+  "places": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 10,
+    "printed": "set the ALM-RST input to OFF for a minimum duration of 0.5 seconds, and then set it to ON for a minimum duration of 0.5 seconds.",
+    "check": "OFF for a minimum duration of 0\\.5 seconds, and then set it\\s+to ON"
+   },
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 23,
+    "printed": "Turn ALM-RST off for more than 0.5 seconds, then turn it on again for 0.5 seconds, and then turn it off again.",
+    "check": "Turn ALM-RST off for more than 0\\.5 seconds, then turn it on again for 0\\.5 seconds, and then turn it off again"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 10,
+    "printed": "請將ALM-RST 輸入設定為 OFF 最短持續時間 0.5 秒，然後設定為 ON 最短持續時間 0.5 秒。",
+    "check": "設定為 OFF 最短持續時間 0\\.5 秒，然後設定為 ON 最短持續時間 0\\.5 秒"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 23,
+    "printed": "將 ALM-RST 關閉 0.5 秒以上，然後再開啟 0.5 秒，然後再次關閉。",
+    "check": "將 ALM-RST 關閉 0\\.5 秒以上，然後再開啟 0\\.5 秒，然後再次關閉"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同一本手冊兩處的重置步驟不同。",
+  "image": false,
+  "reason": "獨立複核：M1-UserManual-EN_UM-0713-S.pdf 第 10 頁只說 ALM-RST 先 OFF 0.5 秒再 ON 0.5 秒，沒有寫最後狀態；第 23 頁寫「OFF、ON、再 OFF」。第 10 頁沒有與第 23 頁相反的敘述，只是步驟寫得較短，不算同一件事印法不同。"
+ },
+ "others36": {
+  "type": "B",
+  "series": "RMS1",
+  "importance": "中",
+  "item": "NSC 校正結果範圍：文字 -255 ~ 255，軟體畫面 Limit: ±256",
+  "places": [
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 3,
+    "printed": "Max 跟 Min 需在範圍內 ( -255 ~ 255 )",
+    "check": "Max 跟 Min 需在範圍內 \\( -255 ~ 255 \\)"
+   },
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 3,
+    "printed": "畫面：Limit: ±256",
+    "check": null
+   },
+   {
+    "file": "RMS1校正手法-v2-20261015.pdf",
+    "page": 4,
+    "printed": "畫面：Max: 170 Min: -101 Limit: ±256",
+    "check": null
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "判定上下限差 1，且畫面與文字不同",
+  "image": true,
+  "reason": "獨立複核：RMS1校正手法-v2-20261015.pdf 第 3 頁文字「-255 ~ 255」，畫面「Limit: ±256」；手冊沒有說 Limit 是否含端點，要推測才看得出互相矛盾，不符合收錄標準。"
+ },
+ "canopen224": {
+  "type": "A",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "17.11 TwinCAT3 範例：「每個參數有大約 10 萬次的寫入限制」警告在設定 09-22 等參數、設定 Node ID 兩處各重複三行（共 6 行）",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 149,
+    "printed": "o 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用（連續三行，共兩組）",
+    "check": "o 每個參數有大約 10 萬次的寫入限制, 超過寫入次數可能導致驅動器損壞, 請小心使用"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 145,
+    "printed": "o Each parameter has approximately 100,000 write cycles. Exceeding the write limit may damage the drive.（連續三行，共兩組）",
+    "check": "o Each parameter has approximately 100,000 write cycles\\. Exceeding the write limit may damage the"
+   }
+  ],
+  "fix": "每組三行只保留一行，共留 2 行（中文版第 149 頁、英文版第 145 頁）",
+  "basis": [],
+  "why": "同一警告句連續重複三次",
+  "image": false,
+  "reason": "獨立複核：DEXMART CANopen 說明-v8-20260115.pdf 第 149 頁（英文版第 145 頁）同一句警告連續印三次，意思沒有改變、也沒有互相矛盾；不屬於矛盾、錯字或漏譯三類。"
+ },
+ "m1lc140": {
+  "type": "A",
+  "series": "LC1",
+  "importance": "低",
+  "item": "05-17 名稱「RS485/CAN 通訊逾時」",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 18,
+    "printed": "05-17 RS485/CAN 通訊逾時 0510h 4110h",
+    "check": "05-17 RS485/CAN 通訊逾時"
+   }
+  ],
+  "fix": "RS-485 通訊逾時",
+  "basis": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 2,
+    "printed": "「RS-485 通訊逾時」參數(05-17)",
+    "check": "RS-485 通訊逾時」參數\\(05-17\\)"
+   }
+  ],
+  "why": "LC1 沒有 CAN",
+  "image": false,
+  "reason": "獨立複核：LC1-通訊手冊 p18 05-17 印 RS485/CAN 通訊逾時，p2 印『RS-485 通訊逾時』；同手冊 p30、p31 印 CANOpen/MultiDrive2 PDO Mapping，LC1 規格書 p6 警報 21 印 CAN BUS 或 RS485，『LC1 沒有 CAN』與手冊不符，且 p2 只是引用簡稱，非矛盾。"
+ },
+ "others8": {
+  "type": "A",
+  "series": "CIA402",
+  "importance": "低",
+  "item": "5.1 Position reached 圖：6067h 的名稱",
+  "places": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 26,
+    "printed": "Positioning window (6067h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 123,
+    "printed": "Positioning window (6067h)",
+    "check": null
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 121,
+    "printed": "Positioning window (6067h)",
+    "check": null
+   }
+  ],
+  "fix": "Position window (6067h)",
+  "basis": [
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 26,
+    "printed": "6067h Position window (定位",
+    "check": "6067h Position window \\(定位"
+   }
+  ],
+  "why": "圖與物件表名稱不同",
+  "image": true,
+  "reason": "獨立複核：CIA402 p26 圖印 Positioning window (6067h)、表印 Position window (定位窗口)，只差 ing，意思相同，屬用詞不統一，不符收錄標準。"
+ },
+ "others30": {
+  "type": "B",
+  "series": "RMS1",
+  "importance": "中",
+  "item": "數位輸出名稱：BRAKE-OUT 或 STO-OUT",
+  "places": [
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 2,
+    "printed": "Digital output BRAKE-OUT",
+    "check": "Digital output BRAKE-OUT"
+   },
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 5,
+    "printed": "1 STO-OUT 2 5V",
+    "check": "1 STO-OUT 2 5V"
+   }
+  ],
+  "fix": null,
+  "basis": [
+   {
+    "file": "RMS1-SpecSheet-EN_20260616.pdf",
+    "page": 5,
+    "printed": "MBRAKE Pin Function 1 MB- 2 1 2 MB+",
+    "check": "MBRAKE Pin Function 1 MB- 2 1 2 MB\\+"
+   }
+  ],
+  "why": "規格寫 BRAKE-OUT，腳位只有 STO-OUT",
+  "image": false,
+  "reason": "獨立複核：RMS1-SpecSheet-EN p2 Digital output: BRAKE-OUT；p5 MBRAKE 接頭 MB-/MB+、IO 接頭 1 STO-OUT。手冊未說 BRAKE-OUT 即是 STO-OUT，兩者是否同一輸出無依據，屬推論。"
+ },
+ "canopen22": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "低",
+  "item": "6080h Max motor speed 單位欄的寫法（r/min 或「使用者定義單位」）",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 112,
+    "printed": "6080h Max motor speed (馬達最大 Unsigned32(rw) 馬達允許的最大 取自馬達規格；用於保護馬達；單位: r/min 或",
+    "check": "6080h Max motor speed \\(馬達最大 Unsigned32\\(rw\\) 馬達允許的最大 取自馬達規格；用於保護馬達；單位: r/min 或"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 121,
+    "printed": "6080h Max motor speed (馬達最大速 Unsigned32(rw) 限制馬達最高轉速 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬達最大速 Unsigned32\\(rw\\) 限制馬達最高轉速 使用者定義單位"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 138,
+    "printed": "6080h Max motor speed (馬 Unsigned32(rw) 馬達物理極 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬 Unsigned32\\(rw\\) 馬達物理極 使用者定義單位"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 141,
+    "printed": "6080h Max motor speed (馬達最大速度) Unsigned32(rw) 限制馬達最高轉速 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬達最大速度\\) Unsigned32\\(rw\\) 限制馬達最高轉速 使用者定義單位"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 147,
+    "printed": "6080h Max motor speed (馬達最大速度) Unsigned32(rw) 限制馬達最高轉速 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬達最大速度\\) Unsigned32\\(rw\\) 限制馬達最高轉速 使用者定義單位"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 134,
+    "printed": "6080h Max motor speed Unsigned32(rw) Motor Velocity Use DefinitionUnit",
+    "check": "6080h Max motor speed Unsigned32\\(rw\\) Motor Velocity Use DefinitionUnit"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 24,
+    "printed": "6080h Max motor speed (馬達最大速 Unsigned32(rw) 限制馬達最高轉速 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬達最大速 Unsigned32\\(rw\\) 限制馬達最高轉速 使用者定義單位"
+   },
+   {
+    "file": "CIA402-v1-20260918.pdf",
+    "page": 51,
+    "printed": "6080h Max motor speed (馬達最大速度) Unsigned32(rw) 限制馬達最高轉速 使用者定義單位",
+    "check": "6080h Max motor speed \\(馬達最大速度\\) Unsigned32\\(rw\\) 限制馬達最高轉速 使用者定義單位"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "第 112 頁寫 r/min，他頁只寫使用者單位",
+  "image": false,
+  "reason": "獨立複核：CANopen 說明 p112 印 6080h『單位: r/min 或 使用者定義速度單位』，其他頁印『使用者定義單位』，不矛盾（r/min 為可選/預設，非不同內容）。附註：p117 印 6080h/607Fh/6082h 單位為『使用者定義加速度單位』而 6081h 為『速度單位』，可另立新項。"
+ },
+ "m1lc127": {
+  "type": "B",
+  "series": "LC1",
+  "importance": "中",
+  "item": "數位輸入點數：X0～X4、X0～X5 並用",
+  "places": [
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 1,
+    "printed": "5 組數位輸入 SINK 邏輯 (X0, X1, X2, X3, X4)",
+    "check": "5 組數位輸入 SINK 邏輯 \\(X0, X1, X2, X3, X4\\)"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 5,
+    "printed": "可利用參數配置輸入端子 X0~ X5 的接點功能。",
+    "check": "輸入端子 X0~ X5 的接點功能"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 5,
+    "printed": "輸入端子 X0 ~ X4 接點的功能設置。",
+    "check": "輸入端子 X0 ~ X4 接點的功能設"
+   },
+   {
+    "file": "LC1-SpecSheet_SS-01-S0699.pdf",
+    "page": 6,
+    "printed": "06-06 X5(A0X) 輸入端子功能",
+    "check": "06-06 X5\\(A0X\\) 輸入端子功能"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "同頁 X0~X5 與 X0~X4 並用",
+  "image": false,
+  "reason": "X5 就是 A0X，X0～X5 含類比輸入，不能證明是錯"
+ },
+ "m1lc134": {
+  "type": "A",
+  "series": "M1",
+  "importance": "低",
+  "item": "CN6 第 10 腳名稱：英文使用手冊印「STO-RET」",
+  "places": [
+   {
+    "file": "M1-UserManual-EN_UM-0713-S.pdf",
+    "page": 6,
+    "printed": "10 STO-RET STO-OUT-RETURN",
+    "check": "10 STO-RET STO-OUT-RETURN"
+   }
+  ],
+  "fix": "STO-OUT-（腳位名稱欄，與中文使用手冊第 6 頁及 M1 規格書第 3 頁一致）",
+  "basis": [
+   {
+    "file": "M1-SpecSheet_SS-01-S0647_20260827.pdf",
+    "page": 3,
+    "printed": "10 STO-OUT- STO-OUT-RETURN",
+    "check": "10 STO-OUT- STO-OUT-RETURN"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 6,
+    "printed": "10 STO-OUT- STO-OUT-RETURN",
+    "check": "10 STO-OUT- STO-OUT-RETURN"
+   }
+  ],
+  "why": "腳位名稱與中文版不同",
+  "image": false,
+  "reason": "兩種腳位名稱都配同一個說明 STO-OUT-RETURN，屬用詞不同，不是錯誤。（Codex 複核）"
+ },
+ "m1lc157": {
+  "type": "B",
+  "series": "LC1、DEV、BVP",
+  "importance": "中",
+  "item": "09-21 RTU C3.5 最小值：選項 4 與 5 都是 0.5 ms",
+  "places": [
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 21,
+    "printed": "0=1.75ms, 1=1.50ms, 2=1.25ms, 3=1.00ms, 4=0.5ms, 5=0.50ms",
+    "check": "4=0\\.5ms,\\s+5=0\\.50ms"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 29,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 29,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 27,
+    "printed": "4=0.5ms, 5=0.50ms",
+    "check": "5=0\\.50ms"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 28,
+    "printed": "0=1.75ms, 1=1.50ms, 2=1.25ms, 3=1.00ms, 4=0.5ms, 5=0.50ms",
+    "check": "4=0\\.5ms,\\s+5=0\\.50ms"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "選項 4 與選項 5 印同一個值 0.5 ms。",
+  "image": false,
+  "reason": "兩個選項可以是同一個時間，手冊沒有印出互相矛盾的內容。（Codex 複核）"
+ },
+ "canopen223": {
+  "type": "B",
+  "series": "CANopen",
+  "importance": "中",
+  "item": "3051h（Multi-Drive）、305Bh（Multi-Drive Lite）Sub-Index 01h CMD：物件字典型別 signed16，PDO Mapping 只映射 8 Bits（30510108h、305B0108h）",
+  "places": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 50,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 64,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 77,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 89,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 42,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 68,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 81,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 93,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 48,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 60,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 74,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 86,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive CMD"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 40,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 65,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 78,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 91,
+    "printed": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 30510108h Index = 3051h, Sub-Index = 01h, Size ="
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 94,
+    "printed": "01h Read/Write unsigned32 305B0108h Index = 305Bh, Sub-Index = 01h, Size = 8Bits",
+    "check": "01h Read/Write unsigned32 305B0108h Index = 305Bh, Sub-Index = 01h, Size = 8Bits"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 89,
+    "printed": "01h Write Only signed16 0000h M1: MultiDrive-Lite CMD",
+    "check": "01h Write Only signed16 0000h M1: MultiDrive-Lite CMD"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "物件表印 signed16（16 位元），Mapping 印 Size = 8Bits。",
+  "image": false,
+  "reason": "物件型別與映射長度是不同欄位，手冊沒有印出兩者必須相同。（Codex 複核）"
+ },
+ "devcom41": {
+  "type": "B",
+  "series": "DEV",
+  "importance": "低",
+  "item": "05-04 過速報警轉速的設定範圍",
+  "places": [
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 24,
+    "printed": "0 ~ 10,000 r/min",
+    "check": "0 ~ 10,000 r/min"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 24,
+    "printed": "1 ~ 10,000 r/min",
+    "check": "1 ~ 10,000 r/min"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "中文 0 起，英文 0 為停用、1 起",
+  "image": false,
+  "reason": "英文把 0 另外寫成停用，兩版可設定的值相同。（Codex 複核）"
+ },
+ "others42": {
+  "type": "B",
+  "series": "AFS",
+  "importance": "中",
+  "item": "U500RA 的再生放電：機型說明寫沒有，機型表標有 O",
+  "places": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 1,
+    "printed": "A: Simplified Model (No Regenerative Discharge and lesser I/O)",
+    "check": "A: Simplified Model \\(No Regenerative Discharge and lesser I/O\\)"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 1,
+    "printed": "AFSDR-U500RA 500 W 9.6 A 4.5 A 5 1 3 1 O O X",
+    "check": "AFSDR-U500RA 500 W 9\\.6 A 4\\.5 A 5 1 3 1 O O X"
+   }
+  ],
+  "fix": null,
+  "basis": [],
+  "why": "第 1 頁型號說明：A＝沒有回生放電；同頁機型表 U500RA 的 Regenerative Brake 欄印 O。",
+  "image": false,
+  "reason": "操作員 2026-12-22 判定「這文件看起來沒問題」：型號說明寫的是 Regenerative Discharge，機型表欄位是 Regenerative Brake，不是同一功能；「lesser I/O」沒有可比的 R 機種"
+ }
+}

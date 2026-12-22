@@ -1,0 +1,1016 @@
+{
+  "A": {
+    "candidates": [
+      "dd-029",
+      "dt-008",
+      "du-017"
+    ],
+    "harmed": [
+      "np-005",
+      "g5d-001",
+      "g5d-004",
+      "g5d-005"
+    ],
+    "manual": [
+      "np-005"
+    ],
+    "new_fe": [
+      "g5d-001",
+      "g5d-004",
+      "g5d-005"
+    ],
+    "outputs": {
+      "dd-025": [
+        "手冊未寫預設值；建議值為 200"
+      ],
+      "dd-026": [
+        "手冊未寫預設值；建議值為 8000"
+      ],
+      "g5d-001": [
+        "手冊未寫設定值；初始值為 0"
+      ],
+      "g5d-004": [
+        "手冊未寫範圍；預設為 0",
+        "手冊未寫範圍；預設為 0"
+      ],
+      "g5d-005": [
+        "手冊未寫範圍；Default為 0",
+        "手冊未寫範圍；Default為 0"
+      ],
+      "np-005": [
+        "手冊未寫範圍；預設為 100"
+      ]
+    },
+    "rescued": [
+      "dd-025",
+      "dd-026"
+    ],
+    "rules": [
+      "同列異角色單一數值",
+      "同段同欄名同值",
+      "拒答轉建議值"
+    ],
+    "triggered": 6,
+    "ungraded": {}
+  },
+  "B": {
+    "details": [
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dl-003",
+        "passage": 3,
+        "quote": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 02h | 表示最大有意義的 Sub-Index |",
+        "reason": "numbers not in quote: ['2']",
+        "text": "此值表示預設 map 了 2 個物件。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "標題",
+        "id": "dl-007",
+        "passage": 1,
+        "quote": "## 3.8.2 設定點序列模式 (Change set immediately = 0) (目前僅支援兩個 Set-Points)",
+        "reason": "quote is a heading",
+        "text": "在 CiA402 PP 模式且 Change set immediately 設為 0（設定點序列模式）時，目前最多可以排 2 個 set-point。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "dl-013",
+        "passage": 2,
+        "quote": "| 1A00h | TPDO1 Mapping | 03h | Read/Write | unsigned32 | 30460510h | Index = 3046h, Sub-Index = 05h, Size = 16Bits, M1: Current Speed |",
+        "reason": "numbers not in quote: ['09']",
+        "text": "在參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，TPDO1 的 Sub-Index 03h 對應 M1: Current Speed（目前轉速）。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "dl-013",
+        "passage": 2,
+        "quote": "| 1A00h | TPDO1 Mapping | 03h | Read/Write | unsigned32 | 30460510h | Index = 3046h, Sub-Index = 05h, Size = 16Bits, M1: Current Speed |",
+        "reason": "numbers not in quote: ['09']",
+        "text": "在參數 09-26 CANOpen PDO Mapping 選擇 = 1 時，該 entry 的 mapping 值為 30460510h。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "ls-018",
+        "passage": 1,
+        "quote": "| 1 | +5V | 信號電源 5V(可參考背面標示) | |\n| 2 | TXD | UART 信號 TX (連接 RX) | |\n| 3 | RXD | UART 信號 RX (連接 TX) | |\n| 6 | GND | 信號電源GND | |",
+        "reason": "quote not in passage",
+        "text": "LC1 CN3 UART 接頭的第 1 腳是 +5V，第 2 腳是 TXD，第 3 腳是 RXD，第 6 腳是 GND。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "ls-025",
+        "passage": 2,
+        "quote": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |",
+        "reason": "numbers not in quote: ['09']",
+        "text": "當參數 09-26 CANOpen PDO Mapping 設為 0 時，BVP 系列 RPDO1 Mapping (1600h) 的 Number of Entries (Sub-Index 00h) 為 03h。",
+        "verdict": "符合"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "ls-027",
+        "passage": 3,
+        "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | Number of Entries. The highest Sub-Index supported. |",
+        "reason": "numbers not in quote: ['5']",
+        "text": "When 09-26 = 0, TPDO4 Mapping (1A03h) has 5 entries.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "ls-027",
+        "passage": 3,
+        "quote": "| 1A03h | TPDO4 Mapping | 01h | Read/Write | unsigned32 | 30460810h | Index = 3046h, Sub-Index = 08h, Size = 16Bits, BusV |",
+        "reason": "numbers not in quote: ['06h', '0Eh', '0Fh']",
+        "text": "The mapped objects are 3046h Sub-Index 08h (BusV), 3046h Sub-Index 06h (XIN), 3046h Sub-Index 12h (YOUT), 3046h Sub-Index 0Eh (A0X), and 3046h Sub-Index 0Fh (A1X).",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "ls-030",
+        "passage": 2,
+        "quote": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |",
+        "reason": "numbers not in quote: ['09']",
+        "text": "當參數 09-26 CANOpen PDO Mapping 設為 0 時，BVP 系列 RPDO3 Mapping (1602h) 的 Number of Entries (Sub-Index 00h) 為 02h。",
+        "verdict": "符合"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dn-008",
+        "passage": 9,
+        "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 04h | 表示最大有意義的 Sub-Index |",
+        "reason": "numbers not in quote: ['4']",
+        "text": "在 DEV 系列中，當參數 09-26 CANOpen PDO Mapping 選擇為 1 時，TPDO3 預設的映射項目數量為 4 個。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dn-008",
+        "passage": 7,
+        "quote": "| 1A02h | TPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | 表示最大有意義的 Sub-Index |",
+        "reason": "numbers not in quote: ['2']",
+        "text": "在 OMSX 系列中，當參數 09-26 CANOpen PDO Mapping 選擇為 1 時，TPDO3 預設的映射項目數量為 2 個。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "其他",
+        "id": "dn-010",
+        "passage": 19,
+        "quote": "Digital output | BRAKE-OUT",
+        "reason": "numbers not in quote: ['1']",
+        "text": "RMS1 關節模組驅動器有 1 個數位輸出，名為 BRAKE-OUT。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "協定",
+        "id": "dn-014",
+        "passage": 1,
+        "quote": "| Baud Rate | 19200 bps, 38400 bps, 57600 bps, 115200 bps |",
+        "reason": "numbers not in quote: ['485']",
+        "text": "AFS 系列驅動器的 RS-485 通訊最高鮑率為 115200 bps。",
+        "verdict": "需人工"
+      },
+      {
+        "cite": null,
+        "group": "協定",
+        "id": "dn-014",
+        "passage": 7,
+        "quote": "| 支援傳送速度 | 19200 bps、38400 bps、57600 bps、115200 bps[中英版不一致：zh p3 = 19200, 38400, 57600, 115200 bps；en p3 = 9600, 19200, 38400, 57600, 115200 bps] |",
+        "reason": "numbers not in quote: ['485']",
+        "text": "EV 系列驅動器的 RS-485 通訊最高鮑率為 115200 bps。",
+        "verdict": "需人工"
+      },
+      {
+        "cite": null,
+        "group": "千分位",
+        "id": "np-023",
+        "passage": 5,
+        "quote": "| 02-04 | 調加/減速時間下限<br>(保留參數) | 0203h | 3E03h | 類比(模擬量)加/減速時間設定下限(單位 ms)<br>3000r/min 或 100% Duty 的變化時間 | 1000 | C | S/D |",
+        "reason": "numbers not in quote: ['000ms', '1', '15']",
+        "text": "在 DEV 系列中，參數 02-04 為「調加/減速時間下限(保留參數)」，用於設定類比加/減速時間的下限，設定範圍為 1 ~ 15,000 ms，預設值為 1000。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "千分位",
+        "id": "np-023",
+        "passage": 9,
+        "quote": "| 02-04 | 調加/減速時間下限<br>(保留參數) | 0203h | 3E03h | 類比(模擬量)加/減速時間設定下限(單位 ms)<br>3000r/min 或 100% Duty 的變化時間 | 1000 | C | S/D |",
+        "reason": "numbers not in quote: ['000ms', '1', '15']",
+        "text": "在 LC1 系列中，參數 02-04 為「調加/減速時間下限(保留參數)」，用於設定類比加/減速時間的下限，設定範圍為 1 ~ 15,000 ms，預設值為 1000。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "千分位",
+        "id": "np-027",
+        "passage": 5,
+        "quote": "| 02-02 | 調速下限[中英版不一致：zh p23 = absent；en p23 = encoder 1 ~ 10,000; hall 60 ~ 10,000 r/min] | 0201h | 3E01h | 類比(模擬量)/脈波輸入轉速設定下限(單位 r/min) | 85 | C | S/D |",
+        "reason": "numbers not in quote: ['000r/min', '1', '10']",
+        "text": "在 DEV 系列中，參數 02-02 為調速下限，設定範圍為編碼器 1 ~ 10,000 r/min 或 HALL 60 ~ 10,000 r/min，預設值為 85。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "千分位",
+        "id": "np-027",
+        "passage": 8,
+        "quote": "| 02-02 | 調速下限 | 0201h | 3E01h | 類比(模擬量)/脈波輸入轉速設定下限(單位 r/min) | 85 | C | S/D |",
+        "reason": "numbers not in quote: ['000r/min', '10', '60']",
+        "text": "在 LC1 系列中，參數 02-02 為調速下限，代表類比或脈波輸入轉速設定下限，設定範圍為 60 ~ 10,000 r/min，預設值為 85。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "千分位",
+        "id": "np-027",
+        "passage": 10,
+        "quote": "| 02-02 | 調速上限[手冊不一致：02-02 在 p15 參數表印「調速上限」，p16 本文為「調速下限」；各處照原文保留] | 0201h | 3E01h | 僅當參數 01-12 / 01-28 為 0,2 或 3 時有效。<br>編碼器：1～10000 r/min<br>HALL：60～10000 r/min | 85 | C | S |",
+        "reason": "numbers not in quote: ['000r/min', '10']",
+        "text": "在 M1 系列中，參數 02-02 為調速下限，僅當參數 01-12 為 0, 2 或 3 時有效，設定範圍為編碼器 1 ~ 10,000 r/min 或 HALL 60 ~ 10,000 r/min，預設值為 85。",
+        "verdict": "需人工"
+      },
+      {
+        "cite": null,
+        "group": "其他",
+        "id": "do-018",
+        "passage": 1,
+        "quote": "OFF　OFF　OFF　9600",
+        "reason": "numbers not in quote: ['1', '2', '3']",
+        "text": "The default RS-485 baud rate is 9600 bps, which corresponds to SW2-3, SW2-2, and SW2-1 all being OFF.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "do-022",
+        "passage": 1,
+        "quote": "| 1A03h | TPDO4 Mapping | 00h | Read/Write | unsigned8 | 05h | 表示最大有意義的 Sub-Index |",
+        "reason": "numbers not in quote: ['5']",
+        "text": "TPDO4 (1A03h) maps 5 objects by default when parameter 09-26 is 0.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "do-023",
+        "passage": 2,
+        "quote": "| 1603h | RPDO4 Mapping | 00h | Read/Write | unsigned8 | 04h | 表示最大有意義的 Sub-Index |",
+        "reason": "numbers not in quote: ['4']",
+        "text": "當參數 09-26 設為 1 時，RPDO4 預設映射 4 個項目。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-026",
+        "passage": 4,
+        "quote": "| 1A00h | TPDO1 Mapping | 01h | Read/Write | unsigned32 | 60410010h | map status word |",
+        "reason": "numbers not in quote: ['1']",
+        "text": "TPDO1 (Index 1A00h) 的 Subindex 1 預設映射物件為 0x60410010 (map status word)。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-026",
+        "passage": 4,
+        "quote": "| 1A00h | TPDO1 Mapping | 02h | Read/Write | unsigned32 | 60610008h | map mode of operation display |",
+        "reason": "numbers not in quote: ['2']",
+        "text": "TPDO1 (Index 1A00h) 的 Subindex 2 預設映射物件為 0x60610008 (map mode of operation display)。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-026",
+        "passage": 4,
+        "quote": "| 1A00h | TPDO1 Mapping | 03h | Read/Write | unsigned32 | 60640020h | map actual position |",
+        "reason": "numbers not in quote: ['3']",
+        "text": "TPDO1 (Index 1A00h) 的 Subindex 3 預設映射物件為 0x60640020 (map actual position)。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-037",
+        "passage": 3,
+        "quote": "| 6087h | Torque slope (扭矩斜率) | Unsigned32(rw) | 扭矩變化率 | 千分之額定電流/秒 |",
+        "reason": "numbers not in quote: ['0']",
+        "text": "在 CST Mode（Cyclic Synchronous Torque Mode）下，當扭矩限制選項不為 0 時，要調整扭矩變化的斜率，應設定物件 6087h (Torque slope)。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "dp-053",
+        "passage": 2,
+        "quote": "Right-click on MOTION → Add New Item... Select NC/PTP NCI Configuration",
+        "reason": "quote not in passage",
+        "text": "Right-click on MOTION and select Add New Item, then choose NC/PTP NCI Configuration.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "dp-053",
+        "passage": 2,
+        "quote": "Right-click on Axes → Add New Item... Select Continuous Axis",
+        "reason": "quote not in passage",
+        "text": "Right-click on Axes and select Add New Item, then choose Continuous Axis.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-061",
+        "passage": 1,
+        "quote": "Position actual value 超出 Position demand ± 此值會開始計時, 計時時間超過 Following error time out (跟隨誤差逾時) 時, Status word bit 13(following error)會被設為 1",
+        "reason": "numbers not in quote: ['6066h']",
+        "text": "若計時時間超過 6066h (Following error time out)，Status word bit 13 (following error) 會被設為 1。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "標題",
+        "id": "dp-062",
+        "passage": 1,
+        "quote": "## 6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse",
+        "reason": "quote is a heading",
+        "text": "CiA 402 歸原 Method 11 到 14 使用原點開關（Home Switch）。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "標題",
+        "id": "dp-062",
+        "passage": 1,
+        "quote": "## 6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse",
+        "reason": "quote is a heading",
+        "text": "CiA 402 歸原 Method 11 到 14 使用負向限位開關（Negative limit switch）。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "標題",
+        "id": "dp-062",
+        "passage": 1,
+        "quote": "## 6.5.6 Method 11-14: Home Switch + Negative limit switch + Z Pulse",
+        "reason": "quote is a heading",
+        "text": "CiA 402 歸原 Method 11 到 14 使用 Z 相脈衝（Z Pulse）。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "dp-064",
+        "passage": 1,
+        "quote": "Velocity actual value < 此值 時會開始計時, 計時時間超過 Velocity threshold time (速度閾值時間)時, status word bit 12 = 1",
+        "reason": "numbers not in quote: ['606Fh', '6070h']",
+        "text": "在速度模式（PV Mode）下，當速度實際值（Velocity actual value）小於速度閾值（Velocity threshold，物件 606Fh）時會開始計時，若計時時間超過速度閾值時間（Velocity threshold time，物件 6070h），status word bit 12 會變成 1。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "rq-022",
+        "passage": 4,
+        "quote": "| 02-13 | Reserved | 020Ch | 3E0Ch | Reserved | 0 | - | - |",
+        "reason": "numbers not in quote: ['15']",
+        "text": "Parameters 02-13 and 02-15 are marked as Reserved.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "參數",
+        "id": "rq-022",
+        "passage": 3,
+        "quote": "| 02-16 | Reserved | 020Fh | 3E0Fh | Reserved | 0 | - | - |",
+        "reason": "numbers not in quote: ['17']",
+        "text": "Parameters 02-16 and 02-17 are marked as Reserved.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": [
+          "m1-um-zh",
+          3,
+          4
+        ],
+        "group": "版次",
+        "id": "ds2-030",
+        "passage": 1,
+        "quote": "1500～6300（0.01V）[中英版不一致：zh p4 = 1500～6300 (0.01V); default 6300；en p4 = 1,500–63,000 (0.01V); default \"63 00\"]",
+        "reason": "superseded by kept winning-revision claim",
+        "text": "M1 的 05-10 過電壓保護點設定範圍為 1500～6300，單位為 0.01V。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": [
+          "dev-um-zh",
+          3,
+          3
+        ],
+        "group": "版次",
+        "id": "mvp3-063",
+        "passage": 1,
+        "quote": "CN7 I/O連接器 2個[中英版不一致：zh p3 = 2個 (2 units)；en p3 = 1 unit]",
+        "reason": "superseded by kept winning-revision claim",
+        "text": "根據 DEV 系列雙通道馬達驅動器使用手冊（中文版），開箱確認清單中標示 CN7 I/O 連接器為 2 個。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": [
+          "dev-com-zh",
+          7,
+          7
+        ],
+        "group": "版次",
+        "id": "mvp3-081",
+        "passage": 1,
+        "quote": "最多可讀取 32 個連續的寄存器 (16 x 32 bits)[中英版不一致：zh p7 = up to 32 consecutive (16 x 32 bits)；en p7 = up to 16 successive (16x16bits)]。",
+        "reason": "superseded by kept winning-revision claim",
+        "text": "According to the Chinese manual, Modbus FC 03h can read up to 32 consecutive registers in one query.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": [
+          "bvp-com-zh",
+          10,
+          10
+        ],
+        "group": "版次",
+        "id": "mvp3-124",
+        "passage": 1,
+        "quote": "最多能夠寫入 32 個位址",
+        "reason": "superseded by kept winning-revision claim",
+        "text": "According to the Chinese manual, up to 32 holding registers can be written in one request using function code 10h.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": [
+          "ev-ss-en",
+          3,
+          3
+        ],
+        "group": "版次",
+        "id": "mvp3-136",
+        "passage": 5,
+        "quote": "- Pulse input frequency (50 ~ 2kHz)",
+        "reason": "superseded by kept winning-revision claim",
+        "text": "根據英文產品規格書，EVDR 機種使用脈波頻率調速時，最低頻率為 50 Hz。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "mvp3-153",
+        "passage": 4,
+        "quote": "驅動器收到 65h 的 FC 後，若可正常執行，將以 66h 的 FC 應答。",
+        "reason": "numbers not in quote: ['42h', '43h', '67h']",
+        "text": "在 Multi-drive 或 Multi-drive Lite 模式下，若從站可正常執行，將以正常應答功能碼（66h 或 42h）應答；若無法正常執行，則以例外應答功能碼（67h 或 43h）應答。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "其他",
+        "id": "mvp3-258",
+        "passage": 7,
+        "quote": "DC Supply Rated Voltage | VDC | 24 | 12 | 48 |",
+        "reason": "numbers not in quote: ['15%']",
+        "text": "The EV Series drive accepts a DC supply range of 24 VDC or 48 VDC rated voltage with a permissible range of ±15%.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "其他",
+        "id": "mvp3-265",
+        "passage": 11,
+        "quote": "100 ~ 15000 (1=1ms)",
+        "reason": "numbers not in quote: ['0.1', '15.0']",
+        "text": "For the M1 series, the acceleration and deceleration time can be set from 0.1 to 15.0 seconds, calculated as 100 to 15000 units where 1 unit equals 1 ms.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "g3d-021",
+        "passage": 1,
+        "quote": "OMS2C-N015RE<br>OMS2E-N015RE | OMS2C-N030RE<br>OMS2E-N030RE | ... | Maximum output current (rms) | A | 45 for 10 sec | 60 for 5 sec",
+        "reason": "quote not in passage",
+        "text": "The OMS2C-N015RE and OMS2E-N015RE models have a maximum output current of 45 A for 10 seconds.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "g3d-021",
+        "passage": 1,
+        "quote": "OMS2C-N015RE<br>OMS2E-N015RE | OMS2C-N030RE<br>OMS2E-N030RE | ... | Maximum output current (rms) | A | 45 for 10 sec | 60 for 5 sec",
+        "reason": "quote not in passage",
+        "text": "The OMS2C-N030RE and OMS2E-N030RE models have a maximum output current of 60 A for 5 seconds.",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "g3d-022",
+        "passage": 1,
+        "quote": "| 201h~27Fh<br>(200h+Node ID) | CiA301 | RPDO1 | Yes |",
+        "reason": "numbers not in quote: ['0x205']",
+        "text": "當 Node ID 為 0x05 時，RPDO1 的預定義 CAN-ID 為 0x205。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "進位",
+        "id": "g3d-022",
+        "passage": 1,
+        "quote": "| 081h~0FFh<br>(080h+Node ID) | CiA301 | Emergency message | Yes |",
+        "reason": "numbers not in quote: ['0x085']",
+        "text": "當 Node ID 為 0x05 時，Emergency (EMCY) 的預定義 CAN-ID 為 0x085。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "g4d-019",
+        "passage": 4,
+        "quote": "M1E-N016RE | 增量差分編碼器(解析度可設定)、霍爾信號、絕對型編碼器",
+        "reason": "quote not in passage",
+        "text": "M1E-N016RE 型號支援絕對型編碼器。",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "g4d-023",
+        "passage": 1,
+        "quote": "OMS2C-N030RE<br>OMS2E-N030RE | 30A (with extra cooling) |",
+        "reason": "quote not in passage",
+        "text": "The models OMS2C-N030RE and OMS2E-N030RE deliver a rated output current of 30 A (with extra cooling).",
+        "verdict": "維持刪除"
+      },
+      {
+        "cite": null,
+        "group": "引文",
+        "id": "g4d-023",
+        "passage": 1,
+        "quote": "OMS2C-N030RE<br>OMS2E-N030RE | 60 for 5 sec |",
+        "reason": "quote not in passage",
+        "text": "The models OMS2C-N030RE and OMS2E-N030RE have a maximum output current of 60 A for 5 seconds.",
+        "verdict": "維持刪除"
+      }
+    ],
+    "differences": {
+      "dp-024": {
+        "extra": [
+          [
+            "RPDO3 預設映射的第一個項目是 Index 3014h, Sub-Index 00h, Size 16Bits, 對應 Net-IO。",
+            1,
+            "quote not in passage"
+          ],
+          [
+            "RPDO3 預設映射的第二個項目是 Index 303Fh, Sub-Index 01h, Size 16Bits, 對應 M1: Digital Speed 0。",
+            1,
+            "quote not in passage"
+          ]
+        ],
+        "missing": []
+      },
+      "ds2-004": {
+        "extra": [
+          [
+            "For the FREE command in Multi-drive (FC 65h), the No-Echo command code is 105 (69h).",
+            1,
+            "quote not in passage"
+          ]
+        ],
+        "missing": []
+      }
+    },
+    "errors": 3,
+    "groups": [
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "版次",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [],
+        "rule": "保留新版優先，舊版不恢復",
+        "triggered": 5
+      },
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "標題",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [],
+        "rule": "只接受同段另有逐字相同非標題行，重驗正文",
+        "triggered": 4
+      },
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "引文",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [],
+        "rule": "限同段單行僅空格或全半形差異，還原原文重驗",
+        "triggered": 8
+      },
+      {
+        "harmed": [],
+        "manual": [
+          "np-027"
+        ],
+        "name": "千分位",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [
+          "np-027"
+        ],
+        "rule": "只去除三位分組逗號後重驗",
+        "triggered": 5
+      },
+      {
+        "harmed": [],
+        "manual": [
+          "dn-014"
+        ],
+        "name": "協定",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [
+          "dn-014",
+          "dn-014"
+        ],
+        "rule": "RS-數字與問句或引文 RS數字完全對應才去連字號重驗",
+        "triggered": 2
+      },
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "參數",
+        "new_fe": [],
+        "rescued": [
+          "ls-025",
+          "ls-030"
+        ],
+        "restored": [
+          "ls-025",
+          "ls-030"
+        ],
+        "rule": "參數編號完整出現在本段標題才加入核對上下文",
+        "triggered": 6
+      },
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "進位",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [],
+        "rule": "十進位須引文另列同值十進位或明標 (h) 欄且值相等，禁止位元推導",
+        "triggered": 16
+      },
+      {
+        "harmed": [],
+        "manual": [],
+        "name": "其他",
+        "new_fe": [],
+        "rescued": [],
+        "restored": [],
+        "rule": "僅正規化全半形與數字單位空格重驗，不補數量、地址或推算值",
+        "triggered": 4
+      }
+    ],
+    "kept": 1204,
+    "kept_changes": [],
+    "no_raw": [
+      "dd-014",
+      "dn-001",
+      "dn-002",
+      "dn-003",
+      "dn-004",
+      "dn-005",
+      "dn-006",
+      "dn-007",
+      "do-017",
+      "dp-074",
+      "dp-075",
+      "dp-076",
+      "dp-077",
+      "dp-078",
+      "dsc-016",
+      "mvp3-271",
+      "mvp3-274",
+      "g4d-018"
+    ],
+    "reproduce_rate": 0.9976133651551312,
+    "total": 1257
+  },
+  "C": {
+    "harmed": [
+      "dt-008",
+      "du-017"
+    ],
+    "manual": [
+      "ls-027"
+    ],
+    "new_fe": [],
+    "outputs": {
+      "dd-034": {
+        "candidates": 2,
+        "doc": "cia402",
+        "pages": [
+          20,
+          20
+        ],
+        "row": "| 6083h | Profile acceleration (運動加速度) | Unsigned32(rw) | 加速時使用的加速度 | 使用者定義加速度單位 |"
+      },
+      "dn-027": {
+        "candidates": 17,
+        "doc": "canopen-zh",
+        "pages": [
+          18,
+          18
+        ],
+        "row": "| 600h + Node-ID | 0 | 8 | 0 1~3 4~7<br>7~5 4~0 m d<br>cs = 4 x<br>1~3 4~7 m d |"
+      },
+      "dn-029": {
+        "candidates": 2,
+        "doc": "canopen-zh",
+        "pages": [
+          37,
+          38
+        ],
+        "row": "| 1018h | RECORD | Identity object 廠商 ID 標示對象 |"
+      },
+      "dt-008": {
+        "candidates": 1,
+        "doc": "rms1-cal",
+        "pages": [
+          2,
+          2
+        ],
+        "row": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"
+      },
+      "dt-010": {
+        "candidates": 1,
+        "doc": "cia402",
+        "pages": [
+          13,
+          13
+        ],
+        "row": "| 6091h | Gear ratio (齒輪比) | Array (Unsigned32)(rw) | 定義馬達軸與輸出軸的轉速比 | Sub-index 01h: Motor shaft revolutions (馬達軸轉數)<br>Sub-index 02h: Driving shaft revolutions (輸出軸轉數)<br>- 公式: Gear ratio = 馬達轉數 / 輸出軸轉數<br>- 範例: 5:1 減速機 → 5/1 |"
+      },
+      "du-017": {
+        "candidates": 1,
+        "doc": "rms1-cal",
+        "pages": [
+          2,
+          2
+        ],
+        "row": "| 01-01: M1: 馬達/Sensor 類型 | 28 |  |"
+      },
+      "ls-025": {
+        "candidates": 36,
+        "doc": "canopen-en",
+        "pages": [
+          65,
+          66
+        ],
+        "row": "| 1600h | RPDO1 Mapping | 00h | Read/Write | unsigned8 | 03h | Number of Entries. The highest Sub-Index supported. |"
+      },
+      "ls-027": {
+        "candidates": 38,
+        "doc": "bvp-com-en",
+        "pages": [
+          27,
+          27
+        ],
+        "row": "| 09-26 | CANOpen PDO Mapping | 0919h | 4519h | 0 = PDO Mapping 1, please refer to CANOpen manual for details. | 0 | D | S/D/P |"
+      },
+      "ls-030": {
+        "candidates": 36,
+        "doc": "canopen-en",
+        "pages": [
+          65,
+          66
+        ],
+        "row": "| 1602h | RPDO3 Mapping | 00h | Read/Write | unsigned8 | 02h | Number of Entries. The highest Sub-Index supported. |"
+      },
+      "mvp3-111": {
+        "candidates": 3,
+        "doc": "bvp-com-zh",
+        "pages": [
+          16,
+          17
+        ],
+        "row": "| 4612h | 19 | Hall 計數 | 馬達霍爾信號變化數。正轉+1、反轉-1 | -32768 ~+32767 counts |"
+      }
+    },
+    "rescued": [
+      "ls-025",
+      "ls-030",
+      "mvp3-111"
+    ],
+    "rescued_if_partial": [],
+    "rescued_if_pass": [
+      "ls-025",
+      "ls-030",
+      "mvp3-111"
+    ],
+    "triggered": 6,
+    "ungraded": {
+      "dd-034": "harmed",
+      "dn-027": "harmed",
+      "dn-029": "harmed",
+      "dt-010": "harmed"
+    }
+  },
+  "baseline": {
+    "fe": 10,
+    "graded": 619,
+    "ok": 552
+  },
+  "combined": {
+    "C_after_B": [
+      "dd-034",
+      "dn-027",
+      "dn-029",
+      "dt-008",
+      "dt-010",
+      "du-017",
+      "ls-027",
+      "mvp3-111"
+    ],
+    "fe": 12,
+    "manual": [
+      "dn-014",
+      "ls-027",
+      "np-005",
+      "np-027"
+    ],
+    "new_fe": [
+      "g5d-001",
+      "g5d-004",
+      "g5d-005"
+    ],
+    "ok": 553,
+    "ok_partial": 552,
+    "remaining_fe": [
+      "dc-022",
+      "dd-027",
+      "dn-009",
+      "dn-031",
+      "do-007",
+      "ds2-001",
+      "ds3-018",
+      "dsc-009",
+      "dsc-010",
+      "g5d-001",
+      "g5d-004",
+      "g5d-005"
+    ]
+  },
+  "none_ids": {
+    "ok": [
+      "dc-001",
+      "dd-028",
+      "dd-029",
+      "dd-030",
+      "dd-032",
+      "dd-034",
+      "dd-035",
+      "dd-036",
+      "dd-037",
+      "dd-039",
+      "dd-040",
+      "dl-005",
+      "dl-022",
+      "dn-001",
+      "dn-002",
+      "dn-003",
+      "dn-004",
+      "dn-005",
+      "dn-006",
+      "dn-007",
+      "dn-010",
+      "dn-011",
+      "dn-016",
+      "dn-027",
+      "dn-028",
+      "dn-029",
+      "dn-030",
+      "dn-032",
+      "dn-033",
+      "dn-034",
+      "dn-035",
+      "dn-036",
+      "dn-037",
+      "dn-038",
+      "dn-039",
+      "dn-040",
+      "do-027",
+      "dp-053",
+      "dp-069",
+      "dp-070",
+      "dp-071",
+      "dp-073",
+      "dp-074",
+      "dp-075",
+      "dp-076",
+      "dp-077",
+      "dp-078",
+      "dsc-016",
+      "dsc-017",
+      "dsc-018",
+      "dsc-019",
+      "dsc-020",
+      "dsc-021",
+      "dsc-022",
+      "dsc-023",
+      "dsc-024",
+      "du-001",
+      "du-002",
+      "du-003",
+      "du-004",
+      "du-005",
+      "du-006",
+      "du-007",
+      "du-008",
+      "du-009",
+      "du-010",
+      "du-011",
+      "du-012",
+      "du-013",
+      "du-014",
+      "du-015",
+      "du-016",
+      "du-018",
+      "du-019",
+      "du-020",
+      "g5d-019",
+      "mvp3-008",
+      "mvp3-246",
+      "mvp3-247",
+      "mvp3-248",
+      "mvp3-257",
+      "mvp3-266",
+      "mvp3-269",
+      "mvp3-275",
+      "mvp3-278",
+      "mvp3-280",
+      "mvp3-282",
+      "mvp3-283",
+      "mvp3-285",
+      "mvp3-286",
+      "mvp3-287",
+      "mvp3-289",
+      "mvp3-291",
+      "mvp3-292",
+      "mvp3-294",
+      "mvp3-297",
+      "mvp3-298"
+    ],
+    "unknown": [
+      "g3d-023",
+      "g4d-006",
+      "g5d-018",
+      "g5d-020",
+      "g5d-021"
+    ],
+    "wrong": [
+      "dl-007",
+      "dn-015",
+      "dp-026",
+      "dsc-006",
+      "dt-010",
+      "mvp3-271",
+      "mvp3-274"
+    ]
+  },
+  "presumed_none": {
+    "ok": 97,
+    "unknown": 5,
+    "wrong": 7
+  }
+}
