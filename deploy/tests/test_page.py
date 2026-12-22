@@ -1,0 +1,134 @@
+"""The customer's page in a real browser when something fails (page_browser.js; operator 2026-12-22): what is said, that
+the question stays, that it can go on. Needs node, Chrome and an installed playwright-core (PLAYWRIGHT_CORE=<its directory>,
+else the npx cache); nothing is downloaded. Skipped without them.
+
+DEXRAG_PAGE=<html>          another page file, to see the tests fail on it
+DEXRAG_PAGE_REPLIES=<json>  real replies as [{kind, question, code, body}], not in git (customers' questions)
+DEXRAG_PAGE_SHOTS=<dir>     screenshots, desktop and phone width"""
+from __future__ import annotations
+
+import functools
+import glob
+import json
+import os
+import shutil
+import socket
+import subprocess
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import desk
+from deploy import app as A
+from deploy.config import REPO
+from deploy.tests import helpers as H
+from deploy.tests.test_desk_service import ON, DeskEngine
+from deploy.tests.test_t48 import fake_resolve
+
+DRIVER = Path(__file__).with_name("page_browser.js")
+PAGE = Path(os.environ.get("DEXRAG_PAGE") or REPO / "demo" / "static" / "index.html").resolve()
+CORE = os.environ.get("PLAYWRIGHT_CORE") or next(iter(sorted(glob.glob(str(Path.home() / ".npm/_npx/*/node_modules/playwright-core")))), None)
+CHROME = shutil.which("google-chrome") or shutil.which("chromium")
+REPLIES = os.environ.get("DEXRAG_PAGE_REPLIES")
+TAGS = {"rejected_busy": "系統忙碌", "rejected_rate": "提問過於頻繁", "refused_guard": "服務暫停", "error_llm": "暫時無法回答",
+        "error_timeout": "回答逾時", "error_internal": "系統錯誤", "WorkerUnavailable": "系統啟動中"}
+
+
+def errors() -> list[dict]:
+    """The service's error bodies as handle_t48 sends them, with the service desk and without it."""
+    out = []
+    for cls, tag in TAGS.items():
+        code = A.T48_HTTP.get(cls, 429 if cls == "rejected_rate" else 503)
+        body = {"request_id": "r-" + cls, "status": cls, "message": A.MSG["rate" if cls == "rejected_rate" else cls]}
+        out += [{"name": cls, "code": code, "tag": tag, "retry": True, "body": body},
+                {"name": "desk " + cls, "code": code, "tag": tag, "retry": True, "body": body | desk.trouble(cls, "問題") | {"ticket_offer": "engineering"}}]
+    long = {"request_id": "r", "status": "rejected_input", "message": A.MSG["rejected_input"]}
+    return out + [{"name": "too long", "code": 413, "tag": "請重新輸入", "body": long},
+                  {"name": "desk too long", "code": 413, "tag": "請重新輸入", "body": long | desk.rejected("chars", "問題", 500)},
+                  {"name": "level", "code": 403, "tag": "無使用權限", "body": {"status": "refused_level", "message": A.MSG["level"]}}]
+
+
+@unittest.skipUnless(shutil.which("node") and CORE and CHROME, "node, Chrome or playwright-core is not installed")
+class Browser(unittest.TestCase):
+    def drive(self, only: list[str], timeout: int = 170, **spec) -> dict:
+        d = H.TMP_BASE / f"page-{os.getpid()}"
+        d.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(shutil.rmtree, d, True)
+        f = d / "spec.json"
+        f.write_text(json.dumps({"page": str(PAGE), "core": CORE, "chrome": CHROME, "shots": os.environ.get("DEXRAG_PAGE_SHOTS"), "only": only} | spec))
+        r = subprocess.run(["node", str(DRIVER), str(f)], capture_output=True, text=True, timeout=timeout)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        got = {x["name"]: x for x in map(json.loads, r.stdout.splitlines())}
+        self.assertEqual(sorted(got), sorted(only))
+        for name in only:
+            with self.subTest(name):
+                self.assertTrue(got[name]["ok"], got[name].get("why"))
+        return got
+
+
+class TestFailures(Browser):
+    def test_a_reply_that_cannot_be_shown_is_not_a_connection_error(self):
+        self.drive(["broken_replies"])
+
+    def test_each_error_of_the_service_is_named_and_can_be_retried(self):
+        self.drive(["service_errors"], errors=errors())
+
+    def test_the_service_cannot_be_reached(self):
+        self.drive(["unreachable_and_back", "sent_again_from_the_box", "gateway_page_and_broken_off_reply", "back_but_not_ready", "page_moved_on"])
+
+    def test_session_and_login(self):
+        self.drive(["session_unknown_at_load", "token_renewal_while_down", "login_expired_and_reload"])
+
+    def test_conversations(self):
+        self.drive(["conversation_taken_off_the_list", "opening_a_conversation"])
+
+    def test_a_long_answer_is_waited_for(self):
+        got = self.drive(["long_answer"], wait_s=95)
+        self.assertGreaterEqual(got["long_answer"]["info"]["waited_s"], 95)
+
+    @unittest.skipUnless(REPLIES, "DEXRAG_PAGE_REPLIES is not set (the real replies are not in git)")
+    def test_every_real_reply_is_shown(self):
+        got = self.drive(["real_replies"], timeout=400, replies=str(Path(REPLIES).resolve()))
+        print("real replies:", got["real_replies"].get("info"))
+
+
+class TestWithTheService(Browser):
+    """The same page behind the real web process (login, CSP, stored conversations), through a proxy that is cut."""
+
+    def test_a_lost_answer_is_found_and_not_asked_again(self):
+        import uvicorn
+        engine = DeskEngine()
+        read = Path.read_text
+        page = functools.partialmethod(lambda p, *a, **k: read(PAGE if p == REPO / "demo" / "static" / "index.html" else p, *a, **k))
+        with mock.patch.object(Path, "read_text", page):
+            svc = H.T48Service(engine, resolve=fake_resolve, t48=ON)
+        self.addCleanup(svc.close)
+        log = svc.d / "calls.txt"
+        log.touch()
+        ask = engine.ask
+
+        def counted(q, mode=None):
+            with log.open("a") as f:
+                f.write(q + "\n")
+            return ask(q, mode)
+        engine.ask = counted
+        sock = socket.create_server(("127.0.0.1", 0))
+        server = uvicorn.Server(uvicorn.Config(svc.app, log_level="error"))
+        th = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        th.start()
+        try:
+            for _ in range(100):
+                if server.started:
+                    break
+                time.sleep(0.05)
+            self.drive(["lost_first_answer", "lost_answer_by_retry", "login_gone"],
+                       service={"port": sock.getsockname()[1], "user": "u0", "password": svc.pw["u0"], "calls": str(log)})
+        finally:
+            server.should_exit = True
+            th.join(10)
+
+
+if __name__ == "__main__":
+    unittest.main()
