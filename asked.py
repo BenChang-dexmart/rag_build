@@ -3,12 +3,16 @@
 names(question): spellings of characters and products. reading(question): names, then parameter and object numbers.
 Both return text for matching only (routes, lookup keys, BM25 terms). The model, the vectors, the reranker, the stored
 replays and the log get the question as typed; the manuals' text never passes through here. A question already written as
-the manuals write it comes back unchanged. Each rule is one function, applied in the order written here."""
+the manuals write it comes back unchanged. Each rule is one function, applied in the order written here.
+
+spelling(question) is the exception: a product name mistyped in a question that names no product. DemoEngine.ask puts the
+right name into the question before anything reads it, or asks which product is meant."""
 from __future__ import annotations
 
 import functools
 import json
 import re
+from pathlib import Path
 from typing import NamedTuple
 
 NAMES: list = []
@@ -77,6 +81,25 @@ def language(question: str) -> tuple[str | None, str]:
             rest = " ".join(x for x in (before.rstrip(" ,，;；(（　"), question[m.end():].lstrip(" ,，。.;；:：?？!！)）　")) if x)
             return ("en" if m["en"] else "zh"), rest
     return None, question
+
+
+_GREETING = frozenset("hi hey hello help ok okay yes no thx thanks bye please stop".split())
+
+
+@functools.cache
+def registry_names() -> frozenset[str]:
+    """The product names of one word (read from the file: the web process loads no engine module)."""
+    reg = json.loads((Path(__file__).resolve().parent / "corpus_v3" / "product_registry.json").read_text("utf-8"))["products"]
+    return frozenset(a for v in reg.values() if v.get("kind") != "protocol" for a in v["aliases"] if a.isascii() and a.isalnum())
+
+
+def codes_only(text: str) -> bool:
+    """Only models, numbers and codes (MB-, 04-01, bvp CN3): no language of its own."""
+    words = re.findall(r"[^\W_]+(?:-[^\W_]*)*", text)
+    names = {n.casefold() for n in registry_names()}
+    rest = [w for w in words if not (w.isascii() and (w.casefold() in names or re.search(r"\d", w) or "-" in w and w.upper() == w))]
+    return bool(words) and (not rest or len(rest) == 1 and rest[0].isascii() and rest[0].upper() == rest[0]
+                            and len(rest[0]) <= 5 and rest[0].casefold() not in _GREETING)  # STO, but not WHAT IS STO
 
 
 def plain(question: str) -> str:
@@ -334,6 +357,177 @@ def _long_names(q: str) -> str:
         if spaced.search(q):
             q = spaced.sub("／".join(_named_elsewhere(q, spaced, long, short) or (long, short)), q)
     return q
+
+
+# --- a product name mistyped: DVE, DEVV, 0MS2, LCl; BV, DEVX ---
+class Spelling(NamedTuple):
+    typed: tuple[str, ...]  # as the question writes them
+    names: tuple[str, ...]  # the name read for each; with `ask`, the names the one typed word may mean
+    text: str  # the question with those names; with `ask`, as typed
+    ask: bool
+
+
+# English words one slip away from a name (test_typo.py makes the list again from the system's dictionaries)
+_ENGLISH_WORDS = frozenset("af arms as bp de dec derv deva devi mi mic ml mrs oafs om ox rams rems rims rm rs rums".split())
+_TOKEN = re.compile(r"(?<![A-Za-z0-9_\-.'’=])[A-Za-z0-9]{2,8}(?![A-Za-z0-9_'’=])")
+
+
+def _slips(word: str, name: str) -> set[str]:
+    """How `word` is one slip away from `name`: glyph (0 for O, l for 1), swap, double, lost, extra, other. A digit is
+    never one: OMS1 is not a slip of OMS2."""
+    w, n = word.upper(), name.upper()
+    if w == n:
+        return set()
+    if len(w) == len(n):
+        at = [i for i in range(len(w)) if w[i] != n[i]]
+        if len(at) == 1:
+            typed, meant = word[at[0]], n[at[0]]
+            if (typed.upper(), meant) in (("0", "O"), ("O", "0"), ("1", "I"), ("1", "L"), ("I", "1"), ("I", "L"), ("L", "I")) or typed == "l" and meant == "1":
+                return {"glyph"}
+            return {"other"} if typed.isalpha() and meant.isalpha() else set()
+        if len(at) == 2 and at[1] == at[0] + 1 and (w[at[0]], w[at[1]]) == (n[at[1]], n[at[0]]):
+            return {"swap"} if w[at[0]].isalpha() and w[at[1]].isalpha() else {"moved"}
+        return set()
+    if len(w) == len(n) + 1:
+        cut = [i for i in range(len(w)) if w[:i] + w[i + 1:] == n and w[i].isalpha()]
+        return {"double" if w[i] in (w[i - 1:i], w[i + 1:i + 2]) else "extra" for i in cut
+                if not (i and w[i - 1].isdigit() and w[i] != w[i + 1:i + 2])}  # M1A, LC1D: another model, not a slip
+    if len(w) + 1 == len(n):
+        return {"lost" for i in range(len(n)) if n[:i] + n[i + 1:] == w and n[i].isalpha() and (i or len(n) > 3)}
+    return set()
+
+
+def slip(word: str, name: str) -> bool:
+    """Whether the word may be the name mistyped, by its letters alone."""
+    return bool(_slip_kinds(word, name) - {"other"})
+
+
+def _slip_kinds(word: str, name: str) -> set[str]:
+    """_slips; of a name of two characters (EV, M1) only the plain ones: too many words are one letter away from it."""
+    return _slips(word, name) & ({"glyph", "double"} if len(name) == 2 else {"glyph", "double", "swap", "moved", "lost", "extra", "other"})
+
+
+@functools.cache
+def _model_names() -> dict[str, str]:
+    """Every product and series name of one word -> its family; a protocol manual only under its own name (OMX)."""
+    import scope
+    out = {}
+    for family, v in _products().items():
+        for a in v["aliases"]:
+            if a.isascii() and a.isalnum() and (family not in scope.PROTOCOL_FAMILIES or v.get("kind") != "protocol" and a.casefold() == family):
+                out[a] = family
+    for name in _products()[scope.SHARED].get("product_chapters", {}):
+        out.setdefault(name, name)
+    return out
+
+
+@functools.cache
+def _in_manuals() -> dict[str, tuple[frozenset[str], frozenset[str]]]:
+    """Every short word the manuals print, in capitals -> (the families that print it, what follows it there)."""
+    import retrieve
+    family, out = retrieve.doc_products(), {}
+    for c in retrieve.load_chunks():
+        for m in re.finditer(r"(?<![A-Za-z0-9])([A-Za-z0-9]{2,8})(?![A-Za-z0-9])(?=\s*([A-Za-z]{2,}|[\u3400-\u9fff]{2})?)", c["text"]):
+            by, then = out.setdefault(m[1].upper(), (set(), set()))
+            by.add(family.get(c["doc_id"]))
+            if m[2]:
+                then.add(m[2].casefold())
+    return {k: (frozenset(a), frozenset(b)) for k, (a, b) in out.items()}
+
+
+def _meant_by(word: str, question: str) -> tuple[tuple[str, ...], bool]:
+    """(the names a word may be a slip of, one per product; whether it is read as the first without asking)."""
+    near = {n: k for n, family in _model_names().items() if (k := _slip_kinds(word, n)) and (family != n or k - {"other"})}  # the X of OMSX is any digit
+    if not near or not any(k - {"other"} for k in near.values()) or word.upper() in {a.upper() for v in _products().values() for a in v["aliases"]}:
+        return (), False
+    kinds = set().union(*near.values())
+    if word.casefold() in _ENGLISH_WORDS and not ("glyph" in kinds and word[:1].isupper() and word.endswith("l")):  # Ml is no word, ml is
+        return (), False
+    by, then = _in_manuals().get(word.upper(), (frozenset(), frozenset()))
+    names: dict[str, str] = {}
+    for n in sorted(near, key=lambda n: ("other" in near[n], len(n), n)):
+        names.setdefault(_model_names()[n], n)
+    if by:  # printed: a word of its own (REV, RS), or, where only that product's manuals print it, its name (BV, not BV throttle)
+        if by != set(names) or any(x in question.casefold() for x in then):
+            return (), False
+    sure = len(names) == 1 and not by and bool(near[next(iter(names.values()))] & {"glyph", "swap", "double"})
+    return tuple(names.values()), sure
+
+
+@functools.lru_cache(maxsize=4096)
+def spelling(question: str) -> Spelling | None:
+    """The mistyped product names of a question that names no product; None when it names one or nothing is close. Of a
+    follow-up only the new turn is read. One product and a slip of the hand (letters swapped or doubled, 0 for O, l for
+    1): the name is put in. A letter lost or added, or two products as close: the customer is asked."""
+    import scope
+    turn, last = about(question) or (plain(question), "")
+    found = {}
+    for m in _TOKEN.finditer(turn):
+        if (m[0] not in found and not (len(m[0]) == 2 and re.search(r"[0-9]\s*$|/$", turn[:m.start()]) or turn[m.end():m.end() + 1] == "/" and len(m[0]) == 2)
+                and (got := _meant_by(m[0], turn))[0]):
+            found[m[0]] = got
+    if not found or scope.named(names(turn), _router().route(turn)) or either(turn):
+        return None
+    if unsure := next((w for w, (_, sure) in found.items() if not sure), None):
+        return Spelling((unsure,), found[unsure][0], question, True)
+    text = question
+    for w, (read, _) in found.items():
+        text = _put(text, w, read[0])
+    return Spelling(tuple(found), tuple(read[0] for read, _ in found.values()), text, False)
+
+
+def _put(question: str, typed: str, name: str) -> str:
+    return re.sub(rf"(?<![A-Za-z0-9]){re.escape(typed)}(?![A-Za-z0-9])", name, question)
+
+
+def corrected(question: str) -> str:
+    """The question with the names put in that need no asking."""
+    got = spelling(question)
+    return got.text if got and not got.ask else question
+
+
+def as_typed(question: str, got: Spelling) -> str:
+    """The merged question of a corrected turn, with the customer's spelling again, so that the answer still says how it
+    was read; as it is when another name in it would then be taken for the question's."""
+    back = question
+    for typed, name in zip(got.typed, got.names):
+        back = _put(back, name, typed)
+    return back if corrected(back) == question else question
+
+
+def read_as(got: Spelling, lang: str) -> str:
+    """The first line of the reply to a corrected question, or the ask-back."""
+    typed = ("、" if lang == "zh" else ", ").join(got.typed)
+    if got.ask:
+        return (f"手冊裡沒有「{typed}」這個型號，您是指 {' 還是 '.join(got.names)} 嗎？" if lang == "zh" else
+                f"There is no model {typed} in the manuals. Did you mean {' or '.join(got.names)}?")
+    name = ("、" if lang == "zh" else ", ").join(got.names)
+    return f"您輸入「{typed}」，以下依 {name} 回答。" if lang == "zh" else f'You typed "{typed}"; this answer is for the {name}.'
+
+
+_YES = re.compile(r"(?:是|對|对|沒錯|没错|正確|嗯|\b(?:yes|yep|yeah|correct|right|y)\b)[的啊喔哦呀]*", re.I)
+_NO = re.compile(r"不是|不對|不对|都不是|\b(?:no|nope|neither|not)\b", re.I)
+
+
+def chosen(turn: str, pending: str) -> str | None:
+    """The question an ask-back about a mistyped name waited with, after the customer's reply: the name in its place
+    (DEV, 是, 對，DEV), the word left out after 不是. None when `pending` is no such question or the turn says more."""
+    import mvp_answer
+    got = spelling(pending)
+    if not got or not got.ask:
+        return None
+    model = _models().search(names(corrected(turn)))
+    rest = _YES.sub(" ", _NO.sub(" ", _models().sub(" ", names(corrected(turn)))))
+    if mvp_answer._FILLER.sub("", rest):
+        return None
+    if not model and _NO.search(turn):
+        return re.sub(r"^[\s的]+", "", _put(pending, got.typed[0], "")) or None
+    if not model and not (len(got.names) == 1 and _YES.search(turn)):
+        return None
+    want, out = language(pending)[0], _put(pending, got.typed[0], model[0] if model else got.names[0])
+    if later := about(out):
+        out = follow_up(*later) or out
+    return out if want in (None, language(out)[0]) else f"{out}（請用{_IN[want]}回答）"
 
 
 # --- item 16: a whole new question while another one waits for the model ---

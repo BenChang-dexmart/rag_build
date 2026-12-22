@@ -30,7 +30,7 @@ HANDED = {"zh": "這一題尚未轉交，請聯絡工程人員。", "en": " It h
 
 def lang(text: str) -> str:
     """As mvp4.lang; a text without any letter is Chinese."""
-    return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) else "zh")
+    return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) and not asked.codes_only(text) else "zh")
 
 
 # --- the front door ---------------------------------------------------------------------------------------------------
@@ -338,6 +338,8 @@ def options(reply: dict) -> list[str]:
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | set(reg["canopen"]["product_chapters"])
     trace = reply.get("trace") or {}
+    if trace.get("gate") == "spelling":  # 您是指 DEV 嗎: that one
+        return list(reply["state"]["candidates"])
     for named in ((reply.get("state") or {}).get("candidates") or [], list((trace.get("s1") or {}).get("groups") or {})):
         got = [x for c in named if (x := re.sub(r"\s*(?:系列|series)?\s*(?:（.*）|\(.*\))?$", "", c)) in known]
         if len(got := list(dict.fromkeys(got))) > 1:
@@ -372,7 +374,9 @@ def joined(turn: str, state: dict | None) -> dict | None:
         rest = rest.replace(w, " ")
     rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|\b(?:it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
                   r"drive|driver|motor)\b", " ", rest, flags=re.I)
-    return state | {"candidates": []} if names and not _bare(rest) else None
+    word = _bare(rest)  # dve: a model mistyped in small letters
+    return state | {"candidates": []} if names and not word or not names and word.isascii() and any(
+        asked.slip(word, n) for n in asked.registry_names()) else None
 
 
 def _page(pages: list, lg: str) -> str:
@@ -454,6 +458,9 @@ def layout(reply: dict, question: str, again: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
+    lead = ((reply.get("trace") or {}).get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    if lead:
+        reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     out = _layout(reply, question, again)
     if got := confirmed(question):
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
@@ -462,6 +469,11 @@ def layout(reply: dict, question: str, again: bool = False) -> dict:
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
+    if lead:  # in the first item, not one of its own: the page pairs the items with the claims
+        s = out["sections"]
+        first = s["answer"][0]
+        out |= packed(out["desk"], out["lang"], [first | {"text": lead + "\n" + first["text"]}, *s["answer"][1:]], s["notes"], s["sources"],
+                      s["next"], out["options"])
     if danger(question) == "unsure":
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
@@ -499,6 +511,8 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
             head = head[:-len(HANDED[lg])]
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
                       ["請按「轉人工」建立工單，由工程人員確認。" if zh else "Press 轉人工 and create a ticket (建立工單); an engineer will confirm it."])
+    if (reply.get("trace") or {}).get("gate") == "spelling":
+        return packed("model", lg, [text], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
     if status == "clarify":
         why = (("各產品的手冊內容不同，需要先知道您使用的型號。" if zh else "the manuals differ by product, so I need to know your model first.")
                if text in CLARIFY.values() else text)

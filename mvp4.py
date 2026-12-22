@@ -72,8 +72,8 @@ SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)
 
 
 def lang(text: str) -> str:
-    """The language of the reply to a question: the one it asks for, else the one it is written in."""
-    return asked.language(text)[0] or ("zh" if re.search(r"[一-鿿]", text) else "en")
+    """The language of the reply to a question: the one it asks for, else the one it is written in; Chinese for a code alone (MB-)."""
+    return asked.language(text)[0] or ("zh" if re.search(r"[一-鿿]", text) or asked.codes_only(text) else "en")
 
 
 def questions(path: Path) -> list[dict]:

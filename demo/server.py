@@ -80,6 +80,37 @@ def _product_only_turn(turn: str, products: list[str], reason) -> bool:
 
 
 def resolve_followup_question(question: str, state, engine) -> str:
+    """The question a turn asks in its conversation (_resolve), with mistyped product names read first (asked.spelling):
+    那 DVE 呢 after an EV question is about the DEV. The customer's spelling stays in the result when it can, for
+    DemoEngine.ask to say how it was read."""
+    if not isinstance(state, dict):
+        return question
+    state = {k: asked.corrected(v) if k in ("pending", "last") and isinstance(v, str) else v for k, v in state.items()}
+    waiting = isinstance(state.get("pending"), str) and state.get("inferred") is not True
+    if waiting and (now := asked.chosen(question, state["pending"])):
+        return now
+    got = asked.spelling(question)
+    if got is None:
+        return _with_language(_resolve(question, state, engine), question, state)
+    if not got.ask:
+        return asked.as_typed(_resolve(got.text, state, engine), got)
+    import reason
+    pending = state.get("pending")
+    alone = isinstance(pending, str) and _product_only_turn(question.replace(got.typed[0], ""), [], reason)
+    merged = f"{question} {pending}" if alone else _resolve(question, state, engine)
+    # asked back, never answered for the product of the question before it
+    return merged if (again := asked.spelling(merged)) and again.ask else question
+
+
+def _with_language(question: str, turn: str, state: dict) -> str:
+    """A code alone (MB-) has no language of its own: the reply keeps the conversation's."""
+    before = state.get("last") or state.get("pending")
+    if question == turn and isinstance(before, str) and asked.codes_only(turn) and mvp4.lang(before) == "en" and not asked.codes_only(before):
+        return f"{turn}（以英文回答）"
+    return question
+
+
+def _resolve(question: str, state, engine) -> str:
     """Apply the pending-question rule shared by clarify and inferred replies. state["last"]: the question before this
     one in the same conversation, as it was asked of the engine; a short follow-up takes it along when nothing is pending."""
     if not isinstance(state, dict):
@@ -333,6 +364,7 @@ class DemoEngine:
             "rr",
             mvp3_gpu.N,
         )
+        asked.spelling("DVE")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
@@ -482,6 +514,21 @@ class DemoEngine:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        got = asked.spelling(question)
+        if got is None:
+            return self._ask(question, mode)
+        lang = mvp4.lang(question)
+        line = asked.read_as(got, lang)
+        if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
+            return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
+                    "model": self.model_name if self.replay is not None else self.llm_model,
+                    "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
+                    "state": {"pending": question, "candidates": list(got.names)}}
+        reply = self._ask(got.text, mode)
+        return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
+            "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
+
+    def _ask(self, question: str, mode: str | None = None) -> dict:
         if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
             raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":
