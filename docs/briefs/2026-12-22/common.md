@@ -6,7 +6,7 @@
 - 不改 `corpus_v3` 正式內容、回答提示詞、核對規則、過關門檻；不出新題。不讀 `/data/*-sealed`。不開 GPU、不碰 AWS，不把資料送到外部。
 - 手冊 PDF 唯一依據：`/data/Dexmart/rag/驅動器手冊2/驅動器手冊/`。`驅動器手冊-舊版-停用/` 不得當依據（換手冊演練可當「舊版」輸入）。
 - 產品程式用的索引是 `/data/tmp/dx/cand3/{index,index_mvp3}`（chunks.jsonl sha `3c1f3c6e4ac6…`、lookup_v3.jsonl `30bfa88fed91…`）。主目錄的索引（`723897811548…`）較舊，不要用。`cand3` 唯讀。
-- 記憶體只剩約 2 GB、swap 幾乎滿：載入 torch 模型或跑測試、重放的指令都要包在 `flock /data/tmp/dx/sys1/.heavy.lock <指令>` 裡，單次持鎖盡量短（逐檔、分批）。暫存放 `/data/tmp/dx/sys1/tmp-<工作名>/`，不要用 `/tmp`。/data 只剩約 20 GB。
+- （2026-12-22 14:40 修訂：450 MB 以下的測試與重放不用排 .heavy.lock，每個 agent 同時最多一個；以上的才要。）記憶體有限：載入 torch 模型或跑測試、重放的指令都要包在 `flock /data/tmp/dx/sys1/.heavy.lock <指令>` 裡，單次持鎖盡量短（逐檔、分批）。暫存放 `/data/tmp/dx/sys1/tmp-<工作名>/`，不要用 `/tmp`。/data 只剩約 20 GB。
 - Python：`/data/Dexmart/rag/.venv/bin/python`（torch、docling）或 `/data/Dexmart/rag/deploy/.venv/bin/python`（fastapi）；guard 不接受程式名稱來自變數。shell 環境帶 ROS 的 PYTHONPATH，執行時要清掉。pytest 只有系統版（`PYTHONPATH=/usr/lib/python3/dist-packages`）。不在這兩個 venv 安裝套件。
 - commit 用 `git -c user.name=claude_2 -c user.email=claude_2@dexmart.com.tw commit -- <明確路徑>`，訊息英文，結尾照你自己的系統指示加 attribution。不用 `git add .`。
 - guard 擋下就停並回報，不換寫法繞過。
