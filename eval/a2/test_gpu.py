@@ -19,6 +19,7 @@ FAKE = {
     "git": 'case $1 in status) ! grep -q dirty $D/mode || echo " M x";; rev-parse) echo 0123abc;;\n'
            'archive) tar czf "$4" -C $D engine-file;; esac',
     "sleep": "exec /usr/bin/sleep 0.05",
+    "date": 'if [[ $* == +%T && $TZ == Asia/Taipei ]]; then cat $D/clock; else exec /usr/bin/date "$@"; fi',
     **{name: f'echo "{name} $*" >>$D/log' for name in ("shutdown", "poweroff", "reboot", "halt", "systemd-run", "aws")},
     "systemctl": "exit 1",  # no demo unit
 }
@@ -47,6 +48,7 @@ class Box:
         assert "/home/ubuntu" not in text and "/data/Dexmart" not in text
         (d / "laptop/gpu_a2.sh").write_text(text)
         self.mode("ok")
+        self.clock("12:00:00")
         for name in FAKE:  # fail closed: a missing fake would reach the real program
             assert sp.run(["bash", "-c", f"command -v {name}"], env=self.env, capture_output=True, text=True).stdout.strip() == f"{d}/bin/{name}"
 
@@ -57,6 +59,9 @@ class Box:
 
     def mode(self, name):
         (self.d / "mode").write_text(name + "\n")
+
+    def clock(self, taiwan_time):
+        (self.d / "clock").write_text(taiwan_time + "\n")
 
     def run(self, *args, where="laptop"):
         return sp.run(["bash", "gpu_a2.sh", *map(str, args)], cwd=self.d / where, env=self.env, capture_output=True, text=True, timeout=60)
@@ -109,6 +114,17 @@ def test_a_failure_before_the_job_runs_stops_the_host(box, mode, args):
     box.mode(mode)
     assert box.run(*args).returncode != 0
     assert len(box.stops()) == 1 and not list((box.d / "tmp").iterdir())
+
+
+@pytest.mark.parametrize("clock, cap, runs", [
+    ("20:25:00", 90, True), ("20:25:01", 90, False), ("21:45:00", 10, True), ("21:46:00", 10, False), ("08:09:09", 180, True),
+    ("21:57:00", 10, False), ("22:30:00", 90, True)])  # after the daily stop at 22:00 the next one is tomorrow's
+def test_a_run_that_would_end_after_2155_is_refused(box, clock, cap, runs):
+    box.clock(clock)
+    got = box.run(cap)
+    box.wait_stop()
+    assert (got.returncode == 0) is runs and (box.d / "host/a2").exists() is runs
+    assert runs or got.returncode == 2 and "21:55" in got.stderr and len(box.stops()) == 1
 
 
 def test_a_host_that_cannot_be_reached_is_said(box):

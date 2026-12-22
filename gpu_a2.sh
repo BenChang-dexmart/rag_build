@@ -3,7 +3,7 @@
 # retrieval. Made from gpu_value.sh and stops the host the same way: the job shuts it down after its results are fetched
 # (or 150 s later: they stay on its disk), a timer on the host does so when the job or the tunnel is lost, and the
 # launcher does so when it fails before the job runs. Whoever starts it brings the host up first (gpu_up.sh).
-#   bash gpu_a2.sh [--dry-run] [cap minutes 10-180, 90]
+#   bash gpu_a2.sh [--dry-run] [cap minutes 10-180, 90]      refused when it would end after 21:55 Taiwan time
 #   bash gpu_a2.sh --fetch        the results of a run whose launcher was lost; stops the host when that run has ended
 set -euo pipefail
 umask 077
@@ -80,6 +80,14 @@ if (( ! dry )); then
 fi
 cap=${1:-90}
 [[ $# -le 1 && $cap =~ ^[1-9][0-9]{1,2}$ && $cap -le 180 ]] || { echo "cap: 10 to 180 minutes" >&2; exit 2; }
+# The host is switched off every day at 22:00 Taiwan time: a run has to end by 21:55, or its results are cut off.
+in_time() {
+  local h m s left
+  IFS=: read -r h m s <<<"$(TZ=Asia/Taipei date +%T)"
+  left=$(( (22*3600 - (10#$h*3600 + 10#$m*60 + 10#$s) + 86399) % 86400 + 1 - 300 ))  # to the next 22:00, less 5 minutes
+  (( cap*60 <= left )) || { echo "a run of $cap minutes from $h:$m would end after 21:55 Taiwan time" >&2; exit 2; }
+}
+(( dry )) || in_time
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "uncommitted changes" >&2; exit 2; }
 (( dry )) || [[ ! -e ${dev}DONE ]] || { echo "results exist in $dev, move them away first" >&2; exit 2; }
 
@@ -103,6 +111,7 @@ if (( dry )); then
   exit
 fi
 
+in_time  # again: packing took a while
 end=$((EPOCHSECONDS + cap*60))
 # An ended run on the host is kept under its last time; one still going is never touched.
 # The timer survives loss of the tunnel or launcher, including during upload.
