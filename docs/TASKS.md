@@ -31,7 +31,9 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **master = 最新版**，含：sys-next、測試執行器與基準、漏列另一個值、品牌介面＋連線頁面、四項小修、速度 RRONCE（關）、先列情況 DEXRAG_CASES（關）、備援頁 `eval/sys1/fallback.py`。每項都經獨立審查；全套比對新增失敗 0（最後一次全套在 d4710a0，之後的合併只跑相關檔）。**都沒有上過 GPU 主機。**
 
 下次開工順序（一次只做兩三項）：
-1. 錯字與大小寫 sys-acc（`/data/tmp/dx/sys1/acc`）：新設計已提交，獨立審查未完成（狀態見下方「收尾時」）。通過才合併。
+1. 錯字與大小寫 sys-acc（`/data/tmp/dx/sys1/acc`）：新設計已提交（ae316fb，已併入 sys-ship 6c7c34c），建置者數字：60 題認錯 0、40 題誤觸發 0、1128 題差異 0。獨立審查 17:43 停下，**沒有判定**，不可合併。
+   - 停下前審查正在測兩件事，結論未定，下次先重現：(a) 反問型號後，客人改問別的（如「EV 保固幾年？」），會被當成選了 EV，新問題不見；(b) 不認識的廠名與型號隔著逗號（「步科，型號 DVE」）時可能仍自動更正。腳本在 `/data/tmp/dx/sys1/tmp-review-typo4/`（fixtry.py、comma.py、mine*.txt）。
+   - `typo.json` 含 libchewing 詞表（LGPL-2.1 以上），程式交給外部時要附授權與出處。
 2. 上主機一場：先 `gpu_up.sh`；驗 master 啟動與回答、錯字與大小寫成對題（`tmp-case/host-pairs.jsonl`）、RRONCE 分數是否相同與 4 人 p95（`docs/briefs/2026-12-22/speed-options.md`）、A2 小測試（`gpu_a2.sh`，最晚 20:25 開始 90 分）。跑完確認 stopped、回報費用。
 3. 12-29 彩排：用新版重錄備援頁的題目並挑題（`--list`）；展示電腦先開一次畫面。
 之後：寄 Gmail（等信箱）、換手冊工具修正、清理清單查證（`docs/briefs/2026-12-22/cleanup-list.md` 未查證，不可據以刪除）、TASKS 總覽（停在 12-16）。
