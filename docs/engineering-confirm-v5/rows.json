@@ -139,6 +139,27 @@
   "places": [
    {
     "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 46,
+    "printed": "0031h",
+    "check": "M2\\s+0031h"
+   },
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 28,
+    "printed": "0031h",
+    "check": "M2\\s+0031h"
+   },
+   {
+    "file": "DEV-UserManual_UM-01-S0700.pdf",
+    "page": 27,
+    "printed": "0031h",
+    "check": "M2\\s+0031h"
+   }
+  ],
+  "fix": "0013h",
+  "basis": [
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
     "page": 13,
     "printed": "0013h",
     "check": "0013h\\s+20"
@@ -162,31 +183,10 @@
     "check": "M2\\s+0013h"
    }
   ],
-  "fix": "0031h",
-  "basis": [
-   {
-    "file": "DEV-COM-EN_UM-01-S0605.pdf",
-    "page": 46,
-    "printed": "",
-    "check": "M2\\s+0031h"
-   },
-   {
-    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
-    "page": 28,
-    "printed": "",
-    "check": "M2\\s+0031h"
-   },
-   {
-    "file": "DEV-UserManual_UM-01-S0700.pdf",
-    "page": 27,
-    "printed": "",
-    "check": "M2\\s+0031h"
-   }
-  ],
-  "why": "claude_2 已確認為 0031h；英文通訊手冊第 46 頁、英文使用手冊第 28 頁、中文使用手冊第 27 頁印 0031h",
+  "why": "報警章節的小表印 0031h；同一本手冊定義位址的 Dynamic data 表印 0013h。",
   "image": false,
   "ok": true,
-  "basis_text": "claude_2 已確認為 0031h；英文通訊手冊第 46 頁、英文使用手冊第 28 頁、中文使用手冊第 27 頁印 0031h"
+  "basis_text": "中英文通訊手冊第 13 頁 Dynamic data 表：「M2 報警 No.」位址 0013h（ID 20，接在 0012h M2 轉速之後）；中文通訊手冊第 45 頁、中文規格書第 7 頁也印 0013h。claude_2 12-22 依手冊重查確認。"
  },
  "known:Max duty、Min duty 的參數編號": {
   "type": "A",
