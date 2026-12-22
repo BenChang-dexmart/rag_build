@@ -181,6 +181,35 @@ class TestApp(AppBase):
         c3.cookies.set(COOKIE, sid + ".deadbeef")
         self.assertEqual(c3.get("/api/session").status_code, 401)
 
+    def test_login_page_says_what_happened(self):
+        """A wrong password, an unknown account and a lock read the same; a session that ended is named; a logout is not."""
+        import re
+        c = TestClient(self.app, base_url="https://testserver")
+
+        def post(user, pw="wrong", csrf=None):
+            csrf = csrf or re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text)[1]
+            return c.post("/login", data={"csrf": csrf, "username": user, "password": pw}, follow_redirects=False)
+
+        def alert(html):
+            m = re.search(r'id="login-alert"[^>]*>([^<]*)<', html)
+            return m and m[1]
+        r = c.get("/login")
+        self.assertIsNone(alert(r.text))
+        nonce = re.search(r"script-src 'nonce-([^']+)'", r.headers["content-security-policy"])[1]
+        self.assertEqual(re.findall(r'<(?:style|script)( nonce="[^"]*")?>', r.text), [f' nonce="{nonce}"'] * 2)
+        self.assertNotIn('style="', r.text)
+        said = [post(u) for u in ["u12"] * 6 + ["nobody", '"><script>x']]
+        self.assertEqual({(x.status_code, alert(x.text)) for x in said}, {(401, A.LOGIN_FAILED)})
+        self.assertNotIn("<script>x", said[-1].text)
+        r = post("u1", self.pw["u1"], csrf="old")  # a login page left open
+        self.assertEqual((r.status_code, alert(r.text)), (403, "登入已逾時，請重新登入。"))
+        csrf = H.login(c, "u1", self.pw["u1"])
+        self.clock.advance(hours=9)
+        self.assertEqual(c.get("/", follow_redirects=False).headers["location"], "/login")
+        self.assertEqual(alert(c.get("/login").text), "登入已逾時，請重新登入。")
+        csrf = H.login(c, "u1", self.pw["u1"])
+        self.assertIsNone(alert(c.post("/logout", data={"csrf": csrf}).text))
+
     def test_10_lockout_csrf_logout_idle_expiry(self):
         c = TestClient(self.app, base_url="https://testserver")
         import re
