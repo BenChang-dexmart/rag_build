@@ -1,0 +1,128 @@
+"""The fallback page of a live show (fallback.py), with made-up records.
+
+DEXRAG_FALLBACK_RECORDS=<path>  the browser test plays real records instead (not in git) and clicks every question
+DEXRAG_PAGE_SHOTS=<dir>         screenshots"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path[:0] = [str(HERE), str(ROOT)]
+
+from deploy import conversations  # noqa: E402
+from deploy.tests import test_page as P  # noqa: E402
+
+import fallback  # noqa: E402
+
+
+def record(n: int, question: str, text: str = "合成回答", cid: str | None = None, **more) -> dict:
+    body = {"request_id": f"r{n}", "schema_version": 3, "release_id": "x", "reply": text, "flow": None, "question": question,
+            "status": "answer", "desk": "answer", "lang": "zh", "options": [], "text": text, "ticket_offer": None,
+            "claims": [{"text": text, "title": "合成手冊", "doc_id": "d", "pages": [3, 3], "quote": "合成項目 | 5 A"}],
+            "sections": {"answer": [{"text": text, "refs": [1]}], "notes": [], "next": [], "sources": [{"n": 1, "title": "合成手冊", "page": "第 3 頁"}]}}
+    return {"kind": "request", "status": "ok", "question": question, "question_asked": question, "state": None, "ts_start": f"2026-12-21T0{n}:00:00.000Z",
+            "conversation_id": cid or f"c{n}", "view": conversations.view(200, body)} | {k: body[k] for k in conversations.IN_RECORD} | more
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = Path(tmp.name)
+
+    def write(self, *recs) -> Path:
+        f = self.d / "logs" / "req-2026-12-21.jsonl"
+        f.parent.mkdir(exist_ok=True)
+        f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs))
+        return self.d
+
+    def serve(self, path: Path) -> int:
+        srv = fallback.server(fallback.load(path)[0], 0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.assertEqual(srv.server_address[0], "127.0.0.1")
+        return srv.server_address[1]
+
+
+class TestRecords(Case):
+    def test_same_question(self):
+        for a, b in (("BVP 的電壓是多少？", "bvp的電壓 是多少"), ("ＯＭＳ２，防水等級", "oms2 防水等級!"), ("09-22 預設值", "09－22預設值。"), ("「M1」電流～", "m1電流")):
+            self.assertEqual(fallback.key(a), fallback.key(b), (a, b))
+        for a, b in (("1.5 A 可以嗎", "15 A 可以嗎"), ("LC1 MB+", "LC1 MB-"), ("-10 度可以用嗎", "10 度可以用嗎"), ("OMS1 電壓", "OMS2 電壓"), ("50% 負載", "50 負載")):
+            self.assertNotEqual(fallback.key(a), fallback.key(b), (a, b))
+
+    def test_what_is_played(self):
+        got, skipped = fallback.load(self.write(
+            record(1, "BVP 電壓", "舊的回答"), record(3, "bvp電壓？", "新的回答"), record(2, "NMT 要怎麼讓 node 進 operational", cid="c"),
+            record(4, "那 pre-op 的碼呢", cid="c"), record(5, "DEV", state={"pending": "電壓多少"}), record(6, "M1 電流", cid="c"),
+            {"kind": "request_start", "ts_start": "x"}, {k: v for k, v in record(7, "沒有留下畫面的題目").items() if k != "view"}))
+        self.assertEqual([r["question"] for r in got.values()], ["NMT 要怎麼讓 node 進 operational", "bvp電壓？", "M1 電流"])
+        self.assertEqual((skipped, got[fallback.key("BVP 電壓")]["reply"]["reply"]), (2, "新的回答"))
+
+    def test_the_reply_is_the_recorded_one(self):
+        rec = record(1, "BVP 電壓")
+        self.assertEqual(fallback.load(self.write(rec))[0][fallback.key("BVP 電壓")]["reply"], conversations.shown(rec))
+
+    def test_no_recording_and_a_page_that_changed_stop_the_start(self):
+        r = subprocess.run([sys.executable, str(HERE / "fallback.py"), str(self.write({"kind": "genesis"}))], capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no recorded reply", r.stderr)
+        with self.assertRaises(SystemExit):
+            fallback.page({"a": {"question": "a", "day": "2026-12-21"}}, "<body></body>")
+
+
+class TestServer(Case):
+    def test_answers_and_misses(self):
+        port = self.serve(self.write(record(1, "BVP 電壓")))
+
+        def call(method, path, body=None, **headers):
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            c.request(method, path, body if body is None else json.dumps(body), headers)
+            r = c.getresponse()
+            return r.status, r.read().decode()
+        ask = lambda q: (lambda r: (r[0], json.loads(r[1])))(call("POST", "/ask", {"question": q, "state": None}))
+        self.assertEqual(ask("ｂｖｐ 電壓？")[1]["reply"], "合成回答")
+        for q in ("DEV 電壓", "你好", "？"):
+            code, got = ask(q)
+            self.assertEqual((code, got["status"], got["reply"], got["claims"]), (200, "desk", fallback.MISS, []))
+        self.assertEqual(call("POST", "/ask", {"question": 5})[0], 400)
+        self.assertEqual(call("GET", "/api/session")[0], 404)
+        self.assertEqual(call("GET", "/", Host="example.com")[0], 404)
+
+    def test_the_product_has_no_trace_of_it(self):
+        files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "deploy", "demo", "*.py", ":!eval", ":!deploy/tests"], capture_output=True, text=True, check=True).stdout.splitlines()
+        self.assertIn("demo/static/index.html", files)
+        for f in files:
+            if f.endswith((".py", ".html", ".js", ".json", ".sh")):
+                text = (ROOT / f).read_text("utf-8")
+                self.assertFalse("備援頁" in text or "sys1/fallback" in text or "fallback-banner" in text, f)
+
+
+@unittest.skipUnless(P.shutil.which("node") and P.CORE and P.CHROME, "node, Chrome or playwright-core is not installed")
+class TestPage(Case):
+    def test_banner_list_answer_and_miss(self):
+        real = os.environ.get("DEXRAG_FALLBACK_RECORDS")
+        path = Path(real) if real else self.write(record(1, "BVP 電壓"), *(record(n, f"第 {n} 題") for n in range(2, 9)))
+        recorded = fallback.load(path)[0]
+        answered = next(r["question"] for r in recorded.values() if r["reply"].get("desk") == "answer" and r["reply"]["claims"])
+        spec = self.d / "spec.json"
+        spec.write_text(json.dumps({"url": f"http://127.0.0.1:{self.serve(path)}/", "core": P.CORE, "chrome": P.CHROME, "shots": os.environ.get("DEXRAG_PAGE_SHOTS"),
+                                    "answered": answered, "missing": "這一題從來沒有問過", "miss": fallback.MISS, "all": bool(real)}))
+        r = subprocess.run(["node", str(HERE / "fallback_browser.js"), str(spec)], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        if real:
+            print(len(recorded), "recorded questions;", r.stdout.strip())
+
+
+if __name__ == "__main__":
+    unittest.main()

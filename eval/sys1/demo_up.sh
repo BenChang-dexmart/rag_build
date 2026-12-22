@@ -10,6 +10,7 @@
 # Stopping: the host carries its own `shutdown -h` for --until from the first minute, so it also stops without this laptop.
 # A failure before the service is ready stops a host this run started. Once it is ready, only --down or --until stops it.
 # --host-up: the host is already running and yours (a failure then leaves it on, with the --until shutdown set).
+# If the host stops during a show: python3 eval/sys1/fallback.py RECORDS (plays recorded questions on this laptop, http://127.0.0.1:8813).
 # --set is not remembered: give it again with --redeploy.  DEMO_INDEX: as SYS1_INDEX of launch.sh.
 set -euo pipefail
 umask 077
