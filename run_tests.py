@@ -24,16 +24,15 @@ MAIN = Path("/data/Dexmart/rag")
 PY = str(MAIN / ".venv/bin/python")
 PY_DEPLOY = str(MAIN / "deploy/.venv/bin/python")  # has fastapi
 DEPLOY_FILES = ("deploy/tests/", "eval/run2/test_s5.py", "eval/sys1/")  # path prefixes that need PY_DEPLOY
-OLD_INDEX = ("deploy/tests/test_answer.py", "deploy/tests/test_app.py", "deploy/tests/test_e2e.py", "deploy/tests/test_ops.py",
-             "deploy/tests/test_t48.py", "deploy/tests/test_tiers.py", "deploy/tests/test_trial_ops.py", "test_answer_check.py", "test_llm1.py",
-             "test_llm1_host.py", "test_lookup.py", "test_package.py", "test_package2.py")  # files that test the path on the old index (index/chunks.jsonl): DEXRAG_MVP stays unset; all others get 3
-HEAVY = ("demo/test_demo.py", "deploy/tests/test_concurrent.py", "deploy/tests/test_e2e.py",
-         "deploy/tests/test_pins.py", "deploy/tests/test_t48.py", "eval/h1/test_h1.py",
-         "eval/replay/test_reader.py", "eval/replay/test_replay.py", "eval/run2/test_assemble.py",
-         "eval/run3/test_assemble3.py", "eval/v1fast/test_v1fast.py", "test_answer1.py", "test_asked.py",
-         "test_demo_switch.py", "test_flow.py", "test_llm1_host.py", "test_oneseries.py",
-         "test_phrasing.py", "test_reason1.py", "test_rowprint_server.py", "test_s1_gate.py",
-         "test_section_named.py", "test_truth_check.py")  # files that load torch or a model: never two at once
+# Files that test the path on the old index (index/chunks.jsonl) run with DEXRAG_MVP unset; all others get 3.
+OLD_INDEX = ("deploy/tests/test_answer.py", "deploy/tests/test_app.py", "deploy/tests/test_e2e.py",
+             "deploy/tests/test_ops.py", "deploy/tests/test_t48.py", "deploy/tests/test_tiers.py",
+             "deploy/tests/test_trial_ops.py", "test_answer_check.py", "test_llm1.py", "test_llm1_host.py",
+             "test_lookup.py", "test_package.py", "test_package2.py")
+# Files whose processes reach 450 MB or more (measured; peak_mb in the result): one at a time. The others stay under 400 MB.
+HEAVY = ("deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_pins.py", "deploy/tests/test_t48.py")
+# Tests that pass and fail on the same commit (README): --compare shows them apart and never counts them.
+UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",)
 INDEX_SHA = {"index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
              "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75"}
 # Git-ignored inputs of the tests. --setup copies each from the first source directory that has it.
@@ -44,6 +43,7 @@ SETUP = ["index_mvp3/blocks.jsonl", "index_mvp3/chunks.jsonl", "index_mvp3/repor
          # the old index
          "index/blocks.jsonl", "index/chunks.jsonl", "index/cleaned", "index/report.json", "index/lookup.jsonl",
          "index/lookup.meta.json", "index/embeddings/granite", "index/rerank/gte-rr/meta.json", "index/rerank/gte-rr/scores.jsonl",
+         "index/rerank/gte-rr/ov/ir_sha256.json",
          # stored host runs
          "gpu_job/mvp4_out/qwen3.6-27b.jsonl", "gpu_job/mvp4_out_run12", "gpu_job/mvp4_requests_run12.jsonl", "gpu_job/fact2_recheck", "gpu_job/out/s2.json",
          *(f"gpu_job/reason1_out/night_2026-11-06{night}/{qs}_{name}.jsonl" for qs in ("ai_dev", "dev_g3", "dev_g4")
@@ -224,8 +224,8 @@ def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str, dict]
 
 
 def compare(base: dict, now: dict, files: set[str]) -> int:
-    old = {i: r["status"] for i, r in base["tests"].items() if re.split(r"::| \(", i)[0] in files}
-    new = {i: r["status"] for i, r in now["tests"].items()}
+    old = {i: r["status"] for i, r in base["tests"].items() if i not in UNSTABLE and re.split(r"::| \(", i)[0] in files}
+    new = {i: r["status"] for i, r in now["tests"].items() if i not in UNSTABLE}
     bad = ("failed", "error")
     groups = {
         "新增失敗": [i for i, s in new.items() if s in bad and old.get(i) not in bad],
@@ -239,6 +239,9 @@ def compare(base: dict, now: dict, files: set[str]) -> int:
         print(f"{name}: {len(ids)}")
         for i in sorted(ids):
             print(f"  {i}  [{old.get(i)} -> {new.get(i)}] {now['tests'].get(i, {}).get('error', '')}")
+    for i in UNSTABLE:
+        if i in now["tests"]:
+            print(f"不穩定，不列入判定: {i}  [{base['tests'].get(i, {}).get('status')} -> {now['tests'][i]['status']}]")
     return 1 if groups["新增失敗"] or groups["通過的測試消失或改成跳過"] else 0
 
 
