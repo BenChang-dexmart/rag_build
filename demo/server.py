@@ -516,7 +516,7 @@ class DemoEngine:
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
         got = asked.spelling(question)
         if got is None:
-            return self._ask(question, mode)
+            return DemoEngine._ask(self, question, mode)
         lang = mvp4.lang(question)
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
@@ -524,7 +524,7 @@ class DemoEngine:
                     "model": self.model_name if self.replay is not None else self.llm_model,
                     "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
                     "state": {"pending": question, "candidates": list(got.names)}}
-        reply = self._ask(got.text, mode)
+        reply = DemoEngine._ask(self, got.text, mode)
         return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
             "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
 
