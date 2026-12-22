@@ -7,6 +7,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -21,6 +22,7 @@ sys.path[:0] = [str(HERE), str(ROOT)]
 from deploy import conversations  # noqa: E402
 from deploy.tests import test_page as P  # noqa: E402
 
+import desk  # noqa: E402
 import fallback  # noqa: E402
 
 
@@ -63,7 +65,7 @@ class TestRecords(Case):
             self.assertNotEqual(fallback.key(a), fallback.key(b), (a, b))
 
     def test_what_is_played(self):
-        got, skipped = fallback.load(self.write(
+        got, skipped, _ = fallback.load(self.write(
             record(1, "BVP 電壓", "舊的回答"), record(3, "bvp電壓？", "新的回答"), record(2, "BVP 額定功率", cid="c"),
             record(4, "那 DEV 呢", cid="c"), record(5, "DEV", state={"pending": "電壓多少"}), record(6, "M1 電流", cid="c"),
             {"kind": "request_start", "ts_start": "x"}, {k: v for k, v in record(7, "沒有留下畫面的題目").items() if k != "view"}))
@@ -73,6 +75,55 @@ class TestRecords(Case):
     def test_the_reply_is_the_recorded_one(self):
         rec = record(1, "BVP 電壓")
         self.assertEqual(fallback.load(self.write(rec))[0][fallback.key("BVP 電壓")]["reply"], conversations.shown(rec))
+
+    def test_an_unreadable_line_is_skipped_and_counted(self):
+        d = self.write(record(1, "BVP 電壓"), record(2, "DEV 電壓"))
+        f = d / "logs" / "req-2026-12-21.jsonl"
+        lines = f.read_bytes().split(b"\n")
+        no_reply = {k: v for k, v in record(3, "M1 電壓").items() if k != "reply"}
+        f.write_bytes(b"\n".join([lines[0], b'{"kind": "request", "status": "ok", "quest', b"[1]", b"\xff\xfe{}", json.dumps(no_reply).encode(),
+                                  json.dumps(record(4, "LC1 電壓") | {"ts_start": "x"}).encode(), b"", lines[1]]))
+        got, skipped, unread = fallback.load(d)
+        self.assertEqual(([r["question"] for r in got.values()], skipped, unread), (["BVP 電壓", "DEV 電壓"], 0, 5))
+        self.assertIn("5 行讀不出來", fallback.started(got, None, [], skipped, unread, 8813))
+        self.assertNotIn("讀不出來", fallback.started(got, None, [], skipped, 0, 8813))
+
+    def test_no_button_and_no_sentence_about_one(self):
+        def reply(kind, nxt, options=(), answer="合成回答", **more):
+            r = record(1, "BVP 電壓")
+            r["view"]["body"] |= desk.packed(kind, "zh", [answer], nxt=nxt, options=options) | {"ticket_offer": "engineering"} | more
+            got = fallback.load(self.write(r))[0]
+            return got[fallback.key("BVP 電壓")]["reply"] if got else None
+        pending = {"pending": "BVP 電壓", "candidates": ["EV", "M1"], "inferred": False}
+        got = reply("model", ["請點選或輸入型號。", desk.TICKET["zh"]], ["EV", "M1"], state=pending)
+        self.assertEqual((got["options"], got["sections"]["next"], got["state"], got["ticket_offer"]), ([], [], None, None))
+        self.assertEqual(got["text"], "【答案】\n合成回答")
+        keep = "要查其他型號或項目，請直接輸入。"
+        got = reply("answer", [keep, desk.TICKET["zh"]])
+        self.assertEqual((got["sections"]["next"], got["text"]), ([keep], "【答案】\n合成回答\n\n【下一步】\n・" + keep))
+        self.assertEqual(reply("highrisk", ["Press 轉人工 and create a ticket (建立工單); an engineer will confirm it."])["sections"]["next"], [])
+        self.assertIsNone(reply("human", [desk.FORM["zh"]], answer=desk.FRONT["human"]["zh"][0], status="desk"))  # nothing but the ticket form
+        # every sentence of the service desk that names a button
+        said = [x for by in (desk.TICKET, desk.FORM, desk.RETRY) for x in by.values()]
+        said += [x for by in desk.FRONT.values() for _, nxt in by.values() for x in nxt if "工單" in x]
+        said += re.findall(r'"([^"]*(?:按「|點選|Press |Select )[^"]*)"', (ROOT / "desk.py").read_text("utf-8"))
+        self.assertGreater(len(said), 12)
+        self.assertEqual([x for x in said if not fallback.BUTTON.search(x)], [])
+
+    def test_the_list_of_questions_to_show(self):
+        got = fallback.load(self.write(record(1, "BVP 電壓"), record(2, "DEV 電壓"), record(3, "M1 電壓")))[0]
+        f = self.d / "show.txt"
+        f.write_text("\ufeff# 說明\nm1電壓？\n\n沒有錄的題\nBVP 電壓\nM1 電壓\n", "utf-8")
+        shown, missing = fallback.listed(got, f)
+        self.assertEqual((shown, missing), (["M1 電壓", "BVP 電壓"], ["沒有錄的題"]))
+        html = fallback.page(got, fallback.PAGE.read_text("utf-8"), shown)
+        self.assertIn('"questions": ["M1 電壓", "BVP 電壓"]', html)
+        self.assertNotIn("DEV 電壓", html)
+        self.assertIn("沒有錄的題", fallback.started(got, shown, missing, 0, 0, 8813))
+        f.write_text("沒有錄的題\n")
+        r = subprocess.run([sys.executable, str(HERE / "fallback.py"), str(self.d), "--list", str(f)], capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("none of the questions", r.stderr)
 
     def test_no_recording_and_a_page_that_changed_stop_the_start(self):
         r = subprocess.run([sys.executable, str(HERE / "fallback.py"), str(self.write({"kind": "genesis"}))], capture_output=True, text=True, timeout=30)

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """The fallback page of a live show, for when the GPU host stops: it plays the replies the host recorded, nothing else.
 
-  python3 eval/sys1/fallback.py RECORDS [--port 8813]      page http://127.0.0.1:8813, this machine only; Ctrl-C ends it
+  python3 eval/sys1/fallback.py RECORDS [--list FILE] [--port 8813]      page http://127.0.0.1:8813, this machine only; Ctrl-C ends it
 
 RECORDS: a req-<day>.jsonl, or a folder with some below it (gpu_job/sys1/demo/records-<time>/). They are customers' questions:
 never commit them. Standard library only; no login, no model, nothing is written.
+FILE: the questions to show, one per line, in this order (# starts a comment). Without it every recorded question is shown.
+The other recorded questions are still answered when typed.
 
 The page is the checkout's demo/static/index.html with a banner and the list of recorded questions put in here. Without
-/api/session it asks /ask and shows no ticket, feedback or login button. A question that was not recorded gets MISS and
+/api/session it asks /ask and shows no ticket, feedback or login button, so a recorded reply is played without its option
+buttons and without the next steps that name a button (BUTTON). A question that was not recorded gets MISS and
 no tag, so that it reads neither as an answer nor as "not understood" (2026-12-21)."""
 import argparse
 import http.server
@@ -26,6 +29,10 @@ import asked  # noqa: E402
 
 PAGE = ROOT / "demo" / "static" / "index.html"
 MISS = "這是備援頁，這一題沒有錄製；主機恢復後可以直接問"
+# A next step of the service desk (desk.py) that asks to press something this page does not have. Only next steps are read
+# with it: an answer may tell the customer to press a key of the drive.
+BUTTON = re.compile(r"轉人工|工單|重試|點選|按「|\bpress\b|\bticket\b|\bselect or type\b", re.I)
+TICKET_ONLY = ("human", "sales")  # front() replies that only lead to the ticket form
 DAY = timezone(timedelta(hours=8))
 INJECT = """<style>
   body { display: flex; flex-direction: column; }
@@ -100,24 +107,60 @@ def key(question: str) -> str:
     return "".join(out)
 
 
-def load(path: Path) -> tuple[dict[str, dict], int]:
-    """({key: {question, day, reply}}, the number of recorded turns left out). The latest recording of a question counts.
-    Left out: a turn that only means something after the one before it."""
+def playable(reply: dict) -> dict:
+    """The recorded reply without what does nothing on this page: option buttons, the ticket offer, the open question (its hint
+    says that a model alone is enough) and the next steps that name a button. Nothing is put in their place."""
+    reply = reply | {k: v for k, v in (("options", []), ("ticket_offer", None), ("state", None)) if k in reply}
+    if s := reply.get("sections"):
+        gone = {"・" + x for x in s["next"] if BUTTON.search(x)}
+        reply["sections"] = s | {"next": [x for x in s["next"] if "・" + x not in gone]}
+        lines = [x for x in (reply.get("text") or "").split("\n") if x not in gone and not x.startswith(("・可選型號：", "・Models: "))]
+        if lines[-1] in ("【下一步】", "[Next step]"):
+            lines = lines[:-1]
+        reply["text"] = "\n".join(lines).rstrip("\n")
+    return reply
+
+
+def load(path: Path) -> tuple[dict[str, dict], int, int]:
+    """({key: {question, day, reply}}, the recorded turns left out, the lines that could not be read). The latest recording
+    of a question counts. Left out: a turn that only means something after the one before it, or that is only a ticket form."""
     files = [path] if path.is_file() else sorted(path.rglob("req-*.jsonl"))
-    recs = [r for f in files for line in f.read_text("utf-8").splitlines() if line.strip()
-            for r in [json.loads(line)] if r.get("kind") == "request" and r.get("status") == "ok" and isinstance(r.get("view"), dict)]
+    recs, unread = [], 0
+    for line in (x for f in files for x in f.read_bytes().split(b"\n") if x.strip()):
+        try:
+            r = json.loads(line)
+            if r.get("kind") != "request" or r.get("status") != "ok" or not isinstance(r.get("view"), dict):
+                continue
+            view = r["view"]
+            recs.append((datetime.fromisoformat(r["ts_start"]).astimezone(DAY), r["question"], r, view["code"],
+                         {k: r[k] for k in view["shown"]} | view["body"]))  # as deploy.conversations.shown
+        except (ValueError, KeyError, TypeError, AttributeError):  # half a line of a host that went down
+            unread += 1
     out, before, skipped = {}, {}, 0
-    for r in sorted(recs, key=lambda r: r["ts_start"]):
-        q, cid, view = r["question"], r.get("conversation_id"), r["view"]
+    for at, q, r, code, reply in sorted(recs, key=lambda x: x[0]):
+        cid = r.get("conversation_id")
         last, before[cid] = before.get(cid), r.get("question_asked") or q
-        if (r.get("state") or {}).get("pending") or last and asked.follow_up(q, last) or view["code"] != 200 or r.get("question_truncated"):
+        if ((r.get("state") or {}).get("pending") or last and asked.follow_up(q, last) or code != 200 or r.get("question_truncated")
+                or reply.get("status") == "desk" and reply.get("desk") in TICKET_ONLY):
             skipped += 1
             continue
         out.pop(key(q), None)
-        out[key(q)] = {"question": q, "day": datetime.fromisoformat(r["ts_start"]).astimezone(DAY).date().isoformat(),
-                       "reply": {k: r[k] for k in view["shown"]} | view["body"]}  # as deploy.conversations.shown
+        out[key(q)] = {"question": q, "day": at.date().isoformat(), "reply": playable(reply)}
     out.pop("", None)
-    return out, skipped
+    return out, skipped, unread
+
+
+def listed(recorded: dict[str, dict], path: Path) -> tuple[list[str], list[str]]:
+    """(the recorded questions the file names, in its order, as recorded; its lines that were not recorded)."""
+    wanted = [x.strip() for x in path.read_text("utf-8-sig").splitlines() if x.strip() and not x.lstrip().startswith("#")]
+    shown = dict.fromkeys(recorded[key(x)]["question"] for x in wanted if key(x) in recorded)
+    return list(shown), [x for x in wanted if key(x) not in recorded]
+
+
+def started(recorded: dict[str, dict], shown: list[str] | None, missing: list[str], skipped: int, unread: int, port: int) -> str:
+    return (f"備援頁 http://127.0.0.1:{port}　已錄製 {len(recorded)} 題" + (f"，清單顯示 {len(shown)} 題" if shown is not None else "")
+            + f"。另有 {skipped} 題不能單獨播放（接續上一題，或只是轉人工）。" + (f"紀錄檔有 {unread} 行讀不出來，已略過。" if unread else "")
+            + "Ctrl-C 結束。" + "".join(f"\n清單裡沒有錄到：{x}" for x in missing))
 
 
 def missed(question: str) -> dict:
@@ -125,17 +168,17 @@ def missed(question: str) -> dict:
             "question": question, "sections": {"answer": [{"text": MISS, "refs": []}], "notes": [], "sources": [], "next": []}}
 
 
-def page(recorded: dict[str, dict], html: str) -> str:
+def page(recorded: dict[str, dict], html: str, shown: list[str] | None = None) -> str:
     days = sorted({r["day"] for r in recorded.values()})
-    data = {"days": days[0] if len(days) == 1 else f"{days[0]} 至 {days[-1]}", "questions": [r["question"] for r in recorded.values()]}
+    data = {"days": days[0] if len(days) == 1 else f"{days[0]} 至 {days[-1]}", "questions": [r["question"] for r in recorded.values()] if shown is None else shown}
     for needed in ("</body>", 'id="side-list"', 'id="side-toggle"', 'id="side-scrim"', 'id="welcome"', 'id="question-input"', 'id="submit-btn"'):
         if html.count(needed) != 1:
             raise SystemExit(f"fallback: the page has changed ({needed} is there {html.count(needed)} times); fix eval/sys1/fallback.py")
     return html.replace("</body>", INJECT.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
 
 
-def server(recorded: dict[str, dict], port: int, html: str | None = None) -> http.server.ThreadingHTTPServer:
-    shown = page(recorded, PAGE.read_text("utf-8") if html is None else html).encode()
+def server(recorded: dict[str, dict], port: int, html: str | None = None, listing: list[str] | None = None) -> http.server.ThreadingHTTPServer:
+    shown = page(recorded, PAGE.read_text("utf-8") if html is None else html, listing).encode()
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def send(self, code: int, body: bytes, kind: str = "application/json"):
@@ -174,15 +217,20 @@ def server(recorded: dict[str, dict], port: int, html: str | None = None) -> htt
 def main() -> int:
     ap = argparse.ArgumentParser(description="備援頁：只播放錄下的問題與回答")
     ap.add_argument("records", type=Path, help="req-<day>.jsonl, or a folder with some below it")
+    ap.add_argument("--list", type=Path, help="text file with the questions to show, one per line, in this order")
     ap.add_argument("--port", type=int, default=8813)
     a = ap.parse_args()
-    if not a.records.exists():
-        raise SystemExit(f"fallback: {a.records} does not exist")
-    recorded, skipped = load(a.records)
+    for f in (a.records, a.list):
+        if f and not f.exists():
+            raise SystemExit(f"fallback: {f} does not exist")
+    recorded, skipped, unread = load(a.records)
     if not recorded:
         raise SystemExit(f"fallback: no recorded reply in {a.records} (only records of the service desk keep the reply as shown)")
-    srv = server(recorded, a.port)
-    print(f"備援頁 http://127.0.0.1:{srv.server_address[1]}　已錄製 {len(recorded)} 題，另有 {skipped} 題接續上一題、不能單獨播放。Ctrl-C 結束。", flush=True)
+    shown, missing = listed(recorded, a.list) if a.list else (None, [])
+    if shown == []:
+        raise SystemExit(f"fallback: none of the questions in {a.list} was recorded")
+    srv = server(recorded, a.port, listing=shown)
+    print(started(recorded, shown, missing, skipped, unread, srv.server_address[1]), flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
