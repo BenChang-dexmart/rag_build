@@ -1103,20 +1103,22 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
 
 
 # a question that wants every item of a list, and the word that names a list of features
-WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|\b(?:list|every|all|which|what are)\b", re.I)
+WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|各|每[一個]|\b(?:list|every|all|which|what are)\b", re.I)
 FEATURES = re.compile(r"特[點点色]|\bfeatures?\b", re.I)
 # all a question for a whole table says beside the model: the kind of thing listed, never which of them
 WHOLE_TABLE = re.compile(
-    r"哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
+    r"\d+\s*個|這個|是?什麼(?:訊號|信號)|哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
     r"系列|驅動器|產品|手冊|規格書|型號|編碼|碼|欄位|項目|清單|列表|表格?|連接器|接頭|端子台?|接腳|腳位|針腳|腳|預設|定義|名稱|說明|功能|特[點点色]|警報碼?|警报|參數|参数|原因|"
     r"\b(?:can|could|you|please|me|list|show|give|tell|every|all|each|which|what|are|is|does|do|have|has|for|stand|mean|the|of|on|in|a|an|and|its|it|them|there|"
     r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
     r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
 LIST_MAX = 24  # items of one list or table
+COUNTED = re.compile(r"(\d+)\s*個")  # 18 個 pin 腳: the whole table only when it has 18 rows (rest_of_list)
 
 
 def _lists(text: str) -> list[list[tuple[str, str, str]]]:
-    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)]."""
+    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)].
+    A 'header' that starts with ① is the first row of a model-code table (as row_tables' "misread"): no column has a name."""
     import lookup_v3
     out, run, head = [], [], None
     lines = text.split("\n") + [""]
@@ -1129,15 +1131,15 @@ def _lists(text: str) -> list[list[tuple[str, str, str]]]:
         if not row:
             head = None
         if bullet:
-            run.append((line.strip(), TAG_RX.sub("", line[bullet.end():]).strip(), ""))
+            run.append((line.strip(), retrieve.NOTE_RX.sub("", line[bullet.end():]).strip(), ""))
         elif row and not TABLE_SEPARATOR.match(line.strip()):
             cells = lookup_v3.cells(line)
             if head is None and TABLE_SEPARATOR.match(lines[i + 1].strip()):
-                head = cells
-            else:
+                head = [] if cells and [bool(CIRCLED.fullmatch(x.strip())) for x in cells[:2]] == [True, False] else cells
+            if head is not cells:
                 named = zip(head if head and len(head) == len(cells) else [""] * len(cells), cells)
                 said = "; ".join(f"{h}: {v}" if h else v for h, v in named if v.strip())
-                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", TAG_RX.sub("", said)).strip(), cells[0] if cells else ""))
+                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", retrieve.NOTE_RX.sub("", said)).strip(), cells[0] if cells else ""))
     return out
 
 
@@ -1173,7 +1175,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     zh = lang(question) == "zh"
     for items in _lists(c["text"]):
         at = [next((i for i, (line, *_) in enumerate(items) if has(mvp_index.ws(cl["quote"]), mvp_index.ws(line))), None) for cl in kept]
-        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX:
+        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX or any(int(n) != len(items) for n in COUNTED.findall(question)):
             continue
         if sorted(at) != list(range(len(at))) and not (FEATURES.search(question) and FEATURES.search(c.get("section_title") or "")):
             return kept
