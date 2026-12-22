@@ -558,11 +558,15 @@ _SAYING = re.compile(r"我們?|想|要|問|说|說|指|應該|其實|而|才對?
 
 
 @functools.cache
-def _turned_down() -> re.Pattern:
-    """The models a reply says it is not: 不是 DEV, DEV 不對, not the DEV; not the EV of 不是，EV."""
-    code = rf"(?:(?i:{_models().pattern})|(?<![A-Za-z0-9])(?=[0-9]*[A-Z])[A-Z0-9]{{2,}}(?:-[A-Z0-9]+)*(?![A-Za-z0-9]))"
+def _turned_down(only_names: bool = False) -> re.Pattern:
+    """The models a reply says it is not: 不是 DEV, DEV 不對, not the DEV; not the EV of 不是，EV. `only_names`: in a turn
+    that says more, only our names, and only 不是 / not: 不用 STO is a condition of its question."""
+    code = rf"(?i:{_models().pattern})"
+    if not only_names:
+        code = rf"(?:{code}|(?<![A-Za-z0-9])(?=[0-9]*[A-Z])[A-Z0-9]{{2,}}(?:-[A-Z0-9]+)*(?![A-Za-z0-9]))"
+    zh, en = ("不是", "not|isn't") if only_names else ("不是|不要|不用|非", "not|no|nor|isn't")
     many = rf"{code}(?:\s*(?:跟|和|與|及|或|、|/|&|(?i:\b(?:or|nor|and)\b))\s*{code})*"
-    return re.compile(rf"(?:(?<!是)[也並并而]?(?:不是|不要|不用|非)\s*[指用問說]?\s*|(?i:\b(?:not|no|nor|isn't)\s+(?:the\s+)?)){many}(?!\s*[嗎吗])"
+    return re.compile(rf"(?:(?<!是)[也並并而]?(?:{zh})\s*[指用問說]?\s*|(?i:\b(?:{en})\s+(?:the\s+)?)){many}(?!\s*[嗎吗])"
                       rf"|{many}\s*[?？]?\s*(?:[也都並]?(?:不是|不對|不对|錯了?)[的啦喔]*(?=\s*(?:$|[,，。.!！;；、是]))"
                       rf"|(?i:(?:is\s+)?(?:not|no|wrong)(?=\s*(?:$|[,，.;!]))))")
 
@@ -589,8 +593,12 @@ def chosen(turn: str, pending: str) -> str | None:
     again = spelling(kept)
     text = names(corrected(kept))
     if mvp_answer._FILLER.sub("", _YES.sub(" ", _SAYING.sub(" ", _NO.sub(" ", _models().sub(" ", text))))):
-        # it says more: without the names it turns down (不是 DEV，是別家的), or as it is
-        return None if kept == names(turn) else f"{kept.strip(' ,，。')} {_without(pending, got.typed[0])}"
+        more = _turned_down(only_names=True).sub(" ", names(turn))
+        if more == names(turn):
+            return None
+        # without the names it turns down: a question of its own (不是 DEV，是 EV 的重量), or beside the one that waits
+        more = re.sub(r"^(?:[\s,，。、]|我(?=[\s,，])|是(?!否|不是))+", "", more)
+        return more if new_question(more, pending) or _models().search(more) and _own_subject(more, pending.casefold()) else f"{more} {_without(pending, got.typed[0])}"
     models = list({m[0].casefold(): m[0] for m in _models().finditer(text)}.values())
     if not models and (kept != names(turn) or _NO.search(turn)):
         return _without(pending, got.typed[0]) or pending

@@ -168,6 +168,13 @@ class Conversation(unittest.TestCase):
         for turn, route in (("不是 DEV，是別家的", []), ("不是 DEV，是 EV 的重量", ["ev"]), ("not the DEV, some other drive", [])):  # it says more
             with self.subTest(turn):
                 self.assertEqual(RULE.route(said(turn, pending=devx, candidates=["DEV"])), route)
+        for turn in ("不用 STO 可以運轉 EV 嗎？", "EV has no STO, how do I wire it?", "EV 不用 24V 可以嗎？", "EV 沒有接 CAN，不是 RS485，怎麼設站號？"):  # a condition of a new question
+            with self.subTest(turn):
+                self.assertIn(turn, said(turn, pending=devx, candidates=["DEV"]))
+        for turn, want in (("我不是問 DEV，EV 的站號怎麼設？", "EV 的站號怎麼設？"), ("不是 DEV，是 EV 的重量", "EV 的重量")):  # without the old question
+            with self.subTest(turn):
+                got = said(turn, pending=devx, candidates=["DEV"])
+                self.assertEqual((want in got, "額定電流" in got, RULE.route(got)), (True, False, ["ev"]), got)
         for turn in ("OMS1、RMS1", "OMS1/RMS1", "OMS1 & RMS1", "OMS1 跟 RMS1", "OMS1, RMS1", "OMS1 RMS1", "OMS1 和 RMS1 都要"):
             with self.subTest(turn):
                 self.assertEqual(said(turn, pending=ms, candidates=["OMS1", "RMS1"]), "OMS1 跟 RMS1 減速比")
