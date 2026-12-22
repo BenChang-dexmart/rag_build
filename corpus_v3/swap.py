@@ -271,17 +271,36 @@ def wanted(fix: str) -> str | None:
     return None if not v or len(v) > 40 or re.search(r"[→；。，、／]|改|補|或|刪|移|為|\bor\b", v) else v
 
 
-def errata_state(old_text: str, new_text: str, check: str, fix: str | None) -> str:
-    """One place of an errata item whose old lines were found: what the new edition prints there."""
-    plain = lambda s: re.sub(r"(?<=\d),(?=\d{3})", "", key(s))
+def errata_state(old_text: str, new_text: str, check: str, fix: str | None, around: str = "") -> str:
+    """One place of an errata item whose old lines were found: what the new edition prints there. FIXED only when the wrong
+    text is gone and the asked value is new there; whatever is less clear is for a person. around: the rest of the block."""
+    plain = lambda s: re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFC", s))
     if key(old_text) == key(new_text):
         return SAME
     v = wanted(fix)
-    if v and plain(new_text).count(plain(v)) > plain(old_text).count(plain(v)):
-        return FIXED
-    if re.search(check, " ".join(new_text.split())):
-        return SAME if v else READ
-    return OTHER if v and new_text.strip() else READ
+    if not v or not new_text.strip():
+        return READ
+    v = re.escape(re.sub(r"\s", "", plain(v)))
+    v = (r"(?<![\d.])" if v[0].isdigit() else "") + v + (r"(?![\d.])" if v[-1].isdigit() else "")
+    flat = lambda s: [re.sub(r"\s", "", x) for x in plain(s).split()] + [re.sub(r"\s", "", plain(s))]
+    count = lambda s: max(len(re.findall(v, x)) for x in flat(s))
+    wrong = bool(re.search(check, " ".join(new_text.split())))
+    if tokens(old_text) == tokens(new_text):
+        return SAME if wrong else READ
+    more = count(new_text) > count(old_text)
+    if wrong:
+        return READ if more else SAME
+    return FIXED if more else READ if count(new_text) or count(around) else OTHER
+
+
+def nearest(old: list[str], new: list[str]) -> list[str]:
+    """The new lines that stand for these old ones inside a changed block, all of them when none is alike."""
+    out = []
+    for x in old:
+        n = max(new, key=lambda y: difflib.SequenceMatcher(None, key(x), key(y), autojunk=False).ratio(), default=None)
+        if n is not None and n not in out and difflib.SequenceMatcher(None, key(x), key(n), autojunk=False).ratio() >= 0.5:
+            out.append(n)
+    return out or new
 
 
 def errata(items: dict, names: dict, compared: dict) -> list[dict]:
@@ -301,10 +320,10 @@ def errata(items: dict, names: dict, compared: dict) -> list[dict]:
                 if hit:
                     got = [b for b in blocks if set(b["old"]) & set(hit)]
                     now = [n for b in got for n in b["new"]]
-                    e["old"] = "\n".join(old[m][1] for b in got for m in b["old"])
-                    e["new"] = "\n".join(new[n][1] for n in now)
+                    e["old"] = "\n".join(old[m][1] for m in hit)
+                    e["new"] = "\n".join(x for b in got for x in nearest([old[m][1] for m in b["old"] if m in hit], [new[n][1] for n in b["new"]]))
                     e["new_pages"] = sorted({new[n][0] for n in now})
-                    e["state"] = errata_state(e["old"], e["new"], q["check"], r.get("fix"))
+                    e["state"] = errata_state(e["old"], e["new"], q["check"], r.get("fix"), "\n".join(new[n][1] for n in now))
                 elif page["state"] == "same" and not page.get("look"):
                     e["state"], e["why"] = SAME, "整頁文字與影像都沒變"
                 else:
@@ -760,6 +779,12 @@ def chunk_changes(old: list, new: list) -> dict:
             "encode": [c["chunk_id"] for c in new if (c["doc_id"], c["text"]) not in texts], "total": [len(old), len(new)]}
 
 
+TYPO = """import json, build_typo as b
+data = json.loads(b.OUT.read_text("utf-8"))
+data["words"] = " ".join(b.words())
+b.OUT.write_text(json.dumps(data, ensure_ascii=False, indent=0) + "\\n", "utf-8")"""
+
+
 def step_rebuild(a) -> None:
     old, log, py = a.work / "old", a.work / "logs/rebuild", sys.executable
     need(a.work, "old/state.json", "snapshot")
@@ -781,6 +806,10 @@ def step_rebuild(a) -> None:
         done[name] = run(name, [py, *args], log)
         if done[name]["exit"]:
             stop(f"{name} 失敗：{done[name]['err']}（{log / f'{name}.txt'}）")
+    if (RAG / "build_typo.py").exists() and (RAG / "typo.json").exists():  # its words come from the manuals, its sounds do not
+        done["typo"] = run("typo", [py, "-c", TYPO], log)
+        if done["typo"]["exit"]:
+            stop(f"typo.json 沒有重建：{done['typo']['err']}")
     t = time.time()
     same_src = all(sha(p) == sha(HERE / "src" / p.name) for p in (old / "src").glob("*.md"))
     chunks = chunk_changes(rows(old / INDEXES[0]), rows(RAG / INDEXES[0]))
@@ -806,6 +835,7 @@ def step_rebuild(a) -> None:
     save(a.work / "rebuild.json", out)
     md = ["# 重建結果", "", "| 檔案 | 舊筆數 | 新筆數 | sha256 |", "|---|---|---|---|",
           *(f"| {f} | {x} | {y} | {out['sha256'][f][:12]}{'（與換版前相同）' if out['sha256'][f] == out['old_sha256'][f] else ''} |" for f, (x, y) in out["rows"].items()),
+          "", "錯字表 typo.json：" + ("已重建" if "typo" in done else "這個 checkout 沒有，略過"),
           "", f"丟棄（引文對不上新語料）：規格 {out['dropped_spec']}、圖譜 {out['dropped_graph1']}。",
           f"高風險附表：沿用 {len(data['entries'])} 筆，表格改變或消失 {len(lost)} 筆，等人判讀的新表 {len(todo)} 張"
           + (f"（`{a.work / 'hr_todo.json'}`，答案寫進 `hr_answers.json` 再跑一次 rebuild；在那之前 hr_registry.json 是舊的，服務會拒絕啟動）" if todo else "，已重建") + "。",
@@ -895,6 +925,8 @@ def tests(log: Path) -> dict:
     if not (RAG / "run_tests.py").exists():
         return {"exit": None, "said": "未執行：run_tests.py 不在這個 checkout", "bad": [], "seconds": 0}
     r = run("tests", [VENV, "run_tests.py", "--compare", "docs/testing/baseline.json"], log)
+    if r["exit"] == 2:
+        return {"exit": None, "said": "未執行：run_tests.py 的 INDEX_SHA 還是舊索引", "bad": [], "seconds": r["seconds"]}
     return {"exit": r["exit"], "seconds": r["seconds"], "said": (r["out"].splitlines() or [""])[-1][:160], "bad": [r["out"][-600:]] if r["exit"] else []}
 
 
