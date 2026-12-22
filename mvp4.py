@@ -1212,13 +1212,16 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     return kept
 
 
-# a question that rules a case out names it too; then every case is listed
-RULED_OUT = re.compile(r"不是|不用|不在|並非|并非|而非|除了|以外|之外|沒有|没有|不要|\b(?:not|except|without|other than|instead of|rather than)\b|n't\b", re.I)
+# A question that rules a case out names it too (不含兩側安裝耳), so a question with any negation is not narrowed: every case
+# is listed. A negation of something else (馬達不轉) also lists them all, which hides no value.
+RULED_OUT = re.compile(r"[不未非沒没]|[無无](?!刷)|(?<!分)[別别][用帶带走接]|除了|[扣排撇]除|除外|以外|之外|"
+                       r"\b(?:not|cannot|non|none|never|neither|nor|without|exclud\w*|except|minus|unless|besides|apart from|other than|instead of|rather than)\b|"
+                       r"\bno\b(?!\.?\s*\d)|n['’]t\b", re.I)
 
 
 def given_cases(question: str, cases: list[dict]) -> list[dict]:
     """The cases whose condition the question already writes, letter for letter apart from spaces and capitals; empty when
-    it writes none, or may be ruling one out. A bare number or a single character is no condition."""
+    it writes none, or holds a negation (RULED_OUT). A bare number or a single character is no condition."""
     text = asked.plain(question)
     if RULED_OUT.search(text):
         return []

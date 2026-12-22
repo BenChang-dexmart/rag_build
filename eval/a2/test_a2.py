@@ -82,6 +82,15 @@ def test_a_condition_in_the_question_is_respected(chunks, said):
 @pytest.mark.parametrize("question, conditions, given", [
     ("不是慢速閃爍，是什麼？", ["慢速閃爍", "高速閃爍"], []),  # ruled out: all are listed
     ("The LED does not blink slowly", ["blink slowly", "on"], []),
+    ("AFSDR-U1K0R 裝 180x77x22mm 散熱片、水平安裝時，機身本體（不含兩側安裝耳）的寬度最大是多少 mm？", ["含兩側安裝耳", "body width"], []),  # G5f-116
+    ("M1 驅動器的本體寬度（不含兩側安裝耳）是多少 mm？", ["含兩側安裝耳", "只算本體"], []),  # G5f-269
+    ("48V 的 EV 一般款（霍爾回授、不帶編碼器）額定功率多大？", ["帶編碼器", "一般機種"], []),  # dc-027
+    ("48V 的 EV 一般款（霍爾回授、不帶編碼器）額定功率多大？", ["編碼器", "一般機種"], []),
+    ("BVP 用 RS485 通訊（不走 CAN），A 線接第幾腳？", ["CAN", "RS485"], []),
+    *((f"EV {no}編碼器的額定功率", ["編碼器", "一般機種"], []) for no in ("未接", "無", "无", "非", "沒接", "扣除", "排除", "別用")),
+    *((f"EV rated power, {no} encoder", ["encoder", "hall"], []) for no in ("no", "non-", "excluding", "never an", "minus the")),
+    ("EV 無刷驅動器帶編碼器的額定功率", ["編碼器", "一般機種"], ["編碼器"]),  # these words rule nothing out
+    ("EV 帶編碼器的電壓和功率分別是多少？運轉資料 No.0", ["編碼器", "一般機種"], ["編碼器"]),
     ("DEV 的設定", ["EV", "M1"], []), ("第 2 頁的設定", ["2", "3"], []), ("06-031 設定", ["CN06-03", "06-03"], []),
     ("C 版以前的 ID", ["C 版", "C 版以前", "D 版以後"], ["C 版以前"]),
     ("J2 和 J3 的第 1 腳", ["J2", "J3", "J4"], ["J2", "J3"])])
