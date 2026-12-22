@@ -56,6 +56,20 @@ def fact_schema() -> dict:
     claims = SCHEMA["properties"]["claims"]
     return SCHEMA | {"properties": SCHEMA["properties"] | {"claims": {
         "type": "array", "maxItems": claims["maxItems"], "items": {"anyOf": [ROW_CLAIM, claims["items"]]}}}}
+# DEXRAG_CASES (docs/briefs/2026-12-22/fable-redesign.md section 3, A2): the model lists the printed cases first, then
+# concludes. Guided decoding writes the keys in this order. `claims` keeps its limit of four, which rest_of_list reads.
+CASES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["cases", "status", "claims", "answer_type"],
+                "properties": {"cases": {"type": "array", "maxItems": 8, "items": {
+                                   "type": "object", "additionalProperties": False, "required": ["condition", "text", "passage", "quote"],
+                                   "properties": {"condition": {"type": "string"}, **SCHEMA["properties"]["claims"]["items"]["properties"]}}},
+                               "status": {"type": "string", "enum": ["answer", "cases", "insufficient"]},
+                               "claims": SCHEMA["properties"]["claims"], "answer_type": SCHEMA["properties"]["answer_type"]}}
+CASES_SAID = {"zh": {"lead": "答案要看是哪一種情況，手冊印的各情況如下：",
+                     "left": "另有 {n} 種情況的內容無法自動確認，沒有列出，請由工程人員確認。",
+                     "ask": "請告訴我您的是哪一種情況。"},
+              "en": {"lead": "The answer depends on which case applies; the manuals print:",
+                     "left": "Not listed: {n} more case(s) that could not be confirmed automatically; please have an engineer confirm.",
+                     "ask": "Please tell me which case is yours."}}
 CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
@@ -94,6 +108,11 @@ def s1_on() -> bool:
     Shipped on since S4 (2026-12-09, GPU run 1 met the adoption criteria); DEXRAG_S1=0 is the pre-S1 behaviour.
     Read at call time (the tests switch it per case)."""
     return os.environ.get("DEXRAG_S1", "1") == "1"
+
+
+def cases_on() -> bool:
+    """A2, off unless DEXRAG_CASES=1; never together with the row form (C)."""
+    return os.environ.get("DEXRAG_CASES") == "1" and not rownum_on()
 
 
 def routes(qs: list[dict]) -> dict[str, list[str]]:
@@ -481,13 +500,14 @@ def told(question: str) -> str:
     return out
 
 
-def messages(question: str, chunks: list[dict], rows: bool = False) -> list[dict]:
+def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool = False) -> list[dict]:
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
-    row form; S1 and the passage budget call this without them."""
+    row form; S1 and the passage budget call this without them. cases (A2, DEXRAG_CASES=1): the system prompt with the
+    third way out."""
     tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
-    system = "claims_system_rownum.txt" if rows else "claims_system.txt"
+    system = "claims_system_rownum.txt" if rows else "claims_system_cases.txt" if cases else "claims_system.txt"
     return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
              + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
             {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
@@ -1192,21 +1212,76 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     return kept
 
 
+# a question that rules a case out names it too; then every case is listed
+RULED_OUT = re.compile(r"不是|不用|不在|並非|并非|而非|除了|以外|之外|沒有|没有|不要|\b(?:not|except|without|other than|instead of|rather than)\b|n't\b", re.I)
+
+
+def given_cases(question: str, cases: list[dict]) -> list[dict]:
+    """The cases whose condition the question already writes, letter for letter apart from spaces and capitals; empty when
+    it writes none, or may be ruling one out. A bare number or a single character is no condition."""
+    text = asked.plain(question)
+    if RULED_OUT.search(text):
+        return []
+
+    def written(condition: str) -> bool:
+        letters = re.sub(r"\s+", "", condition)
+        if len(letters) < 2 or not re.search(r"[^\W\d_]", letters):
+            return False
+        return bool(re.search(r"(?<![0-9A-Za-z.\-])" * letters[0].isascii() + r"\s*".join(map(re.escape, letters))
+                              + r"(?![0-9A-Za-z]|[.\-][0-9A-Za-z])" * letters[-1].isascii(), text, re.I))
+
+    hit = [c for c in cases if written(c["condition"])]
+    name = lambda c: re.sub(r"\s+", "", c["condition"]).casefold()  # noqa: E731
+    return [c for c in hit if not any(name(c) != name(d) and name(c) in name(d) for d in hit)]  # C 版 within C 版以前
+
+
+def listed_cases(question: str, cases: list[dict], lg: str) -> tuple[list[dict], bool]:
+    """(the cases to answer with, as claims; whether the question gives the condition). The sentence is checked and
+    printed with its condition in it, so nothing the customer reads is outside the check."""
+    given = given_cases(question, cases)
+    out = []
+    for c in given or cases:
+        condition, text = c["condition"].strip().rstrip("：:"), c["text"].strip()
+        said = text if not condition or condition.casefold() in text.casefold() else f"{condition}{': ' if lg == 'en' else '：'}{text}"
+        out.append({"condition": condition, "text": said, "passage": c["passage"], "quote": c["quote"]})
+    return out, bool(given)
+
+
+def cases_reply(question: str, lg: str, kept: list[dict], left: int, given: bool) -> dict:
+    """The reply that lists the cases. status `answer`, as infer_scope.s1_list: hr.apply and the controller read answers
+    only. The state makes the next turn, which may say only the condition, part of this question. `left`: the cases the
+    check dropped; the reply never reads as the whole list without them."""
+    said = CASES_SAID[lg]
+    ask = not given and (left or len({re.sub(r"\s+", "", c["condition"]).casefold() for c in kept}) > 1)
+    lines = ([said["lead"]] if ask else []) + [render(lg, kept, "concise" if len(kept) == 1 else "detailed")]
+    if left:
+        lines.append(said["left"].format(n=left))
+    if ask:
+        lines.append(said["ask"])
+    return {"reply": "\n".join(lines), "cases": {"shown": len(kept), "left": left, "given": given, "ask": said["ask"] if ask else None},
+            **({"state": {"pending": asked.plain(question), "candidates": [], "inferred": False}} if ask else {})}
+
+
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
-    """S1 compares groups by checked sentences and calls with route='s1'."""
+    """S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
+    CASES_SCHEMA; its cases take the place of the claims in everything below."""
     lg = lang(q["question"])
     if chunks is None:
         return {"status": "clarify", "reply": CLARIFY[lg], "claims": [], "dropped": []}
     try:
         o = json.loads(out["text"]) if out else None
         claims = o["claims"] if o and o["status"] == "answer" else []
-    except (ValueError, KeyError, TypeError):
-        o, claims = None, []
+        by_case = bool(o and o["status"] == "cases" and o["cases"])
+        if by_case:
+            claims, given = listed_cases(q["question"], o["cases"], lg)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        o, claims, by_case = None, [], False
     kept, dropped = [], []
     for cl in claims:
         r = check(cl, chunks, q["question"], route=route)
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
-    if route == "fact":
+    left = len(dropped)
+    if route == "fact" and not by_case:
         kept = rest_of_list(q["question"], claims, kept, chunks)
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
@@ -1214,7 +1289,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
     return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
-            "answer_type": (o or {}).get("answer_type"), "layout": kind}
+            "answer_type": (o or {}).get("answer_type"), "layout": kind,
+            **(cases_reply(q["question"], lg, kept, left, given) if by_case else {})}
 
 
 TAG_RX = re.compile(r"\[(中英版不一致|手冊不一致|手冊疑似錯誤|待確認|來源遮擋)[：:]([^\]]*)\]")

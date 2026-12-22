@@ -560,12 +560,20 @@ class DemoEngine:
             llm_s = 0.0
             ans = mvp4.answer({"id": "live", "question": question}, None, None)
         else:
-            messages = mvp4.messages(question, passages, rows=mvp4.rownum_on())  # C (DEXRAG_ROWNUM): row tags
+            # A2 (DEXRAG_CASES): only where the question names the product or protocol, not on a scope the program chose
+            by_case = mvp4.cases_on() and retrieved is None and not one and not inferred
+            messages = mvp4.messages(question, passages, rows=mvp4.rownum_on(), cases=by_case)  # C (DEXRAG_ROWNUM): row tags
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
-            llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else {}))
+            llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else
+                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
             llm_s = time.perf_counter() - l0
             ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            import infer_scope
+            if ans.get("cases") and infer_scope.high_risk_dropped(question, ans["dropped"], passages):
+                # a listed case on a hand-over table that the check dropped: hr.apply reads the claims of an answer only
+                ans = {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [],
+                       "dropped": ans["dropped"] + [c | {"reason": "listed beside a case on a hand-over table"} for c in ans["claims"]]}
             ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
         # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
         trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
@@ -575,6 +583,8 @@ class DemoEngine:
                               "quote": d.get("quote"),  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
                               **({"row_tag": d["row_tag"], "key": d.get("key"), "columns": d.get("columns")} if "row_tag" in d else {})}  # C
                              for d in ans.get("dropped") or []]}
+        if ans.get("cases"):  # A2: how many cases are shown or left out, and the closing question (desk.py)
+            trace["cases"] = ans["cases"]
         if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
             trace["llm_raw"] = llm_text
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)

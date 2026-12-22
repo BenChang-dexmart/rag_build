@@ -482,9 +482,14 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         return packed("sales", lg, [text], nxt=["請按「轉人工」建立工單，由業務人員回覆。" if zh else
                                                "Press 轉人工 and create a ticket (建立工單) for our sales team."])
     if status == "answer":
+        ask = ((reply.get("trace") or {}).get("cases") or {}).get("ask")  # A2: the cases are listed, the customer says which
+        if ask:
+            reply = reply | {"reply": "\n".join(x for x in text.split("\n") if x != ask)}
         got = split(reply, lg)
         if got is None:  # another layout (the reasoning entry): the reply whole, its own citations inside
             got = [text], [], []
+        if ask:
+            return packed("answer", lg, *got, [ask] + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
         state = reply.get("state") or {}
         if nxt == "ask_product" or not state.get("inferred") and len(state.get("candidates") or []) > 1:  # one value per series
             return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."],
