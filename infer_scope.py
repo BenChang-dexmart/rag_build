@@ -89,6 +89,31 @@ def one_series_lead(family: str, question: str, lang: str) -> str:
             "若您使用其他型號請告知。")
 
 
+# PM 2026-12-22 (13-four-fixes.md, 1): words that point at the customer's own drive without naming it. 'it' counts only
+# beside a drive, driver or unit of the question; 這台電腦 and 這台 PLC are other devices.
+_THIS_DRIVE = re.compile(
+    r"[這这那此本]\s*一?\s*[台臺款顆颗](?!\s*(?:電腦|电脑|筆電|主機|伺服器|機器(?!人)|設備|儀器|示波器|電源供應器|PLC|HMI|PC(?![A-Za-z])))|"
+    r"[這这那此](?:一)?[個个]?\s*(?:驅動器|驱动器|馬達|马达|電機|电机|機種|机种|型號|型号)|"
+    r"\bthis\s+(?:(?:motor|servo|brushless|BLDC|dual|joint|Dexmart)\s+)*(?:drive|driver|unit|motor|model|device|product)s?\b(?!\s*['’]s\s+unit)", re.I)
+_IT = re.compile(r"\bit\b", re.I)
+_A_DRIVE = re.compile(r"\b(?:a|an|the|my|our|one)\s+(?:[A-Za-z]+\s+)?(?:drive|driver|unit)\b(?!\s+(?:of|for)\b)", re.I)
+# letters and digits written like a model (EC550): the question names one, even if no manual has it
+_MODEL_CODE = re.compile(r"(?<![A-Za-z0-9])(?!(?:RS|CIA|DS|DC|AC|IP|IEC|UL|EN|FC|ID|SW|CN|TB|FF|CAT|PIN|BIT|MODE|METHOD)[ -]?\d)[A-Z]{2,}-?\d{2,}[A-Z0-9]*(?![A-Za-z0-9])")
+
+
+def asks_for_the_model(question: str, route: list[str], raw: str | None) -> bool:
+    """The model found no answer in the passages (its own `insufficient`, not a sentence the check dropped) to a question
+    about 'this drive' that names no product: which one it is may settle it, so 'not in the manuals' is not said yet."""
+    try:
+        if json.loads(raw).get("status") != "insufficient":
+            return False
+    except (TypeError, ValueError, AttributeError):
+        return False
+    text = asked.names(asked.plain(question))
+    return (all(f in scope.PROTOCOL_FAMILIES for f in route) and not _MODEL_CODE.search(text)
+            and bool(_THIS_DRIVE.search(text) or _IT.search(text) and _A_DRIVE.search(text)))
+
+
 def infer(engine, question: str) -> dict:
     """{'scope': family (or 'canopen+cia402') or None, 'families': the scope's families,
     'gate': product | protocol | multi_product | weak_evidence | product_off, 'passages': the scope's}."""
