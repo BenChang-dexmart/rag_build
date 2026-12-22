@@ -792,6 +792,8 @@ def step_draft(a) -> None:
     todo = {}
     for d in a.docs or changed_docs(a.work):
         text, todo[d] = draft((a.work / f"old/src/{d}.md").read_text("utf-8"), diff["docs"][d]["new_pages"])
+        if diff["docs"][d]["running"]["added"]:
+            todo[d]["1"] = "；".join(filter(None, [todo[d].get("1"), "頁首頁尾變了，改 src 開頭的版次與日期"]))
         save(a.work / f"draft/{d}.md", text)
         print(f"{d} → {a.work / f'draft/{d}.md'}；要處理 {len(todo[d])} 頁：", todo[d])
     save(a.work / "draft/todo.json", todo)
@@ -911,6 +913,36 @@ def key_quotes() -> dict:
     return {"exit": 0, "bad": sorted(set(bad)), "said": f"引文 {n} 條，不在原頁 {len(bad)} 條"}
 
 
+NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*(?!\w)|(?<![\w.])\d+(?:\.\d+)?(?=[A-Za-zΩ°℃µ%]+(?!\w))")
+
+
+def number_gaps(page: str, running: str, src: str, raster: set[str]) -> str:
+    """Whole numbers the PDF page prints more often than the source page, and those only the source has. verify.py's C4
+    and C9 look for a number inside the page's text run together: 96 passes because the telephone number holds 9656."""
+    count = lambda t: collections.Counter(NUMBER.findall(t))
+    clean = re.sub(r"<!--(?!.*fig).*?-->", "", NOTE.sub("", src).replace("<br>", " "))
+    figs = re.compile(r"<!-- fig .*? id=(\S+).*?-->\n(.*?)<!-- /fig -->", re.S)
+    all_, body = figs.sub(r"\2", clean), figs.sub(lambda m: "" if m[1] in raster else m[2], clean)
+    less, extra = count(page) - count(all_), sorted(count(body).keys() - count(page + "\n" + running).keys())
+    show = lambda c: "、".join(f"{x}×{n}" for x, n in sorted(c.items()))
+    return "；".join(filter(None, [less and f"頁面有、語料少 {show(less)}", extra and f"語料有、頁面沒有 {'、'.join(extra)}"]))
+
+
+def numbers() -> dict:
+    t, bad = time.time(), []
+    for d, e in docs().items():
+        lines, running, n = pdf_lines(HERE / e["source_pdf"])
+        pages, src = collections.defaultdict(list), src_pages((HERE / f"src/{d}.md").read_text("utf-8"))
+        for p, x in lines:
+            pages[p].append(x)
+        figs = load(HERE / f"gates/{d}/figures.json")["pages"]
+        for p in range(1, n + 1):
+            raster = {f["id"] for f in figs.get(str(p), {}).get("figures", []) if f["raster"]}
+            if gap := number_gaps("\n".join(pages[p]), "\n".join(map(str, running)), src.get(p, ""), raster):
+                bad.append(f"{d} p{p}: {gap}")
+    return {"exit": 0, "bad": bad, "said": f"數字次數與頁面不同 {len(bad)} 頁", "seconds": round(time.time() - t, 1)}
+
+
 def checks(log: Path, skip: list = ()) -> dict:
     """{name: {exit, seconds, said, bad: [failure lines]}} of the existing checks."""
     ds, py = list(docs()), sys.executable
@@ -934,13 +966,15 @@ def checks(log: Path, skip: list = ()) -> dict:
         else:
             bad = lines if name == "figcheck" else [x for x in lines if x.startswith(("MISS", "EXTRA"))]
             said = (lines or [""])[-1]
-            if r["exit"] and not bad:
-                bad = [(r["out"] + r["err"]).strip().splitlines()[-1]]
+        if r["exit"] and not bad:  # it stopped without a failure line of its own
+            bad = ((r["out"] + r["err"]).strip().splitlines() or [f"exit {r['exit']}"])[-1:]
         out[name] = {"exit": r["exit"], "seconds": r["seconds"], "said": said[:160], "bad": bad}
         print(f"  {name}: exit {r['exit']}，{r['seconds']} 秒，{said[:100]}", flush=True)
     t = time.time()
     out["answer_keys"] = {**key_quotes(), "seconds": round(time.time() - t, 1)}
     print("  answer_keys:", out["answer_keys"]["said"], flush=True)
+    out["numbers"] = numbers()
+    print("  numbers:", out["numbers"]["said"], flush=True)
     if "replay" not in skip:
         out["replay"] = replay(log)
         print("  replay:", out["replay"]["said"], flush=True)
@@ -967,7 +1001,7 @@ def tests(log: Path) -> dict:
     r = run("tests", [VENV, "run_tests.py", "--compare", "docs/testing/baseline.json"], log)
     if r["exit"] == 2:
         return {"exit": None, "said": "未執行：run_tests.py 的 INDEX_SHA 還是舊索引", "bad": [], "seconds": r["seconds"]}
-    return {"exit": r["exit"], "seconds": r["seconds"], "said": (r["out"].splitlines() or [""])[-1][:160], "bad": [r["out"][-600:]] if r["exit"] else []}
+    return {"exit": r["exit"], "seconds": r["seconds"], "said": next((x for x in r["out"].splitlines() if x.startswith("{'passed'")), "")[:160], "bad": r["out"].split("與基準比對")[-1].splitlines()[1:] or [r["err"]] if r["exit"] else []}
 
 
 def step_verify(a) -> None:
@@ -977,23 +1011,32 @@ def step_verify(a) -> None:
     before = load(a.work / "old/checks.json")
     now = checks(a.work / "logs/after", skip=a.skip)
     now["tests"] = tests(a.work / "logs/after") if "tests" not in a.skip else {"exit": None, "said": "未執行（--skip）", "bad": [], "seconds": 0}
-    md, red = ["# 換版驗證", "", "| 檢查 | 結果 | 換版前就有的問題 | 新增的問題 | 秒 |", "|---|---|---|---|---|"], 0
-    more = []
-    for k, x in now.items():
-        was = set(before.get(k, {}).get("bad", []))
-        fresh = [b for b in x["bad"] if b not in was]
-        red += bool(fresh)
-        md.append(f"| {k} | {x['said'].replace('|', '/')} | {len(set(x['bad']) & was)} | {len(fresh) if x['exit'] is not None else '未執行'} | {x['seconds']} |")
-        more += [f"\n## {k}：新增的問題", "", *(f"- {b}" for b in fresh)] if fresh else []
-    ran = [k for k, x in now.items() if x["exit"] is None]
-    if not built["hr"]["ok"]:
-        red += 1
-    md += ["", f"結論：{'有新增問題，不能換上' if red else '沒有新增問題'}" + (f"；未執行 {'、'.join(ran)}" if ran else "") + "。",
-           "這些檢查只在本機跑，不含 GPU 上的檢索與回答。"]
+    seen = {x["line"] for x in load(a.work / "numbers_seen.json") if x.get("why")} if (a.work / "numbers_seen.json").exists() else set()
+    now["numbers"]["seen"] = [b for b in now["numbers"]["bad"] if b in seen]
+    now["numbers"]["bad"] = [b for b in now["numbers"]["bad"] if b not in seen]
+    page, code = verdict(before, now, built["hr"]["ok"])
     save(a.work / "verify.json", now)
-    save(a.work / "verify.md", "\n".join(md + more) + "\n")
-    print("\n".join(md), f"\n→ {a.work / 'verify.md'}")
-    sys.exit(1 if red else 0)
+    save(a.work / "verify.md", page)
+    print(page, f"\n→ {a.work / 'verify.md'}")
+    sys.exit(code)
+
+
+def verdict(before: dict, now: dict, hr_ok: bool) -> tuple[str, int]:
+    """(page, exit code): 1 when a check fails in a way it did not before the swap, 3 when none does but one did not run."""
+    md, more, red = ["# 換版驗證", "", "| 檢查 | 結果 | 換版前就有的問題 | 新增的問題 | 秒 |", "|---|---|---|---|---|"], [], not hr_ok
+    for k, x in now.items():
+        was = before.get(k, {})
+        fresh = [b for b in x["bad"] if b not in was.get("bad", [])]
+        if x["exit"] and k in before and was["exit"] == 0 and not fresh:
+            fresh = [f"換版前 exit 0，現在 exit {x['exit']}"]
+        red = red or bool(fresh)
+        x["said"] += f"，人看過 {len(x['seen'])} 頁" if x.get("seen") else ""
+        md.append(f"| {k} | {x['said'].replace('|', '/')} | {len(set(x['bad']) & set(was.get('bad', [])))} | {len(fresh) if x['exit'] is not None else '未執行'} | {x['seconds']} |")
+        more += [f"\n## {k}：新增的問題", "", *(f"- {b}" for b in fresh)] if fresh else []
+    out = [k for k, x in now.items() if x["exit"] is None]
+    md += ["", "結論：" + ("有新增問題，不能換上" if red else "驗證不完整" if out else "沒有新增問題") + ("；高風險附表還沒重建" if not hr_ok else "")
+           + (f"；未執行 {'、'.join(out)}" if out else "") + "。", "這些檢查只在本機跑，不含 GPU 上的檢索與回答。"]
+    return "\n".join(md + more) + "\n", 1 if red else 3 if out else 0
 
 
 def main() -> None:

@@ -168,6 +168,25 @@ class HighRisk(unittest.TestCase):
         self.assertEqual([(x["table"], x["dip"]) for x in kept], [(1, [{"line": 11, "text": "| m |"}])])
 
 
+class Numbers(unittest.TestCase):
+    PAGE, RUN = "Current 95 Arms\nSupply 12 ~ 70VDC\nPin 9", "Tel 2225-9656"
+
+    def gap(self, src):
+        return swap.number_gaps(self.PAGE, self.RUN, src, set())
+
+    def test_a_right_page_is_quiet(self):
+        self.assertEqual(self.gap("| Current | 95 Arms |\n| Supply | 12 ~ 70VDC |[原印 7，依同份 p3 修正]\n| Pin | 9 |\nTel 2225-9656"), "")
+
+    def test_a_wrong_value_is_found_even_when_the_page_prints_it_elsewhere(self):
+        self.assertEqual(self.gap("Current 96 Arms\nSupply 12 ~ 70VDC\nPin 9"), "頁面有、語料少 95×1；語料有、頁面沒有 96")
+        self.assertEqual(self.gap("Current 70 Arms\nSupply 12 ~ 70VDC\nPin 9"), "頁面有、語料少 95×1")
+
+    def test_a_picture_without_text_does_not_count_as_extra(self):
+        src = "95 Arms 12 ~ 70VDC 9\n<!-- fig doc_id=a page=1 id=p1-f1 kind=other -->\n[圖] x\n44 V\n<!-- /fig -->\n"
+        self.assertEqual(swap.number_gaps(self.PAGE, self.RUN, src, {"p1-f1"}), "")
+        self.assertEqual(self.gap(src), "語料有、頁面沒有 44")
+
+
 class Steps(unittest.TestCase):
     def test_draft_renumbers_a_moved_page_and_lists_the_changed_one(self):
         text = "<!-- page 1 -->\nA\n<!-- page 2 -->\n<!-- fig doc_id=a page=2 id=p2-f1 kind=other -->\n[圖] c\n<!-- /fig -->\n"
@@ -191,6 +210,13 @@ class Steps(unittest.TestCase):
         r = mock.Mock(stdout="SKIP a: PDF sha differs\n", stderr="", returncode=0)
         with mock.patch.object(swap.subprocess, "run", return_value=r), self.assertRaisesRegex(SystemExit, "停止"):
             swap.step_gates(mock.Mock(docs=["a"], work=Path("/nowhere")))
+
+    def test_the_verdict(self):
+        c = lambda e, *bad: {"exit": e, "bad": list(bad), "said": "", "seconds": 0}
+        was = {"verify": c(1, "old"), "spec": c(0)}
+        for now, hr_ok, want in (({"verify": c(1, "old"), "spec": c(0)}, True, 0), ({"verify": c(1, "old", "new"), "spec": c(0)}, True, 1), ({"verify": c(1, "old"), "spec": c(1)}, True, 1),
+                                 ({"verify": c(1, "old"), "tests": c(None)}, True, 3), ({"verify": c(1, "old")}, False, 1), ({"tests": c(1, "x")}, True, 1)):
+            self.assertEqual(swap.verdict(was, now, hr_ok)[1], want, now)
 
     def test_the_test_runner_that_did_not_run_is_not_a_pass(self):
         with mock.patch.object(swap, "run", return_value={"exit": 2, "seconds": 1, "out": "", "err": ""}):
