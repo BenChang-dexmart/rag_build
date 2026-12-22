@@ -111,6 +111,12 @@ class TestDesk(Base):
         self.svc.ask({"question": "BVP", "state": st})
         self.assertEqual(len(self.eng.calls), 1)
 
+    def test_ok_to_an_offered_name_reaches_the_engine(self):
+        for state, calls in (({"pending": "DEVX 電壓", "candidates": ["DEV"], "inferred": False}, 1), (None, 0)):
+            n = len(self.eng.calls)
+            _, body, _ = self.svc.ask({"question": "好", "state": state})
+            self.assertEqual((body["desk"] == "thanks", len(self.eng.calls) - n), (not calls, calls))
+
     def test_a_model_after_not_found_without_one_joins_the_question(self):
         body = self.svc.ask({"question": "未寫系列 電流多少"})[1]
         self.assertEqual((body["desk"], body["state"]["pending"]), ("model", "未寫系列 電流多少"))

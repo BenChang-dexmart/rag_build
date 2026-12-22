@@ -388,7 +388,7 @@ class DemoEngine:
             "rr",
             mvp3_gpu.N,
         )
-        asked.spelling("DVE paramter"), asked.spelling("DVE 過鴨")  # reads the manuals' words once, before the first question
+        asked.spelling("DVE paramter"), asked.chosen("EV 的重量", "DEVX 過鴨")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:

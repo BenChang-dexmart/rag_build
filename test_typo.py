@@ -258,6 +258,17 @@ class Conversation(unittest.TestCase):
                 self.assertEqual((RULE.route(none), asked.spelling(none)), ([], None))
                 self.assertEqual(RULE.route(turn_of(again["state"]["candidates"][0], again["state"])[0]), RULE.route(again["state"]["candidates"][0]))
 
+    def test_a_good_or_ok_is_a_yes_to_the_one_name_offered(self):
+        q = "DEVX 的額定電流"
+        for turn in ("好", "好的", "OK", "ok。", "okay"):
+            for names in (["DEV"], ["DEV", "都不是"]):
+                with self.subTest(turn, names=names):
+                    state = {"pending": q, "candidates": names}
+                    self.assertEqual((desk.accepts(turn, state), turn_of(turn, state)), (True, ("DEV 的額定電流", None)))
+            for state in (None, {}, {"last": q}, {"pending": q, "candidates": ["OMS1", "RMS1"]}, {"pending": q, "candidates": desk.options({})}, {"pending": q, "candidates": ["DEV"], "inferred": True}):
+                self.assertFalse(desk.accepts(turn, state))
+        self.assertFalse(any(desk.accepts(x, {"pending": q, "candidates": ["DEV"]}) for x in ("謝謝", "好的，謝謝", "收到", "👍")))
+
     def test_a_name_mistyped_again_is_read_beside_an_unknown_word_and_said(self):
         got, again = turn_of("DVE", {"pending": "Foo DEVX 的額定電流", "candidates": ["DEV"]})
         reply, seen = ask(got)

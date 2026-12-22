@@ -230,6 +230,13 @@ def front(question: str) -> str | None:
     return "unclear" if unreadable(question) else None
 
 
+def accepts(turn: str, state: dict | None) -> bool:
+    """好 or OK while one name is offered (您是指 DEV 嗎): a yes for the engine, not a thank-you."""
+    offered = [c for c in (state or {}).get("candidates") or [] if c not in asked.NONE_OF.values()]
+    return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1
+                and re.fullmatch(r"(?:好的?|ok(?:ay)?)", _bare(unicodedata.normalize("NFKC", turn)), re.I))
+
+
 # --- the four sections ------------------------------------------------------------------------------------------------
 HEAD = {"zh": ("答案", "說明", "出處", "下一步"), "en": ("Answer", "Details", "Sources", "Next step")}
 PARTS = ("answer", "notes", "sources", "next")

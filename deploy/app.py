@@ -508,6 +508,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
         ask_lang = " ".join([n, st["pending"]]) if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else n
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
+        if taken == "thanks" and desk.accepts(q, st):  # 好 after 您是指 DEV 嗎
+            taken = None
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
         cid = data.get("conversation_id") if talks is not None else None
