@@ -262,6 +262,38 @@ const FAKE = {
     assert.strictEqual(v.input, "離開前的問題");
     assert(v.replies[0].text.includes("離開前的問題"));
   },
+  async one_filled_button({ p, S }) {  // what the customer should do next is what stands out
+    const filled = () => p.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.checkVisibility() && getComputedStyle(b).backgroundColor === "rgb(0, 180, 160)").map((b) => b.textContent));
+    const reply = (more) => ({ body: Object.assign({}, OK, { request_id: "r1", ticket_offer: "engineering" }, more) });
+    S.ask = () => reply({ desk: "highrisk" });
+    await send(p, "第一題"); await p.fill("#question-input", "還沒送出");
+    assert.deepStrictEqual(await filled(), ["轉人工", "送出"]);
+    await p.getByRole("button", { name: "轉人工" }).click();
+    assert.deepStrictEqual(await filled(), ["建立工單"]);
+    S.ask = () => reply({ desk: "model", status: "clarify", options: ["BVP", "DEV"], sections: { answer: [{ text: "請告知型號。", refs: [] }], notes: [], sources: [], next: ["請點選或輸入型號。"] } });
+    await p.getByRole("button", { name: "轉人工" }).click();  // closes the form
+    await send(p, "第二題");
+    assert.deepStrictEqual(await filled(), ["轉人工"]);  // the first reply's; on the ask-back the models stand out
+    const [model, hand] = await p.evaluate(() => { const m = [...document.querySelectorAll(".message.assistant")].pop(); return [".chip", ".act:nth-of-type(3)"].map((q) => { const s = getComputedStyle(m.querySelector(q)); return [parseFloat(s.fontSize), s.backgroundColor, m.querySelector(q).textContent]; }); });
+    assert.deepStrictEqual([model[2], hand[2], hand[1]], ["BVP", "轉人工", "rgb(255, 255, 255)"]);
+    assert(model[0] > hand[0] && model[1] !== hand[1], JSON.stringify([model, hand]));
+  },
+  async wide_table_and_growing_input_on_a_phone({ p, S }) {
+    const row = "| " + Array(8).fill("一格內容").join(" | ") + " |";
+    S.ask = () => ({ body: Object.assign({}, OK, { sections: { answer: [], notes: [{ item: null, text: "表\n" + row + "\n" + row }], sources: [], next: [] } }) });
+    await p.setViewportSize({ width: 390, height: 844 });
+    await send(p, "表格");
+    const cue = () => p.evaluate(() => { const t = document.querySelector(".table"); return [t.classList.contains("before"), t.classList.contains("after"), document.documentElement.scrollWidth <= innerWidth]; });
+    assert.deepStrictEqual(await cue(), [false, true, true]);
+    await p.evaluate(() => { document.querySelector(".table-scroll").scrollLeft = 9999; }); await sleep(200);
+    assert.deepStrictEqual(await cue(), [true, false, true]);
+    const height = () => p.evaluate(() => document.querySelector("#question-input").offsetHeight), one = await height();
+    await p.fill("#question-input", "很長的問題".repeat(12));
+    const box = await p.evaluate(() => { const i = document.querySelector("#question-input"); return i.scrollHeight - i.clientHeight; });
+    assert(await height() > one * 2 && box <= 1, "the input did not grow");
+    await p.fill("#question-input", "");
+    assert.strictEqual(await height(), one);
+  },
   async long_answer({ p, S }) {
     S.ask = async () => { await sleep(SPEC.wait_s * 1000); return { body: OK }; };
     const t = Date.now(), v = await send(p, "慢");
@@ -275,7 +307,7 @@ const calls = () => fs.readFileSync(SPEC.service.calls, "utf8").split("\n").filt
 async function login(p, url) {
   await p.goto(url + "/login");
   await p.fill("input[name=username]", SPEC.service.user); await p.fill("input[name=password]", SPEC.service.password);
-  await Promise.all([p.waitForURL(url + "/"), p.click("button")]);
+  await Promise.all([p.waitForURL(url + "/"), p.click("button[type=submit]")]);
   await sleep(500);
 }
 const REAL = {
@@ -315,6 +347,9 @@ const REAL = {
     await Promise.all([p.waitForURL("**/login"), p.click("#submit-btn")]);
     await login(p, url);
     assert.strictEqual((await view(p)).input, "CLAIMS 登入後要在");
+    await Promise.all([p.waitForURL("**/login"), p.click("#logout")]);
+    await p.goto(url + "/");
+    assert.strictEqual(new URL(p.url()).pathname, "/login");
   }
 };
 
