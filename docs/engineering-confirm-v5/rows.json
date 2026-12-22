@@ -30,7 +30,8 @@
   "why": "同頁預設值 63 V；中文使用手冊第 4 頁印 6300；規格書第 1 頁過壓報警 63 VDC",
   "image": false,
   "ok": false,
-  "basis_text": "同頁預設值 63 V；中文使用手冊第 4 頁印 6300；規格書第 1 頁過壓報警 63 VDC"
+  "basis_text": "同頁預設值 63 V；中文使用手冊第 4 頁印 6300；規格書第 1 頁過壓報警 63 VDC",
+  "judge": "printed"
  },
  "known:05-11 過電壓恢復點，設定範圍上限": {
   "type": "A",
@@ -63,7 +64,8 @@
   "why": "同頁預設值 60 V；中文使用手冊第 4 頁印 6000；規格書第 1 頁過壓放電 60 VDC",
   "image": false,
   "ok": false,
-  "basis_text": "同頁預設值 60 V；中文使用手冊第 4 頁印 6000；規格書第 1 頁過壓放電 60 VDC"
+  "basis_text": "同頁預設值 60 V；中文使用手冊第 4 頁印 6000；規格書第 1 頁過壓放電 60 VDC",
+  "judge": "printed"
  },
  "known:接線圖：XH2- 的 CN4 腳位（外部 24V 與差動 5V 兩處）": {
   "type": "A",
@@ -102,7 +104,8 @@
   "why": "同一份第 3 頁 CN4 腳位表：8 為 X6-KEY-IN，9 為 XH2-（看頁面影像確認）",
   "image": false,
   "ok": false,
-  "basis_text": "同一份第 3 頁 CN4 腳位表：8 為 X6-KEY-IN，9 為 XH2-（看頁面影像確認）"
+  "basis_text": "同一份第 3 頁 CN4 腳位表：8 為 X6-KEY-IN，9 為 XH2-（看頁面影像確認）",
+  "judge": "printed"
  },
  "known:CN4 通訊接頭 2、3 腳 RS-232 的說明": {
   "type": "A",
@@ -129,7 +132,8 @@
   "why": "中文規格書第 6 頁；同頁的訊號名稱與輸出入方向",
   "image": false,
   "ok": false,
-  "basis_text": "中文規格書第 6 頁；同頁的訊號名稱與輸出入方向"
+  "basis_text": "中文規格書第 6 頁；同頁的訊號名稱與輸出入方向",
+  "judge": "printed"
  },
  "known:M2 報警碼位址（Dynamic data）": {
   "type": "A",
@@ -186,7 +190,8 @@
   "why": "報警章節的小表印 0031h；同一本手冊定義位址的 Dynamic data 表印 0013h。",
   "image": false,
   "ok": true,
-  "basis_text": "中英文通訊手冊第 13 頁 Dynamic data 表：「M2 報警 No.」位址 0013h（ID 20，接在 0012h M2 轉速之後）；中文通訊手冊第 45 頁、中文規格書第 7 頁也印 0013h。claude_2 12-22 依手冊重查確認。"
+  "basis_text": "中英文通訊手冊第 13 頁 Dynamic data 表：「M2 報警 No.」位址 0013h（ID 20，接在 0012h M2 轉速之後）；中文通訊手冊第 45 頁、中文規格書第 7 頁也印 0013h。claude_2 12-22 依手冊重查確認。",
+  "judge": "printed"
  },
  "known:Max duty、Min duty 的參數編號": {
   "type": "A",
@@ -237,7 +242,8 @@
   "why": "同列位址 0206h、0207h；中文使用手冊第 22 頁；英文通訊手冊第 23 頁",
   "image": false,
   "ok": true,
-  "basis_text": "同列位址 0206h、0207h；中文使用手冊第 22 頁；英文通訊手冊第 23 頁"
+  "basis_text": "同列位址 0206h、0207h；中文使用手冊第 22 頁；英文通訊手冊第 23 頁",
+  "judge": "printed"
  },
  "known:01-12／01-28 選項 0 的類比輸入名稱": {
   "type": "A",
@@ -276,7 +282,8 @@
   "why": "英文使用手冊第 20 頁（M1: A0X、M2: A1X）；英文通訊手冊第 26 頁",
   "image": false,
   "ok": true,
-  "basis_text": "英文使用手冊第 20 頁（M1: A0X、M2: A1X）；英文通訊手冊第 26 頁"
+  "basis_text": "英文使用手冊第 20 頁（M1: A0X、M2: A1X）；英文通訊手冊第 26 頁",
+  "judge": "printed"
  },
  "known:簡易位置保持的參數編號（M2）": {
   "type": "A",
@@ -309,7 +316,8 @@
   "why": "英文通訊手冊第 23 頁：01-31 M2 Position keeping",
   "image": false,
   "ok": false,
-  "basis_text": "英文通訊手冊第 23 頁：01-31 M2 Position keeping"
+  "basis_text": "英文通訊手冊第 23 頁：01-31 M2 Position keeping",
+  "judge": "printed"
  },
  "known:監視資料：報警碼位址": {
   "type": "A",
@@ -354,7 +362,8 @@
   "why": "DEV 英文通訊手冊第 46 頁、EV 使用手冊第 47 頁印 4601h。",
   "image": false,
   "ok": false,
-  "basis_text": "EV 使用手冊第 47 頁、DEV 英文通訊手冊第 46 頁印 4601h"
+  "basis_text": "EV 使用手冊第 47 頁、DEV 英文通訊手冊第 46 頁印 4601h",
+  "judge": "printed"
  },
  "known:0012h 的名稱與說明": {
   "type": "A",
@@ -387,7 +396,8 @@
   "why": "第 12 頁 0002h 已是 M1 當前轉速；英文通訊手冊第 13 頁 0012h＝M2 Speed",
   "image": false,
   "ok": false,
-  "basis_text": "第 12 頁 0002h 已是 M1 當前轉速；英文通訊手冊第 13 頁 0012h＝M2 Speed"
+  "basis_text": "第 12 頁 0002h 已是 M1 當前轉速；英文通訊手冊第 13 頁 0012h＝M2 Speed",
+  "judge": "printed"
  },
  "known:M2 報警碼的監視資料位址": {
   "type": "A",
@@ -414,10 +424,11 @@
   "why": "同一本第 46 頁",
   "image": false,
   "ok": false,
-  "basis_text": "同一本第 46 頁"
+  "basis_text": "同一本第 46 頁",
+  "judge": "printed"
  },
  "known:01-30 的 RAM 位址": {
-  "type": "B",
+  "type": "A",
   "series": "DEV",
   "importance": "高",
   "item": "01-30 的 RAM 位址",
@@ -435,19 +446,51 @@
     "check": "011Dh\\s+3D1Ch"
    }
   ],
-  "fix": null,
+  "fix": "3D1Dh",
   "basis": [
    {
     "file": "DEV-通訊手冊_UM-01-S0577.pdf",
     "page": 22,
-    "printed": "",
+    "printed": "01-29 M2 位置控制方法 011Ch 3D1Ch",
     "check": "011Ch\\s+3D1Ch"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 23,
+    "printed": "01-31 M2 停止時保持力 011Eh 3D1Eh",
+    "check": "011Eh\\s+3D1Eh"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 23,
+    "printed": "01-30 M2 信號低於閥值行為 011Dh",
+    "check": "01-30 M2 信號低於閥值行為 011Dh"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 22,
+    "printed": "01-29 M2 Position control method 011Ch 3D1Ch",
+    "check": "011Ch\\s+3D1Ch"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 22,
+    "printed": "01-30 under threshold. 011Dh",
+    "check": "01-30 under threshold\\. 011Dh"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 23,
+    "printed": "01-31 M2 Position keeping 011Eh 3D1Eh",
+    "check": "011Eh\\s+3D1Eh"
    }
   ],
   "why": "01-29 與 01-30 印成同一個 RAM 位址 3D1Ch",
   "image": false,
   "ok": false,
-  "basis_text": "01-29 與 01-30 印成同一個 RAM 位址 3D1Ch"
+  "basis_text": "位址規則 RAM＝EEP＋3C00h：同表 01-29＝011Ch／3D1Ch、01-31＝011Eh／3D1Eh；01-30 的 EEP 位址中英文都印 011Dh，所以 RAM 為 3D1Dh（DEV 中文通訊手冊第 22、23 頁，英文通訊手冊第 22、23 頁）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "known:04-04 數位加速時間 No.3 的位址": {
   "type": "A",
@@ -498,7 +541,8 @@
   "why": "DEV 中文通訊手冊第 20 頁、BVP 中文通訊手冊第 19 頁印 0403h／4003h。",
   "image": false,
   "ok": false,
-  "basis_text": "DEV 中文通訊手冊第 20 頁、BVP 中文通訊手冊第 19 頁印 0403h／4003h"
+  "basis_text": "DEV 中文通訊手冊第 20 頁、BVP 中文通訊手冊第 19 頁印 0403h／4003h",
+  "judge": "printed"
  },
  "known:17.10.4 控制架構圖：Torque slope 的物件編號": {
   "type": "A",
@@ -537,7 +581,8 @@
   "why": "同一本第 144 頁物件表（看頁面影像確認）",
   "image": false,
   "ok": false,
-  "basis_text": "同一本第 144 頁物件表（看頁面影像確認）"
+  "basis_text": "同一本第 144 頁物件表（看頁面影像確認）",
+  "judge": "printed"
  },
  "known:警報 6（Drive overheat）的燈號次數": {
   "type": "A",
@@ -564,7 +609,8 @@
   "why": "中文規格書第 10 頁印「閃爍 6 次」；同表過電壓（警報 4）也印 Blink 4 times",
   "image": false,
   "ok": false,
-  "basis_text": "中文規格書第 10 頁印「閃爍 6 次」；同表過電壓（警報 4）也印 Blink 4 times"
+  "basis_text": "中文規格書第 10 頁印「閃爍 6 次」；同表過電壓（警報 4）也印 Blink 4 times",
+  "judge": "printed"
  },
  "known:脈波輸入的最低頻率（Speed Setting Method 兩處）": {
   "type": "A",
@@ -597,7 +643,8 @@
   "why": "同頁上方印 100；第 22 頁修訂紀錄：最低頻率改為 100Hz",
   "image": false,
   "ok": false,
-  "basis_text": "同頁上方印 100；第 22 頁修訂紀錄：最低頻率改為 100Hz"
+  "basis_text": "同頁上方印 100；第 22 頁修訂紀錄：最低頻率改為 100Hz",
+  "judge": "printed"
  },
  "known:C3.5 靜止間隔 1.75 ms 的條件": {
   "type": "A",
@@ -642,7 +689,8 @@
   "why": "同一本第 3 頁",
   "image": false,
   "ok": false,
-  "basis_text": "同一本第 3 頁"
+  "basis_text": "同一本第 3 頁",
+  "judge": "printed"
  },
  "known:03-19 的名稱": {
   "type": "A",
@@ -662,7 +710,8 @@
   "why": "DEV 中文使用手冊第 20 頁印 No.2；03-20 才是 No.3",
   "image": false,
   "ok": false,
-  "basis_text": "DEV 中文使用手冊第 20 頁印 No.2；03-20 才是 No.3"
+  "basis_text": "DEV 中文使用手冊第 20 頁印 No.2；03-20 才是 No.3",
+  "judge": "printed"
  },
  "known:CN6 第 5 腳名稱": {
   "type": "A",
@@ -682,7 +731,8 @@
   "why": "EV 使用手冊第 8 頁印 ENC-A+；同頁第 11 腳為 ENC-A-",
   "image": false,
   "ok": false,
-  "basis_text": "EV 使用手冊第 8 頁印 ENC-A+；同頁第 11 腳為 ENC-A-"
+  "basis_text": "EV 使用手冊第 8 頁印 ENC-A+；同頁第 11 腳為 ENC-A-",
+  "judge": "printed"
  },
  "known:04-09～04-12 數位減速時間的說明": {
   "type": "A",
@@ -702,7 +752,8 @@
   "why": "同列名稱為「數位減速時間」",
   "image": false,
   "ok": false,
-  "basis_text": "同列名稱為「數位減速時間」"
+  "basis_text": "同列名稱為「數位減速時間」",
+  "judge": "derived"
  },
  "known:狀態 3 EBRAKE 的說明": {
   "type": "A",
@@ -759,7 +810,8 @@
   "why": "同列狀態名稱；英文通訊手冊第 15 頁",
   "image": false,
   "ok": false,
-  "basis_text": "同列狀態名稱；英文通訊手冊第 15 頁"
+  "basis_text": "同列狀態名稱；英文通訊手冊第 15 頁",
+  "judge": "printed"
  },
  "known:609Ah Homing acceleration 的說明": {
   "type": "A",
@@ -786,7 +838,8 @@
   "why": "中文版第 134 頁：歸原時的加減速度",
   "image": false,
   "ok": false,
-  "basis_text": "中文版第 134 頁：歸原時的加減速度"
+  "basis_text": "中文版第 134 頁：歸原時的加減速度",
+  "judge": "printed"
  },
  "known:6041h Statusword 位元表，bit 1、bit 0 的位置": {
   "type": "A",
@@ -813,7 +866,8 @@
   "why": "中文版第 108 頁",
   "image": false,
   "ok": false,
-  "basis_text": "中文版第 108 頁"
+  "basis_text": "中文版第 108 頁",
+  "judge": "printed"
  },
  "known:章節參照": {
   "type": "A",
@@ -846,7 +900,8 @@
   "why": "同手冊目錄與第 28、30 頁",
   "image": false,
   "ok": false,
-  "basis_text": "同手冊目錄與第 28、30 頁"
+  "basis_text": "同手冊目錄與第 28、30 頁",
+  "judge": "printed"
  },
  "known:位址寫法": {
   "type": "A",
@@ -866,7 +921,8 @@
   "why": "EV 英文通訊手冊第 17 頁印 3F0Fh",
   "image": false,
   "ok": false,
-  "basis_text": "EV 英文通訊手冊第 17 頁印 3F0Fh"
+  "basis_text": "EV 英文通訊手冊第 17 頁印 3F0Fh",
+  "judge": "printed"
  },
  "known:Word 交互參照失效": {
   "type": "A",
@@ -892,7 +948,8 @@
   "why": "DEV-COM-EN_UM-01-S0605.pdf 第 16 頁（4061h 列）與第 19 頁（3300h 列）Refer to 後印「錯誤! 找不到參照來源」（Word 交互參照失效）；同表 4A61h 列（第 17 頁）印的是 Refer to “A1 -Protect and alarm code”。",
   "image": false,
   "ok": false,
-  "basis_text": "—"
+  "basis_text": "—",
+  "judge": "printed"
  },
  "known:02-12 名稱錯字": {
   "type": "A",
@@ -918,7 +975,8 @@
   "why": "文意",
   "image": false,
   "ok": false,
-  "basis_text": "文意"
+  "basis_text": "文意",
+  "judge": "typo"
  },
  "known:M1 減速時間 04-xx 的編號與位址": {
   "type": "B",
@@ -970,7 +1028,8 @@
   "v": [
    "DEV-通訊手冊_UM-01-S0577 第 20 頁：04-09～04-12 ＝ 0404h～0407h",
    "DEV-COM-EN_UM-01-S0605 第 20 頁：04-05～04-08 ＝ 0404h～0407h；第 21 頁：04-09 起是緩加速時間，0408h 起"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:DIR-OUT 轉向輸出的極性": {
   "type": "B",
@@ -1004,7 +1063,8 @@
   "v": [
    "EV-SpecSheet_SS-01-S0264　第 8 頁：CW 轉為 ON、CCW 轉為 OFF",
    "EV-UserManual_UM-01-S0271　第 14 頁：CW 為 OFF、CCW 為 ON\nEV-SpecSheet-EN_SS-01-S0265　第 13 頁：同使用手冊"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:馬達狀態碼 9 的意義": {
   "type": "A",
@@ -1058,7 +1118,8 @@
    "BVP-COM-EN_UM-01-S0608　第 14 頁：STO，取消激磁",
    "BVP-通訊手冊_UM-01-S0604　第 15 頁：簡易位置保持中，馬達以最大 50 % 額定輸出保持位置"
   ],
-  "toA": true
+  "toA": true,
+  "judge": "printed"
  },
  "known:直接輸入狀態 0008h（09-17 設為 3）的位元": {
   "type": "B",
@@ -1086,7 +1147,8 @@
   "v": [
    "BVP-COM-EN_UM-01-S0608　第 12 頁：Bit2=A0X、Bit3=A1X、Bit4=XH0…",
    "BVP-通訊手冊_UM-01-S0604　第 13 頁：Bit2=X3、Bit3=X4、Bit4=X5(DIO1)…"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:回生電阻最小額定功率（48V 400W）": {
   "type": "B",
@@ -1138,10 +1200,11 @@
   "v": [
    "DEV-UserManual_UM-01-S0700　第 9 頁：60W",
    "DEV-UserManual-EN_UM-01-S0631　第 8 頁：100W"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:03-05～03-08 Duty 的單位": {
-  "type": "B",
+  "type": "A",
   "series": "M1、DEV、LC1、BVP",
   "importance": "高",
   "item": "數位 Duty（範圍 0～1000）與數位轉矩限制（範圍 0～2000）的單位：1＝0.01% 或 0.1%",
@@ -1333,10 +1396,32 @@
     "check": "PWM Duty 0\\.1%"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "Duty 與轉矩限制都是 1＝0.1%（Duty 0～1000＝0～100.0%；轉矩限制 0～2000＝0～200.0%），適用 M1、DEV、LC1、BVP",
+  "basis": [
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 14,
+    "printed": "04-01～04-04 數位加速時間：Duty：0 到 100.0 %",
+    "check": "Duty：0 到 100\\.0 %"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 20,
+    "printed": "03-05 M1 Duty No.0 0 to 1000 [0.1%]",
+    "check": "03-05 M1 Duty No\\.0 0 to 1000 \\[0\\.1%\\]"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 22,
+    "printed": "16 bits 轉矩限制 0 to 200.0 %",
+    "check": "轉矩限制 0 to 200\\.0 %"
+   }
+  ],
   "why": "參數表印 1＝0.01%（1000 是 10%），其他頁印 0.1% 或 0 to 200.0 %（1000 是 100%）。請依系列、依參數分別寫；都相同時寫一次即可。",
-  "image": false
+  "image": false,
+  "basis_text": "M1 中文使用手冊第 14 頁同表 04-01～04-04 列印「Duty：0 到 100.0 %」；同手冊第 20 頁類比表印 03-05～03-08「0 to 1000 [0.1%]」；LC1 通訊手冊第 22 頁 4.3 轉矩限制「0 to 200.0 %」。依此換算 1＝0.1%",
+  "judge": "printed",
+  "ai_1222": true
  },
  "known:數位輸出（Y、YH）使用外部電源 5～60 VDC 時的電流": {
   "type": "B",
@@ -1389,7 +1474,8 @@
    "DEV-SpecSheet_SS-01-S0571　第 1 頁：25 mA",
    "DEV-UserManual_UM-01-S0700　第 10 頁、DEV-UserManual-EN_UM-01-S0631　第 9 頁：100 mA（需外部限流電阻）",
    "三本接線圖：Y0／Y1 同時標 25 mA max 與 100 mA max，YH 標 25 mA max"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:06-03 X2 輸入功能，初始值": {
   "type": "B",
@@ -1429,7 +1515,8 @@
   "v": [
    "M1-UserManual_UM-01-S0701　第 9 頁、M1-UserManual-EN_UM-0713-S　第 9 頁：8（ALM-RST）",
    "M1-SpecSheet_SS-01-S0647_20260827　第 6 頁：5（FREE）；第 3 頁 CN6 腳位表也印 X2 [FREE]"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:工作溫度": {
   "type": "B",
@@ -1457,7 +1544,8 @@
   "v": [
    "M1-SpecSheet_SS-01-S0647_20260827　第 1 頁：-20 ~ 45 ℃",
    "M1-SpecSheet_SS-01-S0647_20260827　第 5 頁：0 ~ 40 ℃"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:電源電壓下限": {
   "type": "B",
@@ -1509,7 +1597,8 @@
   "v": [
    "DEV-SpecSheet_SS-01-S0571　第 1 頁：24~70 VDC",
    "DEV-UserManual-EN_UM-01-S0631　第 3 頁、DEV-UserManual_UM-01-S0700　第 3 頁：20~70 VDC"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:一次可讀寫的暫存器數量": {
   "type": "B",
@@ -1609,7 +1698,8 @@
   "v": [
    "DEV-COM-EN_UM-01-S0605　第 7、9 頁、BVP-COM-EN_UM-01-S0608　第 7、9 頁：最多 16 筆",
    "DEV-通訊手冊_UM-01-S0577　第 7、9 頁、BVP-通訊手冊_UM-01-S0604　第 8、10 頁：最多 32 筆"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:Broadcast 詢問間隔": {
   "type": "B",
@@ -1663,7 +1753,8 @@
   "fix": null,
   "basis": [],
   "why": "英文通訊手冊印 5 ms，中文手冊印 10 ms。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "known:Tb2 傳送等待時間": {
   "type": "A",
@@ -1765,7 +1856,8 @@
    "DEV-COM-EN_UM-01-S0605　第 3 頁、BVP-COM-EN_UM-01-S0608　第 3 頁：3 ~ 3ms",
    "DEV-通訊手冊_UM-01-S0577　第 3 頁、BVP-通訊手冊_UM-01-S0604　第 4 頁：3 ~ 5 ms"
   ],
-  "toA": true
+  "toA": true,
+  "judge": "printed"
  },
  "known:05-01 馬達過溫感測器類型，預設值": {
   "type": "A",
@@ -1808,7 +1900,8 @@
   "basis": [],
   "why": "EV 使用手冊第 58 頁修訂紀錄寫明初始值修改為 2，第 49 頁參數表也印 2。",
   "image": false,
-  "basis_text": "EV 使用手冊第 58 頁修訂紀錄寫明初始值修改為 2，第 49 頁參數表也印 2。"
+  "basis_text": "EV 使用手冊第 58 頁修訂紀錄寫明初始值修改為 2，第 49 頁參數表也印 2。",
+  "judge": "printed"
  },
  "known:02-03 運轉資料來源，預設值": {
   "type": "B",
@@ -1848,7 +1941,8 @@
   "v": [
    "EV-Communication-Manual-EN_UM-01-S0547　第 20 頁：4",
    "EV-UserManual_UM-01-S0271　第 25 頁：0"
-  ]
+  ],
+  "judge": "engineering"
  },
  "known:04-09 數位減速時間的 RAM 位址": {
   "type": "A",
@@ -1896,7 +1990,8 @@
    "EV-Communication-Manual-EN_UM-01-S0547　第 17 頁：4009h",
    "EV-UserManual_UM-01-S0271　第 22 頁：4008h"
   ],
-  "toA": true
+  "toA": true,
+  "judge": "printed"
  },
  "known:SLIGHT-POS-KEEPING 的狀態碼": {
   "type": "A",
@@ -1974,7 +2069,8 @@
    "EV-Communication-Manual-EN_UM-01-S0547　第 14 頁：狀態表印 9",
    "EV-Communication-Manual-EN_UM-01-S0547　第 14 頁：監視資料表印 8\nEV-UserManual_UM-01-S0271　第 47 頁：8"
   ],
-  "toA": true
+  "toA": true,
+  "judge": "printed"
  },
  "known:輸入功能設為 0 的意義（XH1、XH3）": {
   "type": "B",
@@ -2002,7 +2098,8 @@
   "v": [
    "DEV-UserManual-EN_UM-01-S0631　第 11 頁：PWM-IN（XH0~XH3）",
    "DEV-UserManual_UM-01-S0700　第 12 頁：NC（X0、X1、XH1、XH3）"
-  ]
+  ],
+  "judge": "engineering"
  },
  "devcom1": {
   "type": "A",
@@ -2093,7 +2190,8 @@
    }
   ],
   "why": "英文範例位址 0308h／3F08h 是 M1 轉矩限制 No.0（本頁 第 20 頁），CRC 隨之不同",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom2": {
   "type": "A",
@@ -2130,7 +2228,8 @@
    }
   ],
   "why": "199 十進位是 C7h，不是 77h；NoEcho 碼寫錯會下錯指令",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom3": {
   "type": "A",
@@ -2173,10 +2272,11 @@
    }
   ],
   "why": "同本 第 31 頁、英文 第 33 頁與 JG 指令都是有號 -4000~4000；第 32 頁寫無號 0~4000，反轉無法下達",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom4": {
-  "type": "B",
+  "type": "A",
   "series": "DEV",
   "importance": "高",
   "item": "監視資料 M2 區塊（4A00h 起）有四列印成 M1 的位址 4612h～4615h",
@@ -2230,7 +2330,7 @@
     "check": "^ ?4615h 22 M2 POS \\(H\\)"
    }
   ],
-  "fix": null,
+  "fix": "序號 19～22 為 4A12h、4A13h、4A14h、4A15h",
   "basis": [
    {
     "file": "DEV-通訊手冊_UM-01-S0577.pdf",
@@ -2249,10 +2349,19 @@
     "page": 16,
     "printed": "4612h 19 M1 Hall 計數 馬達霍爾信號變化數。正轉+1、反轉-1 -32768 ~+32767 counts",
     "check": "^ ?4612h 19 M1 Hall 計數"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 17,
+    "printed": "4615h 22 M1 當前位置 軸 1 當前位置 Index / Reg(H)",
+    "check": "^ ?4615h 22 M1 當前位置"
    }
   ],
   "why": "這四列（序號 19～22）印的是 M1 的位址；同一張 M2 表的序號 18 印 4A11h、序號 23 印 4A16h。",
-  "image": false
+  "image": false,
+  "basis_text": "位址連續規則：同一張 M2 表序號 18 印 4A11h、序號 23 印 4A16h，中間序號 19～22 依序為 4A12h～4A15h；M1 表同序號為 4612h～4615h（DEV 中文通訊手冊第 16～18 頁）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "devcom5": {
   "type": "A",
@@ -2289,7 +2398,8 @@
    }
   ],
   "why": "位址少一位或多一位，無法對應 M2 區塊",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom6": {
   "type": "A",
@@ -2326,7 +2436,8 @@
    }
   ],
   "why": "同一範例詢問端 Echo-BITF2＝0023h＝0000 0010 0011b；應答端印成 0000 0000 0011b",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devcom7": {
   "type": "A",
@@ -2369,7 +2480,8 @@
    }
   ],
   "why": "驅動器 2 應答 CRC BCh／78h 其實是 Echo-BITF=0003h 的結果；依應答資料 23h 計算應為 9Dh／BAh",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devcom8": {
   "type": "A",
@@ -2406,7 +2518,8 @@
    }
   ],
   "why": "同表其他列為 01h、02h、04h",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devcom9": {
   "type": "A",
@@ -2455,7 +2568,8 @@
    }
   ],
   "why": "DEV 輸入只有 X0、X1，沒有 X2；Dynamic data 同位元印 X1",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom12": {
   "type": "A",
@@ -2486,7 +2600,8 @@
    }
   ],
   "why": "減速時間下限漏印，英文版印 0.1 to 10.0 sec",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "devcom13": {
   "type": "A",
@@ -2517,7 +2632,8 @@
    }
   ],
   "why": "同頁 5.1 與英文版都說可用 Duty 控制",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom14": {
   "type": "A",
@@ -2554,7 +2670,8 @@
    }
   ],
   "why": "回應封包的說明印成詢問封包的內容。",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devcom15": {
   "type": "A",
@@ -2586,7 +2703,8 @@
   ],
   "why": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。",
   "image": false,
-  "basis_text": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。"
+  "basis_text": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。",
+  "judge": "printed"
  },
  "devcom16": {
   "type": "A",
@@ -2617,7 +2735,8 @@
    }
   ],
   "why": "此表是輸入功能，ALM-OUT 是輸出功能",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom17": {
   "type": "A",
@@ -2654,7 +2773,8 @@
    }
   ],
   "why": "2500 = 09C4h；同例 7500 = 1D4Ch 換算正確",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom18": {
   "type": "A",
@@ -2733,7 +2853,8 @@
    }
   ],
   "why": "同本 Dynamic data 說明 8＝SLIGHT-POS-KEEPING、9＝STO；狀態表漏 STO",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "devcom19": {
   "type": "A",
@@ -2764,7 +2885,8 @@
    }
   ],
   "why": "狀態名稱與同本 Dynamic data 及條件欄不同",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom20": {
   "type": "A",
@@ -2795,7 +2917,8 @@
    }
   ],
   "why": "DEC 列說明寫 acceleration",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom21": {
   "type": "A",
@@ -2832,7 +2955,8 @@
    }
   ],
   "why": "X10~X13 對應 IN0~IN3；中文版印輸入 3",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom22": {
   "type": "A",
@@ -2869,7 +2993,8 @@
    }
   ],
   "why": "06-32 是輸出邏輯，內容寫成輸入",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom24": {
   "type": "A",
@@ -2900,7 +3025,8 @@
    }
   ],
   "why": "同本第 3 頁與英文版 Tb2 為傳送等待時間；指令處理時間是公式中的另一項",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom26": {
   "type": "A",
@@ -2955,7 +3081,8 @@
    }
   ],
   "why": "英文版有印，中文版漏譯。",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom27": {
   "type": "A",
@@ -2980,7 +3107,8 @@
    }
   ],
   "why": "位元 0／1 的極性中文版沒寫，影響輸入接點接法",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom28": {
   "type": "A",
@@ -3011,7 +3139,8 @@
    }
   ],
   "why": "定位運轉的加減速與轉矩限制設定方式中文版沒說",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "devcom29": {
   "type": "A",
@@ -3049,7 +3178,8 @@
   ],
   "why": "照原文字計算，得不到手冊自己範例的 CRC；照此步驟計算則與手冊範例相符。",
   "image": false,
-  "basis_text": "照原文字計算，得不到手冊自己範例的 CRC；照此步驟計算則與手冊範例相符。"
+  "basis_text": "照原文字計算，得不到手冊自己範例的 CRC；照此步驟計算則與手冊範例相符。",
+  "judge": "derived"
  },
  "devcom30": {
   "type": "A",
@@ -3080,7 +3210,8 @@
    }
   ],
   "why": "此例是 CMR 定位，不是立即停機（範例 4.8.1 的範例 2 才是）",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom31": {
   "type": "A",
@@ -3123,7 +3254,8 @@
    }
   ],
   "why": "英文版出現未翻譯的中文",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom32": {
   "type": "A",
@@ -3214,7 +3346,8 @@
    }
   ],
   "why": "16 位元有號範圍是 -32768~+32767；同本 4612h 列印對，其餘多處錯",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom33": {
   "type": "B",
@@ -3250,7 +3383,8 @@
   "fix": null,
   "basis": [],
   "why": "預設值影響接點極性，兩本不同",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devcom34": {
   "type": "B",
@@ -3286,7 +3420,8 @@
   "fix": null,
   "basis": [],
   "why": "同一項目，手冊兩處印的內容不同。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devcom35": {
   "type": "B",
@@ -3310,7 +3445,8 @@
   "fix": null,
   "basis": [],
   "why": "同一狀態，通訊手冊印鎖住，使用手冊印釋放。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devcom36": {
   "type": "B",
@@ -3347,7 +3483,8 @@
    }
   ],
   "why": "同一格印 0000h ~ 0020h，也印 0 ~ 3 對應監視資料頁面。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devcom39": {
   "type": "A",
@@ -3391,7 +3528,8 @@
   ],
   "why": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
   "image": false,
-  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。"
+  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
+  "judge": "printed"
  },
  "devcom44": {
   "type": "A",
@@ -3428,7 +3566,8 @@
   "basis": [],
   "why": "同一功能，說明段印 BUSY-ALM-PULSE。",
   "image": false,
-  "basis_text": "同一功能，說明段印 BUSY-ALM-PULSE。"
+  "basis_text": "同一功能，說明段印 BUSY-ALM-PULSE。",
+  "judge": "printed"
  },
  "devcom47": {
   "type": "B",
@@ -3452,7 +3591,8 @@
   "fix": null,
   "basis": [],
   "why": "中文限運轉中，英文任何狀態",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devcom48": {
   "type": "A",
@@ -3484,7 +3624,8 @@
   ],
   "why": "同一本手冊範例 1 印 256 r/min＝0100h。",
   "image": false,
-  "basis_text": "同一本手冊範例 1 印 256 r/min＝0100h。"
+  "basis_text": "同一本手冊範例 1 印 256 r/min＝0100h。",
+  "judge": "derived"
  },
  "devcom53": {
   "type": "A",
@@ -3545,7 +3686,8 @@
    }
   ],
   "why": "章節編號變成 0，找不到章節",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom54": {
   "type": "A",
@@ -3594,7 +3736,8 @@
    }
   ],
   "why": "附錄標題是 A1 - Alarm，引用名稱不同，且部分缺右引號",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devcom55": {
   "type": "A",
@@ -3612,7 +3755,8 @@
   "fix": "0",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom56": {
   "type": "A",
@@ -3630,7 +3774,8 @@
   "fix": "8Dh",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom57": {
   "type": "A",
@@ -3648,7 +3793,8 @@
   "fix": "The function code to write data to a holding register.",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom58": {
   "type": "A",
@@ -3666,7 +3812,8 @@
   "fix": "data",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom59": {
   "type": "A",
@@ -3684,7 +3831,8 @@
   "fix": "Data byte count",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom60": {
   "type": "A",
@@ -3702,7 +3850,8 @@
   "fix": "lite",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom61": {
   "type": "A",
@@ -3726,7 +3875,8 @@
   "fix": "matching",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom62": {
   "type": "A",
@@ -3744,7 +3894,8 @@
   "fix": "effective",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom63": {
   "type": "A",
@@ -3774,7 +3925,8 @@
   "fix": "Signed int／signed int",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom64": {
   "type": "A",
@@ -3792,7 +3944,8 @@
   "fix": "DEV 驅動器支援 RS232/RS485 通訊",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom65": {
   "type": "A",
@@ -3810,7 +3963,8 @@
   "fix": "多寄存器寫入",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom66": {
   "type": "A",
@@ -3840,7 +3994,8 @@
   "fix": "讀取寄存器資料；寫入單個寄存器資料；寫入多個寄存器資料",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom67": {
   "type": "A",
@@ -3858,7 +4013,8 @@
   "fix": "可用參數",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom68": {
   "type": "A",
@@ -3876,7 +4032,8 @@
   "fix": "開環控制",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom69": {
   "type": "A",
@@ -3894,7 +4051,8 @@
   "fix": "脈波數",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom70": {
   "type": "A",
@@ -3912,7 +4070,8 @@
   "fix": "PWM",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom71": {
   "type": "A",
@@ -3930,7 +4089,8 @@
   "fix": "重新開啟電源才能 Reset",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom72": {
   "type": "A",
@@ -3948,7 +4108,8 @@
   "fix": "近期 10 筆資料",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom73": {
   "type": "A",
@@ -3966,7 +4127,8 @@
   "fix": "運轉資料",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom74": {
   "type": "A",
@@ -3984,7 +4146,8 @@
   "fix": "廣播",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom75": {
   "type": "A",
@@ -4014,7 +4177,8 @@
   "fix": "Modbus",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom76": {
   "type": "A",
@@ -4056,7 +4220,8 @@
   "fix": "Sub ID",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom77": {
   "type": "A",
@@ -4074,7 +4239,8 @@
   "fix": "Echo-BITF4",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom78": {
   "type": "A",
@@ -4104,7 +4270,8 @@
   "fix": "-300 r/min (反轉)",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom79": {
   "type": "A",
@@ -4122,7 +4289,8 @@
   "fix": "寄存器",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom80": {
   "type": "A",
@@ -4140,7 +4308,8 @@
   "fix": "報警狀態寄存器位址",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom81": {
   "type": "A",
@@ -4164,7 +4333,8 @@
   "fix": "S/D/P",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom82": {
   "type": "A",
@@ -4458,7 +4628,8 @@
   "fix": "http://www.dexmart.com.tw",
   "basis": [],
   "why": "網址錯字，所有英文頁尾",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devcom84": {
   "type": "A",
@@ -4483,7 +4654,8 @@
    }
   ],
   "why": "錯誤碼 21 原因不全",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum1": {
   "type": "A",
@@ -4539,7 +4711,8 @@
   ],
   "why": "DEV 英文使用手冊第 18 頁、中英文通訊手冊第 22 頁都印 S/D。",
   "image": false,
-  "basis_text": "DEV 英文使用手冊第 18 頁、中英文通訊手冊第 22 頁都印 S/D。"
+  "basis_text": "DEV 英文使用手冊第 18 頁、中英文通訊手冊第 22 頁都印 S/D。",
+  "judge": "image"
  },
  "devum2": {
   "type": "A",
@@ -4582,7 +4755,8 @@
    }
   ],
   "why": "同一手冊 OP 模式表有 0～6，選項表只列 0～4",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum3": {
   "type": "A",
@@ -4619,7 +4793,8 @@
    }
   ],
   "why": "02-01、02-02 同名「調速上限」；02-02 是下限",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum4": {
   "type": "A",
@@ -4668,7 +4843,8 @@
    }
   ],
   "why": "寫入位址印成「F」結尾，與其他頁不同",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum5": {
   "type": "A",
@@ -4705,7 +4881,8 @@
    }
   ],
   "why": "03-23 與 03-24 同名 No.3，位址 0316h 應為 No.2",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devum7": {
   "type": "A",
@@ -4736,7 +4913,8 @@
    }
   ],
   "why": "封面與其他頁、修訂記錄的版次、日期不同",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum8": {
   "type": "A",
@@ -4779,7 +4957,8 @@
    }
   ],
   "why": "標題與內容（位置模式）不符",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "devum9": {
   "type": "A",
@@ -4816,7 +4995,8 @@
    }
   ],
   "why": "中文使用手冊第 5 頁與中文規格書第 4 頁印 D 版以後、C 版以前兩張 SW2 表；英文使用手冊第 5 頁只印一張（內容同 D 版以後）。",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "devum10": {
   "type": "A",
@@ -4841,7 +5021,8 @@
    }
   ],
   "why": "安全功能的認證狀態只有英文版說明",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum11": {
   "type": "A",
@@ -4872,7 +5053,8 @@
    }
   ],
   "why": "英文版與規格書有印，中文使用手冊漏印。",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum12": {
   "type": "A",
@@ -4897,7 +5079,8 @@
    }
   ],
   "why": "功能表有 11: RUN-OUT，英文版無說明",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum13": {
   "type": "A",
@@ -4934,7 +5117,8 @@
    }
   ],
   "why": "英文使用者看不到電源與接地限制",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum14": {
   "type": "A",
@@ -4965,7 +5149,8 @@
    }
   ],
   "why": "表格缺格",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum15": {
   "type": "A",
@@ -4996,7 +5181,8 @@
    }
   ],
   "why": "警報次數是看 ALM LED，PWR LED 不閃警報碼",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum17": {
   "type": "A",
@@ -5033,7 +5219,8 @@
    }
   ],
   "why": "兩顆馬達都標 Motor1，接線易誤判",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "devum18": {
   "type": "A",
@@ -5064,7 +5251,8 @@
    }
   ],
   "why": "輸出名稱是 Y0、Y1，沒有 X1",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum19": {
   "type": "A",
@@ -5095,10 +5283,11 @@
    }
   ],
   "why": "接錯端會讀不到輸入",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum20": {
-  "type": "B",
+  "type": "A",
   "series": "DEV",
   "importance": "高",
   "item": "數位輸出 Yn_P／Yn_N 啟動時的導通條件，中英文相反",
@@ -5116,10 +5305,26 @@
     "check": "Yn _P與Yn_N短路；當啟動時，Yn _P與 Yn_N 斷開"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "啟動時 Yn_P 與 Yn_N 短路（導通）；未啟動時斷開",
+  "basis": [
+   {
+    "file": "DEV-UserManual-EN_UM-01-S0631.pdf",
+    "page": 9,
+    "printed": "Yn_P is short to Yn_N when active and disconnected when deactive.",
+    "check": "Yn_P is short to Yn_N when active and disconnected when deactive"
+   },
+   {
+    "file": "DEV-SpecSheet_SS-01-S0571.pdf",
+    "page": 1,
+    "printed": "外部電源: 5 ~ 60VDC 25mA (導通電壓 < 0.5 VDC)",
+    "check": "導通電壓 < 0\\.5 VDC"
+   }
+  ],
   "why": "英文寫啟動時 Yn_P、Yn_N 短路，中文寫啟動時斷開。",
-  "image": false
+  "image": false,
+  "basis_text": "DEV 英文使用手冊第 9 頁原句「Yn_P is short to Yn_N when active and disconnected when deactive」；中文句前半缺「啟動時」、後半缺「未」；DEV 規格書第 1 頁數位輸出印「導通電壓 < 0.5 VDC」（啟動時導通）",
+  "judge": "printed",
+  "ai_1222": true
  },
  "devum23": {
   "type": "A",
@@ -5150,7 +5355,8 @@
    }
   ],
   "why": "英文使用手冊表格用了代號卻沒說明",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum24": {
   "type": "A",
@@ -5217,7 +5423,8 @@
    }
   ],
   "why": "引用只有章號，句子沒結束",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "devum25": {
   "type": "A",
@@ -5343,7 +5550,8 @@
   "fix": "Regerative→Regenerative；resitor→resistor；Miniumn→Minimum；Commnication→Communication；paremeters→parameters；buttone→button；Matting/matting connector→Mating/mating connector；votlage→voltage；Accelration→Acceleration；sernario→scenario；increamental→incremental；pretct→protect；leaset→least；reseted→reset；erefence→reference；delelerates→decelerates；prection→protection；nolonger→no longer；besure→be sure；interal→internal；Diferential→Differential；20mAmx→20mA max；affective→effective；Instal→Install；splashin→splashing；Do not sure→Do not use；This is state→This state；protetive→protective；inera→inertia；outpus→outputs",
   "basis": [],
   "why": "拼字錯誤，部分出現在標題與目次",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "devum26": {
   "type": "A",
@@ -5433,7 +5641,8 @@
   "fix": "我插入電線→插入電線；文_v→Vin_v；虛電壓→虛擬電壓；RUN-OU→RUN-OUT；命令職責→命令 Duty；Driver-Enable→Drive Enable；20mAmx→20mA max",
   "basis": [],
   "why": "用字或符號錯誤",
-  "image": true
+  "image": true,
+  "judge": "typo"
  },
  "devum28": {
   "type": "B",
@@ -5457,7 +5666,8 @@
   "fix": null,
   "basis": [],
   "why": "中英文數量不同",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum33": {
   "type": "B",
@@ -5487,7 +5697,8 @@
   "fix": null,
   "basis": [],
   "why": "規格書印 3 mA，使用手冊印 25 mA。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum39": {
   "type": "B",
@@ -5583,7 +5794,8 @@
   "fix": null,
   "basis": [],
   "why": "參數表印 13、14，功能說明印 15、16。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum40": {
   "type": "B",
@@ -5613,7 +5825,8 @@
   "fix": null,
   "basis": [],
   "why": "使用手冊要客戶設 05-26／05-27，通訊手冊把 05-23～05-31 印成保留。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum42": {
   "type": "A",
@@ -5644,7 +5857,8 @@
   "basis": [],
   "why": "同一個位址 0218h，使用手冊印油門類型，通訊手冊印保留。",
   "image": false,
-  "basis_text": "英文使用手冊第 19 頁印出編號、位址與選項；中文使用手冊第 21 頁也要客戶設定 02-25。"
+  "basis_text": "英文使用手冊第 19 頁印出編號、位址與選項；中文使用手冊第 21 頁也要客戶設定 02-25。",
+  "judge": "printed"
  },
  "devum44": {
   "type": "B",
@@ -5686,7 +5900,8 @@
   "fix": null,
   "basis": [],
   "why": "中文使用手冊印 CAN BUS 或 RS485，其他手冊印 RS232 或 RS485；中文通訊手冊第 46 頁修訂紀錄印「05-17 功能名稱修正增加 CAN」。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum48": {
   "type": "B",
@@ -5710,7 +5925,8 @@
   "fix": null,
   "basis": [],
   "why": "同一句英文標 CAUTION、中文標 WARNING",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "devum51": {
   "type": "A",
@@ -5741,7 +5957,8 @@
   "basis": [],
   "why": "同一本手冊，一句印大於 100，一句印至少 100。",
   "image": false,
-  "basis_text": "中英文使用手冊第 15 頁的計算範例就用 100。"
+  "basis_text": "中英文使用手冊第 15 頁的計算範例就用 100。",
+  "judge": "printed"
  },
  "devum53": {
   "type": "A",
@@ -5766,7 +5983,8 @@
    }
   ],
   "why": "表頭欄名重複",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc12": {
   "type": "A",
@@ -5791,7 +6009,8 @@
    }
   ],
   "why": "第 9 頁同名欄位印 Bit1=X1",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc13": {
   "type": "A",
@@ -5822,10 +6041,11 @@
    }
   ],
   "why": "LC1 通訊手冊第 34 頁報警狀態寄存器表把 0003h 列在「監視資料」欄，但第 9 頁動態資料表 0003h 是報警 No.；標題「報警狀態器存器位址」少一個「寄」字",
-  "image": false
+  "image": false,
+  "judge": "image"
  },
  "m1lc14": {
-  "type": "B",
+  "type": "A",
   "series": "LC1",
   "importance": "低",
   "item": "02-14 保留參數的寄存器位址與 02-13 重複",
@@ -5837,20 +6057,29 @@
     "check": "02-14 保留 020Ch 3E0Ch"
    }
   ],
-  "fix": null,
+  "fix": "02-14：020Dh／3E0Dh",
   "basis": [
    {
     "file": "LC1-通訊手冊_UM-01-S0702.pdf",
     "page": 17,
     "printed": "02-13 保留 020Ch 3E0Ch；02-15 轉速顯示更新率 020Eh 3E0Eh",
     "check": "02-15 轉速顯示更新率 020Eh 3E0Eh"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 17,
+    "printed": "02-13 保留 020Ch 3E0Ch",
+    "check": "02-13 保留 020Ch 3E0Ch"
    }
   ],
   "why": "02-13 與 02-14 印同一個位址 020Ch／3E0Ch。",
-  "image": false
+  "image": false,
+  "basis_text": "位址連續規則：同表 02-13＝020Ch／3E0Ch、02-15＝020Eh／3E0Eh，02-14 位於兩者之間為 020Dh／3E0Dh（LC1 通訊手冊第 17 頁）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "m1lc16": {
-  "type": "B",
+  "type": "A",
   "series": "M1",
   "importance": "高",
   "item": "06-08～06-14 的 EEP／RAM 位址",
@@ -5868,17 +6097,26 @@
     "check": "06-08 0\\) 0608h 4208h"
    }
   ],
-  "fix": null,
+  "fix": "06-08～06-14：0607h～060Dh（EEP）、4207h～420Dh（RAM）",
   "basis": [
    {
     "file": "M1-UserManual_UM-01-S0701.pdf",
     "page": 9,
     "printed": "06-07 輸入X6 (STO2)功能 0606h 4206h；06-14 X13 (常駐ON輸入0) 060Dh 420Dh",
     "check": "06-14 X13 \\(常駐ON輸入0\\) 060Dh 420Dh"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 9,
+    "printed": "06-07 輸入X6 (STO2)功能 0606h 4206h",
+    "check": "06-07 輸入X6 \\(STO2\\)功能 0606h 4206h"
    }
   ],
   "why": "06-08～06-14 共 7 個參數，位址卻印 0608h～060Dh 只有 6 個。",
-  "image": false
+  "image": false,
+  "basis_text": "位址連續規則：同表 06-07＝0606h／4206h、06-14＝060Dh／420Dh，06-08～06-14 共 7 個參數對 7 個位址 0607h～060Dh、4207h～420Dh（M1 中文使用手冊第 9 頁）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "m1lc17": {
   "type": "A",
@@ -5915,7 +6153,8 @@
    }
   ],
   "why": "名稱拼反，其他處皆為 A0X",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc18": {
   "type": "A",
@@ -5958,7 +6197,8 @@
    }
   ],
   "why": "少了 Y，與說明段名稱不符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc19": {
   "type": "A",
@@ -5995,7 +6235,8 @@
    }
   ],
   "why": "輸出參數寫成輸入，易誤解",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc110": {
   "type": "A",
@@ -6038,7 +6279,8 @@
    }
   ],
   "why": "02-02 是下限卻與 02-01 同名",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc111": {
   "type": "A",
@@ -6081,7 +6323,8 @@
    }
   ],
   "why": "章名是 Duty 但內容是設 01-11=2 位置模式",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "m1lc112": {
   "type": "A",
@@ -6124,7 +6367,8 @@
   "basis": [],
   "why": "UM-01-S0577 是 DEV 通訊手冊的編號（印在該手冊封面）。",
   "image": false,
-  "basis_text": "UM-01-S0577 是 DEV 通訊手冊的編號（印在該手冊封面）。"
+  "basis_text": "UM-01-S0577 是 DEV 通訊手冊的編號（印在該手冊封面）。",
+  "judge": "printed"
  },
  "m1lc114": {
   "type": "A",
@@ -6161,7 +6405,8 @@
   "basis": [],
   "why": "同一顆燈兩種名稱；規格書圖標 PWR/AL LED",
   "image": false,
-  "basis_text": "M1 規格書第 2 頁的圖標示這個名稱。"
+  "basis_text": "M1 規格書第 2 頁的圖標示這個名稱。",
+  "judge": "printed"
  },
  "m1lc116": {
   "type": "A",
@@ -6216,7 +6461,8 @@
    }
   ],
   "why": "M1 使用手冊參數表沒有 01-26、01-27、01-28、01-31 的定義；同本手冊其他處只印 01-10、01-11、01-12、01-15（例：02-07 印「參數 01-12 為 0,2 或 3 時有效」）",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc118": {
   "type": "A",
@@ -6259,7 +6505,8 @@
    }
   ],
   "why": "M1 使用手冊第 15 頁 01-12 選項 2、3 印 XH0；同冊第 16 頁及規格書第 6 頁（Pulse-In (X0)）印 X0，M1 規格書沒有 XH0 端子",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc119": {
   "type": "A",
@@ -6308,7 +6555,8 @@
    }
   ],
   "why": "機翻錯字，變數名稱不符",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc120": {
   "type": "A",
@@ -6333,7 +6581,8 @@
    }
   ],
   "why": "英文漏譯，句子不完整",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc121": {
   "type": "A",
@@ -6358,7 +6607,8 @@
    }
   ],
   "why": "英文漏譯，主詞缺失",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc122": {
   "type": "A",
@@ -6389,7 +6639,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc124": {
   "type": "A",
@@ -6426,7 +6677,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc125": {
   "type": "A",
@@ -6463,7 +6715,8 @@
    }
   ],
   "why": "02-01 是調速上限，不是 SC/CC",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc126": {
   "type": "A",
@@ -6500,7 +6753,8 @@
   "basis": [],
   "why": "同一份規格書第 3 頁 CN6 腳位表只有 X0、X1、X2。",
   "image": false,
-  "basis_text": "同一份規格書第 3 頁 CN6 腳位表只有 X0、X1、X2。"
+  "basis_text": "同一份規格書第 3 頁 CN6 腳位表只有 X0、X1、X2。",
+  "judge": "printed"
  },
  "m1lc128": {
   "type": "B",
@@ -6530,7 +6784,8 @@
   "fix": null,
   "basis": [],
   "why": "選項 0 的適用端子，規格書與使用手冊印的不同。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "m1lc129": {
   "type": "B",
@@ -6566,7 +6821,8 @@
   "fix": null,
   "basis": [],
   "why": "規格書第 1 頁文字印 25 mA，接線圖印 15 mA。",
-  "image": true
+  "image": true,
+  "judge": "engineering"
  },
  "m1lc130": {
   "type": "A",
@@ -6591,7 +6847,8 @@
    }
   ],
   "why": "CN6 是 IO 連接器，圖中重複",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "m1lc131": {
   "type": "A",
@@ -6628,7 +6885,8 @@
    }
   ],
   "why": "錯字",
-  "image": true
+  "image": true,
+  "judge": "typo"
  },
  "m1lc132": {
   "type": "A",
@@ -6689,7 +6947,8 @@
    }
   ],
   "why": "單位錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc137": {
   "type": "B",
@@ -6713,7 +6972,8 @@
   "fix": null,
   "basis": [],
   "why": "規格書印低壓報警 18 VDC，通訊手冊 05-12 預設印 1400（14.00 V）。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "m1lc139": {
   "type": "B",
@@ -6737,7 +6997,8 @@
   "fix": null,
   "basis": [],
   "why": "同一項目，手冊兩處印的內容不同。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "m1lc142": {
   "type": "A",
@@ -6762,7 +7023,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc143": {
   "type": "A",
@@ -6787,7 +7049,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc144": {
   "type": "A",
@@ -6805,7 +7068,8 @@
   "fix": "近期 10 筆資料",
   "basis": [],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc145": {
   "type": "A",
@@ -6836,7 +7100,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc146": {
   "type": "A",
@@ -6861,7 +7126,8 @@
    }
   ],
   "why": "少 h，應為 03h",
-  "image": true
+  "image": true,
+  "judge": "typo"
  },
  "m1lc147": {
   "type": "A",
@@ -6886,7 +7152,8 @@
    }
   ],
   "why": "0010h＝16，256 r/min 應為 0100h",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1lc148": {
   "type": "A",
@@ -6912,7 +7179,8 @@
   ],
   "why": "依印出的封包內容計算；EV 使用手冊第 37 頁同一範例也是此值。",
   "image": false,
-  "basis_text": "依印出的封包內容計算；EV 使用手冊第 37 頁同一範例也是此值。"
+  "basis_text": "依印出的封包內容計算；EV 使用手冊第 37 頁同一範例也是此值。",
+  "judge": "printed"
  },
  "m1lc150": {
   "type": "A",
@@ -6937,7 +7205,8 @@
    }
   ],
   "why": "同範例讀 8 筆，應為 0x08",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc151": {
   "type": "A",
@@ -6968,7 +7237,8 @@
    }
   ],
   "why": "高 4 位元固定為 0xF",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc152": {
   "type": "A",
@@ -6993,7 +7263,8 @@
    }
   ],
   "why": "寫入節誤寫讀取",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "m1lc153": {
   "type": "A",
@@ -7030,7 +7301,8 @@
    }
   ],
   "why": "同欄位同手冊兩種範圍；+32768 超出",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc154": {
   "type": "A",
@@ -7074,7 +7346,8 @@
   ],
   "why": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
   "image": false,
-  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。"
+  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
+  "judge": "printed"
  },
  "m1lc159": {
   "type": "A",
@@ -7105,10 +7378,11 @@
    }
   ],
   "why": "英文漏字，主詞不完整",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "m1lc162": {
-  "type": "B",
+  "type": "A",
   "series": "LC1",
   "importance": "低",
   "item": "4.3 減速時間範圍缺下限（只印「to 10.0 sec」）",
@@ -7118,19 +7392,64 @@
     "page": 22,
     "printed": "16 bits 減速時間 … to 10.0 sec (3000 to 0r/min)",
     "check": null
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 38,
+    "printed": "16 bits 減速時間 … to 10.0 sec (3000 to 0r/min)（看頁面影像確認漏印 0.1）",
+    "check": "RAM。 to 10\\.0 sec"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 38,
+    "printed": "16 bits 減速時間 … to 10.0 sec (3000 to 0r/min)（看頁面影像確認漏印 0.1）",
+    "check": "RAM。 to 10\\.0 sec"
    }
   ],
-  "fix": null,
+  "fix": "減速時間設定範圍：0.1 to 10.0 sec（3000 to 0 r/min）",
   "basis": [
    {
     "file": "LC1-通訊手冊_UM-01-S0702.pdf",
     "page": 22,
     "printed": "16 bits 加速時間 … 0.1 to 10.0 sec (0 to 3000r/min)",
     "check": "0\\.1 to 10\\.0 sec"
+   },
+   {
+    "file": "LC1-通訊手冊_UM-01-S0702.pdf",
+    "page": 14,
+    "printed": "04-09 ~ 數位減速時間 No.0 0408h 4008h … 100 ~ 15000",
+    "check": "04-09 ~ 數位減速時間 No\\.0 0408h 4008h"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 38,
+    "printed": "16 bits 加速時間 … 0.1 to 10.0 sec (0 to 3000r/min)",
+    "check": "0\\.1 to 10\\.0 sec"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 38,
+    "printed": "16 bits 加速時間 … 0.1 to 10.0 sec (0 to 3000r/min)",
+    "check": "0\\.1 to 10\\.0 sec"
+   },
+   {
+    "file": "DEV-COM-EN_UM-01-S0605.pdf",
+    "page": 32,
+    "printed": "Deceleration time 0.1 to 10.0 sec (3000 to 0 r/min)",
+    "check": "Deceleration time 0\\.1 to 10\\.0 sec \\(3000 to 0 r/min\\)"
+   },
+   {
+    "file": "BVP-COM-EN_UM-01-S0608.pdf",
+    "page": 30,
+    "printed": "Deceleration time 0.1 to 10.0 sec (3000 to 0 r/min)",
+    "check": "Deceleration time 0\\.1 to 10\\.0 sec \\(3000 to 0 r/min\\)"
    }
   ],
   "why": "加速時間印 0.1 to 10.0 sec，減速時間只印 to 10.0 sec，少了下限。",
-  "image": true
+  "image": true,
+  "basis_text": "同表加速時間印「0.1 to 10.0 sec」；04-xx 數位減速時間範圍 100～15000 ms（LC1 通訊手冊第 14 頁）。LC1 通訊手冊第 22 頁（4.3 節）、DEV 中文通訊手冊第 38 頁（5.3 節）、BVP 中文通訊手冊第 38 頁（5.3 節）同一張表都漏印下限 0.1（已看頁面影像確認）；DEV 英文通訊手冊第 32 頁、BVP 英文通訊手冊第 30 頁印「Deceleration time 0.1 to 10.0 sec (3000 to 0 r/min)」",
+  "judge": "printed",
+  "ai_1222": true
  },
  "bvp1": {
   "type": "A",
@@ -7227,7 +7546,8 @@
    }
   ],
   "why": "英文範例寫到轉矩限制暫存器（3F08h 起），不是數位轉速；CRC 也是依錯的位址算的。中文版與參數表是 0300h／3F00h",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp2": {
   "type": "A",
@@ -7252,7 +7572,8 @@
    }
   ],
   "why": "同表上列 04-05～04-08 是減速時間，位址 0404h 重複；寫入緩加速會蓋到減速時間",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp4": {
   "type": "B",
@@ -7288,7 +7609,8 @@
   "fix": null,
   "basis": [],
   "why": "規格書印過壓報警 80 VDC，通訊手冊 05-10 預設印 8500（85.00 V）。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp5": {
   "type": "A",
@@ -7361,7 +7683,8 @@
    }
   ],
   "why": "同一報警碼的說明，與英文通訊手冊第 46 頁、中文規格書第 6 頁不同。",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp6": {
   "type": "A",
@@ -7398,7 +7721,8 @@
    }
   ],
   "why": "同列十進位 199 對應 C7h，印的 77h 不一致；其他列皆符合 +100",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp7": {
   "type": "A",
@@ -7429,7 +7753,8 @@
    }
   ],
   "why": "同列十進位 2500 對應 09C4h，印的 09C5h 不一致",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp8": {
   "type": "A",
@@ -7484,7 +7809,8 @@
   "basis": [],
   "why": "0010h 換算是 16，不是 256；電流單位手冊印 0.1 A，0064h＝100＝10.0 A。",
   "image": false,
-  "basis_text": "同頁範例 1 印 256 r/min＝0100h；第 41 頁印電流單位 0.1 A。"
+  "basis_text": "同頁範例 1 印 256 r/min＝0100h；第 41 頁印電流單位 0.1 A。",
+  "judge": "derived"
  },
  "bvp9": {
   "type": "A",
@@ -7522,7 +7848,8 @@
   ],
   "why": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。",
   "image": false,
-  "basis_text": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。"
+  "basis_text": "位置資料格式由 02-14 設定，同一本手冊的參數表印有相同選項。",
+  "judge": "printed"
  },
  "bvp10": {
   "type": "A",
@@ -7560,7 +7887,8 @@
   ],
   "why": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
   "image": false,
-  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。"
+  "basis_text": "停止時保持力由 01-15 設定，參數表印的選項 0、1 內容相同；手冊沒有參數 08-11。",
+  "judge": "printed"
  },
  "bvp11": {
   "type": "A",
@@ -7585,10 +7913,11 @@
    }
   ],
   "why": "BVP 為單軸，沒有軸 2 位址；01-14 之後 0113h 是 01-20 的位址",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "bvp12": {
-  "type": "B",
+  "type": "A",
   "series": "BVP",
   "importance": "高",
   "item": "中文通訊手冊 03-25～03-32（VR Duty）與 03-17～03-24（VR Spd）位址重複",
@@ -7618,10 +7947,32 @@
     "check": "03-32 No\\.1 VR Min Duty CCW 0317h 3F17h"
    }
   ],
-  "fix": null,
-  "basis": [],
-  "why": "兩組參數各 8 個，印的位址 0310h～0317h／3F10h～3F17h 完全相同。",
-  "image": false
+  "fix": "03-25～03-32：0318h～031Fh（EEP）、3F18h～3F1Fh（RAM）",
+  "basis": [
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 23,
+    "printed": "03-16 保留 030Fh 3F0Fh",
+    "check": "03-16 保留 030Fh 3F0Fh"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 23,
+    "printed": "03-17 No.0 VR Max Spd. CW 0310h 3F10h",
+    "check": "03-17 No\\.0 VR Max Spd\\. CW 0310h 3F10h"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 23,
+    "printed": "03-24 No.1 VR Min Spd. CCW 0317h 3F17h",
+    "check": "03-24 No\\.1 VR Min Spd\\. CCW 0317h 3F17h"
+   }
+  ],
+  "why": "兩組參數各 8 個，印的位址 0310h～0317h／3F10h～3F17h 完全相同。這 8 項的預設值與 03-17～03-24 完全相同（Duty 預設 3000 超出 Duty 範圍 0～1000），預設值請工程部一併確認",
+  "image": false,
+  "basis_text": "位址連續規則：同表 03-16＝030Fh、03-17～03-24＝0310h～0317h，位址依序遞增，03-25～03-32 接續為 0318h～031Fh；RAM＝EEP＋3C00h（BVP 中文通訊手冊第 23 頁）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "bvp14": {
   "type": "A",
@@ -7688,7 +8039,8 @@
    }
   ],
   "why": "16 位元有號整數是 -32768～+32767；同一手冊 4612h 已印正確範圍",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp15": {
   "type": "A",
@@ -7713,7 +8065,8 @@
    }
   ],
   "why": "Y1～Y3 是輸出；英文版寫成 inputs 且 Y3 少 Y",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp17": {
   "type": "B",
@@ -7737,7 +8090,8 @@
   "fix": null,
   "basis": [],
   "why": "英文 Encoder 機種下限 1 r/min，中文不分機種寫 60 r/min（英文 Hall 機種也是 60）",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp18": {
   "type": "B",
@@ -7761,7 +8115,8 @@
   "fix": null,
   "basis": [],
   "why": "下限英文 100 ms、中文 1 ms；04-01～04-08 加減速時間範圍為 100 ~ 15000",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp19": {
   "type": "A",
@@ -7798,7 +8153,8 @@
   "basis": [],
   "why": "規格書修訂紀錄 1.3：POUT2 電流更新為 3Amax，第 1 頁沒有跟著改。",
   "image": false,
-  "basis_text": "規格書修訂紀錄 1.3：POUT2 電流更新為 3Amax，第 1 頁沒有跟著改。"
+  "basis_text": "規格書修訂紀錄 1.3：POUT2 電流更新為 3Amax，第 1 頁沒有跟著改。",
+  "judge": "printed"
  },
  "bvp20": {
   "type": "B",
@@ -7834,7 +8190,8 @@
   "fix": null,
   "basis": [],
   "why": "英文通訊手冊的 Bit 15 印 NET-X15，中文通訊手冊印 NA。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp21": {
   "type": "B",
@@ -7858,7 +8215,8 @@
   "fix": null,
   "basis": [],
   "why": "中文有「當前指令位置」，英文同位置印 Reserved",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp22": {
   "type": "B",
@@ -7882,7 +8240,8 @@
   "fix": null,
   "basis": [],
   "why": "英文 Encoder 機種用選項 1 做 Servo-lock，中文 Encoder 機種的位置保持放在選項 2",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp23": {
   "type": "B",
@@ -7906,7 +8265,8 @@
   "fix": null,
   "basis": [],
   "why": "同一位址中英文定義不同；英文 03-13 說明要看 05-15 Bit1，中文 05-15 沒有 Bit 定義",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "bvp25": {
   "type": "A",
@@ -7943,7 +8303,8 @@
    }
   ],
   "why": "同一份英文規格書第 2 頁、通訊手冊 02-09 都支援 0~10 V",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "bvp26": {
   "type": "A",
@@ -7980,7 +8341,8 @@
    }
   ],
   "why": "本規格書沒有 CN7；圖上腳位 10、12、11、6、13 是 CN4 的腳位",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "bvp27": {
   "type": "A",
@@ -8029,7 +8391,8 @@
    }
   ],
   "why": "機身只有 PWR LED 與 STA LED（規格書第 2 頁介面圖），沒有 ALM LED",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp30": {
   "type": "A",
@@ -8078,7 +8441,8 @@
    }
   ],
   "why": "BVP 沒有軸 2；09-19 的「軸 2 ID＝軸 1 ID+1」會讓客戶誤以為 ID 要空一號",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp31": {
   "type": "A",
@@ -8121,7 +8485,8 @@
    }
   ],
   "why": "中文第 32 頁寫 0～4000 unsigned，同手冊第 31 頁與範例用負值表示反轉；英文 Singed 拼字另見 bvp52",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp32": {
   "type": "A",
@@ -8152,7 +8517,8 @@
    }
   ],
   "why": "同頁 5.1 與 5.3 有 Duty 設定，但 NOTE 說僅轉速",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp33": {
   "type": "A",
@@ -8177,7 +8543,8 @@
    }
   ],
   "why": "01-17～01-32 為保留，沒有 01-26；英文版只寫 01-10",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp34": {
   "type": "A",
@@ -8202,7 +8569,8 @@
    }
   ],
   "why": "範例下的指令是 CMR 移動，不是停機（停機是範例 2）",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "bvp36": {
   "type": "A",
@@ -8227,7 +8595,8 @@
    }
   ],
   "why": "減速時間誤寫為加速時間",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp38": {
   "type": "A",
@@ -8252,7 +8621,8 @@
    }
   ],
   "why": "中文為閃爍；Blank 與 OFF 無法區分",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp46": {
   "type": "A",
@@ -8270,7 +8640,8 @@
   "fix": "1: 常閉(N.C.)",
   "basis": [],
   "why": "N.C. 是常閉；選項 0 與 1 都寫常開",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp48": {
   "type": "A",
@@ -8307,7 +8678,8 @@
    }
   ],
   "why": "EC 欄第三列印 033，與其他列 01h/02h/04h 格式不一致；8Dh 印成 8Dj",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp49": {
   "type": "A",
@@ -8512,7 +8884,8 @@
    }
   ],
   "why": "網域名稱是網路網域，表頭應為欄位名稱",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "bvp50": {
   "type": "A",
@@ -8573,7 +8946,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp51": {
   "type": "A",
@@ -8748,7 +9122,8 @@
    }
   ],
   "why": "錯字（含 Mobus、廣撥、保警等）",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp52": {
   "type": "A",
@@ -8827,7 +9202,8 @@
    }
   ],
   "why": "拼字錯誤",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "bvp53": {
   "type": "A",
@@ -8864,7 +9240,8 @@
    }
   ],
   "why": "拼寫錯誤",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev1": {
   "type": "A",
@@ -8913,7 +9290,8 @@
    }
   ],
   "why": "8-bit 例外回應仍印 16-bit 的 00h 與 CRC E1 F2，應為 04h 與 43 A3",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev2": {
   "type": "A",
@@ -8987,7 +9365,8 @@
   ],
   "why": "EV 使用手冊第 41 頁兩句說明都印 Bit4；修訂紀錄 8.2 為 09-16 設定修正。",
   "image": false,
-  "basis_text": "EV 使用手冊第 41 頁兩句說明都印 Bit4；修訂紀錄 8.2 為 09-16 設定修正。"
+  "basis_text": "EV 使用手冊第 41 頁兩句說明都印 Bit4；修訂紀錄 8.2 為 09-16 設定修正。",
+  "judge": "image"
  },
  "ev3": {
   "type": "A",
@@ -9012,7 +9391,8 @@
    }
   ],
   "why": "ID 範圍寫成 09-16",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev4": {
   "type": "A",
@@ -9043,10 +9423,11 @@
    }
   ],
   "why": "預設欄多印一個 300，且 800 誤印為 5800",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev5": {
-  "type": "B",
+  "type": "A",
   "series": "EV",
   "importance": "高",
   "item": "英文通訊手冊 08-09 地址 0308h/3F08h 與 03-09 重複，使用手冊為 0808h",
@@ -9058,17 +9439,26 @@
     "check": "08-09 XH PWM offset 0308h 3F08h"
    }
   ],
-  "fix": null,
+  "fix": "08-09：0808h（EEP）、4408h（RAM）",
   "basis": [
    {
     "file": "EV-UserManual_UM-01-S0271.pdf",
     "page": 52,
     "printed": "(0808h)",
     "check": "\\(0808h\\)"
+   },
+   {
+    "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
+    "page": 20,
+    "printed": "08-11 Position 080Ah 440Ah",
+    "check": "08-11 Position 080Ah 440Ah"
    }
   ],
   "why": "08-09 與 03-09 印同一個位址 0308h／3F08h。EV 使用手冊第 52 頁印 08-09 為 0808h，RAM 位址沒有印。",
-  "image": false
+  "image": false,
+  "basis_text": "EEP 0808h：EV 使用手冊第 52 頁有印；RAM 4408h：依 RAM＝EEP＋3C00h 推得（英文通訊手冊第 20 頁 08-xx 表 08-11＝080Ah／440Ah）",
+  "judge": "derived",
+  "ai_1222": true
  },
  "ev6": {
   "type": "A",
@@ -9105,7 +9495,8 @@
    }
   ],
   "why": "名稱重複",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev7": {
   "type": "A",
@@ -9142,7 +9533,8 @@
    }
   ],
   "why": "頻率欄印成百分比單位",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev8": {
   "type": "A",
@@ -9179,7 +9571,8 @@
    }
   ],
   "why": "YH 與 Y2 同為 bit9",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev9": {
   "type": "A",
@@ -9204,7 +9597,8 @@
    }
   ],
   "why": "錯字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev10": {
   "type": "A",
@@ -9228,7 +9622,8 @@
   "fix": "(09C5h) 改為 (09C4h)（英文通訊手冊第 25 頁與 使用手冊第 29 頁 各一處）",
   "basis": [],
   "why": "2500 的十六進位是 09C4h，不是 09C5h；使用手冊第 29 頁 範例 2 的 7500＝1D4Ch 則正確",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev11": {
   "type": "A",
@@ -9246,7 +9641,8 @@
   "fix": "199 (77h) 改為 199 (C7h)（英文通訊手冊第 27 頁）",
   "basis": [],
   "why": "199 換算十六進位為 C7h，不是 77h",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev12": {
   "type": "A",
@@ -9271,7 +9667,8 @@
    }
   ],
   "why": "十六進位與十進位不符",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev13": {
   "type": "A",
@@ -9320,7 +9717,8 @@
    }
   ],
   "why": "依印出的封包計算 CRC 為 5D AC、9D BA，與 使用手冊 相符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev14": {
   "type": "A",
@@ -9381,7 +9779,8 @@
    }
   ],
   "why": "CMR 的代碼是 0Fh，範例印 10h（CMA）；CRC 以 10h 算出，改 0Fh 後為 54 B8",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev15": {
   "type": "A",
@@ -9418,7 +9817,8 @@
    }
   ],
   "why": "編號與同頁表不符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev16": {
   "type": "A",
@@ -9449,7 +9849,8 @@
    }
   ],
   "why": "參數編號錯",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev17": {
   "type": "A",
@@ -9474,7 +9875,8 @@
    }
   ],
   "why": "名稱與該節主題不符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev18": {
   "type": "A",
@@ -9505,7 +9907,8 @@
    }
   ],
   "why": "CW/CCW 相反",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev19": {
   "type": "A",
@@ -9542,7 +9945,8 @@
    }
   ],
   "why": "轉矩限制表印成加/減速時間標題，右半 No. 5～8 應為 4～7",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "ev20": {
   "type": "A",
@@ -9598,7 +10002,8 @@
   ],
   "why": "EV 使用手冊第 52 頁與英文通訊手冊第 21 頁都印 0.1%；第 27 頁公式的上限是 100.0%＝1000。",
   "image": false,
-  "basis_text": "EV 使用手冊第 52 頁與英文通訊手冊第 21 頁都印 0.1%；第 27 頁公式的上限是 100.0%＝1000。"
+  "basis_text": "EV 使用手冊第 52 頁與英文通訊手冊第 21 頁都印 0.1%；第 27 頁公式的上限是 100.0%＝1000。",
+  "judge": "image"
  },
  "ev21": {
   "type": "A",
@@ -9629,7 +10034,8 @@
   "basis": [],
   "why": "EV 使用手冊第 20、51 頁都印 0.1%；第 27 頁公式減 5，等於預設值 50 × 0.1%。",
   "image": false,
-  "basis_text": "EV 使用手冊第 20、51 頁都印 0.1%；第 27 頁公式減 5，等於預設值 50 × 0.1%。"
+  "basis_text": "EV 使用手冊第 20、51 頁都印 0.1%；第 27 頁公式減 5，等於預設值 50 × 0.1%。",
+  "judge": "printed"
  },
  "ev22": {
   "type": "A",
@@ -9654,7 +10060,8 @@
    }
   ],
   "why": "有號/無號矛盾",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev23": {
   "type": "A",
@@ -9697,7 +10104,8 @@
    }
   ],
   "why": "EV 無 X6",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev24": {
   "type": "A",
@@ -9740,7 +10148,8 @@
    }
   ],
   "why": "警示閃爍的是 ALM LED",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev25": {
   "type": "A",
@@ -9777,7 +10186,8 @@
    }
   ],
   "why": "06-10 是 Y2，YH 是 06-11",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev26": {
   "type": "A",
@@ -9827,7 +10237,8 @@
   ],
   "why": "規格書印「MBRAKE OFF（電磁剎車釋放）」；使用手冊第 15 頁印 MBRAKE 為 ON 時電磁剎車釋放。",
   "image": false,
-  "basis_text": "中文規格書第 8 頁 EBRAKE 說明印「鎖閉（MBRAKE 輸出 OFF）」，所以釋放是 ON；使用手冊第 12、15 頁也印 MBRAKE 為 ON 時釋放。"
+  "basis_text": "中文規格書第 8 頁 EBRAKE 說明印「鎖閉（MBRAKE 輸出 OFF）」，所以釋放是 ON；使用手冊第 12、15 頁也印 MBRAKE 為 ON 時釋放。",
+  "judge": "printed"
  },
  "ev27": {
   "type": "A",
@@ -9852,7 +10263,8 @@
    }
   ],
   "why": "說明欄錯置（見圖）",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "ev28": {
   "type": "A",
@@ -9877,7 +10289,8 @@
   "basis": [],
   "why": "同一項目，手冊兩處印的內容不同。",
   "image": false,
-  "basis_text": "使用手冊第 5、39 頁與中英文規格書、英文通訊手冊都印出這個開關。"
+  "basis_text": "使用手冊第 5、39 頁與中英文規格書、英文通訊手冊都印出這個開關。",
+  "judge": "printed"
  },
  "ev29": {
   "type": "A",
@@ -9914,7 +10327,8 @@
    }
   ],
   "why": "清單缺 9600",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev30": {
   "type": "A",
@@ -9945,7 +10359,8 @@
    }
   ],
   "why": "輸入功能清單誤印輸出功能",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev31": {
   "type": "A",
@@ -9970,7 +10385,8 @@
    }
   ],
   "why": "文字與同頁圖不符",
-  "image": true
+  "image": true,
+  "judge": "image"
  },
  "ev32": {
   "type": "A",
@@ -10001,7 +10417,8 @@
    }
   ],
   "why": "文字 3600 與圖 3000 不符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev33": {
   "type": "A",
@@ -10038,7 +10455,8 @@
   "basis": [],
   "why": "同一本第 9 頁與規格書修訂紀錄 3.0 都印 30～53 VDC。",
   "image": false,
-  "basis_text": "同一本第 9 頁與規格書修訂紀錄 3.0 都印 30～53 VDC。"
+  "basis_text": "同一本第 9 頁與規格書修訂紀錄 3.0 都印 30～53 VDC。",
+  "judge": "printed"
  },
  "ev34": {
   "type": "A",
@@ -10081,7 +10499,8 @@
    }
   ],
   "why": "同參數他頁皆為 10",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev35": {
   "type": "A",
@@ -10119,14 +10538,30 @@
   ],
   "why": "同一本通訊手冊第 12 頁 Dynamic data 就有第 0～3 頁。",
   "image": false,
-  "basis_text": "同一本通訊手冊第 12 頁 Dynamic data 就有第 0～3 頁。"
+  "basis_text": "同一本通訊手冊第 12 頁 Dynamic data 就有第 0～3 頁。",
+  "judge": "image"
  },
  "ev37": {
-  "type": "B",
+  "type": "A",
   "series": "EV",
   "importance": "低",
   "item": "X5(XH) Duty 監視單位：英文通訊手冊寫 (0.1%)，使用手冊寫 (1=0.01%)",
   "places": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 46,
+    "printed": "000Eh 15 1 X5(XH) Duty 顯示現在 X5(XH)接收的脈波 PWM duty 0 ~ 1000 (1=0.01%)",
+    "check": "000Eh 15 1 X5\\(XH\\) Duty 顯示現在 X5\\(XH\\)接收的脈波 PWM duty 0 ~ 1000 \\(1=0\\.01%\\)"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 47,
+    "printed": "460Fh X5(XH) Duty 顯示現在 X5(XH)接收的脈波 PWM duty 0 ~ 1000 (1=0.01%)",
+    "check": "460Fh X5\\(XH\\) Duty 顯示現在 X5\\(XH\\)接收的脈波 PWM duty 0 ~ 1000 \\(1=0\\.01%\\)"
+   }
+  ],
+  "fix": "1＝0.1%（0～1000＝0～100.0%）",
+  "basis": [
    {
     "file": "EV-Communication-Manual-EN_UM-01-S0547.pdf",
     "page": 13,
@@ -10138,19 +10573,25 @@
     "page": 15,
     "printed": "460Fh X5(XH) duty The PWM duty when X5 as PWM input. 0 ~1000 (0.1%)",
     "check": "460Fh X5\\(XH\\) duty The PWM duty when X5 as PWM input\\. 0 ~1000 \\(0.1%\\)"
-   }
-  ],
-  "fix": null,
-  "basis": [
+   },
    {
-    "file": "EV-UserManual_UM-01-S0271.pdf",
-    "page": 46,
-    "printed": "000Eh 15 1 X5(XH) Duty 顯示現在 X5(XH)接收的脈波 PWM duty 0 ~ 1000 (1=0.01%)",
-    "check": "000Eh 15 1 X5\\(XH\\) Duty 顯示現在 X5\\(XH\\)接收的脈波 PWM duty 0 ~ 1000 \\(1=0\\.01%\\)"
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 18,
+    "printed": "4A17h 24 XH3 Duty XH3 脈波輸入寬度 0 ~ 1000 (0.1%)",
+    "check": "4A17h 24 XH3 Duty XH3 脈波輸入寬度 0 ~ 1000 \\(0\\.1%\\)"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 16,
+    "printed": "460Fh 16 XH1 Duty XH1 脈波輸入寬度 0 ~ 1000 (0.1%)",
+    "check": "460Fh 16 XH1 Duty XH1 脈波輸入寬度 0 ~ 1000 \\(0\\.1%\\)"
    }
   ],
-  "why": "同一個監視值，英文通訊手冊印 0.1%，使用手冊印 0.01%。",
-  "image": false
+  "why": "EV 使用手冊第 46 頁（000Eh）與第 47 頁（460Fh）X5(XH) Duty 監視值印 (1=0.01%)；英文通訊手冊第 13、15 頁同一監視值印 (0.1%)。",
+  "image": false,
+  "basis_text": "EV 英文通訊手冊第 13、15 頁同一監視值印「0 ~1000 (0.1%)」；DEV 中文通訊手冊第 18 頁、BVP 中文通訊手冊第 16 頁同類 XH Duty 監視值都印「0 ~ 1000 (0.1%)」",
+  "judge": "printed",
+  "ai_1222": true
  },
  "ev38": {
   "type": "A",
@@ -10168,7 +10609,8 @@
   "fix": "Slave ID",
   "basis": [],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev39": {
   "type": "A",
@@ -10186,7 +10628,8 @@
   "fix": "EEPROM",
   "basis": [],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev40": {
   "type": "A",
@@ -10211,7 +10654,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev41": {
   "type": "A",
@@ -10242,7 +10686,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev42": {
   "type": "A",
@@ -10273,7 +10718,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev43": {
   "type": "A",
@@ -10316,7 +10762,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev44": {
   "type": "A",
@@ -10359,7 +10806,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev45": {
   "type": "A",
@@ -10390,7 +10838,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev46": {
   "type": "A",
@@ -10421,7 +10870,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev48": {
   "type": "A",
@@ -10446,7 +10896,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev49": {
   "type": "A",
@@ -10471,7 +10922,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev50": {
   "type": "A",
@@ -10496,7 +10948,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev51": {
   "type": "A",
@@ -10521,7 +10974,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev52": {
   "type": "A",
@@ -10546,7 +11000,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev53": {
   "type": "A",
@@ -10571,7 +11026,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev54": {
   "type": "A",
@@ -10596,7 +11052,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev55": {
   "type": "A",
@@ -10627,7 +11084,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev56": {
   "type": "A",
@@ -10658,7 +11116,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev57": {
   "type": "A",
@@ -10683,7 +11142,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev58": {
   "type": "A",
@@ -10708,7 +11168,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev59": {
   "type": "A",
@@ -10733,7 +11194,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev60": {
   "type": "A",
@@ -10758,7 +11220,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev61": {
   "type": "A",
@@ -11017,7 +11480,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev64": {
   "type": "B",
@@ -11053,7 +11517,8 @@
   "fix": null,
   "basis": [],
   "why": "範圍兩種寫法",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "ev65": {
   "type": "B",
@@ -11095,7 +11560,8 @@
   "fix": null,
   "basis": [],
   "why": "同系列手冊，中文規格書印 30 秒，其他印 1 分鐘。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "ev66": {
   "type": "B",
@@ -11131,10 +11597,11 @@
   "fix": null,
   "basis": [],
   "why": "初始值不一致（使用手冊 圖與文字 0，英文通訊手冊 1）",
-  "image": true
+  "image": true,
+  "judge": "engineering"
  },
  "ev68": {
-  "type": "B",
+  "type": "A",
   "series": "EV",
   "importance": "中",
   "item": "C3.5 1.75ms 的鮑率條件：英文通訊手冊寫 19200 bps，使用手冊寫超過 19200 bps",
@@ -11164,10 +11631,26 @@
     "check": "通訊速度超過 19200"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "通訊速度超過 19200 bps 時，C3.5 使用固定值 1.75 ms（Modbus over Serial Line 標準建議值）",
+  "basis": [
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 29,
+    "printed": "通訊速度超過 19200 bps 時，請間隔 1.75 ms 以上",
+    "check": "通訊速度超過 19200"
+   },
+   {
+    "file": "EV-UserManual_UM-01-S0271.pdf",
+    "page": 40,
+    "printed": "通訊速度超過 19200 bps 時，請間隔 1.75 ms 以上",
+    "check": "通訊速度超過 19200"
+   }
+  ],
   "why": "英文通訊手冊印 19200 bps，使用手冊印超過 19200 bps。",
-  "image": false
+  "image": false,
+  "basis_text": "Modbus over Serial Line Specification and Implementation Guide V1.02 第 2.5.1.1 節（MODBUS Message RTU Framing）：鮑率大於 19200 bps 時，計時器用固定值，t3.5 為 1.750 ms；EV 使用手冊第 29、40 頁印「通訊速度超過 19200 bps 時，請間隔 1.75 ms 以上」",
+  "judge": "derived",
+  "ai_1222": true
  },
  "ev69": {
   "type": "B",
@@ -11191,7 +11674,8 @@
   "fix": null,
   "basis": [],
   "why": "選項 1，英文印運轉中可以換向，中文印停止後才換向。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "ev71": {
   "type": "A",
@@ -11216,7 +11700,8 @@
   "basis": [],
   "why": "第 19 頁參數表的初始值印 85；同頁「初始設定」的公式與範例用 +100 計算。",
   "image": false,
-  "basis_text": "參數表（使用手冊第 19 頁、英文通訊手冊、中英文規格書）的初始值都印 85。3554 是用同一個公式算出：4.9 × 708 + 85。"
+  "basis_text": "參數表（使用手冊第 19 頁、英文通訊手冊、中英文規格書）的初始值都印 85。3554 是用同一個公式算出：4.9 × 708 + 85。",
+  "judge": "derived"
  },
  "ev72": {
   "type": "B",
@@ -11258,7 +11743,8 @@
   "fix": null,
   "basis": [],
   "why": "範圍三種寫法",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "ev74": {
   "type": "B",
@@ -11300,7 +11786,8 @@
   "fix": null,
   "basis": [],
   "why": "同類監視值範圍不同",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "ev79": {
   "type": "A",
@@ -11355,7 +11842,8 @@
   "basis": [],
   "why": "中文規格書第 3 頁同一張表：X1～X4 一欄、X5(XH) 一欄，X5 預設 [M0]。",
   "image": false,
-  "basis_text": "中文規格書第 3 頁同一張表：X1～X4 一欄、X5(XH) 一欄，X5 預設 [M0]。"
+  "basis_text": "中文規格書第 3 頁同一張表：X1～X4 一欄、X5(XH) 一欄，X5 預設 [M0]。",
+  "judge": "printed"
  },
  "ev82": {
   "type": "A",
@@ -11386,7 +11874,8 @@
    }
   ],
   "why": "複製貼上自 CN4 說明",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev84": {
   "type": "A",
@@ -11417,7 +11906,8 @@
    }
   ],
   "why": "名稱與參數表不符",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "others7": {
   "type": "A",
@@ -11448,7 +11938,8 @@
    }
   ],
   "why": "圖印 Target slope，物件表印 Torque slope；中文 CANopen 第 143 頁同一張圖印 Torque slope。",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "others9": {
   "type": "A",
@@ -11539,7 +12030,8 @@
    }
   ],
   "why": "拼錯字（也出現在 PDO 表頭）",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "others10": {
   "type": "B",
@@ -11894,7 +12386,8 @@
    }
   ],
   "why": "頁首的型號欄還是範本文字 [Subject]，沒有填型號。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "others14": {
   "type": "B",
@@ -12044,7 +12537,8 @@
   "fix": null,
   "basis": [],
   "why": "同一批物件，單位一處印額定電流，一處印額定扭矩。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "others24": {
   "type": "A",
@@ -12105,7 +12599,8 @@
    }
   ],
   "why": "目錄頁碼與實際頁碼不符（共 9 頁）",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "others27": {
   "type": "B",
@@ -12147,7 +12642,8 @@
   "fix": null,
   "basis": [],
   "why": "同一張接線圖，兩個不同的連接器印同一個編號。",
-  "image": true
+  "image": true,
+  "judge": "engineering"
  },
  "others33": {
   "type": "A",
@@ -12172,7 +12668,8 @@
    }
   ],
   "why": "拼字錯誤",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "others38": {
   "type": "A",
@@ -12203,7 +12700,8 @@
    }
   ],
   "why": "第 13 頁設定欄 REV=CCW，說明卻寫 CW，轉向相反",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "others39": {
   "type": "A",
@@ -12228,7 +12726,8 @@
   "basis": [],
   "why": "同一份第 8 頁 CN8 與接線圖都印 BUSY-OUT。",
   "image": true,
-  "basis_text": "同一份第 8 頁 CN8 與接線圖都印 BUSY-OUT。"
+  "basis_text": "同一份第 8 頁 CN8 與接線圖都印 BUSY-OUT。",
+  "judge": "printed"
  },
  "others40": {
   "type": "A",
@@ -12259,7 +12758,8 @@
   "basis": [],
   "why": "修訂表最新版是 3.0（20251101）。",
   "image": false,
-  "basis_text": "修訂表最新版是 3.0（20251101）。"
+  "basis_text": "修訂表最新版是 3.0（20251101）。",
+  "judge": "printed"
  },
  "others41": {
   "type": "A",
@@ -12290,7 +12790,8 @@
   "basis": [],
   "why": "第 1 頁型號說明與機型表都印 AFSDR。",
   "image": false,
-  "basis_text": "第 1 頁型號說明與機型表都印 AFSDR。"
+  "basis_text": "第 1 頁型號說明與機型表都印 AFSDR。",
+  "judge": "printed"
  },
  "others42": {
   "type": "B",
@@ -12314,10 +12815,11 @@
   "fix": null,
   "basis": [],
   "why": "第 1 頁型號說明：A＝沒有回生放電；同頁機型表 U500RA 的 Regenerative Brake 欄印 O。",
-  "image": false
+  "image": false,
+  "judge": "engineering"
  },
  "others44": {
-  "type": "B",
+  "type": "A",
   "series": "AFS",
   "importance": "中",
   "item": "輸出功率範圍：第 1 頁文字印 200 ~ 500W，同頁機型表有 1000W 機型",
@@ -12335,10 +12837,32 @@
     "check": ""
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "輸出上限應含 1000W（同頁機型表列 AFSDR-U1K0RQ／U1K0RT／U1K0RAE 為 1000W）；下限 200W 在機型表中查無對應機種（最小為 400W），請工程部一併確認",
+  "basis": [
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 1,
+    "printed": "AFSDR-U1K0RQ 1000W*",
+    "check": "AFSDR-U1K0RQ 1000W\\*"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 1,
+    "printed": "AFSDR-U1K0RAE* 1000W*",
+    "check": "AFSDR-U1K0RAE\\* 1000W\\*"
+   },
+   {
+    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
+    "page": 1,
+    "printed": "*This model requires an MOQ.",
+    "check": "\\*This model requires an MOQ\\."
+   }
+  ],
   "why": "第 1 頁敘述 AFS 驅動 200 ~ 500W，同頁機型表列 AFSDR-U1K0RQ／U1K0RT／U1K0RAE 為 1000W",
-  "image": false
+  "image": false,
+  "basis_text": "同頁機型表列 AFSDR-U1K0RQ／U1K0RT／U1K0RAE 為 1000W（標 * 者為需 MOQ），輸出上限依機型表為 1000W",
+  "judge": "derived",
+  "ai_1222": true
  },
  "others49": {
   "type": "A",
@@ -12363,7 +12887,8 @@
    }
   ],
   "why": "應為 SPD",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "others51": {
   "type": "A",
@@ -12400,7 +12925,8 @@
    }
   ],
   "why": "腳 3 名稱為 A2，說明卻寫 A1（A1 在腳 2）",
-  "image": true
+  "image": true,
+  "judge": "derived"
  },
  "others52": {
   "type": "A",
@@ -12580,7 +13106,8 @@
   "fix": "replay→relay；intput→input；be rest→be reset；before rest the alarm→before resetting the alarm；MBREAKE→MBRAKE；Phrase→Phase；Matting→Mating；is the for drive→is for the drive；http//→http://（CE 61800 的標準全名請工程部補）",
   "basis": [],
   "why": "純拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "others57": {
   "type": "A",
@@ -12870,7 +13397,8 @@
   ],
   "why": "英文版文字黏在一起或缺字，中文版有完整內容。",
   "image": false,
-  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。"
+  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。",
+  "judge": "printed"
  },
  "canopen11": {
   "type": "A",
@@ -12949,7 +13477,8 @@
    }
   ],
   "why": "通則印 0.1ms，同系列另一組 PDO 也印 0.1ms；0.1us 差 1000 倍",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen12": {
   "type": "A",
@@ -12986,7 +13515,8 @@
    }
   ],
   "why": "串接字串多了底線與 0（V0301b），與步驟 2 至 5 的位元組不符。",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "canopen13": {
   "type": "A",
@@ -13017,7 +13547,8 @@
    }
   ],
   "why": "0960h 為 16 位元，低位元組應先送，Byte0 應為 60h",
-  "image": true
+  "image": true,
+  "judge": "image"
  },
  "canopen14": {
   "type": "A",
@@ -13048,7 +13579,8 @@
    }
   ],
   "why": "錯字，同章其他表為 Reserved",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "canopen15": {
   "type": "A",
@@ -13091,10 +13623,11 @@
    }
   ],
   "why": "圖內拼字，正文用 SYNC start value",
-  "image": true
+  "image": true,
+  "judge": "typo"
  },
  "canopen16": {
-  "type": "B",
+  "type": "A",
   "series": "DEV、BVP、M0X、OMSX",
   "importance": "中",
   "item": "4.4 Abort SDO 範例：請求位址與回應回傳的 Index 不同",
@@ -13136,17 +13669,32 @@
     "check": "80h 00h 32h 21h 00h 00h 02h 06h"
    }
   ],
-  "fix": null,
+  "fix": "回應應為 80h 00h 30h 21h 00h 00h 02h 06h（Index 回傳 3000h，與請求相同）",
   "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 20,
+    "printed": "請求 40h 00h 30h 21h",
+    "check": "40h 00h 30h 21h"
+   },
    {
     "file": "DEXMART CANopen 說明-v8-20260115.pdf",
     "page": 20,
     "printed": "中斷代碼 = 0602 0000h ( Object does not exist in the object dictionary )",
     "check": "中斷代碼 = 0602 0000h"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 18,
+    "printed": "Request 40h 00h 30h 21h",
+    "check": "40h 00h 30h 21h"
    }
   ],
   "why": "請求讀 3000h，回應卻印 3200h。",
-  "image": false
+  "image": false,
+  "basis_text": "CiA 301（SDO 協定 Abort SDO Transfer）：中止回應的 Byte1～3 帶回請求的 Index 與 Sub-index；同例請求為 40h 00h 30h 21h（Index 3000h、Sub-index 21h），所以回應為 80h 00h 30h 21h",
+  "judge": "derived",
+  "ai_1222": true
  },
  "canopen110": {
   "type": "A",
@@ -13196,7 +13744,8 @@
   ],
   "why": "英文版圖內文字沒有翻譯。",
   "image": true,
-  "basis_text": "英文版圖內文字沒有翻譯。"
+  "basis_text": "英文版圖內文字沒有翻譯。",
+  "judge": "image"
  },
  "canopen111": {
   "type": "A",
@@ -13233,7 +13782,8 @@
    }
   ],
   "why": "句子無法閱讀，中文版與 BVP 英文頁都有正常寫法",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen112": {
   "type": "A",
@@ -13259,7 +13809,8 @@
   ],
   "why": "英文版文字黏在一起或缺字，中文版有完整內容。",
   "image": false,
-  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。"
+  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。",
+  "judge": "printed"
  },
  "canopen113": {
   "type": "A",
@@ -13308,7 +13859,8 @@
    }
   ],
   "why": "英文名稱後面重複貼了一串黏在一起的文字",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen114": {
   "type": "A",
@@ -13339,7 +13891,8 @@
    }
   ],
   "why": "備註欄英文字黏成一串，讀不懂",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen115": {
   "type": "A",
@@ -13370,7 +13923,8 @@
    }
   ],
   "why": "英文字黏在一起、缺字，讀不通。",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen116": {
   "type": "A",
@@ -13455,7 +14009,8 @@
    }
   ],
   "why": "TPDO 是驅動器送出的，不會「收到 TPDO」；CANopen 說明寫收到 RPDO",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen118": {
   "type": "A",
@@ -13552,7 +14107,8 @@
    }
   ],
   "why": "英文版客戶讀不懂這些選項；BVP 英文頁（第 63～65 頁）有現成英文",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen119": {
   "type": "A",
@@ -13835,7 +14391,8 @@
    }
   ],
   "why": "英文備註讀不通",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen120": {
   "type": "A",
@@ -13878,7 +14435,8 @@
    }
   ],
   "why": "名稱與 CiA 301 及同手冊第 21 頁 device sub-protocol 不同",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen121": {
   "type": "A",
@@ -13951,7 +14509,8 @@
    }
   ],
   "why": "漏掉 History，客戶看不出 3033h、3048h 是履歷",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen122": {
   "type": "A",
@@ -14012,7 +14571,8 @@
    }
   ],
   "why": "句子讀不通",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen123": {
   "type": "A",
@@ -14205,7 +14765,8 @@
   "basis": [],
   "why": "英文版文字黏在一起或缺字，中文版有完整內容。",
   "image": false,
-  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。"
+  "basis_text": "英文版文字黏在一起或缺字，中文版有完整內容。",
+  "judge": "printed"
  },
  "canopen21": {
   "type": "A",
@@ -14296,7 +14857,8 @@
    }
   ],
   "why": "速度物件單位寫成加速度單位",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen23": {
   "type": "A",
@@ -14345,7 +14907,8 @@
    }
   ],
   "why": "無號型別無法表示負扭矩",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen25": {
   "type": "A",
@@ -14394,10 +14957,11 @@
    }
   ],
   "why": "PV、CSV 的物件表都是 8.",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "canopen26": {
-  "type": "B",
+  "type": "A",
   "series": "CANopen",
   "importance": "低",
   "item": "60C2h Interpolation time period 的資料型別（Array 或 Record）",
@@ -14445,10 +15009,32 @@
     "check": "60C2h Interpolation time period \\(插值時間 Record"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "60C2h 為 Record",
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 141,
+    "printed": "60C2h Interpolation time period (插值時間 Record",
+    "check": "60C2h Interpolation time period \\(插值時間 Record"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 147,
+    "printed": "60C2h Interpolation time period (插值時間週 Record",
+    "check": "60C2h Interpolation time period \\(插值時間週 Record"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 137,
+    "printed": "60C2h Interpolation time period Record",
+    "check": "60C2h Interpolation time period Record"
+   }
+  ],
   "why": "CSP 表印 Array，CSV、CST 表印 Record",
-  "image": false
+  "image": false,
+  "basis_text": "CiA 402（物件定義 60C2h Interpolation time period）：Object code 為 RECORD（sub 1 時間值、sub 2 時間指數）；同本 CSV、CST 表印 Record",
+  "judge": "printed",
+  "ai_1222": true
  },
  "canopen28": {
   "type": "A",
@@ -14497,10 +15083,11 @@
   "basis": [],
   "why": "說明句的位元與位元表的運作模式位元不同",
   "image": false,
-  "basis_text": "同節位元表（中文 CANopen 第 108 頁、英文 CANopen 第 106 頁、CIA402 第 9 頁）逐位印出定義。"
+  "basis_text": "同節位元表（中文 CANopen 第 108 頁、英文 CANopen 第 106 頁、CIA402 第 9 頁）逐位印出定義。",
+  "judge": "printed"
  },
  "canopen29": {
-  "type": "B",
+  "type": "A",
   "series": "CANopen",
   "importance": "中",
   "item": "17.1.2 物件字典區段：0x6000-0x67FF 標為製造商專屬區，但 0x6040-0x60FF、0x6400-0x64FF 同段又列為 CiA 402 標準物件（區間重疊）",
@@ -14548,10 +15135,32 @@
     "check": "0x6040-0x60FF: CiA 402 標準控制與狀態物件"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "0x6000-0x67FF 是 CiA 402 標準裝置規範區（Standardized device profile area），不是製造商專屬區；製造商專屬區為 0x2000-0x5FFF",
+  "basis": [
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 106,
+    "printed": "0x6040-0x60FF: CiA 402 標準控制與狀態物件",
+    "check": "0x6040-0x60FF: CiA 402 標準控制與狀態物件"
+   },
+   {
+    "file": "DEXMART CANopen 說明-v8-20260115.pdf",
+    "page": 106,
+    "printed": "0x6400-0x64FF: CiA 402 運動控制參數",
+    "check": "0x6400-0x64FF: CiA 402 運動控制參數"
+   },
+   {
+    "file": "DEXMART CANopen -v8-20260611.pdf",
+    "page": 104,
+    "printed": "0x6040-0x60FF: CiA 402 Standard Control and Status Objects",
+    "check": "0x6040-0x60FF: CiA 402 Standard Control and Status Objects"
+   }
+  ],
   "why": "同一段內兩個區間重疊，標示互相矛盾",
-  "image": false
+  "image": false,
+  "basis_text": "CiA 301 物件字典分區：0x2000-0x5FFF 為製造商專屬區，0x6000-0x9FFF 為標準裝置規範區（0x6000-0x67FF 為第一個邏輯裝置，CiA 402 物件在此）；同段 0x6040-0x60FF、0x6400-0x64FF 列為 CiA 402 標準物件",
+  "judge": "derived",
+  "ai_1222": true
  },
  "canopen210": {
   "type": "A",
@@ -14588,7 +15197,8 @@
    }
   ],
   "why": "15.2 實為 Multi-Drive Lite 指令",
-  "image": false
+  "image": false,
+  "judge": "derived"
  },
  "canopen211": {
   "type": "A",
@@ -14745,7 +15355,8 @@
    }
   ],
   "why": "拼字錯誤",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "canopen212": {
   "type": "A",
@@ -14776,7 +15387,8 @@
    }
   ],
   "why": "同表 1603h 印 00000008h",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen213": {
   "type": "A",
@@ -14807,7 +15419,8 @@
    }
   ],
   "why": "鮑率單位應為 bps，非 MHz",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen227": {
   "type": "A",
@@ -14844,7 +15457,8 @@
    }
   ],
   "why": "圖內多一個字母 a",
-  "image": true
+  "image": true,
+  "judge": "printed"
  },
  "canopen228": {
   "type": "A",
@@ -14905,7 +15519,8 @@
    }
   ],
   "why": "剎車急停與減速停止的差別消失",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen229": {
   "type": "A",
@@ -14954,7 +15569,8 @@
    }
   ],
   "why": "英文版動作欄多處只剩殘字",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen230": {
   "type": "A",
@@ -15033,7 +15649,8 @@
    }
   ],
   "why": "英文版條件與單位說明無法讀懂",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen31": {
   "type": "A",
@@ -15094,7 +15711,8 @@
    }
   ],
   "why": "英文 bit 13 兩個選項同句，語意相反遺失",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen32": {
   "type": "A",
@@ -15161,7 +15779,8 @@
    }
   ],
   "why": "英文選項語意遺失，無法對應中文",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "canopen33": {
   "type": "A",
@@ -15222,7 +15841,8 @@
    }
   ],
   "why": "英文選項 1、3 語意不完整",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev-new3": {
   "type": "A",
@@ -15253,7 +15873,8 @@
    }
   ],
   "why": "狀態 3 的名稱同頁說明與其他表都是 EBRAKE。注意 英文通訊手冊第 33 頁的 Lite 命令 BRAKE(09h) 是另一個命令，不要改",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev-new4": {
   "type": "A",
@@ -15284,7 +15905,8 @@
    }
   ],
   "why": "DATA 誤印成 DARA",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new5": {
   "type": "A",
@@ -15309,7 +15931,8 @@
    }
   ],
   "why": "同一個 IMR 指令，第 31 頁寫岔斷，第 33 頁寫岔段",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new6": {
   "type": "A",
@@ -15334,7 +15957,8 @@
    }
   ],
   "why": "表頭拼字，影像已看確認為 Decl",
-  "image": true
+  "image": true,
+  "judge": "typo"
  },
  "ev-new7": {
   "type": "A",
@@ -15365,7 +15989,8 @@
    }
   ],
   "why": "輸入／輸出寫反，客戶會誤認 YH 的方向",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev-new8": {
   "type": "A",
@@ -15390,7 +16015,8 @@
    }
   ],
   "why": "字母順序顛倒",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new9": {
   "type": "A",
@@ -15427,7 +16053,8 @@
    }
   ],
   "why": "bit 拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new10": {
   "type": "A",
@@ -15452,7 +16079,8 @@
    }
   ],
   "why": "多出字元 V",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new11": {
   "type": "A",
@@ -15483,7 +16111,8 @@
    }
   ],
   "why": "lite 拼成 let",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new12": {
   "type": "A",
@@ -15520,7 +16149,8 @@
    }
   ],
   "why": "單位拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new13": {
   "type": "A",
@@ -15551,7 +16181,8 @@
    }
   ],
   "why": "拼字，EC 即 exception code",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new14": {
   "type": "A",
@@ -15576,7 +16207,8 @@
    }
   ],
   "why": "同一格上一行寫「轉速/Duty 為 DATA」",
-  "image": false
+  "image": false,
+  "judge": "printed"
  },
  "ev-new15": {
   "type": "A",
@@ -15613,7 +16245,8 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "ev-new16": {
   "type": "A",
@@ -15638,10 +16271,11 @@
    }
   ],
   "why": "拼字",
-  "image": false
+  "image": false,
+  "judge": "typo"
  },
  "m1-0404": {
-  "type": "B",
+  "type": "A",
   "series": "M1、LC1",
   "importance": "高",
   "item": "04-04 數位加速時間 No.3 的位址",
@@ -15665,11 +16299,38 @@
     "check": "0403h\\s+~4004h"
    }
   ],
-  "fix": null,
-  "basis": [],
+  "fix": "04-04：0403h（EEP）、4003h（RAM）（M1 與 LC1）",
+  "basis": [
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 14,
+    "printed": "04-01 ~ M1 數位加速時間No.0 ~ 0400h ~ 4000h ~",
+    "check": "04-01 ~ M1 數位加速時間No\\.0 ~ 0400h ~ 4000h ~"
+   },
+   {
+    "file": "M1-UserManual_UM-01-S0701.pdf",
+    "page": 14,
+    "printed": "04-05 ~ M1 數位減速時間No.0 ~ 0404h ~ 4004h ~",
+    "check": "04-05 ~ M1 數位減速時間No\\.0 ~ 0404h ~ 4004h ~"
+   },
+   {
+    "file": "DEV-通訊手冊_UM-01-S0577.pdf",
+    "page": 20,
+    "printed": "04-04 ~ 0403h 4003h",
+    "check": "04-04 ~ 0403h 4003h"
+   },
+   {
+    "file": "BVP-通訊手冊_UM-01-S0604.pdf",
+    "page": 19,
+    "printed": "04-04 ~ 0403h 4003h",
+    "check": "04-04 ~ 0403h 4003h"
+   }
+  ],
   "why": "M1：04-04 與 04-05 印同一個位址 4004h。LC1：04-01～04-04 共 4 個參數，位址卻印 4000h～4004h 共 5 個。",
   "image": false,
   "ok": false,
-  "basis_text": "DEV 中文通訊手冊第 20 頁、BVP 中文通訊手冊第 19 頁印 0403h／4003h"
+  "basis_text": "位址連續規則：M1 同表 04-01＝0400h／4000h、04-05＝0404h／4004h，04-01～04-04 四個參數為 0400h～0403h；DEV 中文通訊手冊第 20 頁、BVP 中文通訊手冊第 19 頁 04-04 印 0403h／4003h",
+  "judge": "printed",
+  "ai_1222": true
  }
 }

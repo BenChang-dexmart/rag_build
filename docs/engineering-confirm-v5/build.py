@@ -1,4 +1,4 @@
-"""Manual errata (2026-12-21): engineering questions and our own corrections. rows.json holds every reviewed item; each printed text is checked against the PDF before writing."""
+"""Manual errata (2026-12-22, v3 adds the 判讀 column): engineering questions and our own corrections. rows.json holds every reviewed item; each printed text is checked against the PDF before writing."""
 import json, re, subprocess, sys, collections
 from pathlib import Path
 from openpyxl import Workbook
@@ -62,22 +62,38 @@ def intro(wb,lines):
     ws=wb.active; ws.title='使用說明'; ws.column_dimensions['A'].width=120
     for j,l in enumerate(lines,1): c=ws.cell(j,1,l); c.font=Font(name=FN,size=14 if j==1 else 11,bold=j==1); c.alignment=Alignment(wrap_text=True,vertical='top'); ws.row_dimensions[j].height=24 if w(l)<110 else 40
 def count(L): c=collections.Counter(r['importance'] for r in L); return f"高 {c['高']}、中 {c['中']}、低 {c['低']}"
-D='2026-12-21'
+D='2026-12-22'
+JUDGE={'printed':'AI判讀：手冊他處有印','derived':'AI判讀：依規則或標準推得','image':'AI判讀：看頁面影像','typo':'AI判讀：錯字／亂碼','engineering':'請工程部填寫'}
+for k,r in R.items():
+    assert r.get('judge') in JUDGE,(k,r.get('judge'))
+    assert (r['judge']=='engineering')==(not r['fix']),k
+JC=collections.Counter(r['judge'] for r in R.values())
 # One table: the correct content is filled in where the manuals prove it, blank where engineering must answer.
-ALL=sorted(A+B,key=lambda r:(bool(r['fix']),)+key(r))
+ALL=sorted(A+B,key=lambda r:({'engineering':0,'derived':1}.get(r['judge'],2),)+key(r))
 for j,r in enumerate(ALL,1): r['no']=j
 def blanks(ws,col,rows):
     for j,row in enumerate(rows,5):
         if not row[col]: ws.cell(j,col+1).fill=PatternFill('solid',fgColor='FFF2CC')
+        if row[col+1]==JUDGE['derived']: ws.cell(j,col+2).fill=PatternFill('solid',fgColor='FCE4D6')
 E_=[]
 for r in ALL:
     d=collections.OrderedDict()
     for q in r['places']+([] if r['fix'] else r['basis']): d.setdefault((q['file'],q['page']),[]).append((q.get('printed') or '').strip())
-    for (f,p),t in d.items(): E_.append((f[:-4],p,r['no'],r['importance'],r['item'],'\n'.join(dict.fromkeys(x for x in t if x)),r['fix'] or ''))
+    for (f,p),t in d.items(): E_.append((f[:-4],p,r['no'],r['importance'],r['item'],'\n'.join(dict.fromkeys(x for x in t if x)),r['fix'] or '',JUDGE[r['judge']]))
 E_.sort(key=lambda x:(x[0],x[1],ORDER[x[3]]))
-wb=Workbook(); intro(wb,[f'驅動器手冊勘誤表　{D}','',f'共 {len(ALL)} 項：已填好正確內容 {len(A)} 項（{count(A)}）；留空請工程部填寫 {len(B)} 項（{count(B)}）。','「正確內容」已填：手冊本身能證明，依據寫在旁邊一欄。','「正確內容」留空（黃色）：手冊自己互相矛盾，而且查不出哪個對，請工程部填寫。兩種寫法都對時，請寫明各自的條件。','','收錄標準：只列手冊本身能證明的錯誤——同產品手冊兩處印的不同、同一處自己不符、錯字、亂碼、漏譯。','「勘誤表」：留空的排在最前面，再依重要性排序。「依手冊排序」：同樣的項目，一本一本依頁碼排列。','頁碼是 PDF 頁碼，不是頁尾印的頁碼。'])
-rows=[(r['no'],r['series'],r['importance'],r['item'],loc(r['places']) if r['fix'] else two(r),r['why'],r['fix'] or '',basis(r) if r['fix'] else '','') for r in ALL]
-ws=wb.create_sheet('勘誤表'); sheet(ws,'勘誤表',f'共 {len(ALL)} 項。黃色空格請工程部填寫（{len(B)} 項）。少數項目位置很多，格子顯示不完時請看「依手冊排序」。',['編號','系列','重要性','項目','手冊目前印的內容（檔名、頁碼）','錯在哪裡','正確內容','依據','備註'],[7,11,8,28,66,36,42,48,16],rows,2); blanks(ws,6,rows)
-ws=wb.create_sheet('依手冊排序'); sheet(ws,'依手冊排序',f'共 {len(E_)} 個位置。可篩選單一手冊；同一編號出現在多個位置，每一處都要改。',['手冊','頁碼','編號','重要性','項目','目前印的內容','正確內容'],[36,7,8,8,34,64,64],E_,3); blanks(ws,6,E_)
-o=H/f'驅動器手冊勘誤表-{D}-v2.xlsx'; wb.save(o)
-print(o,'filled',len(A),count(A),'| blank',len(B),count(B),'| places',len(E_))
+wb=Workbook(); intro(wb,[f'驅動器手冊勘誤表　{D}　v3','',
+ f'共 {len(ALL)} 項：已填好正確內容 {len(A)} 項（{count(A)}）；留空請工程部填寫 {len(B)} 項（{count(B)}）。',
+ '所有比對都是 AI（Claude 與 Codex）逐頁讀手冊 PDF 做的，沒有人工實機確認。「判讀」欄說明每一項正確內容是怎麼來的：',
+ f'　AI判讀：手冊他處有印（{JC["printed"]} 項）——同本別頁、另一語言版或同系列規格書印有這個正確值。',
+ f'　AI判讀：依規則或標準推得（{JC["derived"]} 項，橘色）——手冊沒有印這個值，由位址規則、同列算術、連續區段或公開標準（Modbus、CiA 301、CiA 402）推得。',
+ f'　AI判讀：看頁面影像（{JC["image"]} 項）——關鍵依據只在頁面影像（圖、表格圖片）裡，文字層找不到。',
+ f'　AI判讀：錯字／亂碼（{JC["typo"]} 項）——錯字、亂碼、漏譯、數字進位，本身自明。',
+ f'　請工程部填寫（{JC["engineering"]} 項，黃色）——手冊自己互相矛盾，查不出哪個對，請工程部填寫。兩種寫法都對時，請寫明各自的條件。',
+ '請工程部填寫留空項目，並優先抽查「依規則或標準推得」與「看頁面影像」兩類。',
+ '','收錄標準：只列手冊本身能證明的錯誤——同產品手冊兩處印的不同、同一處自己不符、錯字、亂碼、漏譯。',
+ '「勘誤表」：留空的排在最前面，其次是依規則或標準推得的，再依重要性排序。「依手冊排序」：同樣的項目，一本一本依頁碼排列。','頁碼是 PDF 頁碼，不是頁尾印的頁碼。'])
+rows=[(r['no'],r['series'],r['importance'],r['item'],loc(r['places']) if r['fix'] else two(r),r['why'],r['fix'] or '',JUDGE[r['judge']],basis(r) if r['fix'] else '','') for r in ALL]
+ws=wb.create_sheet('勘誤表'); sheet(ws,'勘誤表',f'共 {len(ALL)} 項。黃色空格請工程部填寫（{len(B)} 項）；「判讀」欄橘色為依規則或標準推得（{JC["derived"]} 項）。少數項目位置很多，格子顯示不完時請看「依手冊排序」。',['編號','系列','重要性','項目','手冊目前印的內容（檔名、頁碼）','錯在哪裡','正確內容','判讀','依據','備註'],[7,11,8,28,66,36,42,16,48,16],rows,2); blanks(ws,6,rows)
+ws=wb.create_sheet('依手冊排序'); sheet(ws,'依手冊排序',f'共 {len(E_)} 個位置。可篩選單一手冊；同一編號出現在多個位置，每一處都要改。',['手冊','頁碼','編號','重要性','項目','目前印的內容','正確內容','判讀'],[36,7,8,8,34,64,64,16],E_,3); blanks(ws,6,E_)
+o=H/f'驅動器手冊勘誤表-{D}-v3.xlsx'; wb.save(o)
+print(o,'filled',len(A),count(A),'| blank',len(B),count(B),'| places',len(E_),'| judge',dict(JC))

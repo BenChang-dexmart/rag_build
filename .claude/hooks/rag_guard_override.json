@@ -34,5 +34,11 @@
     "until": "2026-12-24T09:00:00+08:00",
     "reason": "system work: concurrent answering and LINE channel (docs/briefs/2026-12-21/sys1.md), by Claude Opus 5.5 agents",
     "approved": "操作員 2026-12-19「先不要派功給codex用claude 5.5 opus」（同一授權，用於 2026-12-21「你先專注搞系統」的工作）"
+  },
+  {
+    "path_prefix": "/data/Dexmart/rag/docs/engineering-confirm-v5/",
+    "until": "2026-12-23T09:00:00+08:00",
+    "reason": "errata v3: AI判讀 tier and 判讀方式 column (brief docs/briefs/2026-12-22/errata-ai-tier.md), by a Claude Opus 5.5 agent",
+    "approved": "操作員 2026-12-22「哪些是我們自己可以確認的先改但標記AI判讀 給工程部那邊」；12-19「先不要派功給codex用claude 5.5 opus」"
   }
 ]
