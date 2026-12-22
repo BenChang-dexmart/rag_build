@@ -1,0 +1,11 @@
+from scen import *
+run('base',sc())
+run('merge S1 x.63',sc(rs1=.65))
+run('merge + toksort others x.9',sc(ret=.9,rs1=.65))
+run('decode /1.6',sc(dec=1/1.6))
+run('decode /1.9',sc(dec=1/1.9))
+run('merge+sort+dec/1.6',sc(.9,.65,1,1/1.6))
+run('merge+sort+dec/1.9',sc(.9,.65,1,1/1.9))
+run('merge+sort+dec/2.5',sc(.9,.65,1,1/2.5))
+run('merge+sort+dec/1.9 conc2',sc(.9,.65,1,1/1.9),conc=2)
+run('merge+sort+dec/1.9 pf.5',sc(.9,.65,.5,1/1.9))
