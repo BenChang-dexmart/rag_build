@@ -10,6 +10,7 @@ targets. on: a new output where the request changes with the switch; elsewhere t
 arms also ask the controller and go out as the release sends them (DEXRAG_HR=1)."""
 import json
 import os
+import signal
 import subprocess as sp
 import sys
 import time
@@ -151,7 +152,12 @@ def host(deadline):
     control = json.loads((HERE / "control.json").read_text())
     command = reader.serve(MODEL.repo, MODEL.revision, "off", **reader.serving(MODEL))
     (dev / "provenance.json").write_text(json.dumps({"commit": Path("commit").read_text().strip(), "serve": command, "rows": len(rows)}, indent=1) + "\n")
-    server = None
+    server, me = None, os.getpid()
+
+    def ended(*_):  # the job's time limit: vLLM must not outlive the job, the host stays on
+        sys.exit("ended by the time limit") if os.getpid() == me else os._exit(1)
+
+    signal.signal(signal.SIGTERM, ended)
     try:
         with Path("logs/vllm.log").open("a") as log:
             server = sp.Popen(command, stdout=log, stderr=sp.STDOUT, start_new_session=True)
