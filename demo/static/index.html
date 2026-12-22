@@ -1117,7 +1117,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
       return;
     }
     if (!ok) {  // the service's fixed message when it sends one (Prod-1 item 6)
-      const said = data.status === "error_llm" ? "回答服務暫時無法使用，這一題還沒有得到回答。請稍後再試。" : data.message;
+      const said = data.status === "error_llm" ? "系統目前沒辦法產生回答，這一題還沒有得到回答。請稍後再試。" : data.message;
       appendError(refusedTag(data), [typeof said === "string" && said ? said : "系統發生錯誤，這一題還沒有得到回答。請稍後再試。"]);
       return;
     }
@@ -1205,7 +1205,7 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
       again.addEventListener("click", function () { retry(mine); });
       mine.error.querySelector(".reply").appendChild(chips);
     }
-    if (data.status === "WorkerUnavailable" || data.status === "error_llm") watchService();
+    if (data.status === "WorkerUnavailable" || data.status === "error_llm") watchService(PREPARING);
   }
   // The answer may have been finished after the connection broke: it is then in the account's conversations.
   async function findAnswer(ask) {
@@ -1275,15 +1275,16 @@ body.side-docked.panel-open .conversation { margin-left: calc(var(--side-w) + ma
       return response.ok || response.status === 404 ? "ready" : data && data.ready === false ? "starting" : "down";
     } catch (error) { return "down"; }
   }
-  async function watchService() {
+  const AWAY = "服務暫時無法使用。系統會自動檢查，恢復後在這裡通知您。", PREPARING = "服務正在準備中，還不能回答。可以使用時在這裡通知您。";
+  async function watchService(first) {
     const run = ++watching;
-    showNote("服務暫時無法使用。系統會自動檢查，恢復後在這裡通知您。");
+    showNote(first || AWAY);
     for (;;) {
       const state = await probe();
       if (run !== watching) return;
       if (state === "ready" && await openSession(true).then(function () { return true; }, function () { return false; })) break;
       if (run !== watching) return;
-      showNote(state === "starting" ? "服務正在準備中，還不能回答。可以使用時在這裡通知您。" : "服務暫時無法使用。系統會自動檢查，恢復後在這裡通知您。");
+      showNote(state === "starting" ? PREPARING : AWAY);
       await new Promise(function (resolve) { window.setTimeout(resolve, 5000); });
       if (run !== watching) return;
     }

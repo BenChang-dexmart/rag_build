@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import glob
+import http.server
 import json
 import os
 import shutil
@@ -94,12 +95,25 @@ class TestFailures(Browser):
         print("real replies:", got["real_replies"].get("info"))
 
 
+class Llm(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, *a):
+        pass
+
+
 class TestWithTheService(Browser):
     """The same page behind the real web process (login, CSP, stored conversations), through a proxy that is cut."""
 
     def test_a_lost_answer_is_found_and_not_asked_again(self):
         import uvicorn
-        engine = DeskEngine()
+        llm = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Llm)  # /readyz asks it whether it is there
+        threading.Thread(target=llm.serve_forever, daemon=True).start()
+        self.addCleanup(llm.server_close)
+        self.addCleanup(llm.shutdown)
+        engine = DeskEngine(f"http://127.0.0.1:{llm.server_address[1]}")
         read = Path.read_text
         page = functools.partialmethod(lambda p, *a, **k: read(PAGE if p == REPO / "demo" / "static" / "index.html" else p, *a, **k))
         with mock.patch.object(Path, "read_text", page):

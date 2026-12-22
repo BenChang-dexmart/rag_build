@@ -264,7 +264,7 @@ FRONT = {  # kind -> (答案, 下一步)
 NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
-           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("回答服務暫時無法連線", "the answering service cannot be reached"),
+           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
