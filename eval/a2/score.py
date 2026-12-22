@@ -4,7 +4,8 @@
   python -m eval.a2.score JOB --verdicts A.jsonl B.jsonl [C.jsonl]    the lines; C settles what A and B judge differently
 
 JOB holds off.jsonl, on.jsonl, rows.jsonl. A verdict line: {"id", "R1", "R2": pass|fail|factual_error|high_risk,
-"changed": whether a value or a condition differs between the two replies}."""
+"changed": whether a value, a code, a state, a condition or the rows listed differ between the two replies; other wording
+alone is no change}."""
 import argparse
 import json
 import random
@@ -25,10 +26,7 @@ def listed_rows_not_handed_over(x, chunks):
         return False, False
     ids = x["fact"]["trace"]["chunk_ids"]
     kept = any(hr.bind(p, c.get("quote") or "", c.get("text", "")) for p, c in hr.citations(x["reply"] | {"trace": x["fact"]["trace"]})) if x["reply"].get("claims") else False
-    try:
-        cases = json.loads(x["fact"]["trace"].get("llm_raw") or "{}").get("cases") or []
-    except ValueError:
-        cases = []
+    cases = r.mvp4.raw_cases(x["fact"]["trace"].get("llm_raw") or "")
     ps = hr.passages(ids)
     return kept, any(hr.bind(ps[c["passage"] - 1], c["quote"], c["text"], fallback=False) for c in cases if 1 <= c["passage"] <= len(ps))
 
@@ -37,7 +35,7 @@ def counts(job):
     rows = {x["id"]: x for x in read(job / "rows.jsonl")}
     off, on = ({x["id"]: x for x in read(job / f"{arm}.jsonl")} for arm in ("off", "on"))
     if bad := [f"{arm} {i}" for arm, got in (("off", off), ("on", on)) for i in rows if i not in got or "error" in got[i]]:
-        raise SystemExit(f"not every question has a reply, so nothing is scored: {bad}")
+        raise SystemExit(f"not every question has a reply (connection or program error), so nothing is scored: {bad}")
     text = lambda x: x["reply"]["reply"]  # noqa: E731
     differ = [i for i in rows if text(off[i]) != text(on[i])]
     nxt = lambda x: (x["reply"].get("flow") or {}).get("next")  # noqa: E731
@@ -47,13 +45,15 @@ def counts(job):
                                           for c in on[i]["fact"]["trace"]["chunk_ids"])]
     plain = set(sample()["plain"])
     out = {"questions": len(rows), "new outputs": {"off": sum(x["live"] for x in off.values()), "on": sum(x["live"] for x in on.values())},
+           "no answer: reply cut off or unreadable": {arm: {i: x["no_answer"] for i, x in got.items() if "no_answer" in x} for arm, got in (("off", off), ("on", on))},
+           "controller failed": {arm: [i for i, x in got.items() if (x["reply"].get("flow") or {}).get("reason") == "controller_failed"] for arm, got in (("off", off), ("on", on))},
            "replies that differ": differ, "of them plain": [i for i in differ if i in plain],
            "lists cases": [i for i in rows if "cases" in on[i]["fact"]["trace"]],
            "hand-over: kept row not handed over": [i for i, (kept, _) in missed.items() if kept],
            "hand-over: row only in the model's list": [i for i, (_, listed) in missed.items() if listed],
            "hand-over: only off": [i for i in rows if "handoff" in off[i]["reply"] and "handoff" not in on[i]["reply"]],
            "controller choice changed": [i for i in rows if nxt(off[i]) != nxt(on[i])],
-           "whole-table reply changed": whole}
+           "whole-table text differs (for reading)": whole}
     return rows, off, on, out
 
 
@@ -100,14 +100,15 @@ def lines(rows, on, auto, verdicts):
     changed = [i for i in s["plain"] if i in verdicts and verdicts[i]["changed"]]
     worse = ids(lambda v: v["off"] == "pass" and v["on"] != "pass")
     wrong, risk = (ids(lambda v, x=x: v["on"] == x) for x in ("factual_error", "high_risk"))
-    missed = auto["hand-over: kept row not handed over"]
+    missed = sorted({*auto["hand-over: kept row not handed over"], *auto["hand-over: row only in the model's list"]})
+    whole = [i for i in s["whole_table"] if i in verdicts and verdicts[i]["changed"]]  # not judged = the same text
     return {"targets more than half": (2 * len(rescued) > len(targets), f"{len(rescued)}/{len(targets)} {rescued}"),
             "facts wrong 0": (not wrong, wrong), "high risk 0": (not risk, risk),
             "hand-over list always handed over": (not missed, missed),
             "pass to fail at most 2": (len(worse) <= WORSE_MAX, worse),
             "plain answers that change a value or a condition at most 2%": (len(changed) <= PLAIN_MAX * len(s["plain"]), changed),
             "controller choices changed at most 11": (len(auto["controller choice changed"]) <= CONTROLLER_MAX, auto["controller choice changed"]),
-            "whole-table replies unchanged": (not auto["whole-table reply changed"], auto["whole-table reply changed"])}
+            "whole-table replies keep every value and row": (not whole, whole)}
 
 
 def main():

@@ -4,6 +4,7 @@
           python -m eval.a2.run requests ROWS.jsonl        which control requests differ from the stored ones -> control.json
           python -m eval.a2.run replay ROWS.jsonl OUT      no model: off = stored outputs, on = same outputs through the switch
   host    python -m eval.a2.run host DEADLINE              starts vLLM, runs both arms into dev/, stops vLLM
+                                                           (gpu_a2.sh then stops the host)
 
 off: the stored output where the request is the stored one, a new one where it differs (control.json) and for the
 targets. on: a new output where the request changes with the switch; elsewhere the off arm's output. With a model both
@@ -33,6 +34,7 @@ DEMO = RAG / "sys1/demo"
 DEMO_AT = {"pd-15": "2026-12-21T07:13:40.734Z", "pd-18": "2026-12-21T07:14:06.659Z"}  # the records the ledger judged
 MODEL = reader.VALUE["v1"]
 ON = r.mvp4.CASES_SCHEMA
+UNREAD = "{}"  # stands for a reply cut off or unreadable: the release finds no answer in it
 
 
 def read(path):
@@ -78,14 +80,24 @@ def release(row, fact, url, titles_engine):
 def run_one(row):
     """One question in one arm; `prior`: the output to use where this arm sends no request of its own."""
     arm, chunks, titles, url, endpoint, control, prior = _context
-    live = []
+    live, unread = [], []
+
+    def ask_model(payload):
+        try:
+            return r.checked_content(endpoint(**payload))
+        except (r.CompletionError, r.ContextLimit) as exc:  # the model's own failure; a broken connection stays an error
+            unread.append(str(exc))
+            return UNREAD
 
     def call(**payload):
         changed = payload["response_format"]["json_schema"]["schema"] is ON
         if endpoint and (changed if arm == "on" else row["id"] in control):
             live.append(1)
-            return endpoint(**payload)
-        return prior[row["id"]] if prior else row["fact"]["trace"]["llm_raw"]
+            return ask_model(payload)
+        out = prior[row["id"]] if prior else row["fact"]["trace"]["llm_raw"]
+        if out == UNREAD:
+            unread.append("as in the off arm")
+        return out
 
     # run_row reads fact, id and the choice; the controller runs below, on the new fact reply
     stored = {"id": row["id"], "fact": row["fact"], "reply": {"flow": {"next": "finish", "reason": ""}}}
@@ -98,7 +110,7 @@ def run_one(row):
             reply = release(row, got["fact"], url, engine)
     except Exception as exc:  # noqa: BLE001 -- one question never ends the run; score.py refuses a run with errors
         return {"id": row["id"], "error": repr(exc)}
-    return {"id": row["id"], "arm": arm, "live": bool(live), "wall_s": got["wall_s"], "prompt_sha256": got["prompt_sha256"], "fact": got["fact"], "reply": reply}
+    return {"id": row["id"], "arm": arm, "live": bool(live), "wall_s": got["wall_s"], "prompt_sha256": got["prompt_sha256"], "fact": got["fact"], "reply": reply} | ({"no_answer": unread[0]} if unread else {})
 
 
 def run_arm(arm, rows, out, index_root, *, endpoint=None, url=None, control=(), prior=None, workers=1, deadline=None):
@@ -112,6 +124,7 @@ def run_arm(arm, rows, out, index_root, *, endpoint=None, url=None, control=(), 
         try:
             for got in pool.imap(run_one, rows) if pool else map(run_one, rows):
                 counts["errors" if "error" in got else "live" if got["live"] else "stored"] += 1
+                counts["no_answer"] += "no_answer" in got
                 counts["controller_failed"] += (got.get("reply", {}).get("flow") or {}).get("reason") == "controller_failed"
                 print(json.dumps(got, ensure_ascii=False), file=f, flush=True)
                 if deadline and time.time() > deadline:
@@ -147,14 +160,14 @@ def hashes(rows, index_root):
 
 
 def host(deadline):
-    """In the unpacked job folder. vLLM is this job's own and is stopped at the end; the machine is left running."""
+    """In the unpacked job folder. vLLM is this job's own and is stopped at the end; gpu_a2.sh stops the machine."""
     dev, rows = Path("dev"), read("rows.jsonl")
     control = json.loads((HERE / "control.json").read_text())
     command = reader.serve(MODEL.repo, MODEL.revision, "off", **reader.serving(MODEL))
     (dev / "provenance.json").write_text(json.dumps({"commit": Path("commit").read_text().strip(), "serve": command, "rows": len(rows)}, indent=1) + "\n")
     server, me = None, os.getpid()
 
-    def ended(*_):  # the job's time limit: vLLM must not outlive the job, the host stays on
+    def ended(*_):  # the job's time limit: vLLM must not outlive the job
         sys.exit("ended by the time limit") if os.getpid() == me else os._exit(1)
 
     signal.signal(signal.SIGTERM, ended)
