@@ -91,7 +91,7 @@ def test_a_condition_in_the_question_is_respected(chunks, said):
     *((f"EV rated power, {no} encoder", ["encoder", "hall"], []) for no in ("no", "non-", "excluding", "never an", "minus the")),
     ("EV 無刷驅動器帶編碼器的額定功率", ["編碼器", "一般機種"], ["編碼器"]),  # these words rule nothing out
     ("EV 帶編碼器的電壓和功率分別是多少？運轉資料 No.0", ["編碼器", "一般機種"], ["編碼器"]),
-    *((f"EV {no}編碼器的額定功率", ["編碼器", "一般機種"], []) for no in ("去掉", "扣掉", "拆掉", "拿掉", "去除", "免", "少了", "w/o ", "W/O ")),
+    *((f"EV {no}編碼器的額定功率", ["編碼器", "一般機種"], []) for no in ("去掉", "扣掉", "拆掉", "拿掉", "去除", "免", "少了", "w/o ", "W/O ", "w/o", "W/O", "without", "no", "驅動器w/o ")),  # also with no space to the Chinese
     ("EV rated power w/o encoder", ["encoder", "hall"], []), ("EV rated power without encoder", ["encoder", "hall"], []),
     ("EV rated power w/ encoder", ["encoder", "hall"], ["encoder"]),
     ("DEV 的設定", ["EV", "M1"], []), ("第 2 頁的設定", ["2", "3"], []), ("06-031 設定", ["CN06-03", "06-03"], []),

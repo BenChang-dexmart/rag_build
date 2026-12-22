@@ -1219,7 +1219,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
 # is listed. A negation of something else (馬達不轉) also lists them all, which hides no value.
 RULED_OUT = re.compile(r"[不未非沒没免]|[無无](?!刷)|(?<!分)[別别][用帶带走接]|除了|[扣排撇去拆移]除|[去扣拆拿拔]掉|少了|除外|以外|之外|\bw/o(?:ut)?\b|"
                        r"\b(?:not|cannot|non|none|never|neither|nor|without|exclud\w*|except|minus|unless|besides|apart from|other than|instead of|rather than)\b|"
-                       r"\bno\b(?!\.?\s*\d)|n['’]t\b", re.I)
+                       r"\bno\b(?!\.?\s*\d)|n['’]t\b", re.I | re.A)  # ASCII: a Chinese character next to an English word ends it
 
 
 def given_cases(question: str, cases: list[dict]) -> list[dict]:
