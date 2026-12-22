@@ -22,7 +22,7 @@ exit 0＝沒有新增失敗，也沒有通過的測試消失；1＝有；2＝索
 | `--timeout 秒` | 每個檔的上限，預設 1200 |
 | `--out`、`--log` | 結果 JSON、各檔的 pytest 輸出；不給就寫到 `/var/tmp` |
 
-耗時：`--jobs 2` 全套實測 24 分（2026-12-22，同時有其他工作並等鎖）；`--jobs 3`、沒有補件、機器較空時 8 分。
+耗時：循序 23 分、`--jobs 2` 24 分（2026-12-22，都有其他工作同時在跑並等鎖）；`--jobs 3`、沒有補件、機器較空時 8 分。
 
 更新基準：在乾淨的 commit 上跑全套，把 `--out` 的檔案存成 `docs/testing/baseline.json`，並更新下面的表。
 
@@ -43,7 +43,9 @@ exit 0＝沒有新增失敗，也沒有通過的測試消失；1＝有；2＝索
 
 ## 基準的失敗歸因
 
-基準：commit `d683881`（產品程式＝`a895b40`），2026-12-22：1812 passed、45 failed、3 error、5 skipped。`test_e2e.py`、`test_ops.py` 在全套那次因記憶體不足失敗，取單獨重跑的結果；`test_run_tests.py` 是之後新增的（見 JSON 的 `rerun`）。
+基準：commit `34cfd45`（產品程式＝`a895b40`），2026-12-22，另開的乾淨 checkout 照本頁步驟、`--jobs 1` 循序跑一次：1812 passed、45 failed、3 error、5 skipped。
+
+重跑比對：同一份產品程式以 `--jobs 2` 跑過一次全套（`d683881`），除了 `test_e2e.py` 5 項與 `test_ops.py` 1 項因當時執行器還不會等記憶體而失敗，其餘逐項相同；那兩個檔單獨重跑全部通過。沒有在同一個 commit 上連跑兩次全套。
 
 | 類別 | 項數 | 原因 | 起點 | 測試 |
 |---|---|---|---|---|
@@ -71,6 +73,8 @@ exit 0＝沒有新增失敗，也沒有通過的測試消失；1＝有；2＝索
 ### 不穩定
 
 `test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch`：單跑這個檔 5 次，3 次通過、2 次失敗（`3 != 2`）。推測是假伺服器會收到兩次 SIGTERM（`timeout` 對整組送一次、腳本的 cleanup 再送一次），第二次來得快就多記一筆。`--compare` 會另外列出它，不列入判定。
+
+`deploy/tests/test_prod1_job.py::TestWorkerDrain::test_9_stop_lets_the_running_job_finish_before_the_queue_drains`：合併樹（`77f8bdc`，`deploy/` 與基準相同）那次失敗一次，同一天其他各次都通過。原因是測試只等 socket 檔案出現就連線，而服務先 `bind`（檔案出現）才 `listen`；機器忙時連線落在兩者之間，得到 `ConnectionRefusedError`（紀錄裡有）。同樣不列入判定，修好測試前它也不再擋得住退步。
 
 ### 跳過
 
