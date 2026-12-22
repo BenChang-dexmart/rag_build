@@ -1118,16 +1118,19 @@ COUNTED = re.compile(r"(\d+)\s*個")  # 18 個 pin 腳: the whole table only whe
 
 def _lists(text: str) -> list[list[tuple[str, str, str]]]:
     """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)].
-    A 'header' that starts with ① is the first row of a model-code table (as row_tables' "misread"): no column has a name."""
+    A 'header' that starts with ① is the first row of a model-code table (as row_tables' "misread"): no column has a name.
+    A table with a second header row inside (_subheader: Bit 7 … Bit 0 under Bit 15 … Bit 8) is left out: the rows below it are not
+    under the names of the first."""
     import lookup_v3
-    out, run, head = [], [], None
+    out, run, head, second = [], [], None, False
     lines = text.split("\n") + [""]
     for i, line in enumerate(lines):
         bullet = re.match(r"\s*[-•*]\s+(?=\S)", line)
         row = line.lstrip().startswith("|")
         if run and (not (bullet or row) or bool(row) != run[0][0].lstrip().startswith("|")):
-            out.append(run)
-            run = []
+            if not second:
+                out.append(run)
+            run, second = [], False
         if not row:
             head = None
         if bullet:
@@ -1137,6 +1140,7 @@ def _lists(text: str) -> list[list[tuple[str, str, str]]]:
             if head is None and TABLE_SEPARATOR.match(lines[i + 1].strip()):
                 head = [] if cells and [bool(CIRCLED.fullmatch(x.strip())) for x in cells[:2]] == [True, False] else cells
             if head is not cells:
+                second = second or _subheader({"row": cells})
                 named = zip(head if head and len(head) == len(cells) else [""] * len(cells), cells)
                 said = "; ".join(f"{h}: {v}" if h else v for h, v in named if v.strip())
                 run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", retrieve.NOTE_RX.sub("", said)).strip(), cells[0] if cells else ""))
@@ -1194,11 +1198,43 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     return kept
 
 
+CONNECTOR = re.compile(r"(?<![A-Za-z0-9])(CN|J|TB)[ -]?(\d+)(?!\d)", re.I)
+
+
+def connectors(text: str) -> set[str]:
+    """CN3, J7, TB2: the connectors and terminal blocks a text names."""
+    return {(kind + n).upper() for kind, n in CONNECTOR.findall(text)}
+
+
+def pin_table(doc: str, a: int, b: int, want: list[tuple[str, ...]]) -> tuple[str, list[dict]] | None:
+    """(the connector's heading, the rows of row_at) when one table of pages a to b has every row of `want` (cells, spaces dropped)
+    once and the manual says whose pins they are: the table stands right under a heading that names a connector, and no other table
+    with the same columns stands under a heading that names it (the Hall and the encoder model's CN4, CN5 and CN8 in one section)."""
+    import lookup_v3
+    sl, tabs, found = src_lines(doc), row_tables(doc), {}
+    for i, page, t, is_head, _ in table_rows(doc):
+        if a <= page <= b and not is_head and (key := tuple(mvp_index.ws(x) for x in lookup_v3.cells(sl[i][2]))) in want:
+            found.setdefault(t, []).append((key, i))
+    found = [(t, dict(hits)) for t, hits in found.items() if len(hits) == len(want) == len(dict(hits))]
+    if len(found) != 1:
+        return None
+    t, at = found[0]
+    names, over = connectors(tabs[t]["title"]), tabs[t]["first"] - 1
+    while over >= 0 and (not sl[over][2].strip() or re.fullmatch(r"<!-- page \d+ -->", sl[over][2].strip())):
+        over -= 1
+    if not names or not sl[over][2].startswith("#") or any(
+            x != t and e["header"] == tabs[t]["header"] and names & connectors(e["title"]) for x, e in tabs.items()):
+        return None
+    rows = [row_at(doc, at[key])[0] for key in want]
+    return None if None in rows else (re.sub(r"^[\d.\s]+", "", tabs[t]["title"]), rows)
+
+
 def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] | None:
-    """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several table rows -> one claim
-    per row, as the manual prints it and each through check(); the model's sentence is not kept, it may give one row's cell
-    to another. Every line must be a whole row of the same table of the cited passage, and every number and code of the
-    sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
+    """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several rows of a connector's pin
+    table -> one claim per row, the connector's heading and the row as the manual prints them, each row through check(); the
+    model's sentence is not kept, it may give one row's cell to another. Every line must be a whole row of the same table
+    of the cited passage, pin_table must know the connector, the sentence and the question must not be about another one, and every
+    number and code of the sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
     import lookup_v3
 
     def cells(line: str) -> tuple[str, ...]:
@@ -1210,8 +1246,8 @@ def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] |
     lines = [x for x in re.split(r"\n|\\n", claim["quote"]) if x.strip()]
     if len(lines) < 2 or any("|" not in x for x in lines) or not 1 <= claim["passage"] <= len(chunks):
         return None
-    want, tables = [cells(x) for x in lines], set()
-    for items in _lists(chunks[claim["passage"] - 1]["text"]):
+    c, want, tables = chunks[claim["passage"] - 1], [cells(x) for x in lines], set()
+    for items in _lists(c["text"]):
         printed = [(line, said) for line, said, _ in items if line.startswith("|")]
         hits = [[x for x in printed if cells(x[0]) == w] for w in want]
         if all(len(h) == 1 for h in hits):
@@ -1219,19 +1255,27 @@ def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] |
     if len(tables) != 1 or len(set(want)) != len(want):
         return None
     rows = tables.pop()
-    if any(re.match(CIRCLED.pattern + ":", said) or retrieve.NOTE_RX.search(said) for _, said in rows):
-        return None  # the table's first row was read as its header; or an editors' note is left in the cell
+    if any(retrieve.NOTE_RX.search(line) for line, _ in rows):
+        return None  # an editors' note is left in the cell
+    source = pin_table(c["doc_id"], c["pages"][0], c["pages"][-1],
+                       [tuple(mvp_index.ws(x) for x in lookup_v3.cells(line)) for line, _ in rows])
+    if source is None:
+        return None
+    title, asked_of = source[0], connectors(question)
+    if not connectors(claim["text"]) <= connectors(title) or asked_of and not asked_of & connectors(title):
+        return None
     text, shown = claim["text"], " ".join(mvp_index.ws(line) for line, _ in rows)
     asked_for = {plural_key(t) for t in num_tokens(question)}
     if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {question}") or any(
             not tok_in(t, num_tokens(shown)) and plural_key(t) not in asked_for for t in num_tokens(text)):
         return None
     out = []
-    for line, said in rows:
+    for (line, said), row in zip(rows, source[1]):
         cl = {"text": said, "passage": claim["passage"], "quote": line}
         r = check(cl, chunks, question, route="fact")
         if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
             return None
+        cl["text"] = title + ("：" if lang(question) == "zh" else ": ") + "; ".join([said, *row["notes"]])
         out.append(cl | {"cite": list(r)})
     return out
 
