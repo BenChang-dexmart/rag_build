@@ -17,6 +17,7 @@ Run with .venv/bin/python (pypdfium2, numpy, PIL).
 import argparse
 import collections
 import difflib
+import functools
 import hashlib
 import json
 import os
@@ -141,14 +142,16 @@ def page_states(blocks: list, old: list, new: list, n_old: int, n_new: int) -> t
         for q in qs:
             up(np[q], bl["op"])
             np[q]["from"].update(ps[:1] if len(ps) != len(qs) else [ps[qs.index(q)]])
-        if bl["op"] == "changed" and not qs:  # lines taken out: the page around them changed
-            near = [new[x["new"][0]][0] for x in blocks if x["new"] and x["old"] and abs(x["old"][0] - bl["old"][0]) <= 3]
-            for q in set(near[:1]):
-                up(np[q], "changed")
-        if bl["op"] == "changed" and not ps:  # lines added: an answer on the old page may now be incomplete
-            near = [old[x["old"][0]][0] for x in blocks if x["new"] and x["old"] and abs(x["new"][0] - bl["new"][0]) <= 3]
-            for p in set(near):
-                up(op[p], "changed")
+    kept = [b for b in blocks if b["old"] and b["new"]]
+    for bl in blocks:  # lines taken out or added have no partner: they change the page that stands for theirs, or the pages around it
+        if bl["old"] and bl["new"]:
+            continue
+        a, b, one, two, me, other = ("old", "new", old, new, op, np) if bl["old"] else ("new", "old", new, old, np, op)
+        for p in {one[i][0] for i in bl[a]}:
+            to = me[p]["to" if bl["old"] else "from"].most_common(1)
+            near = [two[x[b][0]][0] for x in kept if abs(x[a][0] - bl[a][0]) <= 3]
+            for q in {to[0][0]} if to else set(near):
+                up(other[q], "changed")
     for side, link in ((op, "to"), (np, "from")):
         for p, e in enumerate(side):
             if e["state"] == "same" and set(e[link]) - {p}:
@@ -458,6 +461,14 @@ def cites(x, path=""):
             yield from cites(v, path)
 
 
+def bare_quotes(x) -> list[str]:
+    """Quotations that name no manual or page."""
+    if isinstance(x, dict):
+        own = [x["quote"]] if isinstance(x.get("quote"), str) and not (x.get("doc_id") or x.get("doc")) else []
+        return own + [q for v in x.values() for q in bare_quotes(v)]
+    return [q for v in x for q in bare_quotes(v)] if isinstance(x, list) else []
+
+
 def src_pages(text: str) -> dict[int, str]:
     parts = re.split(r"(?m)^<!-- page (\d+) -->\n?", text)
     return {int(parts[i]): parts[i + 1] for i in range(1, len(parts), 2)}
@@ -467,8 +478,14 @@ def printed_on(quote: str, page: str | None) -> bool:
     """The rule of the answer-key check (mvp_index.matches): notes, cell bars and line breaks do not count."""
     sys.path.insert(0, str(RAG)) if str(RAG) not in sys.path else None
     import mvp_index
+    return bool(page) and mvp_index.ws(quote) in plain_page(page)
+
+
+@functools.lru_cache(4096)
+def plain_page(page: str) -> str:
+    import mvp_index
     import retrieve
-    return bool(page) and mvp_index.ws(quote) in mvp_index.ws(retrieve.with_printed(page))
+    return mvp_index.ws(retrieve.with_printed(page))
 
 
 def touched(states: dict, doc: str, pages: list[int]) -> list[str]:
@@ -507,13 +524,21 @@ def answer_keys(questions: list, states: dict, products: set, old_src: dict, new
                     reasons.append(f"引文現在在 p{'、'.join(map(str, now))}")
             if reasons:
                 why.append({"field": path, "doc_id": d, "pages": ps, "why": reasons, "quote": quote[:160]})
-        ps = {str(p).casefold() for p in (q.get("products") or [q.get("product") or ""]) if p}
-        gate = q.get("expected_gate") or q.get("expected_behavior") or ""
-        silent = gate not in ("", "PASS") or not any(True for _ in cites(q))
-        if not why and silent and (not ps or ps & products):
-            why.append({"field": "手冊沒寫／反問", "doc_id": "", "pages": [], "why": ["新版可能補上答案，重看預期行為"], "quote": ""})
+        for quote in bare_quotes(q):
+            for d in states:
+                at = [p for p, t in old_src[d].items() if printed_on(quote, t)]
+                if reasons := touched(states, d, at) + ["新語料找不到引文"] * bool(at and not any(printed_on(quote, t) for t in new_src[d].values())):
+                    why.append({"field": "只有引文", "doc_id": d, "pages": at, "why": reasons, "quote": quote[:160]})
+        named = q.get("products") or (q.get("entities") or {}).get("products") or [q.get("product") or ""]
+        ps = {str(p).casefold() for p in named if p}
+        gate = (q.get("expected_gate") or q.get("expected_behavior") or "").upper()
         if why:
-            out.append({"set": name, "id": q.get("id"), "why": why})
+            out.append({"set": name, "id": q.get("id"), "kind": "page", "why": why})
+        elif gate in ("ABSTAIN", "CLARIFY") and (not ps or ps & products):
+            out.append({"set": name, "id": q.get("id"), "kind": "silent", "why": [
+                {"field": gate, "doc_id": "", "pages": [], "why": ["原本是手冊沒寫或要反問，新版可能補上答案"], "quote": ""}]})
+        elif not any(True for _ in cites(q)) and not bare_quotes(q):
+            out.append({"set": name, "id": q.get("id"), "kind": "blind", "why": []})
     return out
 
 
@@ -552,11 +577,9 @@ def step_impact(a) -> None:
                 notes += [{"doc_id": d, "page": page, "line": i, "note": n, "why": why} for n in NOTE.findall(ln) if why]
         corpus[d] = {p: n for p, n in lines.items() if n}
     for d in reg:  # a note that leans on another edition or manual falls with it
-        kin = {x for x in touched_docs if x != d and reg[x]["product_id"] == reg[d]["product_id"]}
         for i, ln in enumerate(text(old, d).split("\n"), 1):
-            notes += [{"doc_id": d, "line": i, "note": n, "why": [f"依據可能在改版的 {'、'.join(sorted(kin))}"]}
-                      for n in NOTE.findall(ln) if (kin and re.match(r"\[(中英版不一致|原印|依新版)", n)
-                                                    or any(Path(reg[x]["source_pdf"]).stem in n or x in n for x in touched_docs - {d}))]
+            notes += [{"doc_id": d, "line": i, "note": n, "why": [f"依據可能在改版的 {'、'.join(k)}"]}
+                      for n in NOTE.findall(ln) if (k := [x for x in sorted(touched_docs - {d}) if leans(n, d, x, reg)])]
     waivers = [{"doc_id": d, "page": w.get("page"), "check": w["check"], "match": w["match"], "why": why} for d in new
                if (old / f"waivers/{d}.json").exists() for w in load(old / f"waivers/{d}.json")
                if (why := touched(states, d, [w["page"]]) if w.get("page") else ["整本的 waiver"])]
@@ -578,6 +601,8 @@ def step_impact(a) -> None:
             continue
         for i, ln in enumerate(f.read_text("utf-8", errors="replace").split("\n"), 1):
             why = [f"寫死的指紋：{n}" for s, n in pins.items() if s in ln]
+            if not why and f.suffix == ".py" and re.search(r"_SHA\w*\s*=.*[0-9a-f]{64}", ln):
+                why = ["寫死的指紋，不是換版前的索引：確認它指什麼"]
             if f.suffix == ".py":
                 why += [f"寫死 {d}" for d in sorted(touched_docs) if re.search(rf"(?<![\w-]){re.escape(d)}(?![\w-])", ln)]
             if why:
@@ -590,6 +615,17 @@ def step_impact(a) -> None:
     save(a.work / "impact.md", impact_page(out))
     print((a.work / "impact.md").read_text("utf-8").split("\n## 註記")[0])
     print(f"→ {a.work / 'impact.md'}")
+
+
+def leans(note: str, d: str, other: str, reg: dict) -> bool:
+    """Whether a note in manual d rests on the manual other: by its name, as the other language of d, or as its series."""
+    if other in note.casefold() or Path(reg[other]["source_pdf"]).stem in note:
+        return True
+    twin = lambda x: re.sub(r"-(zh|en)$", "", x)
+    if twin(d) == twin(other):
+        return bool(re.match(r"\[中英版不一致", note) or re.search(r"[中英]文版|新版", note))
+    series = reg[other]["product_id"]
+    return "手冊" in note and series.upper() in note or "規格書" in note and series == reg[d]["product_id"]
 
 
 NOTE = re.compile(r"\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 |截圖印 |依新版規格書 )[^\]]*\]")
@@ -605,13 +641,15 @@ def old_pins(work: Path, new: dict) -> dict:
 
 def impact_page(o: dict) -> str:
     cell = lambda t: str(t).replace("|", "\\|").replace("\n", " ")[:180]
+    page, silent, blind = ([q for q in o["answer_keys"] if q["kind"] == k] for k in ("page", "silent", "blind"))
     md = ["# 換手冊影響清單", "", f"改版的手冊：{'、'.join(o['docs']) or '無'}。封存題不在這裡，由 sealed-judge 處理。", "",
           "| 類別 | 數量 |", "|---|---|",
           f"| 語料行（在改變或搬動的頁上） | {sum(sum(c.values()) for c in o['corpus_lines'].values())} |",
           f"| 修正與不一致註記 | {len(o['notes'])} |", f"| 檢查豁免（waiver） | {len(o['waivers'])} |",
           *(f"| {f} | {len(h)} |" for f, h in o["data"].items()),
           *(f"| {k}寫死的地方 | {len(v)} 行，{len({x['file'] for x in v})} 檔 |" for k, v in o["code"].items()),
-          f"| 開發題答案鍵 | {len(o['answer_keys'])} 題 |", f"| 勘誤表有變的項目 | {len(o['errata'])} |", "",
+          f"| 開發題答案鍵：引用的頁或引文有變 | {len(page)} 題 |", f"| 開發題：原本拒答或反問，要重看 | {len(silent)} 題 |",
+          f"| 開發題：答案鍵沒寫手冊與頁碼，程式對不到 | {len(blind)} 題（{'、'.join(f'{k} {n}' for k, n in collections.Counter(q['set'] for q in blind).items()) or '無'}） |", f"| 勘誤表有變的項目 | {len(o['errata'])} |", "",
           "## 註記（人判讀：依據還在不在、要不要拿掉）", ""]
     md += [f"- {n['doc_id']} 行 {n['line']}：{cell(n['note'])} — {'；'.join(n['why'])}" for n in o["notes"]]
     md += ["", "## 檢查豁免", ""] + [f"- {w['doc_id']} p{w['page']} {w['check']} `{cell(w['match'])}` — {'；'.join(w['why'])}" for w in o["waivers"]]
@@ -620,7 +658,9 @@ def impact_page(o: dict) -> str:
     for k, v in o["code"].items():
         md += ["", f"## {k}", ""] + [f"- {x['file']}:{x['line']} {'；'.join(x['why'])} `{cell(x['text'])}`" for x in v]
     md += ["", "## 開發題答案鍵", "", "| 題組 | 題號 | 欄位 | 手冊、頁 | 原因 |", "|---|---|---|---|---|"]
-    md += [f"| {q['set']} | {q['id']} | {w['field']} | {w['doc_id']} {w['pages'] or ''} | {'；'.join(w['why'])} |" for q in o["answer_keys"] for w in q["why"]]
+    md += [f"| {q['set']} | {q['id']} | {w['field']} | {w['doc_id']} {w['pages'] or ''} | {'；'.join(w['why'])} |" for q in page for w in q["why"]]
+    md += ["", "## 原本拒答或反問的題（新版可能補上答案）", ""]
+    md += [f"- {f}：{'、'.join(q['id'] for q in silent if q['set'] == f)}" for f in dict.fromkeys(q["set"] for q in silent)]
     return "\n".join(md) + "\n"
 
 

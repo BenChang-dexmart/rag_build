@@ -52,8 +52,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(old["2"]["state"], "changed")
 
     def test_lines_taken_out_touch_the_old_page(self):
-        old, _ = states(book(A, B, C), book(A, B[:2], C))
-        self.assertEqual(old["2"]["state"], "changed")
+        old, new = states(book(A, B, C), book(A, B[:2], C))
+        self.assertEqual([old["2"]["state"], *(new[p]["state"] for p in "123")], ["changed", "same", "changed", "same"])
 
 
 def item(check, fix, page=2, printed="x"):
@@ -101,7 +101,7 @@ STATES = {"a": {"1": PAGE["same"], "2": PAGE["changed"], "3": PAGE["moved"], "4"
 
 def ids(rows, products=frozenset(), old=None, new=None):
     old = old or {"a": {1: "one", 2: "two", 3: "three", 4: "four"}}
-    return [x["id"] for x in swap.answer_keys([("s", r) for r in rows], STATES, set(products), old, new or old)]
+    return [x["id"] for x in swap.answer_keys([("s", r) for r in rows], STATES, set(products), old, new or old) if x["kind"] != "blind"]
 
 
 class AnswerKeys(unittest.TestCase):
@@ -124,6 +124,14 @@ class AnswerKeys(unittest.TestCase):
         rows = [{"id": "x", "expected_gate": "ABSTAIN", "products": ["DEV"]}, {"id": "y", "expected_gate": "ABSTAIN", "products": ["EV"]}, {"id": "z", "expected_gate": "CLARIFY"}]
         self.assertEqual(ids(rows, {"dev"}), ["x", "z"])
 
+    def test_a_quotation_without_a_page_is_looked_up(self):
+        rows = [{"id": "q", "claims": [{"text": "t", "quote": "two"}]}, {"id": "r", "claims": [{"quote": "one"}]}, {"id": "s", "claims": [{"quote": "nowhere"}]}]
+        self.assertEqual(ids(rows), ["q"])
+
+    def test_a_key_that_names_no_source_is_reported_as_unseen(self):
+        got = swap.answer_keys([("s", {"id": "q", "expected_gate": "PASS", "answer_key": "x"})], STATES, set(), {"a": {}}, {"a": {}})
+        self.assertEqual([x["kind"] for x in got], ["blind"])
+
     def test_sealed_sets_are_never_opened(self):
         opened = {n for n, _ in swap.question_sets()}
         self.assertTrue(opened)
@@ -132,6 +140,15 @@ class AnswerKeys(unittest.TestCase):
 
 def table(n, title, *rows, doc="a", first=10):
     return {"doc_id": doc, "table": n, "pages": [1, 1], "title": title, "header": "| h |", "rows": [[first + i, r] for i, r in enumerate(rows)]}
+
+
+class Notes(unittest.TestCase):
+    def test_a_note_falls_with_the_manual_it_rests_on(self):
+        reg = {d: {"product_id": d.split("-")[0], "source_pdf": f"{d}.X.pdf"} for d in ("bvp-ss-zh", "bvp-ss-en", "bvp-com-en", "dev-com-en")}
+        for note, d, other, want in (("[中英版不一致：zh p4 = 1；en p4 = 2]", "bvp-ss-en", "bvp-ss-zh", True), ("[中英版不一致：zh p4 = 1；en p4 = 2]", "bvp-com-en", "bvp-ss-zh", False),
+                                     ("[原印 8，依同份 p3 表 9 = XH2- 修正]", "bvp-ss-en", "bvp-ss-zh", False), ("[原印 8，依中文版 p3 修正]", "bvp-ss-en", "bvp-ss-zh", True),
+                                     ("[原印 4061h，依 DEV 英文通訊手冊 p46 修正]", "bvp-com-en", "dev-com-en", True), ("[原印 1，依新版規格書 修正]", "bvp-com-en", "bvp-ss-zh", True)):
+            self.assertEqual(swap.leans(note, d, other, reg), want, note)
 
 
 class HighRisk(unittest.TestCase):
