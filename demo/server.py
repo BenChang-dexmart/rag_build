@@ -592,10 +592,6 @@ class DemoEngine:
                 # the inferred scope gave no answer: the ask-back as before. S1 F1 (spec_s1_gate.md; DEXRAG_S1=0 turns it off): a
                 # model abstain under a protocol scope stays abstain; asking for a model cannot add protocol data
                 ans = mvp4.answer({"id": "live", "question": question}, None, None)
-        if ans["status"] == "abstain" and llm_text is not None:  # PM 2026-12-22: 'this drive' and no model -> the ask-back
-            import infer_scope
-            if infer_scope.asks_for_the_model(question, route, llm_text):
-                ans = mvp4.answer({"id": "live", "question": question}, None, None)
         total_s = time.perf_counter() - t0
 
         claims_out = []
