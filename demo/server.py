@@ -81,8 +81,8 @@ def _product_only_turn(turn: str, products: list[str], reason) -> bool:
 
 def resolve_followup_question(question: str, state, engine) -> str:
     """The question a turn asks in its conversation (_resolve), with mistyped product names read first (asked.spelling):
-    那 DVE 呢 after an EV question is about the DEV. The customer's spelling stays in the result when it can, for
-    DemoEngine.ask to say how it was read."""
+    那 DVE 呢 after an EV question is about the DEV. The customer's spelling stays in the result, for DemoEngine.ask to say
+    how it was read; where it cannot stay in the merged question, the turn is asked beside the pending one, or alone."""
     if not isinstance(state, dict):
         return question
     state = {k: asked.corrected(v) if k in ("pending", "last") and isinstance(v, str) else v for k, v in state.items()}
@@ -93,7 +93,8 @@ def resolve_followup_question(question: str, state, engine) -> str:
     if got is None:
         return _with_language(_resolve(question, state, engine), question, state)
     if not got.ask:
-        return asked.as_typed(_resolve(got.text, state, engine), got)
+        beside = f"{question} {state['pending']}" if isinstance(state.get("pending"), str) else question
+        return asked.as_typed(_with_language(_resolve(got.text, state, engine), got.text, state), got) or (beside if asked.spelling(beside) else question)
     import reason
     pending = state.get("pending")
     alone = isinstance(pending, str) and _product_only_turn(question.replace(got.typed[0], ""), [], reason)
