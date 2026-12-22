@@ -12793,31 +12793,6 @@
   "basis_text": "第 1 頁型號說明與機型表都印 AFSDR。",
   "judge": "printed"
  },
- "others42": {
-  "type": "B",
-  "series": "AFS",
-  "importance": "中",
-  "item": "U500RA 的再生放電：機型說明寫沒有，機型表標有 O",
-  "places": [
-   {
-    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
-    "page": 1,
-    "printed": "A: Simplified Model (No Regenerative Discharge and lesser I/O)",
-    "check": "A: Simplified Model \\(No Regenerative Discharge and lesser I/O\\)"
-   },
-   {
-    "file": "AFS-SpecSheet-EN_SS-01-S0340.pdf",
-    "page": 1,
-    "printed": "AFSDR-U500RA 500 W 9.6 A 4.5 A 5 1 3 1 O O X",
-    "check": "AFSDR-U500RA 500 W 9\\.6 A 4\\.5 A 5 1 3 1 O O X"
-   }
-  ],
-  "fix": null,
-  "basis": [],
-  "why": "第 1 頁型號說明：A＝沒有回生放電；同頁機型表 U500RA 的 Regenerative Brake 欄印 O。",
-  "image": false,
-  "judge": "engineering"
- },
  "others44": {
   "type": "A",
   "series": "AFS",
