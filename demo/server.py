@@ -86,9 +86,8 @@ def resolve_followup_question(question: str, state, engine) -> str:
     if not isinstance(state, dict):
         return question
     state = {k: asked.corrected(v) if k in ("pending", "last") and isinstance(v, str) else v for k, v in state.items()}
-    waiting = isinstance(state.get("pending"), str) and state.get("inferred") is not True
-    if waiting and (now := asked.chosen(question, state["pending"])):
-        return now
+    if now := _reply_to_offer(question, state):
+        return now if isinstance(now, str) else state["pending"]
     got = asked.spelling(question)
     if got is None:
         return _with_language(_resolve(question, state, engine), question, state)
@@ -101,6 +100,14 @@ def resolve_followup_question(question: str, state, engine) -> str:
     merged = f"{question} {pending}" if alone else _resolve(question, state, engine)
     # asked back, never answered for the product of the question before it
     return merged if (again := asked.spelling(merged)) and again.ask else question
+
+
+def _reply_to_offer(question: str, state):
+    """asked.chosen for the state of an ask-back about a mistyped name (您是指 DEV 嗎), else None."""
+    if not isinstance(state, dict) or not isinstance(state.get("pending"), str) or state.get("inferred") is True:
+        return None
+    names = [c for c in state.get("candidates") or [] if isinstance(c, str)]
+    return asked.chosen(question, asked.corrected(state["pending"].strip()), names)
 
 
 def _with_language(question: str, turn: str, state: dict) -> str:
@@ -155,10 +162,15 @@ SERIES_UNMAPPED = {"zh": "{series} 系列對應哪些產品型號，尚待工程
 
 
 def followup_handoff(question: str, state, engine) -> dict | None:
-    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
+    """A reply answered without the engine. After 您是指 DEV 嗎, a reply that is not clear: the question is asked once more,
+    with the options. PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if not _series_followup(state) or asked.new_question(question, state["pending"]):
+    if isinstance(options := _reply_to_offer(question, state), tuple):
+        pending = state["pending"].strip()
+        lang = mvp4.lang(pending)
+        return _offer(pending, asked.ask_again(pending, options, lang), (*options, asked.NONE_OF[lang]), getattr(engine, "llm_model", None))
+    if options or not _series_followup(state) or asked.new_question(question, state["pending"]):
         return None
     named = scope.series_named(question)
     if not named or any(fams for _, fams in named):
@@ -172,6 +184,13 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+def _offer(pending: str, line: str, names, model) -> dict:
+    """The ask-back about a mistyped name: the question waits, the names are the options."""
+    return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": model,
+            "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
+            "state": {"pending": pending, "candidates": list(names)}}
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
@@ -365,7 +384,7 @@ class DemoEngine:
             "rr",
             mvp3_gpu.N,
         )
-        asked.spelling("DVE"), asked.likely("DVE paramter")  # reads the manuals' words once, before the first question
+        asked.spelling("DVE paramter"), asked.spelling("DVE 過鴨")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
@@ -521,10 +540,7 @@ class DemoEngine:
         lang = mvp4.lang(question)
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
-            return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
-                    "model": self.model_name if self.replay is not None else self.llm_model,
-                    "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
-                    "state": {"pending": question, "candidates": list(got.names)}}
+            return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
         reply = DemoEngine._ask(self, got.text, mode)
         return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
             "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}

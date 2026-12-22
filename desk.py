@@ -515,6 +515,8 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
                       ["請按「轉人工」建立工單，由工程人員確認。" if zh else "Press 轉人工 and create a ticket (建立工單); an engineer will confirm it."])
     if (reply.get("trace") or {}).get("gate") == "spelling":
+        lg = lang(reply["state"]["pending"])  # the reply to the first ask-back may be a yes or a code alone
+        zh = lg == "zh"
         return packed("model", lg, [text], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
     if status == "clarify":
         why = (("各產品的手冊內容不同，需要先知道您使用的型號。" if zh else "the manuals differ by product, so I need to know your model first.")
