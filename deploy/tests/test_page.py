@@ -86,7 +86,7 @@ class TestFailures(Browser):
         self.drive(["conversation_taken_off_the_list", "opening_a_conversation"])
 
     def test_what_stands_out(self):
-        self.drive(["one_filled_button", "wide_table_and_growing_input_on_a_phone"])
+        self.drive(["one_filled_button", "wide_table_and_growing_input_on_a_phone", "the_selected_quote_is_bold"])
 
     def test_a_long_answer_is_waited_for(self):
         got = self.drive(["long_answer"], wait_s=95)
