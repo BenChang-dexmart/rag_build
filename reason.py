@@ -853,7 +853,7 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     at: dict[int, list[dict]] = {}
     for i, j in line_of:
         at.setdefault(i, []).append(claims[j])
-    notices, shown = mvp4.Notices(mvp4.lang(question), claims), []
+    notices, shown = mvp4.Notices(mvp4.lang(question)), []
     for i, line in enumerate(lines):
         shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(cl, notices))]
     lines = shown + notices.last()
@@ -1346,7 +1346,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             reply += "\n" + _general_followup(question)
         return {"status": "abstain", "reply": reply, "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
-    fact_lines, notices = [], mvp4.Notices(mvp4.lang(question), list(by_index.values()))
+    fact_lines, notices = [], mvp4.Notices(mvp4.lang(question))
     for n, cl in by_index.items():
         c = passages[cl["passage"] - 1] if isinstance(cl.get("passage"), int) and 1 <= cl["passage"] <= len(passages) else None
         cite = (f"工程案例 #{c['case']['id']}" if c and "case" in c else

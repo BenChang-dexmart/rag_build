@@ -400,13 +400,23 @@ def test_every_notice_that_asks_for_an_engineer_still_does_when_the_answer_gives
             assert mvp4.render(lg, both).count(ask) == 1
 
 
-def test_an_answer_that_gives_both_values_does_not_repeat_them():
+def test_the_other_value_is_given_when_the_answer_has_its_number_for_something_else():
+    """EV 05-07: the user manual prints 3000, the communication manual 5000, which the over speed alarm 05-04 has as well."""
+    stall = claim("ev-um", 52, "|05-07", "EV 參數 05-07 的預設值為 3000。")
+    speed = claim("ev-com-en", 22, "| 05-04", "EV 參數 05-04 的過速 Alarm 預設值為 5000 r/min。")
+    for kept in ([stall], [stall, speed], [speed, stall]):
+        for kind in ("concise", "detailed"):
+            got = mvp4.render("zh", kept, kind)
+            assert got.count("注意：05-07 的預設值，") == 1 and "第 22 頁）寫為「5000」" in got, got
+
+
+def test_an_answer_that_gives_both_values_still_names_the_other_place():
     regs = [claim("dev-com-en", 4, "| 03h", "Up to 16 registers."), claim("dev-com-zh", 4, "| 03h", "Up to 32 registers.")]
-    assert "Note" not in mvp4.render("en", regs)
+    assert "Note" in mvp4.render("en", regs)
     zh, en = claim("m1-um-zh", 4, "| 05-10", "中文版 05-10 的範圍為 1500～6300。"), claim("m1-um-en", 4, "| 05-10", "英文版 05-10 的範圍為 1,500–63,000。")
     for kind in ("concise", "detailed"):
         got = mvp4.render("zh", [zh, en], kind)
-        assert got.count("注意") == 1 and "注意：M1 的 05-10 設定範圍：上限請由工程人員確認後再設定。" in got
+        assert got.count("注意") == 1 and "中文使用手冊第 4 頁為 1500 ~ 6300；英文使用手冊第 4 頁為 1,500 ~ 63,000" in got
         assert "Have an engineer confirm the upper limit before setting it." in mvp4.render("en", [zh, en], kind)
         assert "63,000" in mvp4.render("zh", [zh], kind)
     out = claim("dev-ss", 5, "100 mA max", "Y0 輸出為 25 mA max，使用外部電源時為 100 mA max。")
