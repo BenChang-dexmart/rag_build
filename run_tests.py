@@ -29,8 +29,11 @@ OLD_INDEX = ("deploy/tests/test_answer.py", "deploy/tests/test_app.py", "deploy/
              "deploy/tests/test_ops.py", "deploy/tests/test_t48.py", "deploy/tests/test_tiers.py",
              "deploy/tests/test_trial_ops.py", "test_answer_check.py", "test_llm1.py", "test_llm1_host.py",
              "test_lookup.py", "test_package.py", "test_package2.py")
-# Files whose processes reach 450 MB or more (measured; peak_mb in the result): one at a time. The others stay under 400 MB.
-HEAVY = ("deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_pins.py", "deploy/tests/test_t48.py")
+# Files whose processes reach 450 MB or more (measured; peak_mb in the result): one at a time. The others stay under 420 MB.
+HEAVY = ("deploy/tests/test_app.py", "deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_pins.py",
+         "deploy/tests/test_t48.py", "deploy/tests/test_tiers.py", "deploy/tests/test_trial_ops.py")
+# Files that load a model: embed.py refuses to load one with less than 2.5 GB available, which looks like a broken service.
+MODEL_FILES, MODEL_FREE_GB = ("deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_tiers.py"), 3.0
 # Tests that pass and fail on the same commit (README): --compare shows them apart and never counts them.
 UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",)
 INDEX_SHA = {"index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
@@ -174,6 +177,10 @@ def remove(tmp: str) -> None:
     shutil.rmtree(tmp, ignore_errors=True)
 
 
+def available_gb() -> float:
+    return int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) / 1e6
+
+
 def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str, dict]:
     began = time.monotonic()
     tmp = tempfile.mkdtemp(prefix="dxt-", dir=base)  # short: a unix socket path has a length limit
@@ -223,8 +230,8 @@ def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str, dict]
         remove(tmp)
 
 
-def compare(base: dict, now: dict, files: set[str]) -> int:
-    old = {i: r["status"] for i, r in base["tests"].items() if i not in UNSTABLE and re.split(r"::| \(", i)[0] in files}
+def compare(base: dict, now: dict, only: list[str] | None) -> int:
+    old = {i: r["status"] for i, r in base["tests"].items() if i not in UNSTABLE and (only is None or re.split(r"::| \(", i)[0] in only)}
     new = {i: r["status"] for i, r in now["tests"].items() if i not in UNSTABLE}
     bad = ("failed", "error")
     groups = {
@@ -275,13 +282,19 @@ def main() -> int:
     baseline = json.loads(a.compare.read_text("utf-8")) if a.compare else None
     out = a.out or Path(tempfile.mkstemp(prefix="dexrag-tests-", suffix=".json", dir=base)[1])
     dirty = git("status", "--porcelain").splitlines()
-    result = {"commit": git("rev-parse", "HEAD"), "clean": not dirty, "index": index, "only": a.only and files,
+    result = {"commit": git("rev-parse", "HEAD"), "clean": not dirty, "index": index, "only": files if a.only else None,
               "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "counts": {}, "files": {}, "tests": {}}
 
     def heavy(f: str):
         with open(a.lock or os.devnull, "a") as g:
             if a.lock:
                 fcntl.flock(g, fcntl.LOCK_EX)
+            until = time.monotonic() + 900
+            while f in MODEL_FILES and available_gb() < MODEL_FREE_GB:
+                if time.monotonic() > until:
+                    error = f"not run: {available_gb():.1f} GB available, needs {MODEL_FREE_GB} GB"
+                    return {f"{f} (process)": {"status": "error", "error": error}}, error + "\n", {"seconds": 0}
+                time.sleep(5)
             return run_file(f, a.timeout, base)
 
     began = time.monotonic()
@@ -308,7 +321,7 @@ def main() -> int:
     print(f"\n{result['counts']}  {time.monotonic() - began:.0f} s\n結果：{out}")
     if result["changed_by_run"]:
         print(f"注意：測試改動了工作樹：{result['changed_by_run']}")
-    return compare(baseline, result, set(files)) if baseline else 0
+    return compare(baseline, result, result["only"]) if baseline else 0
 
 
 if __name__ == "__main__":
