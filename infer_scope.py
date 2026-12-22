@@ -317,7 +317,7 @@ def high_risk(question: str, raw: str | None, claims: list[dict], passages: list
     import hr
     probe = {"status": "answer", "trace": {"chunk_ids": [p.get("chunk_id") for p in passages], "llm_raw": raw},
              "claims": [{"text": c["text"], "quote": c["quote"], "doc_id": c["cite"][0], "pages": list(c["cite"][1:])} for c in claims]}
-    return hr.apply(probe, mvp4.lang(question)) is not probe
+    return hr.apply(probe, mvp4.lang(question), question) is not probe
 
 
 def hr_on() -> bool:

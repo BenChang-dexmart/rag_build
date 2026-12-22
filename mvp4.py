@@ -1103,41 +1103,47 @@ def best_page(doc: str, hit: list[int], quote: str, text: str) -> int:
 
 
 # a question that wants every item of a list, and the word that names a list of features
-WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|\b(?:list|every|all|which|what are)\b", re.I)
+WHOLE_LIST = re.compile(r"有哪|哪些|哪幾|哪几|有什麼|有什么|列出|列給|全部|所有|各|每[一個]|\b(?:list|every|all|which|what are)\b", re.I)
 FEATURES = re.compile(r"特[點点色]|\bfeatures?\b", re.I)
 # all a question for a whole table says beside the model: the kind of thing listed, never which of them
 WHOLE_TABLE = re.compile(
-    r"哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
+    r"\d+\s*個|這個|是?什麼(?:訊號|信號)|哪些|哪幾|哪几|有什麼|有什么|是什麼|什麼|列出|列給|來|全部|所有|每[一個]?|各自?|分別|代表|意思|總共|幾個|完整|請問|请问|請|幫我|給我|告訴我|想知道|支援|有|是|的|和|與|及|呢|嗎|吧|我|"
     r"系列|驅動器|產品|手冊|規格書|型號|編碼|碼|欄位|項目|清單|列表|表格?|連接器|接頭|端子台?|接腳|腳位|針腳|腳|預設|定義|名稱|說明|功能|特[點点色]|警報碼?|警报|參數|参数|原因|"
     r"\b(?:can|could|you|please|me|list|show|give|tell|every|all|each|which|what|are|is|does|do|have|has|for|stand|mean|the|of|on|in|a|an|and|its|it|them|there|"
     r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
     r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
 LIST_MAX = 24  # items of one list or table
+COUNTED = re.compile(r"(\d+)\s*個")  # 18 個 pin 腳: the whole table only when it has 18 rows (rest_of_list)
 
 
 def _lists(text: str) -> list[list[tuple[str, str, str]]]:
-    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)]."""
+    """The bullet lists and the tables of a passage: [(line, the item as a sentence of the reply, a row's first cell)].
+    A 'header' that starts with ① is the first row of a model-code table (as row_tables' "misread"): no column has a name.
+    A table with a second header row inside (_subheader: Bit 7 … Bit 0 under Bit 15 … Bit 8) is left out: the rows below it are not
+    under the names of the first."""
     import lookup_v3
-    out, run, head = [], [], None
+    out, run, head, second = [], [], None, False
     lines = text.split("\n") + [""]
     for i, line in enumerate(lines):
         bullet = re.match(r"\s*[-•*]\s+(?=\S)", line)
         row = line.lstrip().startswith("|")
         if run and (not (bullet or row) or bool(row) != run[0][0].lstrip().startswith("|")):
-            out.append(run)
-            run = []
+            if not second:
+                out.append(run)
+            run, second = [], False
         if not row:
             head = None
         if bullet:
-            run.append((line.strip(), TAG_RX.sub("", line[bullet.end():]).strip(), ""))
+            run.append((line.strip(), retrieve.NOTE_RX.sub("", line[bullet.end():]).strip(), ""))
         elif row and not TABLE_SEPARATOR.match(line.strip()):
             cells = lookup_v3.cells(line)
             if head is None and TABLE_SEPARATOR.match(lines[i + 1].strip()):
-                head = cells
-            else:
+                head = [] if cells and [bool(CIRCLED.fullmatch(x.strip())) for x in cells[:2]] == [True, False] else cells
+            if head is not cells:
+                second = second or _subheader({"row": cells})
                 named = zip(head if head and len(head) == len(cells) else [""] * len(cells), cells)
                 said = "; ".join(f"{h}: {v}" if h else v for h, v in named if v.strip())
-                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", TAG_RX.sub("", said)).strip(), cells[0] if cells else ""))
+                run.append((line.strip(), re.sub(r"\s*<br>\s*", " / ", retrieve.NOTE_RX.sub("", said)).strip(), cells[0] if cells else ""))
     return out
 
 
@@ -1173,7 +1179,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     zh = lang(question) == "zh"
     for items in _lists(c["text"]):
         at = [next((i for i, (line, *_) in enumerate(items) if has(mvp_index.ws(cl["quote"]), mvp_index.ws(line))), None) for cl in kept]
-        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX:
+        if None in at or len(set(at)) != len(at) or len(items) > LIST_MAX or any(int(n) != len(items) for n in COUNTED.findall(question)):
             continue
         if sorted(at) != list(range(len(at))) and not (FEATURES.search(question) and FEATURES.search(c.get("section_title") or "")):
             return kept
@@ -1192,6 +1198,88 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
     return kept
 
 
+CONNECTOR = re.compile(r"(?<![A-Za-z0-9])(CN|J|TB)[ -]?(\d+)(?!\d)", re.I)
+
+
+def connectors(text: str) -> set[str]:
+    """CN3, J7, TB2: the connectors and terminal blocks a text names."""
+    return {(kind + n).upper() for kind, n in CONNECTOR.findall(text)}
+
+
+def pin_table(doc: str, a: int, b: int, want: list[tuple[str, ...]]) -> tuple[str, list[dict]] | None:
+    """(the connector's heading, the rows of row_at) when one table of pages a to b has every row of `want` (cells, spaces dropped)
+    once and the manual says whose pins they are: the table stands right under a heading that names a connector, and no other table
+    with the same columns stands under a heading that names it (the Hall and the encoder model's CN4, CN5 and CN8 in one section)."""
+    import lookup_v3
+    sl, tabs, found = src_lines(doc), row_tables(doc), {}
+    for i, page, t, is_head, _ in table_rows(doc):
+        if a <= page <= b and not is_head and (key := tuple(mvp_index.ws(x) for x in lookup_v3.cells(sl[i][2]))) in want:
+            found.setdefault(t, []).append((key, i))
+    found = [(t, dict(hits)) for t, hits in found.items() if len(hits) == len(want) == len(dict(hits))]
+    if len(found) != 1:
+        return None
+    t, at = found[0]
+    names, over = connectors(tabs[t]["title"]), tabs[t]["first"] - 1
+    while over >= 0 and (not sl[over][2].strip() or re.fullmatch(r"<!-- page \d+ -->", sl[over][2].strip())):
+        over -= 1
+    if not names or not sl[over][2].startswith("#") or any(
+            x != t and e["header"] == tabs[t]["header"] and names & connectors(e["title"]) for x, e in tabs.items()):
+        return None
+    rows = [row_at(doc, at[key])[0] for key in want]
+    return None if None in rows else (re.sub(r"^[\d.\s]+", "", tabs[t]["title"]), rows)
+
+
+def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] | None:
+    """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several rows of a connector's pin
+    table -> one claim per row, the connector's heading and the row as the manual prints them, each row through check(); the
+    model's sentence is not kept, it may give one row's cell to another. Every line must be a whole row of the same table
+    of the cited passage, pin_table must know the connector, the sentence and the question must not be about another one, and every
+    number and code of the sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
+    import lookup_v3
+
+    def cells(line: str) -> tuple[str, ...]:
+        got = [mvp_index.ws(x) for x in lookup_v3.cells("|" + re.sub(r"^\||\|$", "", line.strip()) + "|")]
+        while got and not got[-1]:
+            got.pop()
+        return tuple(got)
+
+    lines = [x for x in re.split(r"\n|\\n", claim["quote"]) if x.strip()]
+    if len(lines) < 2 or any("|" not in x for x in lines) or not 1 <= claim["passage"] <= len(chunks):
+        return None
+    c, want, tables = chunks[claim["passage"] - 1], [cells(x) for x in lines], set()
+    for items in _lists(c["text"]):
+        printed = [(line, said) for line, said, _ in items if line.startswith("|")]
+        hits = [[x for x in printed if cells(x[0]) == w] for w in want]
+        if all(len(h) == 1 for h in hits):
+            tables.add(tuple(h[0] for h in hits))
+    if len(tables) != 1 or len(set(want)) != len(want):
+        return None
+    rows = tables.pop()
+    if any(retrieve.NOTE_RX.search(line) for line, _ in rows):
+        return None  # an editors' note is left in the cell
+    source = pin_table(c["doc_id"], c["pages"][0], c["pages"][-1],
+                       [tuple(mvp_index.ws(x) for x in lookup_v3.cells(line)) for line, _ in rows])
+    if source is None:
+        return None
+    title, asked_of = source[0], connectors(question)
+    if not connectors(claim["text"]) <= connectors(title) or asked_of and not asked_of & connectors(title):
+        return None
+    text, shown = claim["text"], " ".join(mvp_index.ws(line) for line, _ in rows)
+    asked_for = {plural_key(t) for t in num_tokens(question)}
+    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {question}") or any(
+            not tok_in(t, num_tokens(shown)) and plural_key(t) not in asked_for for t in num_tokens(text)):
+        return None
+    out = []
+    for (line, said), row in zip(rows, source[1]):
+        cl = {"text": said, "passage": claim["passage"], "quote": line}
+        r = check(cl, chunks, question, route="fact")
+        if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
+            return None
+        cl["text"] = title + ("：" if lang(question) == "zh" else ": ") + "; ".join([said, *row["notes"]])
+        out.append(cl | {"cite": list(r)})
+    return out
+
+
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
     """S1 compares groups by checked sentences and calls with route='s1'."""
     lg = lang(q["question"])
@@ -1202,11 +1290,15 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         claims = o["claims"] if o and o["status"] == "answer" else []
     except (ValueError, KeyError, TypeError):
         o, claims = None, []
-    kept, dropped = [], []
+    kept, dropped, split = [], [], False
     for cl in claims:
         r = check(cl, chunks, q["question"], route=route)
+        if route == "fact" and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"])):
+            split = True
+            kept += [x for x in rows if not any((x["passage"], x["quote"]) == (k["passage"], k["quote"]) for k in kept)]
+            continue
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
-    if route == "fact":
+    if route == "fact" and not split:
         kept = rest_of_list(q["question"], claims, kept, chunks)
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)

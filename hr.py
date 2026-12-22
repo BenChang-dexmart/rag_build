@@ -30,6 +30,12 @@ LAYOUT = {('afs-ss-en',25): {'path':['Interface'], 'above':[]},  # p7: CN6 is th
 MARK = re.compile(r'\s*\[(?:(?:中英版不一致|手冊疑似錯誤|手冊不一致|來源遮擋)[：:]|原印 |截圖印 |依新版規格書 )[^\]]*\]')
 # A name the editors gave to a value of a drawing: the page prints none.
 JUDGED = re.compile(r'\[判讀\]\s*([^|\n]*[^|\s])')
+# What a row is marked 'dip' for: a switch or a node ID (build_hr.py classifies by them).
+SWITCH = re.compile(r'(?<![A-Za-z0-9])SW\s?\d+|撥碼|指撥|\bDIP\b', re.I)
+STATION_T = re.compile(r'(?<![A-Za-z-])(?:CAN|Slave|Node|RS-?485)\s+ID(?![A-Za-z])|站號|局號|通訊\s*ID', re.I)
+STATION_P = re.compile(r'(?:slave|node)\s*ID|站號|局號|通訊\s*ID', re.I)
+# A sentence or a question about setting something up, whatever it is set with.
+SETTING = re.compile(r'設|设|調|调|配置|切換|切换|選擇|选择|開關|开关|跳線|\b(?:set|setup|setting|configur\w*|switch\w*|select\w*|jumper)\b', re.I)
 RULE = re.compile(r'\|(?:\s*:?-+:?\s*\|)+$')
 
 
@@ -248,14 +254,41 @@ def source_tables(c, quote, text='', fallback=True):
     return {(c['doc_id'],n) for n,_ in source_rows(c,quote,text,fallback)}
 
 
-def bind(c, quote, text='', fallback=True):
+def aside(doc, line, quote, text, question):
+    """Whether the row's remark on a switch or a node ID is beside the point of the answer: it stands in one line of a cell
+    with several, the quote is on this row, reaches into that cell and ends before that line, and neither the sentence nor
+    the question is about a switch, an ID, a setting or a function printed from the remark on (PM 2026-12-22, fix 4)."""
+    said = f'{text} {question}'
+    mention = lambda s: any(rx.search(s) for rx in (SWITCH,STATION_T,STATION_P))
+    if mention(f'{quote} {said}') or SETTING.search(said):
+        return False
+    raw = mvp4.src_lines(doc)[line][2]
+    cells = [x for x in lookup_v3.cells(raw) if mention(x)]
+    if len(cells) != 1 or raw.count(cells[0]) != 1:
+        return False
+    lines = cells[0].split('<br>')
+    k = next((n for n,x in enumerate(lines) if mention(x)), 0)  # 0 too when only the joined lines read as one
+    start = raw.index(cells[0])
+    remark = start+len('<br>'.join(lines[:k]))
+    row,q = mvp4.mvp_index.ws(raw),mvp4.mvp_index.ws(quote)
+    if not k or not q or row.count(q) != 1:
+        return False
+    end = row.index(q)+len(q)
+    if not len(mvp4.mvp_index.ws(raw[:start])) < end <= len(mvp4.mvp_index.ws(raw[:remark])):
+        return False
+    return not any(x in said for x in re.findall(r'[A-Z]+(?:-[A-Z0-9]+)+', raw[remark:]))
+
+
+def bind(c, quote, text='', fallback=True, question=None):
+    """question: given for an answer only; a row marked alone for a remark the answer leaves aside is then not bound."""
     result = {}
-    for n,i in source_rows(c,quote,text,fallback):
+    rows = source_rows(c,quote,text,fallback)
+    for n,i in rows:
         key = c['doc_id'],n
         t = load()['tabs'].get(key)
         if t:
             rules = set(t['rules'])
-            if i in t['station']:
+            if i in t['station'] and (question is None or len(rows) > 1 or not aside(c['doc_id'],i,quote,text,question)):
                 rules.add('dip')
             if rules:
                 result.setdefault(key,set()).update(rules)
@@ -309,14 +342,14 @@ def caption(t,lg):
     return mvp4.where(lg,t['doc_id'],*t['pages'])+' '+' > '.join(t['path'])+count
 
 
-def apply(reply,lg):
+def apply(reply,lg,question=None):
     if reply.get('status') not in ('answer','abstain') or 'handoff' in reply:
         return reply
     selected = {}
     classes = set()
     tabs = load()['tabs']
     for c,x in citations(reply):
-        for key,rules in bind(c,x.get('quote') or '',x.get('text','')).items():
+        for key,rules in bind(c,x.get('quote') or '',x.get('text',''),question=question if reply['status']=='answer' else None).items():
             selected[key] = tabs[key]
             classes.update(rules)
     if not selected:
