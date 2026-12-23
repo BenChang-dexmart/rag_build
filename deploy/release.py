@@ -57,7 +57,7 @@ def model_manifest(cfg: Config) -> list[dict]:
 # (deploy/tests/engine_t48.py checks that against sys.modules) and the corpus files mvp4 reads at run time.
 T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "flow.py", "mvp3_gpu.py", "llm1_host.py", "gpu.py",
             "mvp_index.py", "demo", "mvp4_prompts", "llm1_prompts", "answer_check.py", "eval/benchmark.py", "eval/bv2.py",
-            "cases.py", "graph1.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
+            "cases.py", "graph1.py", "alarm_words.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
             "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3",
             "desk.py", "confirmed_facts.json", "hr.py", "hr_registry.json",  # H1: not hr_list.json and build_hr.py, which only make the registry
             "asked.py", "typo.json", "scope.py", "series_check.py", "infer_scope.py", "truth_check.py",

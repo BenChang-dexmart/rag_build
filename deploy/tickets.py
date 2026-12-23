@@ -17,7 +17,6 @@ import collections
 import contextlib
 import hashlib
 import json
-import os
 import re
 import uuid
 from pathlib import Path
@@ -26,7 +25,9 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
+import asked
 import desk
+from alarm_words import ALARM_NUMBER, BLINK_WORDS, NUM_PATTERN
 from deploy import conversations, inputs, logstore, mail
 from deploy.config import REPO, iso, level_rank
 
@@ -335,11 +336,16 @@ def mail_page(html: str) -> str:
 
 def alarm_words() -> re.Pattern:
     """An alarm code or a blink count as the customer wrote it, by the engine's own rule (graph1.link)."""
-    os.environ.setdefault("DEXRAG_MVP", "3")  # the engine modules read it at import; t48_conf refuses any other value
-    import graph1 as g
-    blink = rf"(?:閃(?:爍)?|{g._BLINK_WORDS})"
-    return re.compile(rf"{g._ALARM_NUMBER}h?|\d{{1,4}}\s*號\s*(?:警報|異警)|{blink}\s*{g._NUM_PATTERN}\s*(?:下|次|times?)?|"
-                      rf"{g._NUM_PATTERN}\s*{blink}(?:\s*times?)?", re.I)
+    blink = rf"(?:閃(?:爍)?|{BLINK_WORDS})"
+    return re.compile(rf"{ALARM_NUMBER}h?|\d{{1,4}}\s*號\s*(?:警報|異警)|{blink}\s*{NUM_PATTERN}\s*(?:下|次|times?)?|"
+                      rf"{NUM_PATTERN}\s*{blink}(?:\s*times?)?", re.I)
+
+
+def official(model: str) -> str:
+    """bvp -> BVP, oms2c-n015re -> OMS2C-N015RE: the company's spelling when the name, or what is before the first -, is in its table."""
+    head = model.partition("-")[0]
+    name = {n.casefold(): n for n in asked.registry_names()}.get(head.casefold())
+    return name + model[len(head):].upper() if name else model
 
 
 def turn(rec: dict) -> dict:
@@ -463,11 +469,11 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
             return err
         if index.owner.get(request_id) != u["username"]:
             return JSONResponse({"error": "not found"}, status_code=404)
-        asked = turns(request_id, u["username"], iso(clock()))
-        asked = [t["question"] for t in sorted(reversed(asked), key=lambda t: t["request_id"] != request_id)]  # this one, then the latest
-        models = next((m for q in asked if (m := list(dict.fromkeys(desk.models(q))))), [])
+        texts = turns(request_id, u["username"], iso(clock()))
+        texts = [t["question"] for t in sorted(reversed(texts), key=lambda t: t["request_id"] != request_id)]  # this one, then the latest
+        models = next((m for q in texts if (m := list(dict.fromkeys(official(x) for x in desk.models(q))))), [])
         return {"contact_name": u["display_name"], "case_details": {"model": "、".join(models),
-                "alarm": next((m[0].strip() for q in asked if (m := alarm.search(q))), "")}}
+                "alarm": next((m[0].strip() for q in texts if (m := alarm.search(q))), "")}}
 
     @app.post("/api/tickets/preview")
     async def preview_api(request: Request):

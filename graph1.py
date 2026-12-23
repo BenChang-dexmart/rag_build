@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, json, re, unicodedata
 from pathlib import Path
 import mvp4, mvp_index, spec_v3, lookup_v3
+from alarm_words import ALARM_NUMBER as _ALARM_NUMBER, BLINK_WORDS as _BLINK_WORDS, NUM_PATTERN as _NUM_PATTERN
 
 ROOT=Path(__file__).resolve().parent
 PARTS=ROOT/'eval/graph1/parts'; OUT=ROOT/'index/graph1.jsonl'
@@ -13,7 +14,6 @@ def _fold(s: str) -> str:
 
 _NUM_WORDS={'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,
             '一':1,'二':2,'兩':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10}
-_NUM_PATTERN=r'(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|一|二|兩|两|三|四|五|六|七|八|九|十)'
 _INDEX_CACHE={}
 _LOADED_EDGES=None
 _QUERY_STOPWORDS={'the','and','for','with','does','when','what','that','from','this','have','will','then','which','after','before','into'}
@@ -28,8 +28,6 @@ _SYNONYM_GROUPS=(('回生','regenerative'),('過壓','overvoltage'),('放電','d
                  ('低電壓','undervoltage'),
                  ('急速閃爍','super-fast blink'))
 
-_BLINK_WORDS=r'(?:blink(?:ing|s)?|flash(?:ing|es)?)'
-_ALARM_NUMBER=r'(?:(?<![A-Za-z])AL\s*[-_ ]?\s*|(?<![A-Za-z])E-?|(?:alarm|error|fault)(?:\s+error)?\s*(?:code\s*)?|(?:警報碼|異警|錯誤碼|故障碼|警報|報警)\s*)(\d{1,4})'
 
 def _number(raw):
     raw=unicodedata.normalize('NFKC',raw).casefold()

@@ -58,7 +58,7 @@
         sheet.replaceChildren(node("div", "mail-note", "以下內容會寄給公司人員"), node("div", "mail-subject", r.data.subject),
                               node("div", "trial-note", "回信會寄到 " + r.data.reply_to), node("div", "mail-text", r.data.text));
         const row = sheet.appendChild(node("div", "buttons"));
-        const send = button(row, "primary", "送出"), edit = button(row, "act", "返回修改");
+        const send = button(row, "primary", "確認寄出"), edit = button(row, "act", "返回修改");
         edit.addEventListener("click", function () { say.textContent = ""; back(); });
         send.addEventListener("click", async function () {
           send.disabled = edit.disabled = true;

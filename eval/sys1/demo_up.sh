@@ -4,7 +4,7 @@
 #   demo_up.sh --redeploy COMMIT [--set ...] [--dry-run]     another commit on the running demo; vLLM keeps running, users log in again
 #   demo_up.sh --extend HH:MM                                move the host's shutdown (at least 5 minutes before it: then ssh logins close)
 #   demo_up.sh --down                                        fetch the records, stop the host now and wait for `stopped`
-#   demo_up.sh --tunnel                                      reopen the page's tunnel window (2223, 8810 and 8812); the host is not touched
+#   demo_up.sh --tunnel                                      reopen the page's tunnel window (2223, 8810, and 8812 with the mail); the host is not touched
 #   demo_up.sh --tunnel-close                                close both tunnel windows (also 2222); the host is not touched
 # Windows laptop, Git Bash: each tunnel is a console window (laptop_win.sh). A window titled DOWN is a dead tunnel: it does not
 # restart by itself, it shows the command that reopens it.
@@ -16,7 +16,8 @@
 # --host-up: the host is already running and yours (a failure then leaves it on, with the --until shutdown set).
 # If the host stops during a show: python3 eval/sys1/fallback.py RECORDS (plays recorded questions on this laptop, http://127.0.0.1:8813).
 # --set DEXRAG_DESK=1 --set DEXRAG_HUMAN_MAIL=1: a case handed to a person is mailed to a server on the host that delivers nothing;
-#   its page (這封信會長這樣) is http://127.0.0.1:8812.
+#   its page (這封信會長這樣) is http://127.0.0.1:8812. Port 8812 is used only then. $OUT/mail-page is this laptop's note that the
+#   running demo has it: written before the tunnel opens, removed by a start without it and by a --redeploy without it that is ready; --tunnel reads it.
 # --set is not remembered: give it again with --redeploy.  DEMO_INDEX: the folder with index/ and index_mvp3/ (default: this repository).
 set -euo pipefail
 umask 077
@@ -27,12 +28,13 @@ SSHO=(-i "$HOME/.ssh/isaac_gpu" -o BatchMode=yes -o StrictHostKeyChecking=accept
 HOST=/home/ubuntu/sys1demo
 OUT=/data/Dexmart/rag/gpu_job/sys1/demo
 PORT=8810 MAILPORT=8812 SSHPORT=2223 UNIT=dexmart-demo-tunnel
+ports() { echo "$PORT" "$SSHPORT"; if [ -e "$OUT/mail-page" ]; then echo "$MAILPORT"; fi; }  # what the tunnel window holds
 on_host() { ssh -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1 "$@"; }
 SELF=$(readlink -f "$0")
 helper_loaded=1
 source /data/Dexmart/rag/laptop_win.sh || helper_loaded=0
 if [ "$helper_loaded" = 0 ] && [ "${1:-}" != --down ]; then exit 1; fi
-close_tunnels() { local rc=0; tunnel_close "$UNIT" "$PORT" "$MAILPORT" "$SSHPORT" || rc=1; tunnel_close dexmart-ssh22 2222 || rc=1; return "$rc"; }
+close_tunnels() { local rc=0; tunnel_close "$UNIT" $(ports) || rc=1; tunnel_close dexmart-ssh22 2222 || rc=1; return "$rc"; }
 
 if [ "${1:-}" = --tunnel-run ]; then  # inside the window: one SSM session and one ssh; when either dies, both end
   set +e
@@ -40,12 +42,14 @@ if [ "${1:-}" = --tunnel-run ]; then  # inside the window: one SSM session and o
   aws "${AWS[@]}" ssm start-session --target "$ID" --document-name AWS-StartPortForwardingSession \
     --parameters "portNumber=22,localPortNumber=$SSHPORT" &
   for _ in $(seq 1 30); do listening "$SSHPORT" && break; sleep 1; done
-  ssh -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$PORT:127.0.0.1:8801" -L "127.0.0.1:$MAILPORT:127.0.0.1:8802" -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1
+  MAILFWD=()
+  if [ -e "$OUT/mail-page" ]; then MAILFWD=(-L "127.0.0.1:$MAILPORT:127.0.0.1:8802"); fi
+  ssh -N -o ExitOnForwardFailure=yes -L "127.0.0.1:$PORT:127.0.0.1:8801" "${MAILFWD[@]}" -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1
   tunnel_hold "$UNIT" "bash $SELF --tunnel"
   exit 1
 fi
 if [ "${1:-}" = --tunnel ]; then
-  tunnel_open "$UNIT" "$SELF" "$PORT" "$MAILPORT" "$SSHPORT" || exit 1
+  tunnel_open "$UNIT" "$SELF" $(ports) || exit 1
   for _ in $(seq 1 30); do listening "$PORT" && { echo "demo: 127.0.0.1:$PORT is listening"; exit 0; }; sleep 1; done
   echo "demo: 127.0.0.1:$PORT is not listening; see the $UNIT window"; exit 1
 fi
@@ -114,10 +118,14 @@ fi
 cd "$(dirname "$(readlink -f "$0")")/../.."
 COMMIT=$(git rev-parse --verify -q "${COMMIT:-none}^{commit}") || { echo 'demo refused: no such commit'; exit 1; }
 [ "$MODE" = redeploy ] || minutes_left 30 >/dev/null
+MAIL=
+if [[ " ${SETS[*]} " == *" DEXRAG_HUMAN_MAIL=1 "* ]]; then MAIL=1; fi
 if ! tunnel_alive "$UNIT"; then
-  for p in "$PORT" "$MAILPORT" "$SSHPORT"; do
+  for p in "$PORT" "$SSHPORT" ${MAIL:+"$MAILPORT"}; do
     if listening "$p"; then echo "demo refused: local port $p is in use"; exit 1; fi
   done
+elif [ -n "$MAIL" ] && [ ! -e "$OUT/mail-page" ] && listening "$MAILPORT"; then
+  echo "demo refused: local port $MAILPORT is in use"; exit 1
 fi
 if git grep -lE '^(<<<<<<<|>>>>>>>) ' "$COMMIT" -- '*.py' '*.html' '*.json' '*.sh'; then echo 'demo refused: conflict markers in the commit'; exit 1; fi
 INDEX=$(readlink -f "${DEMO_INDEX:-/data/Dexmart/rag}")
@@ -172,7 +180,8 @@ if [ "$MODE" = up ]; then
   N=$(minutes_left 15)
   ssh -p 2222 "${SSHO[@]}" ubuntu@127.0.0.1 "sudo shutdown -h +$N"
 fi
-tunnel_alive "$UNIT" || tunnel_open "$UNIT" "$SELF" "$PORT" "$MAILPORT" "$SSHPORT"
+if [ -n "$MAIL" ]; then : >"$OUT/mail-page"; elif [ "$MODE" = up ]; then rm -f "$OUT/mail-page"; fi  # no other demo runs then
+if ! tunnel_alive "$UNIT" || { [ -n "$MAIL" ] && ! listening "$MAILPORT"; }; then tunnel_open "$UNIT" "$SELF" $(ports); fi
 for i in $(seq 1 30); do
   if on_host true 2>/dev/null; then break; fi
   [ "$i" -lt 30 ] || { echo 'demo: no ssh through the tunnel'; exit 1; }
@@ -218,7 +227,7 @@ set +e
 on_host "cat /proc/sys/kernel/random/boot_id >$HOST/READY"
 pw=$(on_host "python3 -c 'import json; print(json.load(open(\"$HOST/work/private/creds.json\"))[\"demo\"])'")
 printf '網址: http://127.0.0.1:%s\n帳號: demo\n密碼: %s\n' "$PORT" "$pw" >"$OUT/login.txt"
-if [[ " ${SETS[*]} " == *" DEXRAG_HUMAN_MAIL=1 "* ]]; then printf '信件: http://127.0.0.1:%s\n' "$MAILPORT" >>"$OUT/login.txt"; fi
+if [ -n "$MAIL" ]; then printf '信件: http://127.0.0.1:%s\n' "$MAILPORT" >>"$OUT/login.txt"; else rm -f "$OUT/mail-page"; fi
 chmod 600 "$OUT/login.txt"
 for i in $(seq 1 12); do
   python3 "$T/engine/eval/sys1/demo_bridge.py" check "http://127.0.0.1:$PORT" "$OUT/login.txt" && break
@@ -227,4 +236,4 @@ for i in $(seq 1 12); do
 done
 [ "$MODE" = redeploy ] || echo "demo: the host stops itself at $UNTIL"
 echo "demo: ready, http://127.0.0.1:$PORT ; login in $OUT/login.txt"
-if [[ " ${SETS[*]} " == *" DEXRAG_HUMAN_MAIL=1 "* ]]; then echo "demo: the mails (這封信會長這樣): http://127.0.0.1:$MAILPORT"; fi
+if [ -n "$MAIL" ]; then echo "demo: the mails (這封信會長這樣): http://127.0.0.1:$MAILPORT"; fi

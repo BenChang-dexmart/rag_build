@@ -26,6 +26,7 @@ from deploy.config import T48  # noqa: E402
 G = s5.G
 CONCURRENCY = 4
 WEB, BRIDGE, MAILBOX = "dexmart-rag-web.service", "dexrag-demo-bridge.service", "dexrag-demo-mailbox.service"
+SENDER = "dexmart-rag-mail.service"
 ACCOUNTS = {"demo": "展示帳號", "democheck": "Demo check"}  # both staff / L3, as trial users; democheck asks the three questions
 ASK_IDS = ("mvp3-189", "mvp3-203", "dt-026")  # one-value lookups, answered in every group of run-3156e30
 LIMIT_MIN = 35
@@ -63,6 +64,9 @@ class Demo(s5.S5):
             f = self.work / "mail.json"
             f.write_text(json.dumps(MAIL, indent=1) + "\n")
             self.h.sudo("install", "-D", "-m", "0640", str(f), "/etc/dexmart-rag/mail.json")
+        else:  # nothing of an earlier start with it: what failed there must not stop this one
+            self.h.sudo("rm", "-f", "/etc/dexmart-rag/mail.json")
+            self.h.sudo("systemctl", "stop", SENDER, MAILBOX, check=False)
         self.step("install", self.p_install)  # ends with `systemctl start` of every unit
         if redeploy:
             self.h.sudo("systemctl", "restart", WEB)
