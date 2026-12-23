@@ -405,7 +405,7 @@ class CiA402OverCan(unittest.TestCase):
 
 
 class CallLlmPayload(unittest.TestCase):
-    """The request body call_llm sends: the fact route's own schema and 2000 tokens unless the S1 path passes its own."""
+    """The request body call_llm sends: the fact route's own schema and tokens unless the S1 path passes its own."""
 
     def body(self, **kw):
         sent = {}
@@ -432,7 +432,7 @@ class CallLlmPayload(unittest.TestCase):
 
     def test_default_is_the_fact_route_request(self):
         b = self.body()
-        self.assertEqual((b["max_tokens"], b["response_format"]["json_schema"]["schema"]), (2000, mvp4.SCHEMA))
+        self.assertEqual((b["max_tokens"], b["response_format"]["json_schema"]["schema"]), (3500, mvp4.SCHEMA))
 
     def test_s1_values_are_passed_through(self):
         schema = infer_scope.s1_schema([OMS1_ENV, OMS2_ENV])

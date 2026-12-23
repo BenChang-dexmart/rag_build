@@ -35,7 +35,8 @@ REQ, OUT = m3.JOB / "mvp4_requests.jsonl", m3.JOB / "mvp4_out"
 KS = (6, 10)  # decision 23.3: measured on dev, the lower error rate wins
 MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b",  # the LLM1 candidates (llm1_host.MODELS)
           "qwen3.6-27b-int4", "qwen3.6-35b-a3b-awq", "qwen3-14b-awq", "qwen3-8b-awq")  # HW-1 4-bit candidates
-MAX_TOKENS = 2000
+MAX_TOKENS = 3500  # eight long claims fit (a reply cut here reads as no answer); with the longest prompt still under deploy.config.MAX_MODEL_LEN
+CLAIMS_ASKED = 4  # the most claims the system prompts ask for; SCHEMA stops a reply that writes on
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
                          "claims": {"type": "array", "maxItems": 8, "items": {
@@ -78,10 +79,9 @@ CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV�
 # the last line of an answer that lost a sentence to check(); the sentence itself is never shown
 LEFT_OUT = {"zh": "另有內容未通過核對，沒有列出；請看出處的手冊原頁。",
             "en": "Further content did not pass the check and is not listed; please see the cited manual page."}
-# after it, when the model wrote as many claims as it may: a further one would be lost without a word
-CAPPED = {lg: said.format(n=SCHEMA["properties"]["claims"]["maxItems"]) for lg, said in {
-    "zh": "最多列出 {n} 項，可能還有其他內容；請看出處的手冊原頁。",
-    "en": "At most {n} items are listed; there may be more. Please see the cited manual pages."}.items()}
+# after it, when the model wrote as many claims as it was asked for or as it may: a further one would be lost without a word
+CAPPED = {"zh": "可能還有其他內容未列出；請看出處的手冊原頁。",
+          "en": "There may be more than is listed here. Please see the cited manual pages."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
            "en": "The manuals do not answer this question; please ask our engineering team to confirm."}
 UNITS = r"(?:kHz|Hz|mA|A|kW|W|mV|V|VDC|VAC|ms|us|µs|s|rpm|r/min|mm|N·m|Nm|kΩ|Ω|°C|%|bits?|bps|pulses?|counts?)"
@@ -1420,7 +1420,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
             continue
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     left = len(dropped)
-    capped = route == "fact" and not by_case and len(claims) >= SCHEMA["properties"]["claims"]["maxItems"]
+    capped = route == "fact" and not by_case and len(claims) in (CLAIMS_ASKED, SCHEMA["properties"]["claims"]["maxItems"])
     if route == "fact" and not by_case and not split:
         listed = rest_of_list(q["question"], claims, kept, chunks)
         capped = capped and listed is kept  # else the program printed the list

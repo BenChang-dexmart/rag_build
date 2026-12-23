@@ -62,7 +62,7 @@ class EachItem(unittest.TestCase):
                 with self.subTest(q, wrote=wrote):
                     got = answered(q, c, all_rows[:wrote])
                     self.assertEqual([x["quote"] for x in got["claims"]], all_rows)
-                    self.assertNotIn("最多列出", got["reply"])
+                    self.assertNotIn(mvp4.CAPPED["zh"], got["reply"])
 
     def test_rows_picked_from_the_middle_stay_the_models_answer(self):
         for picked in ((1, 2, 3, 4, 5), (0, 1, 2, 3, 5), (0, 1, 2, 3, 4, 6, 7, 9)):

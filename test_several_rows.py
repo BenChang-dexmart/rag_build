@@ -97,18 +97,26 @@ def test_one_controlword_bit_per_sentence_gives_every_bit():
     allowed = said[:mvp4.fact_schema()["properties"]["claims"]["maxItems"]]  # guided decoding closes the list there
     got = ask(question, passage("cia402", quote), *[(x, quote) for x in allowed])
     assert "Bit 0 must be set to 0" in got["reply"] and [c["text"] for c in got["claims"]] == said
-    assert "At most" not in got["reply"]  # five of eight: the model ended the list itself
+    assert mvp4.CAPPED["en"] not in got["reply"]  # five: the model wrote past what it was asked for and ended the list itself
 
 
-def test_a_reply_with_as_many_sentences_as_the_schema_allows_says_there_may_be_more(monkeypatch):
+def test_the_prompts_ask_for_the_number_the_notice_goes_by():
+    word = {4: "four", 8: "eight"}[mvp4.CLAIMS_ASKED]
+    for name in ("claims_system", "claims_system_cases", "claims_system_rownum"):
+        assert f"one to {word} claims" in (mvp4.PROMPTS / f"{name}.txt").read_text("utf-8"), name
+
+
+def test_a_reply_with_as_many_sentences_as_the_model_may_write_says_there_may_be_more(monkeypatch):
     cap = mvp4.SCHEMA["properties"]["claims"]["maxItems"]
     pins, table = ("BVP CN4接角", CN4), CN4["text"].split("\n")
     at = table.index(row(CN4, "| 1 | X1 |"))
     lines = table[at:at + cap + 1]
     said = [(f"CN4 第 {x.split('|')[1].strip()} 腳是 {x.split('|')[2].strip()}。", x) for x in lines]
-    full = "最多列出 8 項，可能還有其他內容；請看出處的手冊原頁。"
-    under, at = ask(*pins, *said[:cap - 1]), ask(*pins, *said[:cap])
-    assert len(at["claims"]) == cap == 8 and at["reply"].endswith("）\n" + full) and full not in under["reply"]
+    full = "可能還有其他內容未列出；請看出處的手冊原頁。"
+    # the prompt asks for one to four and the schema stops at eight: at either the model may have left something out
+    assert [n for n in range(1, cap + 1) if full in ask(*pins, *said[:n])["reply"]] == [4, 8]
+    at = ask(*pins, *said[:cap])
+    assert len(at["claims"]) == cap == 8 and at["reply"].endswith("）\n" + full)
     assert at["reply"] == mvp4.render("zh", at["claims"]) + "\n" + full
     lost = ask(*pins, *said[:cap - 1], ("CN4 第 99 腳是 GND。", lines[-1]))  # counted as the model gave them
     assert lost["reply"].split("\n")[-2:] == [mvp4.LEFT_OUT["zh"], full] and len(lost["claims"]) == cap - 1
@@ -121,7 +129,7 @@ def test_a_reply_with_as_many_sentences_as_the_schema_allows_says_there_may_be_m
     # the controller reads the reply it read before
     assert full not in flow.messages(pins[0], body)[1]["content"] and mvp4.LEFT_OUT["zh"] in flow.messages(pins[0], body)[1]["content"]
     en = ask("BVP CN4 pins", CN4, *[(f"Pin {x.split('|')[1].strip()} of CN4 is {x.split('|')[2].strip()}.", x) for x in lines[:cap]])
-    assert en["reply"].endswith("\nAt most 8 items are listed; there may be more. Please see the cited manual pages.")
+    assert en["reply"].endswith("\nThere may be more than is listed here. Please see the cited manual pages.")
     assert ask(*pins, *[("CN4 第 99 腳是 GND。", lines[0])] * cap)["reply"] == mvp4.ABSTAIN["zh"]  # no answer: no line
     assert full not in ask(*pins, *said[:cap], route="s1")["reply"]  # the groups have a list and a cap of their own
     whole = ask("BVP 的 CN4 有哪些腳位？", CN4, *said[:cap])  # the program prints the whole table

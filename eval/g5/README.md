@@ -28,7 +28,7 @@
 | 模型、revision | RedHatAI/Qwen3.8-27B-INT4 @ 23af0959 | 同左 | 是 |
 | KV 快取型別 | bfloat16 | 同左 | 是 |
 | max-model-len | 24576 | 24576 | 是 |
-| 查值 max_tokens | 2000 | 2000 | 是 |
+| 查值 max_tokens | 2000 | 3500（2026-12-24 起，`mvp4.MAX_TOKENS`；之前 2000） | 否 |
 | S1 max_tokens | 4000 | 4000 | 是 |
 | temperature／seed／思考 | 0／0／關 | 0／0／關 | 是 |
 | 輸出格式 | json_schema | json_schema | 是 |

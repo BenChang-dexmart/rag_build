@@ -106,4 +106,4 @@ def test_token_budgets(s1, custom):
     fake = Mock(return_value='{"status":"insufficient","claims":[]}')
     budgets = {"fact_max_tokens": 123, "s1_max_tokens": 456} if custom else {}
     replay.run_row(row, "test", chunks, fake, "reader", "off", **budgets)
-    assert fake.call_args.kwargs["max_tokens"] == ((123, 456) if custom else (2000, 4000))[s1]
+    assert fake.call_args.kwargs["max_tokens"] == ((123, 456) if custom else (3500, 4000))[s1]
