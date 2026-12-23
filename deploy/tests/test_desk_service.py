@@ -93,7 +93,7 @@ class TestDesk(Base):
         for q, status in (("HTTP500", "error_llm"), ("REFUSED 電壓", "error_llm"), ("BROKEN", "error_internal")):
             code, body, _ = self.svc.ask({"question": q})
             self.assertEqual((body["status"], body["desk"], body["ticket_offer"]), (status, "trouble", "engineering"))
-            self.assertEqual(body["lang"], "zh" if "電壓" in q else "en")
+            self.assertEqual(body["lang"], "en" if q == "BROKEN" else "zh")  # HTTP500, a code alone: Chinese
             self.assertEqual(self.ticket(body), 200)
         self.svc.w.stop()
         code, body, _ = self.svc.ask({"question": "電壓多少"})
@@ -110,6 +110,12 @@ class TestDesk(Base):
         self.assertEqual(self.svc.ask({"question": "？", "state": st})[1]["state"], st)
         self.svc.ask({"question": "BVP", "state": st})
         self.assertEqual(len(self.eng.calls), 1)
+
+    def test_ok_to_an_offered_name_reaches_the_engine(self):
+        for state, calls in (({"pending": "DEVX 電壓", "candidates": ["DEV"], "inferred": False}, 1), (None, 0)):
+            n = len(self.eng.calls)
+            _, body, _ = self.svc.ask({"question": "好", "state": state})
+            self.assertEqual((body["desk"] == "thanks", len(self.eng.calls) - n), (not calls, calls))
 
     def test_a_model_after_not_found_without_one_joins_the_question(self):
         body = self.svc.ask({"question": "未寫系列 電流多少"})[1]
@@ -132,7 +138,7 @@ class TestDesk(Base):
 class TestPage(Base):
     def test_the_page_shows_its_logo_and_no_example_questions(self):
         r = self.svc.c.get("/")
-        self.assertIn('src="data:image/png;base64,', r.text)
+        self.assertIn('<svg xmlns="http://www.w3.org/2000/svg" class="logo" role="img" aria-label="DEXMART"', r.text)
         self.assertIn("img-src 'self' data:", r.headers["content-security-policy"])
         for gone in ("/questions", "範例", "例如："):
             self.assertNotIn(gone, r.text)

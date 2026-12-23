@@ -25,10 +25,15 @@ from deploy.config import T48  # noqa: E402
 
 G = s5.G
 CONCURRENCY = 4
-WEB, BRIDGE = "dexmart-rag-web.service", "dexrag-demo-bridge.service"
+WEB, BRIDGE, MAILBOX = "dexmart-rag-web.service", "dexrag-demo-bridge.service", "dexrag-demo-mailbox.service"
 ACCOUNTS = {"demo": "展示帳號", "democheck": "Demo check"}  # both staff / L3, as trial users; democheck asks the three questions
 ASK_IDS = ("mvp3-189", "mvp3-203", "dt-026")  # one-value lookups, answered in every group of run-3156e30
 LIMIT_MIN = 35
+# DEXRAG_HUMAN_MAIL=1: the sender mails to eval/sys1/fake_smtp.py on the host; no mail leaves it (the page of the mails: 8802)
+SMTP_PORT, MAIL_PAGE = 2525, 8802
+MAIL = {"mail": {"host": "127.0.0.1", "port": SMTP_PORT, "security": "none", "sender": "assistant@example.com",
+                 "to": {"engineering": "support@example.com", "sales": "sales@example.com"},
+                 "allow": ["support@example.com", "sales@example.com"], "per_user_daily": 100}}
 
 
 def settings(pairs: list[str]) -> dict:
@@ -53,14 +58,26 @@ class Demo(s5.S5):
             if any(old[k] != conf[k] for k in ("llm_model", "vllm_args")):
                 raise G.Refused("this commit starts vLLM differently: --down, then a full start")
             self.h.sudo("systemctl", "stop", s5.WORKER, timeout=420)  # its GPU memory is needed by the install's warm load
+        mail = env.get("DEXRAG_HUMAN_MAIL") == "1"
+        if mail:  # install.sh installs the sender when it finds this file
+            f = self.work / "mail.json"
+            f.write_text(json.dumps(MAIL, indent=1) + "\n")
+            self.h.sudo("install", "-D", "-m", "0640", str(f), "/etc/dexmart-rag/mail.json")
         self.step("install", self.p_install)  # ends with `systemctl start` of every unit
         if redeploy:
             self.h.sudo("systemctl", "restart", WEB)
         self.step("start", self.p_start)
-        self.h.sudo("systemctl", "stop", BRIDGE, check=False)
-        self.h.sudo("systemd-run", "--quiet", "--collect", f"--unit={BRIDGE}", "--uid=ubuntu", "-p", "Restart=always", "-p", "RestartSec=2",
-                    "/usr/bin/python3", str(self.work / "demo_bridge.py"), "serve", G.CA)
+        self.run_unit(BRIDGE, "demo_bridge.py", "serve", G.CA)
         self.step("questions", self.p_questions)
+        if mail:
+            self.run_unit(MAILBOX, "fake_smtp.py", "--smtp-port", str(SMTP_PORT), "--web-port", str(MAIL_PAGE))
+            self.step("mail", self.p_mail)
+            self.h.sudo("systemctl", "restart", MAILBOX)  # the show starts without the mail of the check
+
+    def run_unit(self, unit: str, script: str, *args: str) -> None:
+        self.h.sudo("systemctl", "stop", unit, check=False)
+        self.h.sudo("systemd-run", "--quiet", "--collect", f"--unit={unit}", "--uid=ubuntu", "-p", "Restart=always", "-p", "RestartSec=2",
+                    "/usr/bin/python3", str(self.work / script), *args)
 
     def step(self, name: str, f) -> None:
         self.say(f"{name}: start")
@@ -93,6 +110,25 @@ class Demo(s5.S5):
             raise G.HostError("a check question got no answer")
         return {"rows": rows}
 
+    def p_mail(self) -> dict:
+        """One case from the page's API to the mail server on this host."""
+        c = self.client("democheck")
+        rid = c.post("/api/ask", json={"question": "請幫我轉真人"}).json()["request_id"]
+        case = {"request_id": rid, "category": "engineering", "contact_name": "Demo check", "contact_email": "customer@example.com"}
+        r = c.post("/api/tickets/preview", json=case)
+        if r.status_code == 200:
+            r = c.post("/api/tickets", json=case | {"preview": r.json()["preview"]})
+        if r.status_code != 200:
+            raise G.HostError("the check case was not accepted")
+        t0 = self.h.now()
+        while True:
+            state = next(x["mail"] for x in c.get("/api/tickets").json()["items"] if x["request_id"] == rid)
+            if state == "sent":
+                return {"sent_after_s": round(self.h.now() - t0, 1)}
+            if state == "failed" or self.h.now() - t0 > 150:  # the second attempt comes after one minute
+                raise G.HostError("the check case was not mailed")
+            self.h.sleep(2)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -117,7 +153,8 @@ def main() -> int:
         shutil.rmtree(src, ignore_errors=True)
         shutil.copytree(a.engine, src, ignore=shutil.ignore_patterns("__pycache__"))
         (src / "deploy" / ".source_commit").write_text(a.commit + "\n")
-        shutil.copyfile(src / "eval" / "sys1" / "demo_bridge.py", a.work / "demo_bridge.py")
+        for f in ("demo_bridge.py", "fake_smtp.py"):
+            shutil.copyfile(src / "eval" / "sys1" / f, a.work / f)
         s = Demo(a.work, G.Host(src, a.work / "private"), time.time() + LIMIT_MIN * 60, src, a.hf_from, a.llm_venv)
         s.up(settings(a.set), a.redeploy)
         result = "ok"

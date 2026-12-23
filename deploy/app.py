@@ -28,13 +28,14 @@ from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
 import desk
-from deploy import conversations, docgap, inputs, logstore, tickets, worker
+from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, Config, iso, level_rank, T48_MODES, desk_on, hr_on, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
 NOTICE = "提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。"  # item 20
+LOGIN_FAILED = "帳號或密碼不正確，或嘗試次數過多。請重新輸入；仍無法登入時，請於 15 分鐘後再試。"  # one text: a lock is not told apart
 MAX_BODY = 16 * 1024  # item 10: a request body larger than this is refused before parsing
 _GET = object()
 
@@ -76,9 +77,44 @@ td{border:1px solid #ccc;padding:2px 4px}.notice{color:#555;font-size:.9rem}.hid
 {% if user.role in ('curator','rd') %} <a href="/rd">文件缺口</a>{% endif %} <a href="/tickets">我的工單</a>
 {% if user.role in ('rd','admin') %} <a href="/rd/tickets">轉人工佇列</a>{% endif %} <button>登出</button></form>{% endif %}
 {% block body %}{% endblock %}</body></html>""",
-    "login.html": """{% extends "base.html" %}{% block body %}<h1>登入</h1>{% if error %}<p>{{ error }}</p>{% endif %}
-<form method="post" action="/login"><input type="hidden" name="csrf" value="{{ pre }}"><label>帳號 <input name="username"></label>
-<label>密碼 <input type="password" name="password"></label><button>登入</button></form>{% endblock %}""",
+    # the company look (docs/briefs/2026-12-22/15-look-brand.md), shared by the login page and the asker's tickets page
+    "brand.css": """:root{color-scheme:light;--teal:#00b4a0;--tint:#e0f6f3;--fade:linear-gradient(90deg,#91dfd6 0%,#b7eae4 20%,#d4f2ef 40%,#eaf9f7 60%,#f8fdfc 80%,#fff 100%);
+--soft:#f7f8f8;--line:#dedede;--edge:#767676;--ink:#000;--ink2:#333;--mute:#595959;--red:#9b2525;
+--head:"Gill Sans","Gill Sans MT","Source Han Sans TC","Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px}
+@media (min-width:1700px){:root{font-size:20px}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}h1,h2,p{margin:0}h1,h2{font-family:var(--head)}
+body{background:#fff;color:var(--ink);font-family:Calibri,"Source Han Sans TC","Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.logo{display:block;width:auto}""",
+    "logo.svg": '''<svg xmlns="http://www.w3.org/2000/svg" class="logo" role="img" aria-label="DEXMART" viewBox="0 0 559.57 130.18"><path fill="#000000" d="M 10.61 79.43 L 23.42 79.43 C 30.72 79.43 35.90 78.31 38.95 76.08 C 41.99 73.84 43.52 70.15 43.52 65.00 C 43.52 60.42 42.25 56.95 39.72 54.58 C 37.19 52.22 33.45 51.04 28.51 51.04 L 10.61 51.04 Z M 0.00 87.88 L 0.00 43.02 L 28.43 43.02 C 36.79 43.02 43.22 44.94 47.72 48.79 C 52.22 52.64 54.47 58.10 54.47 65.17 C 54.47 69.36 53.59 73.13 51.84 76.48 C 50.09 79.84 47.61 82.47 44.42 84.40 C 42.44 85.62 39.97 86.50 37.03 87.05 C 34.08 87.60 30.30 87.88 25.71 87.88 Z M 0.00 87.88 "/><path fill="#000000" d="M 526.99 87.88 L 537.67 87.88 L 537.67 51.17 L 559.57 51.17 L 559.57 43.02 L 505.09 43.02 L 505.09 51.17 L 526.99 51.17 Z M 526.99 87.88 "/><path fill="#000000" d="M 168.23 73.46 L 155.33 87.87 L 140.99 87.88 L 161.06 65.45 L 140.99 43.02 L 155.32 43.02 L 168.23 57.44 L 181.13 43.02 L 195.46 43.02 L 175.39 65.45 L 195.46 87.88 L 181.12 87.87 Z M 168.23 73.46 "/><path fill="#000000" d="M 81.17 69.52 L 81.17 79.73 L 124.96 79.73 L 124.96 87.88 L 70.49 87.88 L 70.49 43.02 L 124.96 43.02 L 124.96 51.17 L 81.17 51.17 L 81.17 61.37 L 115.18 61.37 L 115.18 69.52 Z M 81.17 69.52 "/><path fill="#000000" d="M 309.56 43.02 L 309.56 87.88 L 298.95 87.88 L 298.95 57.43 L 280.79 83.80 L 278.79 83.80 L 260.62 57.43 L 260.62 87.88 L 250.01 87.88 L 250.01 43.02 L 260.62 43.02 L 279.79 70.88 L 298.95 43.02 Z M 309.56 43.02 "/><path fill="#000000" d="M 409.54 87.88 L 421.79 87.88 L 396.68 43.02 L 386.00 43.02 L 360.90 87.88 L 373.14 87.88 L 378.86 77.66 L 403.82 77.66 Z M 399.27 69.51 L 383.42 69.51 L 391.34 55.35 Z M 399.27 69.51 "/><path fill="#000000" d="M 231.96 109.25 C 221.24 97.64 214.70 82.13 214.70 65.09 C 214.70 29.14 243.84 0.00 279.79 0.00 C 296.82 0.00 312.34 6.55 323.94 17.27 L 316.38 24.82 C 306.71 16.03 293.86 10.66 279.79 10.66 C 249.77 10.66 225.35 35.08 225.35 65.09 C 225.35 79.17 230.72 92.01 239.52 101.69 Z M 231.96 109.25 "/><path fill="#00B4A0" d="M 235.74 113.02 C 247.33 123.68 262.80 130.18 279.79 130.18 C 315.73 130.18 344.88 101.04 344.88 65.09 C 344.88 48.11 338.37 32.64 327.71 21.05 L 320.25 28.72 C 328.93 38.37 334.22 51.12 334.22 65.09 C 334.22 95.11 309.80 119.53 279.79 119.53 C 265.76 119.53 252.96 114.20 243.30 105.46 Z M 235.74 113.02 "/><path fill="#000000" d="M 447.41 70.40 L 464.48 70.40 L 477.78 87.88 L 491.21 87.88 L 477.84 70.40 L 481.79 70.40 C 485.92 70.40 489.27 67.05 489.27 62.92 L 489.27 50.50 C 489.27 46.36 485.92 43.02 481.79 43.02 L 436.73 43.02 L 436.73 87.88 L 447.41 87.88 Z M 447.41 62.25 L 447.41 51.17 L 476.04 51.17 C 477.45 51.17 478.59 52.30 478.59 53.71 L 478.59 59.71 C 478.59 61.11 477.45 62.25 476.04 62.25 Z M 447.41 62.25 "/></svg>''',
+    "login.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登入｜技術支援助理</title><link rel="icon" href="data:,"><style nonce="{{ nonce }}">{% include "brand.css" %}
+.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+.cover{background:var(--fade);display:flex;flex-direction:column;justify-content:space-between;padding:3rem 3.4rem}.cover .logo{height:4rem;align-self:flex-start}
+.big{font-family:var(--head);font-size:2.9rem;font-weight:700;line-height:1.3}.co{font-size:1.15rem;margin-top:.6rem;font-weight:500}.fine{color:var(--ink2);font-size:1rem}
+.card{align-self:center;justify-self:center;width:min(100% - 3rem,24rem)}h1{font-size:1.9rem}
+.field{margin-top:1.1rem}.field label{display:block;font-weight:600;font-size:.95rem;margin-bottom:.35rem}
+.box{display:flex;border-bottom:2px solid var(--edge)}.box:focus-within{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.box input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:.7rem .1rem;font-size:1.05rem}.box:has([aria-invalid]){border-color:var(--red)}
+.box button{border:0;background:transparent;padding:0 .95rem;font-weight:600;font-size:.9rem}
+.go{width:100%;margin-top:1.6rem;padding:.8rem;border:0;border-radius:.5rem;background:var(--teal);font-weight:600;font-size:1.05rem}.go:hover{background:#91dfd6}
+.alert{margin-top:1.1rem;padding:.65rem .85rem;border-radius:.5rem;background:#fcebeb;color:var(--red);border:1px solid #e9b9b9;font-size:.95rem;font-weight:600}
+.alert.info{background:var(--soft);color:var(--ink);border-color:var(--edge)}
+@media (max-width:760px){.login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.cover{border-bottom:1px solid var(--teal);padding:1.6rem 1.5rem 1.8rem;gap:1.4rem}
+.cover .logo{height:2rem}.big{font-size:1.7rem}.co{font-size:.95rem;margin-top:.2rem}.cover .fine{display:none}.card{align-self:start;margin:2rem 0}h1{font-size:1.4rem}}
+</style></head><body><div class="login"><section class="cover">{% include "logo.svg" %}
+<div><p class="big">技術支援助理</p><p class="co">創盟電子工業股份有限公司</p></div><p class="fine">答案依據產品手冊，規格以原廠手冊為準</p></section>
+<main class="card"><h1>登入</h1>{% if error %}<p class="alert" id="login-alert" role="alert">{{ error }}</p>
+{% elif expired %}<p class="alert info" id="login-alert" role="status">登入已逾時，請重新登入。</p>{% endif %}
+<form method="post" action="/login"><input type="hidden" name="csrf" value="{{ pre }}">
+<div class="field"><label for="username">帳號</label><div class="box"><input id="username" name="username" value="{{ username or '' }}" autocomplete="username" autocapitalize="none" spellcheck="false" required
+{% if error %}aria-invalid="true" aria-describedby="login-alert"{% else %}autofocus{% endif %}></div></div>
+<div class="field"><label for="password">密碼</label><div class="box"><input type="password" id="password" name="password" autocomplete="current-password" required
+{% if error %}aria-invalid="true" aria-describedby="login-alert" autofocus{% endif %}><button type="button" id="show-pw" aria-label="顯示密碼" aria-pressed="false">顯示</button></div></div>
+<button type="submit" class="go">登入</button></form></main></div>
+<script nonce="{{ nonce }}">(function(){var p=document.getElementById('password'),b=document.getElementById('show-pw');
+function show(on){p.type=on?'text':'password';b.textContent=on?'隱藏':'顯示';b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'隱藏密碼':'顯示密碼');}
+b.addEventListener('click',function(){show(p.type==='password');p.focus();});
+p.form.addEventListener('submit',function(){show(false);});})();</script></body></html>""",
     "ask.html": """{% extends "base.html" %}{% block body %}<p class="banner">{{ banner }}</p>{% if extra_banner %}<p class="banner">{{ extra_banner }}</p>{% endif %}
 <p class="notice">{{ notice }}</p><form method="post" action="/ask"><input type="hidden" name="csrf" value="{{ csrf }}">
 <textarea name="question" rows="3" cols="60" maxlength="2000">{{ question or '' }}</textarea><button>查詢</button></form>
@@ -172,6 +208,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
     t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
     desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
+    mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
+    say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -184,6 +222,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     index.load(cfg.logs)
     env = Environment(loader=DictLoader(TEMPLATES | tickets.TEMPLATES), autoescape=True)
     env.globals["render"] = render_text
+    env.filters["local"] = lambda ts: dt.datetime.fromisoformat(ts).astimezone(TZ).strftime("%Y/%m/%d %H:%M") if ts else ""
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.store, app.state.auth, app.state.index, app.state.release = store, auth, index, release
 
@@ -288,18 +327,22 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     app.state.mark_ready_once = mark_ready_once
 
     # --- login ---
-    @app.get("/login")
-    def login_page(request: Request):
+    def login_form(request: Request, code: int = 200, **kw) -> HTMLResponse:
         pre = auth.pre_token()
-        resp = page(request, "login.html", pre=pre, user=None)
+        resp = page(request, "login.html", code, pre=pre, **kw)
         set_cookie(resp, PRE_COOKIE, pre, 600)
         return resp
+
+    @app.get("/login")
+    def login_page(request: Request):
+        # a session cookie without a session: idle or too old (a logout deletes the cookie)
+        return login_form(request, expired=bool(request.cookies.get(COOKIE)) and current(request)[0] is None)
 
     @app.post("/login")
     async def login(request: Request):
         f = await form(request)
         if not auth.check_pre(request.cookies.get(PRE_COOKIE), f.get("csrf")):
-            return JSONResponse({"error": "csrf"}, status_code=403)
+            return login_form(request, 403, expired=True)  # most often a login page left open for more than 10 minutes
         username = f.get("username", "")
         u = auth.user(username)
         try:
@@ -307,10 +350,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         except AuthError as e:
             auth_event("locked" if str(e) == "locked" else "login_fail", username if u else "(unknown)",
                        u["display_name"] if u else None, request)
-            pre = auth.pre_token()
-            resp = page(request, "login.html", 401, pre=pre, user=None, error="登入失敗或帳號已鎖定 15 分鐘")
-            set_cookie(resp, PRE_COOKIE, pre, 600)
-            return resp
+            return login_form(request, 401, username=username, error=LOGIN_FAILED)
         auth_event("login_ok", username, u["display_name"], request)
         resp = RedirectResponse("/", status_code=303)
         set_cookie(resp, COOKIE, cookie)
@@ -333,8 +373,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     async def logout(request: Request):
         f = await form(request)
         u, s, err = need(request, f.get("csrf"))
-        if err:
-            return err
+        if err:  # no session left: nothing to end. The cookie stays: a post from another site comes without it (SameSite)
+            return RedirectResponse("/login", status_code=303) if err.status_code == 401 else err
         await run_in_threadpool(auth.logout, request.cookies.get(COOKIE))
         auth_event("logout", u["username"], u["display_name"], request)
         resp = RedirectResponse("/login", status_code=303)
@@ -435,7 +475,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
 
     def front_door(rec: dict, kind: str, q: str, st) -> dict:
         """A turn that is no question for the manuals (desk.front): its reply, recorded like the engine's."""
-        reply = desk.front_reply(kind, q, desk_c, st)
+        reply = say(desk.front_reply(kind, q, desk_c, st))
         rec |= {"status": "ok", "question_asked": q[:t48c["max_chars"]], "route_kind": reply["route"], "outcome": outcome(reply),
                 "reply": reply["reply"], "claims": [], "flow": reply["flow"]}
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
@@ -470,6 +510,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
         ask_lang = " ".join([n, st["pending"]]) if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else n
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
+        if taken == "thanks" and desk.accepts(q, st):  # 好 after 您是指 DEV 嗎
+            taken = None
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
         cid = data.get("conversation_id") if talks is not None else None
@@ -542,7 +584,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
                 if desk_c is not None:
-                    body |= desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip())
+                    body |= say(desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip()))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away
@@ -562,7 +604,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 if cls == "WorkerUnavailable":
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
-            body |= desk.trouble(body["status"], ask_lang) | {"ticket_offer": "engineering"}
+            body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
@@ -579,6 +621,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return code, body, hdr
 
     page_html = (REPO / "demo" / "static" / "index.html").read_text("utf-8") if t48 else None
+    if mail_conf:
+        page_html = tickets.mail_page(page_html)
     examples = (REPO / "demo" / "questions.json").read_bytes() if t48 else None
 
     def questions(request: Request):
@@ -725,8 +769,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return page(request, "rd.html", user=u, csrf=s["csrf"], level=lv, views=views)
 
     ticket_state = tickets.mount(app, store=store, index=index, clock=clock, need=need, page=page, form=form,
-                                 read_body=read_body, notice=NOTICE)
+                                 read_body=read_body, notice=NOTICE, mail_conf=mail_conf)
     talks = conversations.mount(app, store=store, index=index, tickets=ticket_state, clock=clock, need=need) if desk_c is not None else None
+    ticket_state.reconcile()  # needs the conversations
 
     if scheduler:
         threading.Thread(target=_scheduler, args=(cfg, store, clock, t48), daemon=True).start()

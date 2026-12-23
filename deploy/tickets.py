@@ -5,10 +5,20 @@ replies) and `ticket_answered` (an `rd` / `admin` user of level >= L3). The stat
 event; the shown number is the first 8 characters of the request_id; one ticket per request_id, checked under the store
 lock. Pages: /tickets (the asker's own) and /rd/tickets (the queue; every load writes one `ticket_viewed` record with
 the listed ids). Field names: docs/briefs/2026-11-23/ct_fields.md.
+
+With DEXRAG_HUMAN_MAIL=1 (docs/briefs/2026-12-23/2-human-mail.md) the asker also gives a name, an address and what is known of
+the fault, sees the mail first, and the case goes to the sender (deploy/mail.py) through <state>/outbox. `ticket_created`
+then carries contact_name, contact_email, case_details; `ticket_mailed` carries the outcome. reconcile() is the one place that
+moves outcomes into the log and puts back a waiting file that is missing: at start and whenever a state is asked for.
 """
 from __future__ import annotations
 
+import collections
+import contextlib
+import hashlib
 import json
+import os
+import re
 import uuid
 from pathlib import Path
 
@@ -16,10 +26,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from deploy import inputs, logstore
-from deploy.config import iso, level_rank
+import desk
+from deploy import conversations, inputs, logstore, mail
+from deploy.config import REPO, iso, level_rank
 
-CREATED, ANSWERED, VIEWED = "ticket_created", "ticket_answered", "ticket_viewed"
+CREATED, ANSWERED, VIEWED, MAILED = "ticket_created", "ticket_answered", "ticket_viewed", "ticket_mailed"
+MAIL_STATE = {"pending": "待寄出", "sent": "已寄出", "failed": "寄送失敗，請稍後再試"}
+NAME_MAX, DETAIL_MAX = 80, 1000
 CATEGORIES = ("engineering", "sales")
 CATEGORY_LABEL = {"engineering": "技術（工程）", "sales": "業務"}
 SOURCES = ("reply", "feedback")
@@ -28,11 +41,30 @@ HANDLERS = ("rd", "admin")
 CLOSED_MSG = "系統結帳中，請稍後再試"
 
 TEMPLATES = {
-    "tickets.html": """{% extends "base.html" %}{% block body %}<h1>我的工單</h1><p class="notice">{{ notice }}</p>
-{% if not items %}<p>目前沒有工單。</p>{% endif %}<table>{% for t in items %}<tr><td>{{ t.ticket }}</td><td>{{ t.ts }}</td>
-<td>{{ labels.get(t.category, t.category) }}</td><td>{{ '已回覆' if t.state == 'answered' else '待處理' }}</td>
-<td>{{ t.question or '' }}{% if t.ticket_note %}<br><small>備註：{{ t.ticket_note }}</small>{% endif %}</td>
-<td>{% if t.answer %}{{ t.answer }}<br><small>{{ t.answered_ts }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endblock %}""",
+    "tickets.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ '我的案件' if mail else '我的工單' }}｜技術支援助理</title><link rel="icon" href="data:,"><style nonce="{{ nonce }}">{% include "brand.css" %}
+.app{display:grid;grid-template-columns:18rem minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;height:100vh;height:100dvh;background:var(--fade);border-right:1px solid var(--teal);display:flex;flex-direction:column;gap:.5rem;padding:1.4rem 1rem 1rem}
+.rail .logo{height:2.1rem;margin:0 .6rem;align-self:flex-start}.t{font-size:1.15rem;font-weight:600;margin:.5rem .6rem .6rem}
+.go{border:1px solid var(--teal);border-radius:.45rem;background:#fff;font-weight:700;padding:.55rem;text-align:center;color:var(--ink);text-decoration:none}.go:hover{background:var(--tint)}
+.more{padding:.4rem .6rem;color:var(--ink)}.foot{margin-top:auto;display:flex;align-items:center;gap:.9rem;border-top:1px solid var(--teal);padding:.9rem .7rem 0;font-size:.95rem}
+.foot span{margin-right:auto}.foot button{border:0;background:transparent;padding:.1rem 0;text-decoration:underline;text-underline-offset:.25em}
+main{width:min(100% - 5rem,62rem);margin:0 auto;padding:2.4rem 0 3rem}h1{font-size:1.9rem;line-height:1.35}.fine{color:var(--mute);font-size:.9rem;margin-top:.4rem}
+.list{margin-top:1.3rem;border-top:2px solid var(--teal)}.ticket{padding:1.1rem 0 1.2rem;border-bottom:1px solid var(--line)}.none{padding:1.1rem 0}
+.ticket h2{font-size:1.2rem;line-height:1.5}.meta{color:var(--mute);font-size:.95rem}.meta b{color:var(--ink)}.meta span{white-space:nowrap}.note{margin-top:.4rem;color:var(--ink2);white-space:pre-wrap}
+.reply{margin-top:.7rem;padding:.7rem .9rem;background:var(--tint);border-left:4px solid var(--teal);white-space:pre-wrap}.reply small{display:block;color:var(--ink2);font-size:.9rem}
+@media (max-width:760px){.app{display:block}.rail{position:static;height:auto;flex-flow:row wrap;align-items:center;gap:.5rem .75rem;border:0;border-bottom:1px solid var(--teal);padding:.8rem 1rem}
+.rail .logo{height:1.4rem;margin:.2rem 0}.t{display:none}.go{margin-left:auto;padding:.25rem .7rem;font-size:.9rem}.more{padding:0}.foot{width:100%;margin:0;padding:.5rem 0 0}
+main{width:calc(100% - 2rem);padding:1.2rem 0 2rem}h1{font-size:1.4rem}.ticket h2{font-size:1.08rem}}
+</style></head><body><div class="app"><nav class="rail">{% include "logo.svg" %}<p class="t">技術支援助理</p><a class="go" href="/">回到對話</a>
+<a class="more" href="/history">我的紀錄</a>
+{% if user.role in ('rd','admin') %}<a class="more" href="/rd/tickets">轉人工佇列</a>{% endif %}{% if user.role in ('curator','rd') %}<a class="more" href="/rd">文件缺口</a>{% endif %}
+{% if user.role == 'admin' %}<a class="more" href="/admin">管理</a>{% endif %}
+<form class="foot" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><span>{{ user.display_name }}</span><button>登出</button></form></nav>
+<main><h1>{{ '我的案件' if mail else '我的工單' }}</h1><p class="fine">{{ notice }}</p><div class="list">{% if not items %}<p class="none">目前沒有{{ '案件' if mail else '工單' }}。</p>{% endif %}
+{% for t in items %}<article class="ticket"><p class="meta"><b>{{ mail[t.mail] if mail and t.mail else '已回覆' if t.state == 'answered' else '待處理' }}</b>　{{ t.ticket }}　{{ labels.get(t.category, t.category) }}　<span>{{ t.ts|local }}</span></p>
+<h2>{{ t.question or '' }}</h2>{% if t.ticket_note %}<p class="note">補充說明：{{ t.ticket_note }}</p>{% endif %}
+{% if t.answer %}<div class="reply"><small>回覆　{{ t.answered_ts|local }}</small>{{ t.answer }}</div>{% endif %}</article>{% endfor %}</div></main></div></body></html>""",
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
 {% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>{% if t.urgent %} <b>緊急</b>{% endif %}
 （{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}
@@ -67,6 +99,9 @@ class Tickets:
         self.urgent: set[str] = set()  # request ids of a reported accident (desk.py)
         self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
         self.asked: dict[str, str] = {}  # request_id -> the question with the one before it, when that is not what was typed
+        self.conv: dict[str, str] = {}  # request_id -> its conversation
+        self.mailed_on: collections.Counter = collections.Counter()  # (username, local day) -> cases given to the sender
+        self.reconcile = lambda: None  # mount() sets it when cases go by mail
 
     def add(self, rec: dict) -> None:
         k, rid = rec.get("kind"), rec.get("request_id")
@@ -76,6 +111,8 @@ class Tickets:
                 self.offer[rid] = off
             if rec.get("route_kind") == "desk_danger":
                 self.urgent.add(rid)
+            if rec.get("conversation_id"):
+                self.conv[rid] = rec["conversation_id"]
             if rec.get("reply"):
                 self.reply[rid] = rec["reply"]
             whole = rec.get("question_asked")
@@ -87,6 +124,12 @@ class Tickets:
                            "display_name": u.get("display_name"), "category": rec.get("category"),
                            "ticket_note": rec.get("ticket_note"), "state": "pending", "answer": None, "answered_ts": None,
                            "answered_by": None, "first_answer_ts": None}
+            if "contact_email" in rec:  # by mail; a redacted case has no state to show and nothing left to send
+                self.t[rid] |= {"name": rec["contact_name"], "email": rec["contact_email"], "details": rec["case_details"],
+                                "mail": None if rec["contact_email"] == logstore.REDACTED else "pending"}
+                self.mailed_on[u.get("username"), conversations.local_day(rec["ts"])] += 1
+        elif k == MAILED and self.t.get(rid, {}).get("mail"):
+            self.t[rid]["mail"] = rec["state"]
         elif k == ANSWERED and rid in self.t:
             x = self.t[rid]
             x |= {"state": "answered", "answer": rec.get("ticket_answer"), "answered_ts": rec.get("ts"),
@@ -99,8 +142,10 @@ class Tickets:
                 self.add(x)
 
 
-def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, form, read_body, notice: str) -> Tickets:
-    """Routes on `app`; `need` / `page` / `form` / `read_body` are create_app's helpers, `index` its app.Index."""
+def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, form, read_body, notice: str,
+          mail_conf: dict | None = None) -> Tickets:
+    """Routes on `app`; `need` / `page` / `form` / `read_body` are create_app's helpers, `index` its app.Index.
+    `mail_conf`: cases go by mail (mail.load_conf); None = the ticket queue only."""
     T = Tickets()
     T.load(store.cfg.logs)
     app.state.tickets = T
@@ -113,6 +158,8 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
 
     def create(u: dict, data) -> tuple[int, dict, dict]:
         data = data if isinstance(data, dict) else {}
+        if mail_conf is not None:
+            return create_case(u, data)
         rid = data.get("request_id")
         if not isinstance(rid, str) or index.owner.get(rid) != u["username"]:
             return 404, {"error": "not found"}, {}
@@ -161,7 +208,9 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
 
     def own(u: dict) -> list[dict]:
         """The asker's tickets (contract keys only: never the handler's username)."""
+        T.reconcile()
         out = [{k: x[k] for k in OWN_KEYS} | {"question": question_of(x["request_id"], x["username"])}
+               | ({"mail": x.get("mail")} if mail_conf is not None else {})
                for x in T.t.values() if x["username"] == u["username"]]
         return sorted(out, key=lambda x: x["ts"] or "", reverse=True)
 
@@ -192,6 +241,10 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         except ValueError:
             return None
 
+    if mail_conf is not None:
+        create_case = mount_mail(app, T, store=store, index=index, clock=clock, need=need, json_body=json_body,
+                                 question_of=question_of, closed=closed, daily=mail_conf["per_user_daily"])
+
     @app.post("/api/tickets")
     async def create_api(request: Request):
         u, s, err = need(request, request.headers.get("x-csrf-token"))
@@ -213,7 +266,8 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         u, s, err = need(request)
         if err:
             return RedirectResponse("/login", status_code=303) if err.status_code == 401 else err
-        return page(request, "tickets.html", user=u, csrf=s["csrf"], items=own(u), labels=CATEGORY_LABEL, notice=notice)
+        return page(request, "tickets.html", user=u, csrf=s["csrf"], items=own(u), labels=CATEGORY_LABEL, notice=notice,
+                    mail=MAIL_STATE if mail_conf is not None else None)
 
     @app.get("/rd/tickets")
     def queue_page(request: Request):
@@ -244,3 +298,186 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         return JSONResponse(body, status_code=code, headers=hdr)
 
     return T
+
+
+# --- cases by mail ----------------------------------------------------------------------------------------------------
+PAGE_STYLE = """  .trial-box input { width: 100%; border: 1px solid var(--edge); border-radius: .4rem; background: #fff; padding: .45rem .6rem; }
+  .mail-form, .mail-sheet { display: grid; gap: .35rem; min-width: 0; }
+  .mail-note { font-weight: 600; }
+  .mail-subject { padding: .5rem .8rem; border: 1px solid var(--line-strong); border-radius: .4rem; background: #fff; font-weight: 600; }
+  .mail-text { max-height: 24rem; overflow-y: auto; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: .4rem; background: #fff; font-size: .95rem; white-space: pre-wrap; }
+  .mail-say:not(:empty) { color: var(--err); font-weight: 600; }
+</style>"""
+BUTTON = "寄給真人處理"
+PAGE_EDITS = (  # (what index.html has, what the page has instead)
+    ("</style>", PAGE_STYLE),
+    ('data.ticket_offer && !data.sections ? "建議轉人工" : "轉人工"', f'"{BUTTON}"'),
+    ('data.route === "hr_handoff" && !data.sections ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : ""', '""'),
+    ('const toHand = node("button", "act", "轉人工");', f'const toHand = node("button", "act", "{BUTTON}");'),
+    ("""      msg.textContent = "已建立工單 " + data.ticket + "，回覆會出現在「我的工單」。";
+      hand.disabled = true;
+""", "      mailState(data.mail, data.ticket);\n"),
+    ("{ ticket: t.ticket, rating: t.rating }", "{ ticket: t.ticket, mail: t.mail, rating: t.rating }"),
+    ('<a href="/tickets">我的工單</a>', '<a href="/tickets">我的案件</a>'))
+
+
+def mail_page(html: str) -> str:
+    """demo/static/index.html with the hand-off by mail. The file itself is not touched: with the switch off its bytes are
+    the page. A piece that is not there exactly once refuses the start."""
+    box = re.findall(r"^    function ticketBox\(source\) \{\n.*?^    \}\n", html, re.S | re.M)
+    script = (REPO / "demo" / "static" / "human_mail.js").read_text("utf-8")
+    for old, new in ((box[0] if len(box) == 1 else "function ticketBox", script), *PAGE_EDITS):
+        if html.count(old) != 1 or len(box) != 1:
+            raise SystemExit(f"mail page: index.html has changed at {old[:60]!r}; fix deploy/tickets.py PAGE_EDITS")
+        html = html.replace(old, new)
+    return html
+
+
+def alarm_words() -> re.Pattern:
+    """An alarm code or a blink count as the customer wrote it, by the engine's own rule (graph1.link)."""
+    os.environ.setdefault("DEXRAG_MVP", "3")  # the engine modules read it at import; t48_conf refuses any other value
+    import graph1 as g
+    blink = rf"(?:閃(?:爍)?|{g._BLINK_WORDS})"
+    return re.compile(rf"{g._ALARM_NUMBER}h?|\d{{1,4}}\s*號\s*(?:警報|異警)|{blink}\s*{g._NUM_PATTERN}\s*(?:下|次|times?)?|"
+                      rf"{g._NUM_PATTERN}\s*{blink}(?:\s*times?)?", re.I)
+
+
+def turn(rec: dict) -> dict:
+    """One question and its reply as the page showed it, with the manuals it cites."""
+    r = conversations.shown(rec)
+    return {"request_id": rec["request_id"], "question": rec["question"],
+            "reply": r.get("text") or r.get("reply") or r.get("message") or "",
+            "sources": [{"title": s["title"], "page": s["page"]} for s in (r.get("sections") or {}).get("sources") or []]}
+
+
+def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clock, need, json_body, question_of, closed, daily: int):
+    """The draft and preview routes and T.reconcile; returns what POST /api/tickets does with a case."""
+    outbox, results = store.cfg.outbox, store.cfg.outbox / "results"
+    results.mkdir(parents=True, exist_ok=True)
+    alarm = alarm_words()
+
+    def turns(rid: str, username: str, until: str) -> list[dict]:
+        """The conversation of `rid` up to `until`, redacted turns left out."""
+        talk = app.state.conversations.c.get(T.conv.get(rid))
+        recs = store.read_at(list(talk["at"])) if talk and talk["owner"] == username else []
+        got = [turn(r) for r in sorted(recs, key=lambda r: r["ts_start"]) if isinstance(r["view"], dict) and r["ts_start"] <= until]
+        if all(t["request_id"] != rid for t in got):  # kept without its conversation (a day closure, before the desk was on)
+            got.append({"request_id": rid, "question": question_of(rid, username) or "", "reply": T.reply.get(rid) or "", "sources": []})
+        return got
+
+    def case_of(rid: str, username: str, category: str, name: str, email: str, details: dict, until: str) -> dict:
+        return {"request_id": rid, "category": category, "urgent": rid in T.urgent, "name": name, "email": email, "details": details,
+                "question": question_of(rid, username) or "", "turns": turns(rid, username, until)}
+
+    def put(case: dict) -> None:
+        for left in (f"{case['request_id']}.json", f"{case['request_id']}.tries"):  # of an earlier mail that failed
+            (results / left).unlink(missing_ok=True)
+        mail.write_shared(outbox / f"{case['request_id']}.json", case)
+
+    def reconcile() -> None:
+        with store.lock:
+            if not store.accepting:
+                return
+            waiting = {p.stem for p in outbox.glob("*.json")}  # before the outcomes: the sender writes one, then deletes the other
+            for p in results.glob("*.json"):
+                x = T.t.get(p.stem, {})
+                try:
+                    r = json.loads(p.read_text("utf-8"))
+                    state, attempts = r["state"], int(r["attempts"])
+                except (OSError, ValueError, KeyError, TypeError):
+                    waiting.add(p.stem)  # there is an outcome: never a second mail
+                    continue
+                if x.get("mail") == "pending" and state in ("sent", "failed"):
+                    T.add(store.append({"kind": MAILED, "request_id": p.stem, "state": state, "attempts": attempts, "ts": iso(clock()),
+                                        "user": {"username": x["username"], "display_name": x["display_name"]}}))
+                with contextlib.suppress(OSError):  # left over: deleted the next time
+                    (outbox / p.name).unlink(missing_ok=True)
+                    p.unlink()
+            for p in outbox.glob("*.tmp"):  # a write that was cut off
+                p.unlink(missing_ok=True)
+            for rid, x in T.t.items():
+                if x.get("mail") == "pending" and rid not in waiting:
+                    put(case_of(rid, x["username"], x["category"], x["name"], x["email"], x["details"], x["ts"]))
+    T.reconcile = reconcile
+
+    def wanted(u: dict, data) -> tuple[tuple | None, dict]:
+        """(what is wrong with the request, or None; the case it asks for)."""
+        data = data if isinstance(data, dict) else {}
+        rid = data.get("request_id")
+        if not isinstance(rid, str) or index.owner.get(rid) != u["username"]:
+            return (404, {"error": "not found"}, {}), {}
+        name, email, given = data.get("contact_name") or "", data.get("contact_email"), data.get("case_details") or {}
+        if (data.get("category") not in CATEGORIES or not isinstance(name, str) or not isinstance(given, dict)
+                or any(k not in dict(mail.DETAILS) or not isinstance(v, str) for k, v in given.items())):
+            return (400, {"error": "invalid", "message": "資料格式不正確，請重新填寫。"}, {}), {}
+        email = email.strip() if isinstance(email, str) else ""
+        if not mail.is_address(email):
+            return (400, {"error": "email", "message": "請填寫正確的 Email，公司人員才能回信給您。"}, {}), {}
+        name, details = mail.one_line(name), {k: mail.one_line(given.get(k, "")) for k, _ in mail.DETAILS}
+        if len(name) > NAME_MAX or any(len(v) > DETAIL_MAX for v in details.values()):
+            return (413, {"error": "too long", "message": f"內容太長：姓名上限 {NAME_MAX} 字，其他每欄上限 {DETAIL_MAX} 字。"}, {}), {}
+        return None, case_of(rid, u["username"], data["category"], name, email, details, iso(clock()))
+
+    def seen(case: dict) -> dict:
+        """The mail as the sender will write it, and the mark of exactly this content."""
+        r = mail.render(case)
+        return {"subject": r["subject"], "text": r["text"], "reply_to": case["email"],
+                "preview": hashlib.sha256((case["category"] + "\n" + r["subject"] + "\n" + r["text"]).encode()).hexdigest()}
+
+    def preview(u: dict, data) -> tuple[int, dict, dict]:
+        err, case = wanted(u, data)
+        return err or (200, seen(case), {})
+
+    def create_case(u: dict, data: dict) -> tuple[int, dict, dict]:
+        with store.lock:
+            if not store.accepting:
+                return closed()
+            err, case = wanted(u, data)
+            if err:
+                return err
+            rid, src = case["request_id"], data.get("source") or "reply"
+            if src not in SOURCES:
+                return 400, {"error": "invalid"}, {}
+            T.reconcile()
+            x = T.t.get(rid)
+            if x and (x.get("mail") != "failed" or x["state"] == "answered"):
+                return 409, {"error": "exists", "ticket": rid[:8], "mail": x.get("mail")}, {}
+            ts = iso(clock())
+            if T.mailed_on[u["username"], conversations.local_day(ts)] >= daily:
+                return 429, {"error": "daily", "message": f"今天已寄出 {daily} 件，已達每日上限，請明天再寄。"}, {}
+            if data.get("preview") != seen(case)["preview"]:  # nothing goes out that the asker has not seen
+                return 409, {"error": "changed", "message": "內容和預覽不同，請重新預覽。"}, {}
+            T.add(store.append({"kind": CREATED, "request_id": rid, "user": {"username": u["username"], "display_name": u["display_name"]},
+                                "actor": u["username"], "category": case["category"], "ticket_note": None, "contact_name": case["name"],
+                                "contact_email": case["email"], "case_details": case["details"],
+                                "pii_flag": True, "offer": T.offer.get(rid), "source": src, "ts": ts}))
+            with contextlib.suppress(OSError):  # the case is in the log: reconcile() puts the file back
+                put(case)
+        return 200, {"ok": True, "ticket": rid[:8], "mail": "pending"}, {}
+
+    @app.get("/api/tickets/draft")
+    def draft_api(request: Request, request_id: str):
+        """What the form starts with: the model and the alarm the conversation already names (fixed rules, no model call)."""
+        u, s, err = need(request)
+        if err:
+            return err
+        if index.owner.get(request_id) != u["username"]:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        asked = turns(request_id, u["username"], iso(clock()))
+        asked = [t["question"] for t in sorted(reversed(asked), key=lambda t: t["request_id"] != request_id)]  # this one, then the latest
+        models = next((m for q in asked if (m := list(dict.fromkeys(desk.models(q))))), [])
+        return {"contact_name": u["display_name"], "case_details": {"model": "、".join(models),
+                "alarm": next((m[0].strip() for q in asked if (m := alarm.search(q))), "")}}
+
+    @app.post("/api/tickets/preview")
+    async def preview_api(request: Request):
+        u, s, err = need(request, request.headers.get("x-csrf-token"))
+        if err:
+            return err
+        data = await json_body(request)
+        if data is None:
+            return JSONResponse({"error": "bad json"}, status_code=400)
+        code, body, hdr = await run_in_threadpool(preview, u, data)
+        return JSONResponse(body, status_code=code, headers=hdr)
+
+    return create_case

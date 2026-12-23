@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import sys
 import threading
 import time
+import types
 import urllib.error
 import urllib.request
 from http import HTTPStatus
@@ -47,6 +49,8 @@ DEMO_DIR = Path(__file__).resolve().parent
 STATIC_INDEX = DEMO_DIR / "static" / "index.html"
 QUESTIONS_FILE = DEMO_DIR / "questions.json"
 MAX_QUESTION_CHARS = 500
+RRONCE_PAIRS = 4 * gpu.RR_GPU_BATCH  # rerank_once: pairs per hold of the engine lock
+TOKENS_RX = re.compile(r"[A-Za-z]+|[^A-Za-z\s]")  # rerank_once: about how many tokens a text has, for the length order
 INSUFFICIENT_JSON = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
 
 
@@ -80,6 +84,54 @@ def _product_only_turn(turn: str, products: list[str], reason) -> bool:
 
 
 def resolve_followup_question(question: str, state, engine) -> str:
+    """The question a turn asks in its conversation (_resolve), with mistyped product names read first (asked.spelling):
+    那 DVE 呢 after an EV question is about the DEV. The customer's spelling stays in the result, for DemoEngine.ask to say
+    how it was read; where it cannot stay in the merged question, the turn is asked beside the pending one, or alone."""
+    if not isinstance(state, dict):
+        return question
+    state = {k: asked.corrected(v) if k in ("pending", "last") and isinstance(v, str) else v for k, v in state.items()}
+    if now := _reply_to_offer(question, state):
+        return now if isinstance(now, str) else state["pending"]
+    got = asked.spelling(question)
+    if got is None:
+        if isinstance(last := state.get("last"), str) and (old := asked.spelling(last)) and old.ask and asked._models().search(question):
+            state = dict(state, last=asked._put(old.text, old.typed[0], "").strip())
+        return _with_language(_resolve(question, state, engine), question, state)
+    question = asked.half(question)
+    if not got.ask:
+        beside = f"{question} {state['pending']}" if isinstance(state.get("pending"), str) else question
+        return asked.as_typed(_with_language(_resolve(got.text, state, engine), got.text, state), got) or (beside if asked.spelling(beside) else question)
+    import reason
+    pending = state.get("pending")
+    alone = isinstance(pending, str) and _product_only_turn(question.replace(got.typed[0], ""), [], reason)
+    merged = f"{question} {pending}" if alone else _resolve(question, state, engine)
+    if isinstance(last := state.get("last"), str) and not pending and asked.about(last) and asked.about(merged):
+        # Keep the immediate subject until the model is confirmed.
+        merged = f"{question}（上一題：{last}）" if mvp4.lang(question) == "zh" else f"{question} (previous question: {last})"
+        if len(merged) > asked.LONGEST:
+            merged = question
+    merged = _with_language(merged, question, state)
+    # asked back, never answered for the product of the question before it
+    return merged if (again := asked.spelling(merged)) and again.ask else question
+
+
+def _reply_to_offer(question: str, state):
+    """asked.chosen for the state of an ask-back about a mistyped name (您是指 DEV 嗎), else None."""
+    if not isinstance(state, dict) or not isinstance(state.get("pending"), str) or state.get("inferred") is True:
+        return None
+    names = [c for c in state.get("candidates") or [] if isinstance(c, str)]
+    return asked.chosen(question, asked.corrected(state["pending"].strip()), names)
+
+
+def _with_language(question: str, turn: str, state: dict) -> str:
+    """A code alone (MB-) has no language of its own: the reply keeps the conversation's."""
+    before = state.get("last") or state.get("pending")
+    if question == turn and isinstance(before, str) and asked.codes_only(turn) and mvp4.lang(before) == "en" and not asked.codes_only(before):
+        return f"{turn}（以英文回答）"
+    return question
+
+
+def _resolve(question: str, state, engine) -> str:
     """Apply the pending-question rule shared by clarify and inferred replies. state["last"]: the question before this
     one in the same conversation, as it was asked of the engine; a short follow-up takes it along when nothing is pending."""
     if not isinstance(state, dict):
@@ -104,7 +156,7 @@ def resolve_followup_question(question: str, state, engine) -> str:
     # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
     # A series with no family never gets here: followup_handoff answers it first.
     route = engine.rule.route(merged)
-    aliases = [a for _, fams in scope.series_named(question) for a in fams if a.casefold() not in route]
+    aliases = [a for _, fams in scope.series_named(asked.names(question)) for a in fams if a.casefold() not in route]
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
 
 
@@ -123,10 +175,15 @@ SERIES_UNMAPPED = {"zh": "{series} 系列對應哪些產品型號，尚待工程
 
 
 def followup_handoff(question: str, state, engine) -> dict | None:
-    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
+    """A reply answered without the engine. After 您是指 DEV 嗎, a reply that is not clear: the question is asked once more,
+    with the options. PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if not _series_followup(state) or asked.new_question(question, state["pending"]):
+    if isinstance(options := _reply_to_offer(question, state), tuple):
+        pending = state["pending"].strip()
+        lang = mvp4.lang(pending)
+        return _offer(pending, asked.ask_again(pending, options, lang), (*options, asked.NONE_OF[lang]), getattr(engine, "llm_model", None))
+    if options or not _series_followup(state) or asked.new_question(question, state["pending"]):
         return None
     named = scope.series_named(question)
     if not named or any(fams for _, fams in named):
@@ -140,6 +197,13 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+def _offer(pending: str, line: str, names, model) -> dict:
+    """The ask-back about a mistyped name: the question waits, the names are the options."""
+    return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": model,
+            "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
+            "state": {"pending": pending, "candidates": list(names)}}
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
@@ -329,10 +393,11 @@ class DemoEngine:
         self.fused = retrieve.Fused(self.bm, self.dense, self.colb)
         self.ix = retrieve.Reranked(
             self.fused,
-            lambda q, cs: [s for s, _ in self.sc([(q, retrieve.prefix_text(c, c["text"])) for c in cs])],
+            self._ce,
             "rr",
             mvp3_gpu.N,
         )
+        asked.spelling("DVE paramter"), asked.chosen("EV 的重量", "DEVX 過鴨")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
@@ -420,16 +485,64 @@ class DemoEngine:
             else:
                 self._route_local.products = previous
 
-    def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
+    def _ce(self, text: str, chunks: list[dict]) -> list[float]:
+        """The reranker's score of each chunk. With DEXRAG_RRONCE this thread's last scores are kept for rerank_once."""
+        import infer_scope
+        got = [s for s, _ in self.sc([(text, retrieve.prefix_text(c, c["text"])) for c in chunks])]
+        if infer_scope.rronce_on():
+            self._route_local.last_ce = (text, {c["chunk_id"]: s for c, s in zip(chunks, got)})
+        return got
+
+    @contextlib.contextmanager
+    def rerank_once(self, question: str, searches: list[list[str]]):
+        """DEXRAG_RRONCE, infer_scope.s1_passages only: inside it, retrieve_chunks_for_products answers these product
+        lists from one rerank of their distinct chunks. The chunks infer has just scored are not scored again; the
+        rest go to the reranker in one order of estimated tokens, a batch of the scorer per call (it would sort a longer
+        list by characters again, which pads more), RRONCE_PAIRS per hold of the lock."""
         text = asked.searched(question)
         qk = retrieve.emb_key("query", text)
+        last, pools = getattr(self._route_local, "last_ce", None), {}
+        ce = dict(last[1]) if last and last[0] == text else {}
         with self.lock:
             try:
                 self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
-                hits = self.ix.search(text, 10)
+                for products in searches:
+                    self._route_local.products = list(products)
+                    pools[tuple(products)] = self.fused.search(text, self.ix.n), self.fused.last_route
             finally:
+                self._route_local.__dict__.pop("products", None)
                 self.dense.store.pop(qk, None)
                 self.colb.scores.pop(qk, None)
+        todo = {c["chunk_id"]: c for hits, _ in pools.values() for _, c in hits if c["chunk_id"] not in ce}
+        todo = sorted(todo.values(), key=lambda c: len(TOKENS_RX.findall(retrieve.prefix_text(c, c["text"]))))
+        for i in range(0, len(todo), RRONCE_PAIRS):
+            with self.lock:
+                for j in range(i, min(i + RRONCE_PAIRS, len(todo)), gpu.RR_GPU_BATCH):
+                    part = todo[j:j + gpu.RR_GPU_BATCH]
+                    ce.update(zip((c["chunk_id"] for c in part), self._ce(text, part)))
+        self._route_local.once = {
+            products: retrieve.Reranked(types.SimpleNamespace(search=lambda _q, _k, hits=hits: hits, last_route=route),
+                                        lambda _q, cs: [ce[c["chunk_id"]] for c in cs], self.ix.mode, self.ix.n)
+            for products, (hits, route) in pools.items()}
+        try:
+            yield
+        finally:
+            del self._route_local.once
+
+    def _retrieve_routed_chunks(self, question: str, route: list[str]) -> tuple[list[str], list[str], list[dict]]:
+        text = asked.searched(question)
+        qk = retrieve.emb_key("query", text)
+        once = getattr(self._route_local, "once", {}).get(tuple(route))
+        if once is not None:  # inside rerank_once: scored already, nothing shared is touched
+            hits = once.search(text, 10)
+        else:
+            with self.lock:
+                try:
+                    self.dense.store[qk], self.colb.scores[qk] = self._query_lanes(qk, text)
+                    hits = self.ix.search(text, 10)
+                finally:
+                    self.dense.store.pop(qk, None)
+                    self.colb.scores.pop(qk, None)
         hit_meta = {c["chunk_id"]: c.get("ce_score") for _, c in hits}
         page_scores = {}
         for score, chunk in hits:
@@ -482,6 +595,18 @@ class DemoEngine:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        got = asked.spelling(question)
+        if got is None:
+            return DemoEngine._ask(self, question, mode)
+        lang = mvp4.lang(question)
+        line = asked.read_as(got, lang)
+        if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
+            return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
+        reply = DemoEngine._ask(self, got.text, mode)
+        return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
+            "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
+
+    def _ask(self, question: str, mode: str | None = None) -> dict:
         if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
             raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":
@@ -560,12 +685,22 @@ class DemoEngine:
             llm_s = 0.0
             ans = mvp4.answer({"id": "live", "question": question}, None, None)
         else:
-            messages = mvp4.messages(question, passages, rows=mvp4.rownum_on())  # C (DEXRAG_ROWNUM): row tags
+            # A2 (DEXRAG_CASES): only where the question names the product or protocol, not on a scope the program chose
+            by_case = mvp4.cases_on() and retrieved is None and not one and not inferred
+            messages = mvp4.messages(question, passages, rows=mvp4.rownum_on(), cases=by_case)  # C (DEXRAG_ROWNUM): row tags
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
-            llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else {}))
+            llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else
+                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
             llm_s = time.perf_counter() - l0
             ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            if by_case and (listed := mvp4.raw_cases(llm_text)):
+                # a row of a hand-over table anywhere in the model's cases, also one the check, the question's condition or the
+                # older edition took out, or beside another status: hr.apply reads only the claims of an answer, or `dropped`
+                import infer_scope
+                if infer_scope.high_risk_dropped(question, listed, passages):
+                    ans = {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [],
+                           "dropped": ans["dropped"] + [c | {"reason": "listed beside a case on a hand-over table"} for c in ans["claims"] + listed]}
             ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
         # Answer-1 A4: internal only, the reply text does not change (deploy must strip it before a user sees it)
         trace = {"route": list(route), "gate": inferred["gate"] if inferred else ("one_series" if one else (None if route else "no_route")),
@@ -575,6 +710,8 @@ class DemoEngine:
                               "quote": d.get("quote"),  # W0 (fable-gate3-pivot.md 三): a dropped claim replays on CPU
                               **({"row_tag": d["row_tag"], "key": d.get("key"), "columns": d.get("columns")} if "row_tag" in d else {})}  # C
                              for d in ans.get("dropped") or []]}
+        if ans.get("cases"):  # A2: how many cases are shown or left out, and the closing question (desk.py)
+            trace["cases"] = ans["cases"]
         if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
             trace["llm_raw"] = llm_text
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)

@@ -213,6 +213,9 @@ def run_local(name: str, todo: dict[str, list[str]], path: Path, meta: dict, pro
 
 def peak_gb() -> float:
     """Dense-2.5: measured peak resident memory of this process."""
+    if os.name == "nt":
+        import psutil
+        return round(psutil.Process().memory_info().peak_wset / 1024 ** 3, 2)
     import resource
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024 ** 2, 2)
 

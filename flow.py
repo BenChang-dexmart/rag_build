@@ -51,7 +51,7 @@ def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
     claims = "\n".join(
         f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
         for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
-    user = (f"Question: {asked.plain(question)}\nFact route status: {fact.get('status')}\n"
+    user = (f"Question: {asked.plain(question)}{mvp4.likely(question)}\nFact route status: {fact.get('status')}\n"
             f"Fact route reply:\n{(fact.get('reply') or '')[:1500]}\nVerified claims:\n{claims}")
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 
@@ -131,7 +131,7 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
         fact = engine._ask_fact(question)
     if os.getenv("DEXRAG_HR") == "1":
         import hr
-        handoff = hr.apply(fact, hr.mvp4.lang(question))
+        handoff = hr.apply(fact, hr.mvp4.lang(question), question)
         if handoff is not fact:
             return handoff
     if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
@@ -173,5 +173,5 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
     if os.getenv("DEXRAG_HR") == "1":  # the reply as it goes out; the fact reply was checked above
-        return hr.apply(reply, hr.mvp4.lang(question))
+        return hr.apply(reply, hr.mvp4.lang(question), question)
     return reply

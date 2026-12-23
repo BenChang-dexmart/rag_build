@@ -123,14 +123,9 @@ def _supersede(claims: list[dict], lg: str) -> tuple[list[dict], list[dict]]:
     return [cl for cl in claims if id(cl) not in gone], superseded
 
 
-def _notice_lines(lg: str, cl: dict, seen: set) -> list[str]:
-    """The notices of one manual claim not yet printed in this reply (mvp4.render's de-duplication key)."""
-    out = []
-    for key, text in mvp4.claim_notices(lg, cl) if _manual(cl) else []:
-        if key not in seen:
-            seen.add(key)
-            out.append(text)
-    return out
+def _notice_lines(cl: dict, notices: mvp4.Notices) -> list[str]:
+    """The notices of one manual claim not yet printed in this reply."""
+    return [text for _, text in notices.of(cl)] if _manual(cl) else []
 
 
 def route(question: str, llm) -> tuple[str, bool]:
@@ -858,10 +853,10 @@ def selection(question: str, llm, products: list[str], recs: list[dict] | None =
     at: dict[int, list[dict]] = {}
     for i, j in line_of:
         at.setdefault(i, []).append(claims[j])
-    seen, shown = set(), []
+    notices, shown = mvp4.Notices(mvp4.lang(question)), []
     for i, line in enumerate(lines):
-        shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(mvp4.lang(question), cl, seen))]
-    lines = shown
+        shown += [line, *(n for cl in at.get(i, []) for n in _notice_lines(cl, notices))]
+    lines = shown + notices.last()
     incomplete = not result["complete"] or not claims and bool(result["meets"])
     if not lines:
         return _selection_hand_off(question, "no_condition") if asked else \
@@ -1055,7 +1050,7 @@ def translate_advice(llm, text: str, question: str) -> str:
             {"role": "system", "content": f"Translate this engineering advice into {language}. Preserve meaning, product, conditions, numbers, uncertainty, and check wording. Add no new instructions or facts. Return JSON text only."},
             {"role": "user", "content": text}], TRANSLATE_SCHEMA))
         translated = result.get("text", "").strip()
-        if (translated and mvp4.lang(translated) == mvp4.lang(question)
+        if (translated and mvp4.written(translated) == mvp4.lang(question)
                 and mvp4.num_tokens(translated) == mvp4.num_tokens(text)):
             return translated
     except Exception:
@@ -1158,7 +1153,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             result = "invalid claim"
         if isinstance(result, str):
             dropped.append({"claim": cl, "reason": result})
-        elif mvp4.lang(cl["text"]) != mvp4.lang(question):
+        elif mvp4.written(cl["text"]) != mvp4.lang(question):
             dropped.append({"claim": cl, "reason": "wrong answer language"})
         elif not entails(llm, cl["quote"] + ("\n" + cl["quote_extra"] if cl.get("quote_extra") else ""),
                          cl["text"], question):
@@ -1215,7 +1210,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         raw = dict(raw, text=_clean_advice_text(str(raw.get("text", ""))))
         if not raw["text"]:
             decide("dropped", "invalid advice", raw, original); continue
-        if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
+        if mvp4.written(raw.get("text", "")) != mvp4.lang(question):
             translated = translate_advice(checker, raw.get("text", ""), question)
             if not translated:
                 decide("dropped", "wrong answer language", raw); continue
@@ -1286,7 +1281,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             prefix = ("可能原因：" if raw["kind"] == "possible_cause" else "建議檢查：") if mvp4.lang(question) == "zh" else (
                 "Possible cause: " if raw["kind"] == "possible_cause" else "Suggested check: ")
             rewrite = (rewrite if rewrite.startswith(prefix) else prefix + rewrite) if rewrite else ""
-            if (not rewrite or mvp4.lang(rewrite) != mvp4.lang(question)
+            if (not rewrite or mvp4.written(rewrite) != mvp4.lang(question)
                     or re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", rewrite, re.I)
                     or not all(mvp4.tok_in(n, allowed) for n in _advice_numbers(rewrite))):
                 v = "no"
@@ -1351,13 +1346,14 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             reply += "\n" + _general_followup(question)
         return {"status": "abstain", "reply": reply, "claims": [], "advice": [],
                 "principles": principles, "advice_decisions": advice_decisions, "dropped": dropped}
-    fact_lines, seen = [], set()
+    fact_lines, notices = [], mvp4.Notices(mvp4.lang(question))
     for n, cl in by_index.items():
         c = passages[cl["passage"] - 1] if isinstance(cl.get("passage"), int) and 1 <= cl["passage"] <= len(passages) else None
         cite = (f"工程案例 #{c['case']['id']}" if c and "case" in c else
                 mvp4.where(mvp4.lang(question), *cl["cite"]) if cl.get("cite") else "")
         fact_lines.append(f"[{n}] {cl['text']}（{cite}）" if cite else f"[{n}] {cl['text']}")
-        fact_lines += _notice_lines(mvp4.lang(question), cl, seen)
+        fact_lines += _notice_lines(cl, notices)
+    fact_lines += notices.last()
     zh = mvp4.lang(question) == "zh"
     def short_premise(ref):
         if isinstance(ref, int):

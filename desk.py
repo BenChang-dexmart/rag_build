@@ -30,7 +30,7 @@ HANDED = {"zh": "這一題尚未轉交，請聯絡工程人員。", "en": " It h
 
 def lang(text: str) -> str:
     """As mvp4.lang; a text without any letter is Chinese."""
-    return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) else "zh")
+    return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) and not asked.codes_only(text) else "zh")
 
 
 # --- the front door ---------------------------------------------------------------------------------------------------
@@ -230,6 +230,12 @@ def front(question: str) -> str | None:
     return "unclear" if unreadable(question) else None
 
 
+def accepts(turn: str, state: dict | None) -> bool:
+    """好, OK 謝謝 or sure while one name is offered (您是指 DEV 嗎): a yes for the engine, not a thank-you."""
+    offered = [c for c in (state or {}).get("candidates") or [] if c not in asked.NONE_OF.values()]
+    return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1 and asked.agrees(turn))
+
+
 # --- the four sections ------------------------------------------------------------------------------------------------
 HEAD = {"zh": ("答案", "說明", "出處", "下一步"), "en": ("Answer", "Details", "Sources", "Next step")}
 PARTS = ("answer", "notes", "sources", "next")
@@ -264,7 +270,7 @@ FRONT = {  # kind -> (答案, 下一步)
 NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
-           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("回答服務暫時無法連線", "the answering service cannot be reached"),
+           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
@@ -338,6 +344,8 @@ def options(reply: dict) -> list[str]:
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | set(reg["canopen"]["product_chapters"])
     trace = reply.get("trace") or {}
+    if trace.get("gate") == "spelling":  # 您是指 DEV 嗎: that one
+        return list(reply["state"]["candidates"])
     for named in ((reply.get("state") or {}).get("candidates") or [], list((trace.get("s1") or {}).get("groups") or {})):
         got = [x for c in named if (x := re.sub(r"\s*(?:系列|series)?\s*(?:（.*）|\(.*\))?$", "", c)) in known]
         if len(got := list(dict.fromkeys(got))) > 1:
@@ -358,8 +366,11 @@ def models(text: str) -> list[str]:
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
     t = unicodedata.normalize("NFKC", text)
+    # RATED CURRENT: a sentence all in capitals; a word that is only letters says nothing about being a model there
+    shouted = not re.search(r"[a-z\u3400-\u9fff]", t) and len(re.findall(r"(?<![A-Za-z0-9-])[A-Z]{2,}(?![A-Za-z0-9-])", t)) > 1
+    plain = lambda w: w.isalpha() and (shouted or w.isupper() and asked._ITEM.fullmatch(w))  # noqa: E731
     return [w for w in re.findall(r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", t)
-            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w)]
+            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
 def joined(turn: str, state: dict | None) -> dict | None:
@@ -372,7 +383,9 @@ def joined(turn: str, state: dict | None) -> dict | None:
         rest = rest.replace(w, " ")
     rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|\b(?:it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
                   r"drive|driver|motor)\b", " ", rest, flags=re.I)
-    return state | {"candidates": []} if names and not _bare(rest) else None
+    word = _bare(rest)  # dve: a model mistyped in small letters
+    return state | {"candidates": []} if names and not word or not names and word.isascii() and any(
+        asked.slip(word, n) for n in asked.registry_names()) else None
 
 
 def _page(pages: list, lg: str) -> str:
@@ -454,6 +467,9 @@ def layout(reply: dict, question: str, again: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
+    lead = ((reply.get("trace") or {}).get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    if lead:
+        reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     out = _layout(reply, question, again)
     if got := confirmed(question):
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
@@ -462,6 +478,11 @@ def layout(reply: dict, question: str, again: bool = False) -> dict:
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
+    if lead:  # in the first item, not one of its own: the page pairs the items with the claims
+        s = out["sections"]
+        first = s["answer"][0]
+        out |= packed(out["desk"], out["lang"], [first | {"text": lead + "\n" + first["text"]}, *s["answer"][1:]], s["notes"], s["sources"],
+                      s["next"], out["options"])
     if danger(question) == "unsure":
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
@@ -482,9 +503,14 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         return packed("sales", lg, [text], nxt=["請按「轉人工」建立工單，由業務人員回覆。" if zh else
                                                "Press 轉人工 and create a ticket (建立工單) for our sales team."])
     if status == "answer":
+        ask = ((reply.get("trace") or {}).get("cases") or {}).get("ask")  # A2: the cases are listed, the customer says which
+        if ask:
+            reply = reply | {"reply": "\n".join(x for x in text.split("\n") if x != ask)}
         got = split(reply, lg)
         if got is None:  # another layout (the reasoning entry): the reply whole, its own citations inside
             got = [text], [], []
+        if ask:
+            return packed("answer", lg, *got, [ask] + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
         state = reply.get("state") or {}
         if nxt == "ask_product" or not state.get("inferred") and len(state.get("candidates") or []) > 1:  # one value per series
             return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."],
@@ -499,6 +525,10 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
             head = head[:-len(HANDED[lg])]
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
                       ["請按「轉人工」建立工單，由工程人員確認。" if zh else "Press 轉人工 and create a ticket (建立工單); an engineer will confirm it."])
+    if (reply.get("trace") or {}).get("gate") == "spelling":
+        lg = lang(reply["state"]["pending"])  # the reply to the first ask-back may be a yes or a code alone
+        zh = lg == "zh"
+        return packed("model", lg, [text], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
     if status == "clarify":
         why = (("各產品的手冊內容不同，需要先知道您使用的型號。" if zh else "the manuals differ by product, so I need to know your model first.")
                if text in CLARIFY.values() else text)
@@ -518,3 +548,23 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
     return packed("notfound", lg, [CANNOT[lg] + (searched(reply, lg) + ("，沒有找到這一題的答案。" if zh else " and did not find the answer."))],
                   nxt=["請補充產品型號、參數編號或現象，再問一次。" if zh else
                        "Add the product model, the parameter number or what happens, and ask again.", TICKET[lg]])
+
+
+# --- DEXRAG_HUMAN_MAIL (deploy/mail.py): the button sends the case by mail, so the sentences that name it change with it --
+MAILED = tuple((re.compile(a), b) for a, b in (
+    (r"按「轉人工」建立工單", "按「寄給真人處理」"),
+    (r"請填寫下方表單並按「建立工單」", "請填寫下方表單，看過預覽後送出"),
+    (r"請建立工單，由(業務|工程)人員為您處理", r"請把問題寄給\1人員處理"),
+    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r"\1ress 寄給真人處理 (send to a person)"),
+    (r"Fill in the form below and press 建立工單 \(create ticket\)", "Fill in the form below, check the preview and send it"),
+    (r"Create a ticket and (?:an engineer|our sales team) will take it from there", "Send your question to our staff")))
+
+
+def mailed(out: dict) -> dict:
+    def say(x):
+        if isinstance(x, str):
+            for rx, new in MAILED:
+                x = rx.sub(new, x)
+            return x
+        return {k: say(v) for k, v in x.items()} if isinstance(x, dict) else [say(v) for v in x] if isinstance(x, list) else x
+    return out | {k: say(out[k]) for k in ("text", "reply", "sections") if k in out}

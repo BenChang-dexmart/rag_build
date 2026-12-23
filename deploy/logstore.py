@@ -42,7 +42,8 @@ REDACTABLE = ("question", "question_nfkc", "user.display_name", "correction_text
               "hit_terms", "package_id", "reason",
               "question_asked", "state", "reply", "claims", "flow",  # Prod-1 item 5: the t48 (schema 2) text fields; Flow-1: flow (3)
               "trace", "ticket_note", "ticket_answer",  # Cloud-Trial-1: the engine trace (record only) and ticket texts
-              "view")  # the reply as it was shown (conversations.py)
+              "view",  # the reply as it was shown (conversations.py)
+              "contact_name", "contact_email", "case_details")  # a case sent by mail (deploy/tickets.py)
 NONCE = "nonce"
 
 
@@ -82,6 +83,8 @@ def read_records(p: Path) -> tuple[list[dict], bool]:
 
 
 def fsync_dir(d: Path) -> None:
+    if os.name == "nt":  # Windows has no directory fsync.
+        return
     fd = os.open(d, os.O_RDONLY)
     try:
         os.fsync(fd)

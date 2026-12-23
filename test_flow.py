@@ -275,7 +275,7 @@ class LookupOnlyTest(unittest.TestCase):
 
     def ask(self, fact, choice, question="M1 額定電流多少？"):
         import hr
-        with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg: reply), \
+        with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg, question=None: reply), \
                 patch.object(reason, "ask_live", side_effect=AssertionError("a further step ran")) as live:
             reply = flow.ask(Engine(fact), question, fact=dict(fact), ctl={"next": choice, "reason": "because"})
         self.assertEqual(live.call_count, 0)
@@ -307,7 +307,7 @@ class LookupOnlyTest(unittest.TestCase):
     def test_a_diagnosis_the_alarm_rule_chose_runs_no_step_either(self):
         import hr
         for fact, nxt in ((ABSTAIN, "handoff"), (self.ASKED, "ask_product")):
-            with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg: reply), \
+            with patch.dict(os.environ, {"DEXRAG_HR": "1"}), patch.object(hr, "apply", lambda reply, lg, question=None: reply), \
                     patch.object(flow, "alarm_lookup", lambda *a: True), \
                     patch.object(reason, "endpoint_llm", lambda *a, **k: ctl("finish")), \
                     patch.object(reason, "ask_live", side_effect=AssertionError("a further step ran")):
@@ -321,7 +321,7 @@ class LookupOnlyTest(unittest.TestCase):
             for fact in (ANSWER, self.ASKED, ABSTAIN):
                 got = []
                 for env in ({"DEXRAG_HR": "1"}, {"DEXRAG_HR": "0"}):
-                    with patch.dict(os.environ, env), patch.object(hr, "apply", lambda reply, lg: reply):
+                    with patch.dict(os.environ, env), patch.object(hr, "apply", lambda reply, lg, question=None: reply):
                         reply = flow.ask(Engine(fact), "q", fact=dict(fact), ctl={"next": choice, "reason": "because"})
                     got.append({k: v for k, v in reply.items() if k != "timings"})
                 self.assertEqual(got[0], got[1])

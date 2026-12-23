@@ -89,6 +89,8 @@ def main(argv=None) -> int:
     if a.k < 1:
         ap.error("-k must be at least 1")
     res = retrieve.retrieve(a.question, k=a.k)
+    if retrieve.MVP_VER == "3" and "gate" not in res:
+        res["gate"] = retrieve.gate_live(None, {}, "", {})
     if a.prompt:
         if "gate" in res:
             print(gate_line(res), file=sys.stderr)  # the prompt text itself stays unchanged

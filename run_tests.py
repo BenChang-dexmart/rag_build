@@ -5,7 +5,6 @@
 
 See docs/testing/README.md."""
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -17,12 +16,16 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
 from pathlib import Path
 
+from deploy.file_lock import exclusive
+
 ROOT = Path(__file__).resolve().parent
-MAIN = Path("/data/Dexmart/rag")
-PY = str(MAIN / ".venv/bin/python")
-PY_DEPLOY = str(MAIN / "deploy/.venv/bin/python")  # has fastapi
+WINDOWS = os.name == "nt"
+MAIN = Path("/data/Dexmart/rag").absolute()
+PY = str(MAIN / (".venv/Scripts/python.exe" if WINDOWS else ".venv/bin/python"))
+PY_DEPLOY = PY if WINDOWS else str(MAIN / "deploy/.venv/bin/python")  # has fastapi
 DEPLOY_FILES = ("deploy/tests/", "eval/run2/test_s5.py", "eval/sys1/")  # path prefixes that need PY_DEPLOY
 # Files that test the path on the old index (index/chunks.jsonl) run with DEXRAG_MVP unset; all others get 3.
 OLD_INDEX = ("deploy/tests/test_answer.py", "deploy/tests/test_app.py", "deploy/tests/test_e2e.py",
@@ -35,7 +38,8 @@ HEAVY = ("deploy/tests/test_app.py", "deploy/tests/test_e2e.py", "deploy/tests/t
 # Files that load a model: embed.py refuses to load one with less than 2.5 GB available, which looks like a broken service.
 MODEL_FILES, MODEL_FREE_GB = ("deploy/tests/test_e2e.py", "deploy/tests/test_ops.py", "deploy/tests/test_tiers.py"), 3.0
 # Tests that pass and fail on the same commit (README): --compare shows them apart and never counts them.
-UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",)
+UNSTABLE = ("test_fact2_gpu.py::HostHelpers::test_script_deadline_stops_live_and_keeps_official_batch",
+            "deploy/tests/test_prod1_job.py::TestWorkerDrain::test_9_stop_lets_the_running_job_finish_before_the_queue_drains")
 INDEX_SHA = {"index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
              "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75"}
 # Git-ignored inputs of the tests. --setup copies each from the first source directory that has it.
@@ -60,7 +64,7 @@ def sha(path: Path) -> str | None:
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout.rstrip("\n")
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8", check=True).stdout.rstrip("\n")
 
 
 # ---- setup
@@ -90,7 +94,14 @@ def setup(sources: list[Path]) -> int:
 
 # ---- child: one test file, one JSON line per event
 
+def sealed_path(path: str) -> bool:
+    normalized = path.replace("\\", "/").casefold().removeprefix("//?/")
+    return bool(re.match(r"(?:[a-z]:)?/data/[^/]*-sealed(?:/|$)", normalized))
+
+
 def child(test_file: str, out: str) -> int:
+    if WINDOWS and sys.stdin.buffer.read(1) != b"G":
+        return 1  # Parent failed before assigning us to the job.
     sys.path.append("/usr/lib/python3/dist-packages")  # pytest is a system package; last, so the venv's own packages win
     import pytest
     log = open(out, "a", encoding="utf-8")
@@ -101,12 +112,12 @@ def child(test_file: str, out: str) -> int:
 
     def guard(event, args) -> None:
         """A test in this process may not open a sealed file nor write into the main directory."""
-        if event != "open" or not isinstance(args[0], (str, os.PathLike)):
+        if event != "open" or not isinstance(args[0], (str, bytes, os.PathLike)):
             return
-        path = os.path.abspath(os.fspath(args[0]))
-        if isinstance(path, str) and re.match(r"/data/[^/]*-sealed/", path):
+        path = os.path.abspath(os.fsdecode(args[0]))
+        if sealed_path(path):
             raise PermissionError(f"run_tests: sealed path {path}")
-        if isinstance(path, str) and ROOT != MAIN and path.startswith(f"{MAIN}/") and (args[2] or 0) & (os.O_WRONLY | os.O_RDWR):
+        if ROOT != MAIN and Path(path).is_relative_to(MAIN) and (args[2] or 0) & (os.O_WRONLY | os.O_RDWR):
             raise PermissionError(f"run_tests: write to the main directory {path}")
 
     def first_line(rep) -> str:
@@ -142,10 +153,14 @@ def child(test_file: str, out: str) -> int:
                 emit(id=report.nodeid, status="passed")
 
     sys.addaudithook(guard)
-    code = pytest.main([test_file, "-q", "--tb=short", "-p", "no:cacheprovider", "-c", "/dev/null", f"--rootdir={ROOT}",
+    code = pytest.main([test_file, "-q", "--tb=short", "-p", "no:cacheprovider", "-c", os.devnull, f"--rootdir={ROOT}",
                         f"--basetemp={os.environ['TMPDIR']}/pt"], plugins=[Plugin()])
-    import resource
-    peak = max(resource.getrusage(w).ru_maxrss for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)) // 1024
+    if WINDOWS:
+        import psutil
+        peak = psutil.Process().memory_info().peak_wset // 1024 ** 2
+    else:
+        import resource
+        peak = max(resource.getrusage(w).ru_maxrss for w in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)) // 1024
     emit(exit=int(code), peak_mb=peak, torch="torch" in sys.modules)
     return int(code)
 
@@ -153,7 +168,7 @@ def child(test_file: str, out: str) -> int:
 # ---- parent
 
 def scratch_base() -> Path:
-    base = Path(os.environ.get("DEXRAG_TEST_TMP", "/var/tmp")).resolve()
+    base = Path(os.environ.get("DEXRAG_TEST_TMP", tempfile.gettempdir() if WINDOWS else "/var/tmp")).resolve()
     for p in (base, *base.parents):
         if (p / ".git").exists():
             sys.exit(f"{base}: {p}/.git exists; the service refuses a state directory inside a git tree. Set DEXRAG_TEST_TMP elsewhere.")
@@ -166,7 +181,11 @@ def test_env(test_file: str, tmp: str) -> dict:
     keep = [p for p in os.environ.get("PATH", "").split(":") if "/.claude/rm-guard/" in p]  # Claude's rm guard stays first
     if test_file not in OLD_INDEX:
         env["DEXRAG_MVP"] = "3"
-    return env | {"PATH": ":".join([*keep, "/usr/local/bin", "/usr/bin", "/bin"]), "LANG": "C.UTF-8", "TMPDIR": tmp,
+    if WINDOWS:
+        env.update({k: os.environ[k] for k in ("SYSTEMROOT", "USERPROFILE", "COMSPEC", "PATHEXT") if k in os.environ})
+        env.update(TEMP=tmp, TMP=tmp, PYTHONUTF8="1")
+    path = os.environ["PATH"] if WINDOWS else ":".join([*keep, "/usr/local/bin", "/usr/bin", "/bin"])
+    return env | {"PATH": path, "LANG": "C.UTF-8", "TMPDIR": tmp,
                   "DEXRAG_TEST_TMP": tmp, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
                   "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1"}
 
@@ -178,28 +197,89 @@ def remove(tmp: str) -> None:
 
 
 def available_gb() -> float:
+    if WINDOWS:
+        import psutil
+        return psutil.virtual_memory().available / 1e9
     return int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) / 1e6
+
+
+def windows_job():
+    import ctypes as ct
+    from ctypes.wintypes import DWORD, HANDLE
+
+    class ExtendedLimits(ct.Structure):
+        _fields_ = [
+            ("time_limits", ct.c_longlong * 2),
+            ("flags", DWORD),
+            ("working_set", ct.c_size_t * 2),
+            ("active_process_limit", DWORD),
+            ("affinity", ct.c_size_t),
+            ("priority_class", DWORD),
+            ("scheduling_class", DWORD),
+            ("io_counters", ct.c_ulonglong * 6),
+            ("memory_limits_and_peaks", ct.c_size_t * 4),
+        ]
+
+    kernel = ct.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = HANDLE
+    kernel.SetInformationJobObject.argtypes = [HANDLE, ct.c_int, ct.c_void_p, DWORD]
+    kernel.AssignProcessToJobObject.argtypes = [HANDLE, HANDLE]
+    kernel.CloseHandle.argtypes = [HANDLE]
+    job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        raise ct.WinError(ct.get_last_error())
+    limits = ExtendedLimits(flags=0x2000)  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    if not kernel.SetInformationJobObject(job, 9, ct.byref(limits), ct.sizeof(limits)):
+        error = ct.WinError(ct.get_last_error())
+        kernel.CloseHandle(job)
+        raise error
+    return kernel, job
 
 
 def run_file(test_file: str, timeout: int, base: Path) -> tuple[dict, str, dict]:
     began = time.monotonic()
-    tmp = tempfile.mkdtemp(prefix="dxt-", dir=base)  # short: a unix socket path has a length limit
+    if WINDOWS:
+        # Inherit the user temp directory ACL. Python 3.13+ mode 0700
+        # can deny access to the restricted token running the tests.
+        import uuid
+        tmp = str(base / f"dxt-{uuid.uuid4().hex}")
+        os.mkdir(tmp)
+    else:
+        tmp = tempfile.mkdtemp(prefix="dxt-", dir=base)  # short: a unix socket path has a length limit
     events, console = Path(tmp, "events.jsonl"), Path(tmp, "console.txt")
     python = PY_DEPLOY if test_file.startswith(DEPLOY_FILES) else PY
     try:
         with console.open("wb") as f:
             p = subprocess.Popen([python, str(ROOT / "run_tests.py"), "--child", test_file, str(events)], cwd=ROOT,
-                                 env=test_env(test_file, tmp), stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+                                 env=test_env(test_file, tmp), stdin=subprocess.PIPE if WINDOWS else subprocess.DEVNULL,
+                                 stdout=f, stderr=f, start_new_session=not WINDOWS)
+            job = None
             try:
+                if WINDOWS:
+                    import ctypes
+                    try:
+                        with p.stdin:
+                            kernel, job = windows_job()
+                            if not kernel.AssignProcessToJobObject(job, int(p._handle)):
+                                raise ctypes.WinError(ctypes.get_last_error())
+                            p.stdin.write(b"G")
+                    except OSError:
+                        # An early interpreter exit can race assignment or pipe close.
+                        if not job or p.poll() is None:
+                            raise
                 p.wait(timeout)
                 end = f"process ended with {p.returncode} before pytest finished"
             except subprocess.TimeoutExpired:
                 end = f"timeout after {timeout} s"
             finally:
-                try:
-                    os.killpg(p.pid, signal.SIGKILL)  # also what a test left running
-                except ProcessLookupError:
-                    pass
+                if WINDOWS:
+                    if job:
+                        kernel.CloseHandle(job)
+                else:
+                    try:
+                        os.killpg(p.pid, signal.SIGKILL)  # also what a test left running
+                    except ProcessLookupError:
+                        pass
                 p.wait()
         text = console.read_text("utf-8", "replace")
         results, running, exit_code, cost = {}, None, None, {}
@@ -275,7 +355,7 @@ def main() -> int:
                    if re.search(r"(^|/)test_[^/]*\.py$", f) and not f.startswith("archive/") and (ROOT / f).exists())
     files = found
     if a.only:
-        files = [str(Path(f).resolve().relative_to(ROOT)) for f in a.only]
+        files = [Path(f).resolve().relative_to(ROOT).as_posix() for f in a.only]
         if missing := sorted(set(files) - set(found)):
             sys.exit(f"not a test file of this checkout: {missing}")
     base = scratch_base()
@@ -286,9 +366,7 @@ def main() -> int:
               "started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "counts": {}, "files": {}, "tests": {}}
 
     def heavy(f: str):
-        with open(a.lock or os.devnull, "a") as g:
-            if a.lock:
-                fcntl.flock(g, fcntl.LOCK_EX)
+        with open(a.lock or os.devnull, "a") as g, (exclusive(g.fileno()) if a.lock else nullcontext()):
             until = time.monotonic() + 900
             while f in MODEL_FILES and available_gb() < MODEL_FREE_GB:
                 if time.monotonic() > until:

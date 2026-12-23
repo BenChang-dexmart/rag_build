@@ -1,12 +1,12 @@
 {
- "commit": "d683881eb3d809bb83be4f75ef2f9fc1bc1e54e6",
+ "commit": "34cfd450936962002c35dcde64095a316f2fa1ee",
  "clean": true,
  "index": {
   "index_mvp3/chunks.jsonl": "3c1f3c6e4ac60f7f1a4a8f2011ec8482763f2ed084fdbe64dcd351f685eac6a7",
   "index/lookup_v3.jsonl": "30bfa88fed918a3b72187081ce2afccb1f0d33f67f83d3478f38ec9839652c75"
  },
  "only": null,
- "started": "2026-12-22T14:30:15+0800",
+ "started": "2026-12-22T15:17:20+0800",
  "counts": {
   "passed": 1812,
   "failed": 45,
@@ -16,417 +16,417 @@
  },
  "files": {
   "demo/test_demo.py": {
-   "seconds": 25.1,
-   "peak_mb": 315,
+   "seconds": 24.6,
+   "peak_mb": 319,
    "torch": true
   },
   "deploy/tests/test_answer.py": {
-   "seconds": 2.8,
-   "peak_mb": 78,
+   "seconds": 4.0,
+   "peak_mb": 88,
    "torch": false
   },
   "deploy/tests/test_app.py": {
-   "seconds": 64.5,
-   "peak_mb": 684,
+   "seconds": 66.1,
+   "peak_mb": 689,
    "torch": false
   },
   "deploy/tests/test_concurrent.py": {
-   "seconds": 132.6,
-   "peak_mb": 414,
+   "seconds": 118.1,
+   "peak_mb": 416,
    "torch": false
   },
   "deploy/tests/test_conversations.py": {
-   "seconds": 65.7,
-   "peak_mb": 131,
+   "seconds": 56.3,
+   "peak_mb": 132,
    "torch": false
   },
   "deploy/tests/test_curate.py": {
-   "seconds": 2.2,
-   "peak_mb": 46,
+   "seconds": 1.2,
+   "peak_mb": 47,
    "torch": false
   },
   "deploy/tests/test_desk_service.py": {
-   "seconds": 14.5,
-   "peak_mb": 122,
+   "seconds": 11.3,
+   "peak_mb": 123,
    "torch": false
   },
   "deploy/tests/test_docgap.py": {
-   "seconds": 3.5,
-   "peak_mb": 48,
+   "seconds": 3.6,
+   "peak_mb": 49,
    "torch": false
   },
   "deploy/tests/test_e2e.py": {
-   "seconds": 84.2,
-   "peak_mb": 2829,
+   "seconds": 37.8,
+   "peak_mb": 2826,
    "torch": true
   },
   "deploy/tests/test_logstore.py": {
-   "seconds": 2.8,
+   "seconds": 2.4,
    "peak_mb": 47,
    "torch": false
   },
   "deploy/tests/test_ops.py": {
-   "seconds": 55.9,
-   "peak_mb": 2420,
+   "seconds": 32.2,
+   "peak_mb": 2833,
    "torch": true
   },
   "deploy/tests/test_os_users.py": {
-   "seconds": 1.6,
+   "seconds": 1.8,
    "peak_mb": 44,
    "torch": false
   },
   "deploy/tests/test_parity_device.py": {
-   "seconds": 1.9,
-   "peak_mb": 45,
+   "seconds": 1.2,
+   "peak_mb": 46,
    "torch": false
   },
   "deploy/tests/test_pins.py": {
-   "seconds": 45.8,
+   "seconds": 24.5,
    "peak_mb": 475,
    "torch": false
   },
   "deploy/tests/test_prod1_job.py": {
-   "seconds": 40.1,
-   "peak_mb": 220,
+   "seconds": 35.8,
+   "peak_mb": 224,
    "torch": false
   },
   "deploy/tests/test_s5_pack.py": {
-   "seconds": 16.9,
+   "seconds": 14.1,
    "peak_mb": 47,
    "torch": false
   },
   "deploy/tests/test_service_model.py": {
-   "seconds": 9.2,
-   "peak_mb": 49,
+   "seconds": 8.6,
+   "peak_mb": 50,
    "torch": false
   },
   "deploy/tests/test_t48.py": {
-   "seconds": 150.0,
+   "seconds": 63.1,
    "peak_mb": 1002,
    "torch": true
   },
   "deploy/tests/test_tickets.py": {
-   "seconds": 25.7,
+   "seconds": 21.8,
    "peak_mb": 146,
    "torch": false
   },
   "deploy/tests/test_tiers.py": {
-   "seconds": 115.9,
-   "peak_mb": 2218,
+   "seconds": 80.7,
+   "peak_mb": 2411,
    "torch": true
   },
   "deploy/tests/test_trial_ops.py": {
-   "seconds": 14.3,
+   "seconds": 8.4,
    "peak_mb": 686,
    "torch": false
   },
   "eval/data_audit/test_round2.py": {
-   "seconds": 2.5,
-   "peak_mb": 47,
+   "seconds": 1.7,
+   "peak_mb": 48,
    "torch": false
   },
   "eval/e1/test_e1.py": {
-   "seconds": 5.0,
+   "seconds": 3.4,
    "peak_mb": 138,
    "torch": false
   },
   "eval/fact2/test_count_errors.py": {
-   "seconds": 4.2,
-   "peak_mb": 50,
+   "seconds": 2.0,
+   "peak_mb": 57,
    "torch": false
   },
   "eval/fact3/test_fact3.py": {
-   "seconds": 9.7,
+   "seconds": 4.3,
    "peak_mb": 112,
    "torch": false
   },
   "eval/fact4/test_tools.py": {
-   "seconds": 2.8,
+   "seconds": 1.6,
    "peak_mb": 50,
    "torch": false
   },
   "eval/facttable1/test_ft2.py": {
-   "seconds": 2.0,
-   "peak_mb": 80,
+   "seconds": 1.4,
+   "peak_mb": 89,
    "torch": false
   },
   "eval/feas1/test_feas1.py": {
-   "seconds": 1.5,
+   "seconds": 1.2,
    "peak_mb": 46,
    "torch": false
   },
   "eval/fixround/test_conflicts.py": {
-   "seconds": 7.0,
-   "peak_mb": 83,
+   "seconds": 5.0,
+   "peak_mb": 89,
    "torch": false
   },
   "eval/flow1/test_flow1.py": {
-   "seconds": 6.5,
-   "peak_mb": 71,
+   "seconds": 3.2,
+   "peak_mb": 76,
    "torch": false
   },
   "eval/flow1/test_job.py": {
-   "seconds": 136.6,
-   "peak_mb": 64,
+   "seconds": 105.4,
+   "peak_mb": 69,
    "torch": false
   },
   "eval/flow1/test_layer_report.py": {
-   "seconds": 2.0,
-   "peak_mb": 45,
-   "torch": false
-  },
-  "eval/g5/test_session.py": {
-   "seconds": 1.9,
-   "peak_mb": 47,
-   "torch": false
-  },
-  "eval/g5set/test_check.py": {
-   "seconds": 7.8,
-   "peak_mb": 155,
-   "torch": false
-  },
-  "eval/h1/test_attach.py": {
-   "seconds": 6.7,
-   "peak_mb": 100,
-   "torch": false
-  },
-  "eval/h1/test_h1.py": {
-   "seconds": 30.4,
-   "peak_mb": 333,
-   "torch": true
-  },
-  "eval/k1/test_k1.py": {
-   "seconds": 3.6,
-   "peak_mb": 64,
-   "torch": false
-  },
-  "eval/proto_nonanswer/test_proto_f2.py": {
-   "seconds": 2.1,
-   "peak_mb": 50,
-   "torch": false
-  },
-  "eval/proto_nonanswer/test_proto_f3.py": {
-   "seconds": 1.9,
-   "peak_mb": 49,
-   "torch": false
-  },
-  "eval/replay/test_reader.py": {
-   "seconds": 35.2,
-   "peak_mb": 314,
-   "torch": true
-  },
-  "eval/replay/test_replay.py": {
-   "seconds": 16.1,
-   "peak_mb": 247,
-   "torch": true
-  },
-  "eval/run2/test_assemble.py": {
-   "seconds": 23.6,
-   "peak_mb": 348,
-   "torch": true
-  },
-  "eval/run2/test_reboot.py": {
-   "seconds": 35.0,
-   "peak_mb": 47,
-   "torch": false
-  },
-  "eval/run2/test_s5.py": {
-   "seconds": 96.2,
-   "peak_mb": 155,
-   "torch": false
-  },
-  "eval/run3/test_assemble3.py": {
-   "seconds": 6.4,
-   "peak_mb": 331,
-   "torch": true
-  },
-  "eval/run3/test_probe.py": {
-   "seconds": 8.5,
-   "peak_mb": 81,
-   "torch": false
-  },
-  "eval/sys1/test_demo.py": {
-   "seconds": 13.5,
-   "peak_mb": 126,
-   "torch": false
-  },
-  "eval/sys1/test_sys1.py": {
-   "seconds": 56.4,
-   "peak_mb": 140,
-   "torch": false
-  },
-  "eval/test_check_mvp_questions.py": {
-   "seconds": 3.3,
-   "peak_mb": 45,
-   "torch": false
-  },
-  "eval/test_verdict_cache.py": {
-   "seconds": 9.7,
-   "peak_mb": 49,
-   "torch": false
-  },
-  "eval/v1fast/test_v1fast.py": {
-   "seconds": 31.1,
-   "peak_mb": 306,
-   "torch": true
-  },
-  "test_answer1.py": {
-   "seconds": 49.0,
-   "peak_mb": 355,
-   "torch": true
-  },
-  "test_answer_check.py": {
-   "seconds": 5.4,
-   "peak_mb": 74,
-   "torch": false
-  },
-  "test_asked.py": {
-   "seconds": 26.2,
-   "peak_mb": 331,
-   "torch": true
-  },
-  "test_demo_switch.py": {
-   "seconds": 12.9,
-   "peak_mb": 252,
-   "torch": true
-  },
-  "test_desk.py": {
-   "seconds": 1.9,
-   "peak_mb": 49,
-   "torch": false
-  },
-  "test_fact2_gpu.py": {
-   "seconds": 20.3,
-   "peak_mb": 52,
-   "torch": false
-  },
-  "test_fact4_gpu.py": {
-   "seconds": 39.8,
-   "peak_mb": 45,
-   "torch": false
-  },
-  "test_flow.py": {
-   "seconds": 5.5,
-   "peak_mb": 244,
-   "torch": true
-  },
-  "test_graph1.py": {
-   "seconds": 3.8,
-   "peak_mb": 66,
-   "torch": false
-  },
-  "test_graph_r.py": {
-   "seconds": 3.4,
-   "peak_mb": 91,
-   "torch": false
-  },
-  "test_graph_r2.py": {
-   "seconds": 6.6,
-   "peak_mb": 77,
-   "torch": false
-  },
-  "test_llm1.py": {
-   "seconds": 5.7,
-   "peak_mb": 73,
-   "torch": false
-  },
-  "test_llm1_host.py": {
-   "seconds": 9.7,
-   "peak_mb": 284,
-   "torch": true
-  },
-  "test_lookup.py": {
-   "seconds": 11.3,
-   "peak_mb": 84,
-   "torch": false
-  },
-  "test_mvp4.py": {
-   "seconds": 4.1,
-   "peak_mb": 135,
-   "torch": false
-  },
-  "test_mvp_answer.py": {
-   "seconds": 1.8,
-   "peak_mb": 59,
-   "torch": false
-  },
-  "test_mvp_index.py": {
-   "seconds": 4.4,
-   "peak_mb": 44,
-   "torch": false
-  },
-  "test_oneseries.py": {
-   "seconds": 7.1,
-   "peak_mb": 328,
-   "torch": true
-  },
-  "test_package.py": {
-   "seconds": 5.4,
-   "peak_mb": 57,
-   "torch": false
-  },
-  "test_package2.py": {
-   "seconds": 9.2,
-   "peak_mb": 135,
-   "torch": false
-  },
-  "test_phrasing.py": {
-   "seconds": 45.2,
-   "peak_mb": 318,
-   "torch": true
-  },
-  "test_reason1.py": {
-   "seconds": 7.1,
-   "peak_mb": 313,
-   "torch": true
-  },
-  "test_rownum.py": {
-   "seconds": 3.2,
-   "peak_mb": 117,
-   "torch": false
-  },
-  "test_rowprint.py": {
-   "seconds": 2.6,
-   "peak_mb": 117,
-   "torch": false
-  },
-  "test_rowprint_server.py": {
-   "seconds": 5.4,
-   "peak_mb": 314,
-   "torch": true
-  },
-  "test_run_tests.py": {
    "seconds": 1.3,
    "peak_mb": 45,
    "torch": false
   },
-  "test_s1_gate.py": {
-   "seconds": 6.6,
-   "peak_mb": 353,
+  "eval/g5/test_session.py": {
+   "seconds": 1.2,
+   "peak_mb": 47,
+   "torch": false
+  },
+  "eval/g5set/test_check.py": {
+   "seconds": 5.1,
+   "peak_mb": 161,
+   "torch": false
+  },
+  "eval/h1/test_attach.py": {
+   "seconds": 3.5,
+   "peak_mb": 100,
+   "torch": false
+  },
+  "eval/h1/test_h1.py": {
+   "seconds": 18.3,
+   "peak_mb": 330,
    "torch": true
   },
-  "test_s1_protocol.py": {
+  "eval/k1/test_k1.py": {
+   "seconds": 2.7,
+   "peak_mb": 66,
+   "torch": false
+  },
+  "eval/proto_nonanswer/test_proto_f2.py": {
+   "seconds": 1.5,
+   "peak_mb": 56,
+   "torch": false
+  },
+  "eval/proto_nonanswer/test_proto_f3.py": {
+   "seconds": 1.5,
+   "peak_mb": 58,
+   "torch": false
+  },
+  "eval/replay/test_reader.py": {
+   "seconds": 12.0,
+   "peak_mb": 309,
+   "torch": true
+  },
+  "eval/replay/test_replay.py": {
+   "seconds": 4.0,
+   "peak_mb": 253,
+   "torch": true
+  },
+  "eval/run2/test_assemble.py": {
    "seconds": 4.5,
-   "peak_mb": 124,
+   "peak_mb": 345,
+   "torch": true
+  },
+  "eval/run2/test_reboot.py": {
+   "seconds": 22.4,
+   "peak_mb": 48,
    "torch": false
   },
-  "test_s1_same.py": {
+  "eval/run2/test_s5.py": {
+   "seconds": 64.5,
+   "peak_mb": 156,
+   "torch": false
+  },
+  "eval/run3/test_assemble3.py": {
+   "seconds": 4.0,
+   "peak_mb": 324,
+   "torch": true
+  },
+  "eval/run3/test_probe.py": {
+   "seconds": 6.5,
+   "peak_mb": 76,
+   "torch": false
+  },
+  "eval/sys1/test_demo.py": {
+   "seconds": 8.5,
+   "peak_mb": 126,
+   "torch": false
+  },
+  "eval/sys1/test_sys1.py": {
+   "seconds": 43.1,
+   "peak_mb": 151,
+   "torch": false
+  },
+  "eval/test_check_mvp_questions.py": {
+   "seconds": 1.3,
+   "peak_mb": 46,
+   "torch": false
+  },
+  "eval/test_verdict_cache.py": {
+   "seconds": 6.3,
+   "peak_mb": 49,
+   "torch": false
+  },
+  "eval/v1fast/test_v1fast.py": {
+   "seconds": 20.3,
+   "peak_mb": 297,
+   "torch": true
+  },
+  "test_answer1.py": {
+   "seconds": 26.5,
+   "peak_mb": 352,
+   "torch": true
+  },
+  "test_answer_check.py": {
+   "seconds": 2.3,
+   "peak_mb": 75,
+   "torch": false
+  },
+  "test_asked.py": {
+   "seconds": 19.3,
+   "peak_mb": 321,
+   "torch": true
+  },
+  "test_demo_switch.py": {
+   "seconds": 11.8,
+   "peak_mb": 249,
+   "torch": true
+  },
+  "test_desk.py": {
+   "seconds": 1.6,
+   "peak_mb": 58,
+   "torch": false
+  },
+  "test_fact2_gpu.py": {
+   "seconds": 15.1,
+   "peak_mb": 58,
+   "torch": false
+  },
+  "test_fact4_gpu.py": {
+   "seconds": 30.8,
+   "peak_mb": 45,
+   "torch": false
+  },
+  "test_flow.py": {
+   "seconds": 3.8,
+   "peak_mb": 250,
+   "torch": true
+  },
+  "test_graph1.py": {
+   "seconds": 2.8,
+   "peak_mb": 72,
+   "torch": false
+  },
+  "test_graph_r.py": {
+   "seconds": 2.4,
+   "peak_mb": 91,
+   "torch": false
+  },
+  "test_graph_r2.py": {
+   "seconds": 3.9,
+   "peak_mb": 80,
+   "torch": false
+  },
+  "test_llm1.py": {
+   "seconds": 2.4,
+   "peak_mb": 74,
+   "torch": false
+  },
+  "test_llm1_host.py": {
+   "seconds": 5.8,
+   "peak_mb": 281,
+   "torch": true
+  },
+  "test_lookup.py": {
+   "seconds": 7.3,
+   "peak_mb": 88,
+   "torch": false
+  },
+  "test_mvp4.py": {
+   "seconds": 3.0,
+   "peak_mb": 130,
+   "torch": false
+  },
+  "test_mvp_answer.py": {
+   "seconds": 1.3,
+   "peak_mb": 60,
+   "torch": false
+  },
+  "test_mvp_index.py": {
+   "seconds": 3.0,
+   "peak_mb": 45,
+   "torch": false
+  },
+  "test_oneseries.py": {
+   "seconds": 5.5,
+   "peak_mb": 324,
+   "torch": true
+  },
+  "test_package.py": {
+   "seconds": 2.2,
+   "peak_mb": 62,
+   "torch": false
+  },
+  "test_package2.py": {
+   "seconds": 4.5,
+   "peak_mb": 138,
+   "torch": false
+  },
+  "test_phrasing.py": {
+   "seconds": 35.6,
+   "peak_mb": 289,
+   "torch": true
+  },
+  "test_reason1.py": {
+   "seconds": 7.0,
+   "peak_mb": 310,
+   "torch": true
+  },
+  "test_rownum.py": {
+   "seconds": 2.5,
+   "peak_mb": 115,
+   "torch": false
+  },
+  "test_rowprint.py": {
+   "seconds": 2.3,
+   "peak_mb": 115,
+   "torch": false
+  },
+  "test_rowprint_server.py": {
    "seconds": 5.0,
-   "peak_mb": 147,
-   "torch": false
-  },
-  "test_section_named.py": {
-   "seconds": 6.6,
    "peak_mb": 312,
    "torch": true
   },
+  "test_run_tests.py": {
+   "seconds": 1.1,
+   "peak_mb": 45,
+   "torch": false
+  },
+  "test_s1_gate.py": {
+   "seconds": 5.8,
+   "peak_mb": 351,
+   "torch": true
+  },
+  "test_s1_protocol.py": {
+   "seconds": 3.2,
+   "peak_mb": 123,
+   "torch": false
+  },
+  "test_s1_same.py": {
+   "seconds": 3.3,
+   "peak_mb": 146,
+   "torch": false
+  },
+  "test_section_named.py": {
+   "seconds": 4.3,
+   "peak_mb": 310,
+   "torch": true
+  },
   "test_truth_check.py": {
-   "seconds": 6.2,
-   "peak_mb": 315,
+   "seconds": 4.6,
+   "peak_mb": 311,
    "torch": true
   },
   "test_verify_v3.py": {
-   "seconds": 17.4,
+   "seconds": 9.6,
    "peak_mb": 55,
    "torch": false
   }
@@ -894,7 +894,7 @@
   },
   "deploy/tests/test_prod1_job.py::TestFix4Launcher::test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo": {
    "status": "failed",
-   "error": "AssertionError: 'not on the host' not found in 'engine diff 2997be4..d683881eb3d809bb83be4f75ef2f9fc1bc1e54e6: 357\\t113\\tdemo/server.py\\n11\\t0\\tllm1_host.py\\n82\\t0\\tllm1_prompts/flow/controller.txt\\n88\\t0\\tllm1_prompts/flow/controller_v2.txt\\n20\\t0\\tllm1_prompts/truth/verify.txt\\n14\\t0\\tllm1_prompts"
+   "error": "AssertionError: 'not on the host' not found in 'engine diff 2997be4..34cfd450936962002c35dcde64095a316f2fa1ee: 357\\t113\\tdemo/server.py\\n11\\t0\\tllm1_host.py\\n82\\t0\\tllm1_prompts/flow/controller.txt\\n88\\t0\\tllm1_prompts/flow/controller_v2.txt\\n20\\t0\\tllm1_prompts/truth/verify.txt\\n14\\t0\\tllm1_prompts"
   },
   "deploy/tests/test_prod1_job.py::TestFix5Kill::test_fix5_a_hung_command_is_killed_with_its_children": {
    "status": "passed"
@@ -1235,7 +1235,7 @@
   },
   "deploy/tests/test_t48.py::TestT48Process::test_11_engine_part_in_its_own_process": {
    "status": "failed",
-   "error": "AssertionError: 1 != 0 : mp/dx/sys1/tests/deploy/tests/engine_t48.py\", line 326, in setUpClass"
+   "error": "AssertionError: 1 != 0 : etUpClass"
   },
   "deploy/tests/test_t48.py::TestT48Process::test_2_web_process_on_t48_imports_no_engine_or_torch": {
    "status": "passed"
@@ -1485,7 +1485,7 @@
   },
   "eval/fact3/test_fact3.py::Evidence::test_dc24v_still_requires_numeric_support": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_decision26_ruling_excludes_revision_filter": {
    "status": "passed"
@@ -1495,22 +1495,22 @@
   },
   "eval/fact3/test_fact3.py::Evidence::test_different_tables_and_header_rows_stay_allowed": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_flagged_newer_and_same_edition_pairs_keep_both": {
    "status": "passed"
   },
   "eval/fact3/test_fact3.py::Evidence::test_full_recheck_applies_losses_and_equal_count_swap": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_hex_and_equal_hex_fallback_remain": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_identifier_digits_are_not_numbers": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_missing_source_keeps_ph6_neighbouring_line_behaviour": {
    "status": "passed"
@@ -1526,11 +1526,11 @@
   },
   "eval/fact3/test_fact3.py::Evidence::test_page_break_repeated_header_continues_table": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_prose_quote_can_borrow_other_table_number": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_revision_notice_deduplicates_value_across_wording_and_layout": {
    "status": "passed"
@@ -1540,19 +1540,19 @@
   },
   "eval/fact3/test_fact3.py::Evidence::test_same_logical_row_across_pages_is_allowed": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_same_table_across_chunks_cannot_supply_number": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_same_table_other_row_cannot_supply_number": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::Evidence::test_x5_does_not_need_other_row_voltage": {
    "status": "failed",
-   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests/corpus_v3/src/manual.md'"
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/data/tmp/dx/sys1/tests-clean/corpus_v3/src/manual.md'"
   },
   "eval/fact3/test_fact3.py::PublicRegression::test_dev138_previous_row_is_forbidden_but_correct_row_supports_claim": {
    "status": "failed",
@@ -6145,13 +6145,5 @@
    "status": "passed"
   }
  },
- "changed_by_run": [],
- "rerun": {
-  "files": [
-   "deploy/tests/test_e2e.py",
-   "deploy/tests/test_ops.py",
-   "test_run_tests.py"
-  ],
-  "why": "test_e2e and test_ops were refused for lack of memory in the full run and were run again alone; test_run_tests.py is new"
- }
+ "changed_by_run": []
 }

@@ -47,7 +47,7 @@ def rule() -> str:
 
 def lang_pair(claim: dict) -> str:
     """claim language / quote language (T2: the cross-language claims are reported apart)."""
-    return f"{mvp4.lang(claim.get('text', ''))}/{mvp4.lang(claim.get('quote', ''))}"
+    return f"{mvp4.written(claim.get('text', ''))}/{mvp4.written(claim.get('quote', ''))}"
 
 
 def messages(question: str, claims: list[dict]) -> list[dict]:
@@ -75,14 +75,11 @@ def verify(llm, question: str, claims: list[dict]) -> list[str]:
     return [got[i] for i in range(1, len(claims) + 1)]
 
 
-def inference_lines(lg: str, inferred: list[dict], seen: set) -> list[str]:
+def inference_lines(lg: str, inferred: list[dict], notices: mvp4.Notices) -> list[str]:
     lines = []
     for cl in inferred:
         lines.append(f"{LABEL[lg]}{cl['text']}（{mvp4.where(lg, *cl['cite'])}）")
-        for key, n in mvp4.claim_notices(lg, cl):
-            if key not in seen:
-                seen.add(key)
-                lines.append(n)
+        lines += [n for _, n in notices.of(cl)]
     return lines
 
 
@@ -107,12 +104,11 @@ def apply(question: str, ans: dict, llm, how: str | None = None) -> dict:
     if not facts and not (how == "lenient" and inferred):
         return {"status": "abstain", "reply": mvp4.ABSTAIN[lg], "claims": [],
                 "dropped": dropped + [cl | {"reason": "truth: partial"} for cl in inferred], "truth": truth}
-    seen: set = set()
+    notices = mvp4.Notices(lg)
     body = []
     if facts:
-        body.append(mvp4.render(lg, facts, "concise" if len(facts) == 1 else "detailed"))
-        seen = {key for cl in facts for key, _ in mvp4.claim_notices(lg, cl)}
-    body += inference_lines(lg, inferred, seen)
+        body.append(mvp4.render(lg, facts, "concise" if len(facts) == 1 else "detailed", notices))
+    body += inference_lines(lg, inferred, notices) + notices.last()
     return {**ans, "reply": "\n".join(body), "claims": facts + inferred, "dropped": dropped,
             "layout": "concise" if len(facts) <= 1 else "detailed", "truth": truth}
 

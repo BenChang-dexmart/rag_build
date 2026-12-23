@@ -6,7 +6,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 ## 專案總覽（2026-12-16 11:10 更新；細節見下方斷點與 `docs/PLAN-2026-12-08-golive.md` 第九節）
 
-**目標**：外部客戶可直接使用的手冊查詢客服（先事實查詢；推論、情境、判讀之後）。**分工**：claude_2 負責系統品質與 Go／No-Go 判定；操作員負責上線事務（經費、試用人員、客戶、採購）。寫程式交 Codex，Claude 驗收（Codex 沒額度時由操作員指示改 Claude，`rag_guard_override.json` 限時例外）。
+**目標**：外部客戶可直接使用的手冊查詢客服（先事實查詢；推論、情境、判讀之後）。**分工**：claude_2 負責系統品質與 Go／No-Go 判定；操作員負責上線事務（經費、試用人員、客戶、採購）。寫程式交 Codex，Claude 驗收（Codex 沒額度時由操作員指示改 Claude）。
 
 | 階段 | 狀態 | 結果／證據 |
 |---|---|---|
@@ -26,12 +26,56 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **操作員待辦**：轉寄工程部問題清單（`docs/engineering-confirm-v3/2026-12-15-questions.md`，43 項，先問前 3 項）；Gate-4 過後確認試用經費與人員。
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
+## 2026-12-23 晚：12-29 彩排版（目標與六項完成條件由操作員 12-23 訂；派工單 `docs/briefs/2026-12-23/`）
+
+- 分工：操作員 12-23 晚「用claude做事情」，實作由 Claude Opus agent，另一個 Claude 審。
+- [x] 1 移機修改 commit d186705，審查 FAIL 3 點 → 修 → PASS。筆電全套與基準比：新增失敗 271、消失或跳過 175，逐項歸因，產品缺陷造成 0（`docs/testing/windows-2026-12-23.md`）。d186705 還沒在 Linux 跑過，上主機那場補跑。
+- [x] 2 錯字與大小寫，合併 c0066e6，2026-12-23。疑點 (a)(b) 在 ae316fb 都重現（463 題新問題丟掉 53 題；「型號 DVE」被自動改成 DEV）。PM 決定縮小功能：字母對調、多字、少字一律反問，只有 0/O、1/l/I 自動更正。
+  - 在 master 重跑：60 題認錯型號 0、40 題反例誤觸發 0、463 題全保留；1128 題只有 3 題與 12-22 的 a895b40 不同，合併前的 master 也是同樣 3 題，所以這次合併造成的差異 0。獨立審查第 3 輪 PASS（`reviews/2026-12-23-typo.md`）。都是離線檢查，真模型還沒跑。
+  - 待辦（不擋）：連兩次回「是 EV，不是那個舊款」會丟型號；「EV，DEV 那個打錯了」會多答 DEV；「EV 是多少？」當成新問題。
+- [x] 3 寄給真人，合併 751cb78，2026-12-23，開關 `DEXRAG_HUMAN_MAIL` 預設關。獨立審查 PASS；測試 38 通過、2 跳過（Linux 檔案權限）；電腦與手機寬度各走完一次，各收到一封（`reviews/2026-12-23-human-mail.md` 與截圖）。只用假郵件伺服器和錄製的回覆，沒寄過真的信，沒在 Linux 跑過。
+  - 收尾小修（sys-human）：信裡型號用正式寫法、寄信鈕改「確認寄出」、8812 只在需要時轉送、主機步驟加寄信。
+  - 等 IT：寄件帳號（應用程式密碼或 Workspace relay），步驟在 `docs/briefs/2026-12-23/human-mail-result.md`。
+- [ ] 4 真主機驗證：工具已合併 08ac61c（審查 PASS，`reviews/2026-12-23-accept-tool.md`），步驟 `docs/briefs/2026-12-23/host-run.md`；12-23 沒開主機，排 12-24。
+- [ ] 5 備援頁重播、彩排步驟、展示題。
+- 待辦（舊問題）：`deploy/ops.py` `tls()` 憑證缺 Authority Key Identifier，Python 3.13+ 嚴格驗證會拒連；`eval/a2/test_a2.py`、`test_score.py` 會讀封存題，要改；`deploy/search.py:115` 在 MVP3 設定下可能丟 ValueError（推論，未重現）。
+
+## 2026-12-23 移機到 Windows 筆電
+
+- [ ] 展示流程在筆電可跑：環境、`gpu_up.sh`、`eval/sys1/demo_up.sh`、`fallback.py`（12-29 彩排前）@claude_2
+  操作員 12-23 拿掉 `rag_guard`。實作 Opus 5.6＋Codex astra，審查 Codex（FAIL，4 點已修）→ `reviewer` PASS；`eval/sys1/test_laptop_win.py` 16 項連跑兩次全過（假 aws／ssh）。**12-23 14:19–14:35 真主機試跑通過**（操作員同意）：8 分半可登入，3 題都有回應（`DEV 過壓報警` 85 VDC、LC1 CN3 腳位、`dve` 反問型號），砍 ssh 後 `--tunnel` 6 秒重開，`--down` 後 AWS 確認 `stopped`、無殘留程序。部署的是 22bfd60，今天未 commit 的修改沒上主機。**這次漏帶 `--set DEXRAG_DESK=1`，客服台版面沒打開；12-29 彩排要帶上並從網頁問。**備援頁用這次的紀錄重播 58 題全部一致（都是 12-21 的客服台紀錄）。紀錄 `gpu_job/sys1/demo/records-20261223-142922`。筆電時鐘比主機慢約 85 秒。
+- [x] 開發環境在筆電可用 @claude_2 2026-12-23
+  `/data/tmp/dx` 與模型快取自封存檔還原；`deploy/file_lock.py`（Windows 用 msvcrt，Linux 照舊 flock）、`run_tests.py`、`logstore.py`、封存路徑檢查、`cli.py` 查現行索引都已移植。未 commit；commit 時 `deploy/file_lock.py` 必須和 `deploy/auth.py` 一起進。
+  Windows 上跳過：`eval/sys1` 8 項、`test_prod1_job` 28 項、`test_job` 89 項（AF_UNIX、flock、symlink、模擬 GPU 主機），要在 Linux 驗證；改動在 Linux 上也還沒跑過。`run_tests.py` 全套在這台沒跑過。下一支 `gpu_a2.sh`。
+
+## 斷點 2026-12-22 傍晚（操作員「6點前結束」）
+
+**master = 最新版**，含：sys-next、測試執行器與基準、漏列另一個值、品牌介面＋連線頁面、四項小修、速度 RRONCE（關）、先列情況 DEXRAG_CASES（關）、備援頁 `eval/sys1/fallback.py`。每項都經獨立審查；全套比對新增失敗 0（最後一次全套在 d4710a0，之後的合併只跑相關檔）。**都沒有上過 GPU 主機。**
+
+下次開工順序（一次只做兩三項）：
+1. 錯字與大小寫 sys-acc（`/data/tmp/dx/sys1/acc`）：新設計已提交（ae316fb，已併入 sys-ship 6c7c34c），建置者數字：60 題認錯 0、40 題誤觸發 0、1128 題差異 0。獨立審查 17:43 停下，**沒有判定**，不可合併。
+   - 停下前審查正在測兩件事，結論未定，下次先重現：(a) 反問型號後，客人改問別的（如「EV 保固幾年？」），會被當成選了 EV，新問題不見；(b) 不認識的廠名與型號隔著逗號（「步科，型號 DVE」）時可能仍自動更正。腳本在 `/data/tmp/dx/sys1/tmp-review-typo4/`（fixtry.py、comma.py、mine*.txt）。
+   - `typo.json` 含 libchewing 詞表（LGPL-2.1 以上），程式交給外部時要附授權與出處。
+2. 上主機一場：先 `gpu_up.sh`；驗 master 啟動與回答、錯字與大小寫成對題（`tmp-case/host-pairs.jsonl`）、RRONCE 分數是否相同與 4 人 p95（`docs/briefs/2026-12-22/speed-options.md`）、A2 小測試（`gpu_a2.sh`，最晚 20:25 開始 90 分）。跑完確認 stopped、回報費用。
+3. 12-29 彩排：用新版重錄備援頁的題目並挑題（`--list`）；展示電腦先開一次畫面。
+之後：寄 Gmail（操作員 2026-12-23 給公司聯絡頁 https://www.dexmart.com.tw/contact ，頁上有 info@ 與 sales@；操作員同日定：收件人目前先用 ben.chang@dexmart.com.tw，技術與業務都寄這裡；寄件帳號待 IT，在那之前只用假郵件伺服器）、換手冊工具修正、清理清單查證（`docs/briefs/2026-12-22/cleanup-list.md` 未查證，不可據以刪除）、TASKS 總覽（停在 12-16）。
+
+PM 定案與待辦：
+- A2 上機前：整張表題組由 7 題加到 12 題（加 ls-003、005、013、014、021），第 8 條才看得到；README、sample、control 同步改。上機前定，之後不改。
+- 換手冊工具 sys-swap bfcf9cd：審查 FAIL，3 項必修（圖內小改動判成沒改、列出的頁漏做也過、高風險表的人工答案套到別列），`reviews/2026-12-22-swap-tool.md`。手冊回來前修好即可。
+- 手冊語料核對（只讀）：275 頁中 153 頁由程式解釋、122 頁逐頁看過；抄錯數字 0，**整理錯 6 處**（AFS 腳位表掛錯接頭 2、EV 的 VH 接法 1、合併格漏條件 2、公式多標參數號 1），`docs/briefs/2026-12-22/corpus-check-confirmed.md`。**操作員 2026-12-23：先用現有（有錯、不完整）的資料做系統實驗，資料完整後再重建索引；這 6 處不先改，展示題避開 AFS 腳位與 EV 的 VH 接法。**另有 222 頁逐列對不上、還沒人看（`/data/tmp/dx/sys1/tmp-numbers/other-pages.jsonl`）。
+- （2026-12-23 `rag_guard` hook 已拿掉，原本的路徑許可不再需要。）
+- 測試暫存約 100 個資料夾留在 `/data/tmp/claude-1000/dexrag-tests`，未刪。
+
 ## 斷點 2026-12-22 下午（操作員切換到 Windows，**從這裡接**）
 - 操作員轉述上次展示：主管覺得很不錯，建議是 (1) 錯字與大小寫、(2) 介面修整、登入介面。最終成果＝主管與客戶都滿意的客服 agent。手冊資料等工程部，在那之前不改手冊內容、不重建索引、不出新封存題。
 - 全部 agent 已停，沒有合併進 master，沒有 push。GPU 主機今天沒開過。
 - **14:45 操作員：「撇除掉文件資料還在更改 把能優化處理系統的趕快用完」** → 品牌介面套產品（sys-brand，從 sys-page 開）、速度的重排合併（sys-speed）、A2「先列情況」（sys-cases，從 sys-both 開，開關預設關）同時做；之後整合成一版，上主機一場驗完。
 - **大小寫查完**（4 個 agent，CPU）：一般型號小寫在規則、關鍵字檢索、查表、核對都正常；確認 8 處特定寫法有問題，最重要的是 `omsx` 會被重複反問（單 `16-letter-case.md`，sys-acc）。推論：主管 12-21 看到的多半是錄播備援頁，「dev 過壓報警是幾伏」「過壓報警是幾福」沒錄過就答不出，待操作員確認。向量、重排、模型對大小寫的反應要上主機用 20 題成對比較。
 - [x] **sys-next 合進 master** 2026-12-22：master = 59f4218，含最新產品程式。審查 PASS（`reviews/2026-12-22-merge-sys-next.md`）；全套 1802 passed，與基準比新增失敗 0（一項時間測試在電腦忙時失敗，單獨重跑 3 次都過）；剩下 45 failed 都有原因（`docs/testing/README.md`，測試過期）。主目錄索引逐檔換成 cand3 版，舊檔在 `gpu_job/old-index-2026-12-22/`。合併帶進先前已核准的 corpus_v3 修正，本次沒有新改手冊內容。還沒上 GPU 主機。
+- 整合區 `/data/tmp/dx/sys1/ship`（sys-ship）已放入並審過：漏列另一個值、品牌介面＋連線頁面、速度（開關關）、四項小修（複查 PASS 4a06b5c）。未放入：錯字與大小寫（複查 FAIL，改設計中）、先列情況（收尾中）、換手冊工具（審查中）。
+- 待辦（既有漏洞，不是這次加的）：一次引用相鄰多列時，`mvp4.check` 不看哪個值屬於哪一列，把腳位對調的 37 句全部放行；存檔的 17 句逐句對 PDF 都正確，所以目前沒有已知錯句。之後以「每列鍵與值成對」的檢查處理。
+- 操作員 2026-12-22 16:40「6點前結束」：17:30 起不開新工作，18:00 前全部停下並存斷點；今天不開 GPU 主機，上機驗證移到下次開工的第一件事。
 - 接續順序（單都在 `docs/briefs/2026-12-22/`；agent 要重新派，沿用原單與工作樹）：
   1. **錯字**：`10-typo.md`，sys-acc，**產品程式還沒有任何修改**。驗收題已出好：`/data/tmp/dx/sys1/tmp-typo/pairs.jsonl`（60 對＋40 反例），寫規則的 agent commit 前不可看。大小寫目前沒有重現，等操作員給原句。
   2. **連線錯誤頁面**：`11-page.md`，sys-page，還沒有修改；同一頁接著做第 3 項。
@@ -41,7 +85,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
   5. **測試基準**：`1-tests.md`，sys-base 5afe8a4（逐檔索引模式、小型執行池已寫），baseline.json 還沒產生。之後 sys-next → master，再合 sys-both（35147f9，短複審 PASS）。
   6. A2「先列情況」小樣本上主機；換手冊演練；速度；寄 Gmail（`7-human-desk.md`）。
   7. 清理清單 `cleanup-list.md` 是 agent 停止前寫的，PM 還沒核對，不可照著刪。
-- 注意：`.claude/hooks/rag_guard_override.json` 對 `/data/tmp/dx/sys1/` 的放行到 2026-12-24 09:00，之後要延長。
+- 注意：（2026-12-23 `rag_guard` hook 已拿掉，不必再延長放行。）
 - 時程：12-29 主機彩排，12-31（四）會議約 1 小時，開主機展示。
 - 等操作員：會議幾點；12-21 誰關主機；收件與寄件信箱；備份位置；大小寫出錯的原句。
 

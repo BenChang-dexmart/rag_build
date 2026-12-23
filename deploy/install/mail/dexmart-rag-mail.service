@@ -1,0 +1,31 @@
+# Sends the cases customers hand to a person (deploy/mail.py; docs/briefs/2026-12-23/2-human-mail.md). Installed by install.sh
+# only when /etc/dexmart-rag/mail.json is there. Its own account: it reads the mail password, the outbox and nothing else.
+[Unit]
+Description=Dexmart RAG mail sender
+Requires=dexmart-rag-nft.service
+After=network-online.target dexmart-rag-nft.service
+Wants=network-online.target
+
+[Service]
+User=dexrag-mail
+Group=dexrag-mail
+Environment=PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WorkingDirectory=/opt/dexmart-rag/app
+ExecStart=/opt/dexmart-rag/venv/bin/python -m deploy.mail --config /etc/dexmart-rag/mail.json --outbox /var/lib/dexmart-rag-outbox
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+ReadWritePaths=/var/lib/dexmart-rag-outbox
+InaccessiblePaths=/var/lib/dexmart-rag -/var/lib/dexmart-rag-handoff -/var/lib/dexmart-rag-anchor -/var/lib/dexmart-rag-export -/data/backup/dexmart-rag
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
