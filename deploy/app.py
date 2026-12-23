@@ -360,7 +360,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     @app.get("/login")
     def login_page(request: Request):
         # a session cookie without a session: idle or too old (a logout deletes the cookie)
-        return login_form(request, expired=bool(request.cookies.get(COOKIE)) and current(request)[0] is None)
+        if current(request)[0] is not None:  # the browser's Back: a login form would look like a logout
+            return RedirectResponse("/", status_code=303)
+        return login_form(request, expired=bool(request.cookies.get(COOKIE)))
 
     @app.post("/login")
     async def login(request: Request):
@@ -575,7 +577,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
             code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
         elif taken:
-            body = front_door(rec, taken, q, st)
+            # OK and thanks take the language of the last question looked up here, or of the conversation's first turn
+            open_ = (st or {}).get("pending") or not talk
+            body = front_door(rec, taken, q, st if open_ else {"last": talk["last"][1] or talk["title"]})
         else:
             budget = t48c["budget_s"][mode]
             ask_st = desk.joined(q, st) if desk_c is not None else st
