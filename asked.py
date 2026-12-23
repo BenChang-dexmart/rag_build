@@ -51,7 +51,7 @@ _POLITE = r"(?:請|请|麻煩|麻烦|幫我|帮我|(?:你|您)?(?:可以|可否|
 _THANKS = r"(?:\s*(?:please|thanks|謝謝|谢谢|即可|就好|就可以了?))?"
 _STARTS, _ENDS = r"(?:^|(?<=[\s,，。?？!！;；:：(（]))", r"(?=\s*(?:$|[)）,，。.?？!！;；]))"
 _ASKED_FOR = [re.compile(x, re.I) for x in (
-    rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*{_TELL}(?:我|一下|一次|嗎|吗)*{_THANKS}",  # 請用英文回答
+    rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*(?:{_TELL}|[說说](?=一[次遍]))(?:我|一下|一[次遍]|嗎|吗)*{_THANKS}",  # 請用英文回答
     rf"(?:{_STARTS}|請|请|麻煩|麻烦)(?:改用|用|以)\s*{_LANGUAGE}{_THANKS}{_ENDS}",  # …，用英文
     rf"(?:{_STARTS}|請|请){_LANGUAGE}\s*{_REPLY}(?:我|一下)*{_THANKS}(?:{_ENDS}|(?=\s))",  # 英文回答
     rf"(?:{_STARTS}(?:請|请|麻煩|麻烦|幫我|帮我)+)\s*{_LANGUAGE}\s*{_TELL}(?:我|一下)*",  # 麻煩英文說明 …
@@ -61,6 +61,7 @@ _ASKED_FOR = [re.compile(x, re.I) for x in (
     rf"\s+in\s+{_LANGUAGE}(?:\s*please)?",
     rf"{_STARTS}in\s+{_LANGUAGE}(?:\s*please)?(?=\s*(?:$|[)）,，。.?？!！;；]))",
     rf"^\s*{_LANGUAGE}{_THANKS}\s*[。.!！]*\s*$",  # the whole turn, after an answer
+    rf"^\s*{_POLITE}\s*(?:改用|用|以|說|说|講|讲)\s*{_LANGUAGE}\s*[嗎吗]?\s*[?？。.!！]*\s*$",  # 可以用英文嗎
     rf"(?:(?<=[\s,，。?？!！;；])|[(（]\s*){_LANGUAGE}{_THANKS}\s*[)）]?\s*[。.!！]*\s*$")]  # … 英文
 # before the language's name: the language of a manual, a screen or a word, not of the reply
 _LANGUAGE_OF = re.compile(
@@ -288,14 +289,16 @@ _TWO_READINGS = (
       Reading("bus speed", _rx(_WIRE + r"|通訊|通讯|通信|匯流排|总线|\b(?:bus|communication)\b"),
               _rx(r"鮑率|鲍率|波特率|(?:通訊|通讯|通信|傳輸|传输)速|\bbaud|\bbit ?rate|[kM]?bps"), "通訊速率 鮑率 baud rate BaudRate bps"))),
     (_rx(_how_much(_VOLTAGE) + r"|幾\s*伏|多少\s*伏|(?:幾|多少)\s*V(?![A-Za-z])"),
-     _rx(r"保護|保护|警報|警报|報警|低電壓|過電壓|過壓|欠壓|高於|低於|超過|輸出|输出|類比|模擬|虛擬|回報|單位|模式|參數|参数|腳|針|端子|編碼器|霍爾|煞車|剎車|"
-         r"\b(?:alarm|fault|protect\w*|over|under|outputs?|analog|virtual|unit|mode|parameter|pins?|terminals?|encoder|hall|brake|PWM|duty|STO\d?|CN\d+)\b|A\dX?(?![A-Za-z0-9])"),
+     _rx(r"保護|保护|警報|警报|報警|低電壓|過電壓|過壓|欠壓|高於|低於|超過|輸出|输出|類比|模擬|虛擬|回報|單位|模式|參數|参数|腳|針|端子|編碼器|霍爾|煞車|剎車|絕緣|绝缘|耐壓|耐压|"
+         r"\b(?:alarm|fault|protect\w*|over|under|outputs?|analog|virtual|unit|mode|parameter|pins?|terminals?|encoder|hall|brake|PWM|duty|STO\d?|CN\d+|insulation|withstand|dielectric)\b|A\dX?(?![A-Za-z0-9])"),
      (Reading("supply voltage", None, _rx(r"電源|电源|供電|供电|主電|電池|母線|額定|\b(?:supply|power|battery|bus|DC[- ]?link|rated)\b"), "電源電壓 supply voltage"),
       Reading("signal voltage", _rx(r"(?<![A-Za-z])(?:I/?O|D[IO]|GPIO|[XY]H?\d+|TTL)(?![A-Za-z])|數位|数字|輸入點|接點|\bdigital\b|" + _WIRE),
               _rx(r"訊號|信號|信号|邏輯|\b(?:signal|logic|level)\b"), "輸入訊號電壓 數位輸入 signal voltage digital input"))),
     (_rx(_how_much(_CURRENT)),
      _rx(r"保護|保护|警報|警报|報警|燈|灯|閃|過電流|過載|限制|保險|煞車|剎車|抱閘|參數|参数|設定|設多少|單位|模式|回生|校正|消耗|待機|訊號|範圍|腳|針|常數|斜率|實際|輸入|"
-         r"\b(?:alarm|fault|LED|blink\w*|protect\w*|over\w*|limits?|fuse|brake|parameter|set(?:ting)?|unit|mode|regenerat\w+|calibrat\w+|standby|consum\w+|pins?|CN\d+|constant|actual|inputs?|IO)\b"),
+         r"漏電|漏电|無載|无载|空載|空载|突入|湧[浪入]|涌[浪入]|螺絲|螺丝|螺栓|鎖附|锁附|鎖緊|锁紧|頻寬|带宽|"
+         r"\b(?:alarm|fault|LED|blink\w*|protect\w*|over\w*|limits?|fuse|brake|parameter|set(?:ting)?|unit|mode|regenerat\w+|calibrat\w+|standby|consum\w+|pins?|CN\d+|constant|actual|inputs?|IO|"
+         r"leakage|no[- ]load|inrush|screws?|bolts?|tighten\w*|bandwidth)\b"),
      (Reading("rated", _rx(r"長時間|一直|持續|整天|連續運轉|\b(?:continuously|all day|long time)\b"), _rx(r"額定|额定|連續(?!運轉)|\b(?:rated|nominal|continuous)\b"),
               "額定 連續 rated continuous"),
       Reading("peak", _rx(r"瞬間|短時間|幾秒|起動|啟動|加速|\b(?:burst|momentar\w+|short time|start-?up|accelerat\w+)\b"),
@@ -359,6 +362,27 @@ def _long_names(q: str) -> str:
         if spaced.search(q):
             q = spaced.sub("／".join(_named_elsewhere(q, spaced, long, short) or (long, short)), q)
     return q
+
+
+# --- a model written into the next word: DEVCN3, EVDRK045CQ ---
+@functools.cache
+def _joined_names() -> tuple[re.Pattern, dict[str, str]]:
+    """(a product name with a connector right behind it, the whole model codes without their hyphens -> as printed)."""
+    codes: dict[str, set] = {}
+    for a in _offerable():
+        if "-" in a:
+            codes.setdefault(a.replace("-", "").upper(), set()).add(a)
+    names_ = "|".join(sorted(map(re.escape, _model_names()), key=len, reverse=True))
+    return (re.compile(rf"(?<![A-Za-z0-9])({names_})(?=CN\d{{1,2}}(?![A-Za-z0-9]))", re.I), {k: next(iter(v)) for k, v in codes.items() if len(v) == 1})
+
+
+def _parted(q: str) -> str:
+    before_connector, codes = _joined_names()
+    q = re.sub(r"(?<![A-Za-z0-9\-])[A-Za-z0-9]{7,}(?![A-Za-z0-9\-])", lambda m: codes.get(m[0].upper(), m[0]), q)
+    return before_connector.sub(r"\1 ", q)
+
+
+NAMES.append(_parted)
 
 
 # --- a product name mistyped: DVE, DEVV, 0MS2, LCl; BV, DEVX ---
@@ -579,7 +603,7 @@ def read_as(got: Spelling, lang: str) -> str:
 
 # --- the reply to 您是指 DEV 嗎 ---
 # A reply is read as a row of signs, one for each part of it. What is no sign of the list is W, a word that decides nothing.
-_YES = (r"沒錯|没错|沒問題|没问题|嗯|好[的滴]?|是[的滴]|[對对][的滴]?|正確|正确|"
+_YES = (r"沒錯|没错|沒問題|没问题|(?<!理所)[當当]然(?!不|沒|没)|嗯|好[的滴]?|是[的滴]|是{2,}(?![不否])|[對对][的滴]?|正確|正确|"
         r"(?<![A-Za-z])(?:yes|yep|yup|yeah|yea|sure(?: thing)?|fine|correct|right|exactly|absolutely|definitely|indeed|of course|sounds good|no problem|i did|o?k|okay|y)(?![A-Za-z])")
 _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("H", r"^(?:什[麼么](?:意思)?|what|pardon)\s*[?？]*$|不(?:太?確定|太?确定|知道|清楚|[曉晓]得)|要不是|\b(?:not|isn'?t|never) (?:so |very |really )?sure\b|\bunsure\b|\bno idea\b|\bdon'?t know\b"),  # says nothing for certain
@@ -603,7 +627,7 @@ _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("L", r"還是|还是|跟|和|與|与|及|或(?![許许])者?|、|/|&|\b(?:or|nor|and)\b"),
     ("B", r"[，,。.;；!！~\n]|\bbut\b"),
     ("g", r"(?:可以|能否)(?:幫我|帮我)|[的指用問问說说講讲查]|要問|想問|在問|要问|那[台個款]|這[台個款]|这[台个款]|\b(?:the|an?|that|this|my)\b"),  # may stand between a denial and its name
-    ("f", r"[而啦喔哦啊呀吧呢嗯耶了齁欸嘛囉嘿它]|也(?![許许])|都(?:要|可以|行|查|好)?(?=\s*[嗎吗]?\s*(?:[,，。.!！?？]|$))|所以|順便|顺便|我[猜想]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|幫忙|一下|再|您|你|那[麼么]?|[換换改][成為为用]?|可能|也[許许]|或[許许]|大概|"
+    ("f", r"[當当]然(?=[不沒没])|[而啦喔哦啊呀吧呢嗯耶了齁欸嘛囉嘿它哈咧只]|也(?![許许])|都(?:要|可以|行|查|好)?(?=\s*[嗎吗]?\s*(?:[,，。.!！?？]|$))|所以|順便|顺便|我[猜想]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|幫忙|一下|再|您|你|那[麼么]?|[換换改][成為为用]?|可能|也[許许]|或[許许]|大概|"
            r"[兩两][個个]|[要先看]|"
            r"\b(?:i (?:think|guess|believe)|(?:my )?guess|(?:i'?m |i was )asking|let'?s|want|need|have|either|it|i|we|mean(?:t)?|sorry|please|thank(?: you|s)?(?: (?:very|so) much| a lot)?|series|(?:servo )?drive|model|ones?|should|be|maybe|perhaps|possibly|probably|(?:most )?likely|then|so|well|actually|instead|just|try(?:ing)?|h+m+|u[mh]+|[oa]h+|oops|"
            r"check|look (?:it )?up|find|show me|tell me|help(?: me)?|me|for|about)\b"),
@@ -773,6 +797,9 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
     if not got or not got.ask:
         return None
     pending = got.text
+    wanted, rest = language(half(turn))
+    if wanted and not re.search(r"[^\W_]", rest):  # English please: the same ask-back in that language, and the answer after it
+        return f"{plain(pending)}（請用{_IN[wanted]}回答）"
     again = bool(candidates) and candidates[-1] in NONE_OF.values()
     offered = tuple(candidates[:-1]) if again else got.names
     typed, mine = got.typed[0], {n.casefold() for n in offered}
@@ -1026,7 +1053,7 @@ _LEAD = re.compile(r"^\s*(?:(?:and\s+|so\s+|then\s+)?(?:what|how)\s+about\s+(?:t
                    r"(?:那麼|那么|那(?!個|个|些|台|款|種|种|顆|颗|邊|边|裡|里|時|时|一))[\s,，]*)", re.I)
 _THANKING = re.compile(r"^\s*(?:(?:ok(?:ay)?|好的?|了解|瞭解|謝謝|谢谢|感謝|收到|嗯|thanks?|thank you)(?=[\s,，。.!！那])[\s,，。.!！]*)+", re.I)
 _CHANGE = re.compile(r"^\s*(?:換成|换成|換|换|改成|改用|如果是|如果用|若是|要是)\s*")
-_TAIL = re.compile(r"呢\s*[?？。.!！~～]*\s*$")
+_TAIL = re.compile(r"[呢咧]\s*[?？。.!！~～]*\s*$")
 _BEFORE = re.compile(r"^(.*?)\s*(?:（上一題：(.*)）|\(previous question: (.*)\))$", re.S)
 _IN = {"en": "英文", "zh": "中文"}
 
@@ -1084,33 +1111,77 @@ def follow_up(turn: str, last: str) -> str | None:
     return out if out is None or len(out) <= LONGEST else None
 
 
+# a turn that has nothing to look up: about the answer as a whole (你確定嗎, 再說一次), or about its value (這是峰值還是額定)
+_OF_ANSWER = re.compile(
+    r"確定|确定|準確|准确|正確|正确|[對对真]的?(?=[嗎吗])|答案|出處|出处|來源|来源|依據|依据|(?:手冊|手册|文件|說明書|说明书)(?=.*[頁页])|哪一?[頁页]|第?[幾几][頁页]|[頁页][碼码數数]|"
+    r"詳細|详细|仔細|簡單|简单|簡短|再?[說说講讲](?:明|一次|一遍)?|一[點点些]|用?表格|整理|[還还]有(?=[嗎吗別别其])|[別别其][的他]|[為为]什[麼么]|[為为]何|"
+    r"\b(?:sure|certain|correct|right|accurate|answer|source|pages?(?:(?: \w+){0,3} manual)?|(?:more )?detail(?:s|ed)?|simpl\w+|shorter|again|repeat|say|explain|(?:put|show|give)(?= )|table|else|why)\b", re.I)
+_OF_VALUE = re.compile(r"[單单]位|意思|峰值|[額额]定|最[大小高低]值?|[連连][續续]|瞬[間间時时]|[預预默][設设认認]值?|[範范][圍围]|上限|下限|原因|排除|[處处]理|"
+                       r"\b(?:units?|causes?|reasons?|meaning|mean|peak|rated|nominal|continuous|max(?:imum)?|min(?:imum)?|default|range)\b", re.I)
+_IT = re.compile(r"(?<!其)它|^\s*他的|(?:這|这|此|該|该)[台款顆颗](?!機|机)|\b(?:it|its|they|their|them|this (?:one|drive|model|motor|unit))\b", re.I)
+_COMPARED = re.compile(r"差|不同|不一[樣样]|比|相[同容]|一[樣样]|哪|互|之[間间]|搭配|\b(?:differ\w*|compar\w*|versus|vs|same|which|better|between|compatible|both)\b", re.I)
+
+
+def _bare(turn: str) -> bool:
+    """Whether the turn has nothing of its own to look up: no name, number, code or item."""
+    text = _OF_VALUE.sub(" ", _OF_ANSWER.sub(" ", turn))
+    return not (re.search(r"\d", turn) or _CODE.search(turn) or _ITEM.search(turn) or _router().route(turn) or _models().search(turn) or _own_subject(text, ""))
+
+
+def _numbered(turn: str) -> set[str]:
+    """What the numbers of a turn count: CN of CN4, 報 of 警報 12, 第 of 第 3 腳."""
+    return {m[1].casefold() for m in re.finditer(r"([A-Za-z]+|[\u3400-\u9fff]|)\s*\d+", _models().sub(" ", turn))}
+
+
+def _points_back(turn: str) -> bool:
+    """它的重量, does it ..: a word for what was asked about before, and nothing before it in the turn that it can stand for."""
+    m = _IT.search(turn)
+    return bool(m) and not (_MAKER.search(turn) or _ITEM.search(turn[:m.start()]) or _CODE.search(turn[:m.start()]) or _router().route(turn[:m.start()]))
+
+
+@functools.cache
+def _names_row() -> re.Pattern:
+    """Product names one after the other: DEV, EV 跟 OMS2."""
+    one = _models().pattern
+    return re.compile(rf"{one}(?:\s*(?:[、,，/&跟和與与及或]|\b(?:and|or)\b)?\s*{one})*", re.I)
+
+
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
-    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), x) for x in (turn, last))
+    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x)) for x in (turn, last))
+    while (was := about(last)) and _bare(was[0]) and not _OF_VALUE.search(was[0]):  # 你確定嗎 asked nothing new
+        last = was[1]
     turn = _THANKING.sub("", turn)
     lead, tail = _LEAD.match(turn), _TAIL.search(turn)
     body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
+    said = read_reply(re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "，", turn), amount=bool(_AMOUNT.search(last)))
+    if said.names and said.clear and not said.more:  # names and no other content: 不是，我問的是 EV; EV、OMS2 呢
+        body = " ".join(said.names)
     model, asks, mine = _models().search(body), _ASKS.search(body), set(keys(body))
     rest = filler.sub("", _models().sub(" ", body))
-    if not body or not (tail or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
+    bare = _bare(turn)
+    leans = not model and (_points_back(turn) or bare and bool(_OF_ANSWER.search(turn) or _OF_VALUE.search(turn)))
+    if not body or not (tail or leans or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
         return None
     route = _router().route
     new = _own_subject(body, last.casefold()) or bool(mine - set(keys(last)))
     old = [m[0] for m in _models().finditer(last)]
-    if new and (model or set(route(body)) & set(protocols)):
+    if new and not leans and (model or set(route(body)) & set(protocols)):
         return None  # its own model or protocol, and its own subject
-    if new and asks:
+    if new and asks and not leans:
         if not lead:
             return None
         if any(m[0].casefold() not in last.casefold() for m in _ITEM.finditer(body)):
             return f"{old[0]} {turn}" if len({x.casefold() for x in old}) == 1 else None
     if model:
         was = set(route(last)) - set(protocols)
-        if len(was) < 2:
-            swapped = _models().sub(model[0], last) if old else f"{model[0]} {last}"
+        if len(was) < 2 or len(_names_row().findall(last)) == 1 and not _COMPARED.search(last):
+            named = (" and " if _written(last) == "en" else " 跟 ").join({m[0].casefold(): m[0] for m in _models().finditer(body)}.values())
+            swapped = _names_row().sub(named, last) if old else f"{named} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
-                if rest.casefold() in filler.sub("", last).casefold():
+                before = filler.sub("", (about(last) or (last,))[0])  # the question before, never one further back; CN1 is not CN13
+                if re.search(rf"(?<!\d(?=\d)){re.escape(rest)}(?<!\d(?=\d))", before, re.I):
                     return swapped
                 last = swapped
     if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out
@@ -1120,6 +1191,7 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             last = written.replace(was, next(iter(mine)) if len(mine) == 1 else "")
             if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
                 return last
-    root = about(last)
-    last = root[1] if root else last
+    # A short question between the two is left out, except where the turn leans on it: 那最大呢 after 扭力呢, 腳位呢 after CN4 呢.
+    while (root := about(last)) and not (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0]))):
+        last = root[1]
     return f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"
