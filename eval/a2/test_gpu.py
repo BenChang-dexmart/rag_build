@@ -172,6 +172,22 @@ def test_a_run_still_going_is_left_alone(box):
     assert box.log() == []
 
 
+def test_the_boot_id_is_compared_by_its_text(tmp_path):
+    """No host needed: line `idle` alone. A file in /proc has size 0, and cmp of diffutils 3.10 compares the sizes first."""
+    line = next(x for x in SCRIPT.read_text("utf-8").splitlines() if x.startswith("idle="))
+    (tmp_path / "a2/dev").mkdir(parents=True)
+    (tmp_path / "boot_id").write_text("this boot\n", "utf-8", newline="\n")
+    sh = """root=a2
+cmp() { for x; do [[ $x != boot_id ]] || return 1; done; command cmp "$@"; }
+export -f cmp
+""" + line.replace("/proc/sys/kernel/random/boot_id", "boot_id") + '\nbash -c "$idle"'
+    for boot, going in (("this boot\n", 3), ("another boot\n", 0), (None, 0)):
+        (tmp_path / "a2/BOOT").unlink(missing_ok=True)
+        if boot:
+            (tmp_path / "a2/BOOT").write_text(boot, "utf-8", newline="\n")
+        assert sp.run(["bash", "-c", sh], cwd=tmp_path).returncode == going, boot
+
+
 def test_a_run_cut_short_by_a_power_off_does_not_block_the_next(box):
     box.unfinished_run("another boot\n")
     assert box.run("--fetch").returncode == 1 and len(box.stops()) == 1

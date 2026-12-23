@@ -88,6 +88,36 @@ def test_a_reply_that_lost_a_sentence_says_so_once_and_as_a_note():
     assert len(split["claims"]) == 2 and mvp4.LEFT_OUT["zh"] not in split["reply"]  # printed as rows: nothing is missing
 
 
+def test_a_reply_with_as_many_sentences_as_the_schema_allows_says_there_may_be_more(monkeypatch):
+    cap = mvp4.SCHEMA["properties"]["claims"]["maxItems"]
+    lines = [x for x in LC1["text"].split("\n") if x.startswith("| ") and x[2].isdigit()][:6]
+    said = [(f"CN3 第 {x[2]} 腳是 {x.split('|')[2].strip()}。", x) for x in lines]
+    full = "最多列出 4 項，可能還有其他內容；請看出處的手冊原頁。"
+    under, at = ask(*PINS, *said[:cap - 1]), ask(*PINS, *said[:cap])
+    assert len(at["claims"]) == cap == 4 and at["reply"].endswith("）\n" + full) and full not in under["reply"]
+    assert at["reply"] == mvp4.render("zh", at["claims"]) + "\n" + full
+    lost = ask(*PINS, *said[:cap - 1], ("CN3 第 9 腳是 GND。", lines[5]))  # counted as the model gave them
+    assert lost["reply"].split("\n")[-2:] == [mvp4.LEFT_OUT["zh"], full] and len(lost["claims"]) == cap - 1
+    import desk
+    body = {"status": "answer", "reply": lost["reply"], "flow": {"next": "finish"},
+            "claims": [{"text": c["text"], "doc_id": c["cite"][0], "title": mvp4.titles().get(c["cite"][0], c["cite"][0]), "pages": c["cite"][1:]}
+                       for c in lost["claims"]]}
+    out = desk.layout(body, PINS[0])
+    assert [x["text"] for x in out["sections"]["notes"]][-2:] == [mvp4.LEFT_OUT["zh"], full] and full in out["text"]
+    # the controller reads the reply it read before
+    assert full not in flow.messages(PINS[0], body)[1]["content"] and mvp4.LEFT_OUT["zh"] in flow.messages(PINS[0], body)[1]["content"]
+    en = ask("LC1 CN3 pins", LC1, *[(f"Pin {x[2]} of CN3 is {x.split('|')[2].strip()}.", x) for x in lines[:cap]])
+    assert en["reply"].endswith("\nAt most 4 items are listed; there may be more. Please see the cited manual pages.")
+    assert ask(*PINS, *[said[5][:1] + (lines[0],)] * cap)["reply"] == mvp4.ABSTAIN["zh"]  # no answer: no line
+    assert full not in ask(*PINS, *said[:cap], route="s1")["reply"]  # the groups have a list and a cap of their own
+    whole = ask("LC1 的 CN3 有哪些腳位？", LC1, *said[:cap])  # the program prints the whole table
+    assert len(whole["claims"]) > cap and full not in whole["reply"]
+    listed = {"status": "cases", "claims": [], "answer_type": "concise",
+              "cases": [{"condition": f"第 {x[2]} 腳", "text": t, "passage": 1, "quote": x} for t, x in said[:cap]]}
+    got = mvp4.answer({"id": "x", "question": PINS[0]}, {"text": json.dumps(listed)}, [LC1])
+    assert got["cases"]["shown"] == cap and full not in got["reply"]
+
+
 def test_rows_without_their_outer_bars_and_beside_a_sentence_that_passes():  # ls-023
     got = ask("DEV 驅動器的主電源與馬達輸出端子台，有哪些端子？", DEV, ("主電源輸入端子為 B+，位於 TB1。", "B+|主電源輸入 (TB1)"),
               ("馬達 1 輸出端子為 U1、V1，位於 TB2 端子台。", "U1|馬達 1 輸出 U (TB2)\nV1|馬達 1 輸出 V (TB2)"),

@@ -72,9 +72,13 @@ SEC=$(( $(TZ=UTC-8 date -d "today $UNTIL" +%s) - $(date +%s) ))  # UTC-8 is Taiw
 command -v git >/dev/null || { echo 'suite: the host has no git, and run_tests.py lists the test files with it'; exit 1; }
 FREE=$(( $(sed -n 's/^MemAvailable: *\([0-9]*\) kB/\1/p' /proc/meminfo) / 1048576 ))
 [ "$FREE" -ge 20 ] || { echo "suite: $FREE GB of memory free, 20 are needed (16 at most for the suite)"; exit 1; }
-HIDE=()
+HIDE=() REAL=$(dirname "$(readlink -f "$VENV")")  # the venv is a link into an older checkout: of that folder only the venv shows
 for p in /home/ubuntu/* /home/ubuntu/.ssh /home/ubuntu/.aws; do  # the demo's passwords, question sets of earlier runs
-  case "$p" in "$S"|/home/ubuntu/rag) ;; *) HIDE+=(-p "InaccessiblePaths=-\"$p\"") ;; esac
+  case "$p" in
+    "$S"|/home/ubuntu/rag) ;;
+    "$REAL") for q in "$p"/* "$p"/.[!.]*; do [ "$q" = "$p/${VENV##*/}" ] || HIDE+=(-p "InaccessiblePaths=-\"$q\""); done ;;
+    *) HIDE+=(-p "InaccessiblePaths=-\"$p\"") ;;
+  esac
 done
 mkdir -p "$S/out" "$S/data/Dexmart/rag/deploy"
 rm -f "$S/out/"*
