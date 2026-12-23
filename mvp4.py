@@ -89,7 +89,12 @@ SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)
 
 
 def lang(text: str) -> str:
-    """The language of the reply to a question: the one it asks for, else the one it is written in."""
+    """The language of the reply to a question: the one it asks for, else the one it is written in; Chinese for a code alone (MB-)."""
+    return "zh" if asked.codes_only(text) and not asked.language(text)[0] else written(text)
+
+
+def written(text: str) -> str:
+    """The language of a sentence the model wrote; a formula or a value alone counts as English, as an English reply has it."""
     return asked.language(text)[0] or ("zh" if re.search(r"[一-鿿]", text) else "en")
 
 
@@ -488,10 +493,17 @@ MEANS = {"motor speed": "the speed of the motor (r/min)", "bus speed": "the comm
          "rated": "the rated (continuous) value", "peak": "the peak (maximum) value"}  # asked.Reading.key
 
 
+def likely(question: str) -> str:
+    """The line that tells the model a word of the question may be mistyped; empty for every other question."""
+    if not (words := asked.likely(question)):
+        return ""
+    return "\n(The question may have typing errors: " + ", ".join(f"「{a}」可能是「{b}」" for a, b in words) + ".)"
+
+
 def told(question: str) -> str:
-    """What the model is told under a question with a word of two readings (asked.meant) or a follow-up (asked.follow_up);
+    """What the model is told under a question with a word of two readings (asked.meant), a word likely mistyped or a follow-up (asked.follow_up);
     empty for every other question, whose prompt stays as it was."""
-    means, out = [MEANS[r.key] for r in asked.meant(question)], ""
+    means, out = [MEANS[r.key] for r in asked.meant(question)], likely(question)
     if len(means) == 1:
         out += f"\n(The question asks for {means[0]}. A value of something else does not answer it.)"
     elif means:

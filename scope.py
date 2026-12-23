@@ -24,7 +24,7 @@ SHARED = "canopen"  # the protocol manual with product chapters
 def _chapters() -> tuple[tuple[str, re.Pattern, frozenset[str]], ...]:
     """Registry canopen.product_chapters as (series name, its pattern, its families)."""
     spec = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"][SHARED].get("product_chapters", {})
-    return tuple((name, re.compile(rf"(?<![0-9A-Za-z]){re.escape(name)}(?![0-9A-Za-z])"), frozenset(f.casefold() for f in fams))
+    return tuple((name, re.compile(rf"(?<![0-9A-Za-z]){re.escape(name)}(?![0-9A-Za-z])", re.I), frozenset(f.casefold() for f in fams))
                  for name, fams in spec.items())
 
 

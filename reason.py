@@ -1050,7 +1050,7 @@ def translate_advice(llm, text: str, question: str) -> str:
             {"role": "system", "content": f"Translate this engineering advice into {language}. Preserve meaning, product, conditions, numbers, uncertainty, and check wording. Add no new instructions or facts. Return JSON text only."},
             {"role": "user", "content": text}], TRANSLATE_SCHEMA))
         translated = result.get("text", "").strip()
-        if (translated and mvp4.lang(translated) == mvp4.lang(question)
+        if (translated and mvp4.written(translated) == mvp4.lang(question)
                 and mvp4.num_tokens(translated) == mvp4.num_tokens(text)):
             return translated
     except Exception:
@@ -1153,7 +1153,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             result = "invalid claim"
         if isinstance(result, str):
             dropped.append({"claim": cl, "reason": result})
-        elif mvp4.lang(cl["text"]) != mvp4.lang(question):
+        elif mvp4.written(cl["text"]) != mvp4.lang(question):
             dropped.append({"claim": cl, "reason": "wrong answer language"})
         elif not entails(llm, cl["quote"] + ("\n" + cl["quote_extra"] if cl.get("quote_extra") else ""),
                          cl["text"], question):
@@ -1210,7 +1210,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
         raw = dict(raw, text=_clean_advice_text(str(raw.get("text", ""))))
         if not raw["text"]:
             decide("dropped", "invalid advice", raw, original); continue
-        if mvp4.lang(raw.get("text", "")) != mvp4.lang(question):
+        if mvp4.written(raw.get("text", "")) != mvp4.lang(question):
             translated = translate_advice(checker, raw.get("text", ""), question)
             if not translated:
                 decide("dropped", "wrong answer language", raw); continue
@@ -1281,7 +1281,7 @@ def reasoning(question: str, llm, manual: list[dict], products: list[str], think
             prefix = ("可能原因：" if raw["kind"] == "possible_cause" else "建議檢查：") if mvp4.lang(question) == "zh" else (
                 "Possible cause: " if raw["kind"] == "possible_cause" else "Suggested check: ")
             rewrite = (rewrite if rewrite.startswith(prefix) else prefix + rewrite) if rewrite else ""
-            if (not rewrite or mvp4.lang(rewrite) != mvp4.lang(question)
+            if (not rewrite or mvp4.written(rewrite) != mvp4.lang(question)
                     or re.search(r"夠用|足夠|適用於|一定|確定|suitable|enough|guarantee", rewrite, re.I)
                     or not all(mvp4.tok_in(n, allowed) for n in _advice_numbers(rewrite))):
                 v = "no"

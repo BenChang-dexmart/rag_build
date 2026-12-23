@@ -84,6 +84,54 @@ def _product_only_turn(turn: str, products: list[str], reason) -> bool:
 
 
 def resolve_followup_question(question: str, state, engine) -> str:
+    """The question a turn asks in its conversation (_resolve), with mistyped product names read first (asked.spelling):
+    那 DVE 呢 after an EV question is about the DEV. The customer's spelling stays in the result, for DemoEngine.ask to say
+    how it was read; where it cannot stay in the merged question, the turn is asked beside the pending one, or alone."""
+    if not isinstance(state, dict):
+        return question
+    state = {k: asked.corrected(v) if k in ("pending", "last") and isinstance(v, str) else v for k, v in state.items()}
+    if now := _reply_to_offer(question, state):
+        return now if isinstance(now, str) else state["pending"]
+    got = asked.spelling(question)
+    if got is None:
+        if isinstance(last := state.get("last"), str) and (old := asked.spelling(last)) and old.ask and asked._models().search(question):
+            state = dict(state, last=asked._put(old.text, old.typed[0], "").strip())
+        return _with_language(_resolve(question, state, engine), question, state)
+    question = asked.half(question)
+    if not got.ask:
+        beside = f"{question} {state['pending']}" if isinstance(state.get("pending"), str) else question
+        return asked.as_typed(_with_language(_resolve(got.text, state, engine), got.text, state), got) or (beside if asked.spelling(beside) else question)
+    import reason
+    pending = state.get("pending")
+    alone = isinstance(pending, str) and _product_only_turn(question.replace(got.typed[0], ""), [], reason)
+    merged = f"{question} {pending}" if alone else _resolve(question, state, engine)
+    if isinstance(last := state.get("last"), str) and not pending and asked.about(last) and asked.about(merged):
+        # Keep the immediate subject until the model is confirmed.
+        merged = f"{question}（上一題：{last}）" if mvp4.lang(question) == "zh" else f"{question} (previous question: {last})"
+        if len(merged) > asked.LONGEST:
+            merged = question
+    merged = _with_language(merged, question, state)
+    # asked back, never answered for the product of the question before it
+    return merged if (again := asked.spelling(merged)) and again.ask else question
+
+
+def _reply_to_offer(question: str, state):
+    """asked.chosen for the state of an ask-back about a mistyped name (您是指 DEV 嗎), else None."""
+    if not isinstance(state, dict) or not isinstance(state.get("pending"), str) or state.get("inferred") is True:
+        return None
+    names = [c for c in state.get("candidates") or [] if isinstance(c, str)]
+    return asked.chosen(question, asked.corrected(state["pending"].strip()), names)
+
+
+def _with_language(question: str, turn: str, state: dict) -> str:
+    """A code alone (MB-) has no language of its own: the reply keeps the conversation's."""
+    before = state.get("last") or state.get("pending")
+    if question == turn and isinstance(before, str) and asked.codes_only(turn) and mvp4.lang(before) == "en" and not asked.codes_only(before):
+        return f"{turn}（以英文回答）"
+    return question
+
+
+def _resolve(question: str, state, engine) -> str:
     """Apply the pending-question rule shared by clarify and inferred replies. state["last"]: the question before this
     one in the same conversation, as it was asked of the engine; a short follow-up takes it along when nothing is pending."""
     if not isinstance(state, dict):
@@ -108,7 +156,7 @@ def resolve_followup_question(question: str, state, engine) -> str:
     # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
     # A series with no family never gets here: followup_handoff answers it first.
     route = engine.rule.route(merged)
-    aliases = [a for _, fams in scope.series_named(question) for a in fams if a.casefold() not in route]
+    aliases = [a for _, fams in scope.series_named(asked.names(question)) for a in fams if a.casefold() not in route]
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
 
 
@@ -127,10 +175,15 @@ SERIES_UNMAPPED = {"zh": "{series} 系列對應哪些產品型號，尚待工程
 
 
 def followup_handoff(question: str, state, engine) -> dict | None:
-    """PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
+    """A reply answered without the engine. After 您是指 DEV 嗎, a reply that is not clear: the question is asked once more,
+    with the options. PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if not _series_followup(state) or asked.new_question(question, state["pending"]):
+    if isinstance(options := _reply_to_offer(question, state), tuple):
+        pending = state["pending"].strip()
+        lang = mvp4.lang(pending)
+        return _offer(pending, asked.ask_again(pending, options, lang), (*options, asked.NONE_OF[lang]), getattr(engine, "llm_model", None))
+    if options or not _series_followup(state) or asked.new_question(question, state["pending"]):
         return None
     named = scope.series_named(question)
     if not named or any(fams for _, fams in named):
@@ -144,6 +197,13 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+def _offer(pending: str, line: str, names, model) -> dict:
+    """The ask-back about a mistyped name: the question waits, the names are the options."""
+    return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": model,
+            "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
+            "state": {"pending": pending, "candidates": list(names)}}
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:
@@ -337,6 +397,7 @@ class DemoEngine:
             "rr",
             mvp3_gpu.N,
         )
+        asked.spelling("DVE paramter"), asked.chosen("EV 的重量", "DEVX 過鴨")  # reads the manuals' words once, before the first question
         self.load_s = round(time.perf_counter() - t0, 2)
 
     def retrieve_chunks(self, question: str) -> tuple[list[str], list[str], list[dict]]:
@@ -534,6 +595,18 @@ class DemoEngine:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        got = asked.spelling(question)
+        if got is None:
+            return DemoEngine._ask(self, question, mode)
+        lang = mvp4.lang(question)
+        line = asked.read_as(got, lang)
+        if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
+            return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
+        reply = DemoEngine._ask(self, got.text, mode)
+        return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
+            "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
+
+    def _ask(self, question: str, mode: str | None = None) -> dict:
         if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
             raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":

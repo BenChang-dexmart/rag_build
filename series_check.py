@@ -212,7 +212,7 @@ def explain(key: str) -> dict[str, list[str]]:
 
 SUB_RX = re.compile(r"(?:sub-?index|子索引|sub-?idx)\s*[:：]?\s*(?:0x)?([0-9A-Fa-f]{1,2})h?(?![0-9A-Za-z])", re.I)
 RANGE_RX = re.compile(r"\s*(?:[~～\-–—至到]|to\b)", re.I)
-SUB_HEX_RX = re.compile(r"(?<![0-9A-Za-z])([0-9A-Fa-f]{2})h(?![0-9A-Za-z])")
+SUB_HEX_RX = re.compile(r"(?<![0-9A-Za-z])([0-9A-Fa-f]{2})[hH](?![0-9A-Za-z])")
 
 
 def named_subs(question: str) -> set[str]:

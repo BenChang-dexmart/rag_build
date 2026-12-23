@@ -47,7 +47,7 @@ def rule() -> str:
 
 def lang_pair(claim: dict) -> str:
     """claim language / quote language (T2: the cross-language claims are reported apart)."""
-    return f"{mvp4.lang(claim.get('text', ''))}/{mvp4.lang(claim.get('quote', ''))}"
+    return f"{mvp4.written(claim.get('text', ''))}/{mvp4.written(claim.get('quote', ''))}"
 
 
 def messages(question: str, claims: list[dict]) -> list[dict]:
