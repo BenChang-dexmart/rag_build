@@ -33,8 +33,10 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [x] 2 錯字與大小寫，合併 c0066e6，2026-12-23。疑點 (a)(b) 在 ae316fb 都重現（463 題新問題丟掉 53 題；「型號 DVE」被自動改成 DEV）。PM 決定縮小功能：字母對調、多字、少字一律反問，只有 0/O、1/l/I 自動更正。
   - 在 master 重跑：60 題認錯型號 0、40 題反例誤觸發 0、463 題全保留；1128 題只有 3 題與 12-22 的 a895b40 不同，合併前的 master 也是同樣 3 題，所以這次合併造成的差異 0。獨立審查第 3 輪 PASS（`reviews/2026-12-23-typo.md`）。都是離線檢查，真模型還沒跑。
   - 待辦（不擋）：連兩次回「是 EV，不是那個舊款」會丟型號；「EV，DEV 那個打錯了」會多答 DEV；「EV 是多少？」當成新問題。
-- [ ] 3 寄給真人（sys-human）：SMTP＋應用程式密碼，現在只寄假伺服器。
-- [ ] 4 真主機驗證（工具與步驟在 sys-accept，`host-run.md`）。
+- [x] 3 寄給真人，合併 751cb78，2026-12-23，開關 `DEXRAG_HUMAN_MAIL` 預設關。獨立審查 PASS；測試 38 通過、2 跳過（Linux 檔案權限）；電腦與手機寬度各走完一次，各收到一封（`reviews/2026-12-23-human-mail.md` 與截圖）。只用假郵件伺服器和錄製的回覆，沒寄過真的信，沒在 Linux 跑過。
+  - 收尾小修（sys-human）：信裡型號用正式寫法、寄信鈕改「確認寄出」、8812 只在需要時轉送、主機步驟加寄信。
+  - 等 IT：寄件帳號（應用程式密碼或 Workspace relay），步驟在 `docs/briefs/2026-12-23/human-mail-result.md`。
+- [ ] 4 真主機驗證：工具已合併 08ac61c（審查 PASS，`reviews/2026-12-23-accept-tool.md`），步驟 `docs/briefs/2026-12-23/host-run.md`；12-23 沒開主機，排 12-24。
 - [ ] 5 備援頁重播、彩排步驟、展示題。
 - 待辦（舊問題）：`deploy/ops.py` `tls()` 憑證缺 Authority Key Identifier，Python 3.13+ 嚴格驗證會拒連；`eval/a2/test_a2.py`、`test_score.py` 會讀封存題，要改；`deploy/search.py:115` 在 MVP3 設定下可能丟 ValueError（推論，未重現）。
 
