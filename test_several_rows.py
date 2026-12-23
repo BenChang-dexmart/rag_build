@@ -97,7 +97,7 @@ def test_one_controlword_bit_per_sentence_gives_every_bit():
     allowed = said[:mvp4.fact_schema()["properties"]["claims"]["maxItems"]]  # guided decoding closes the list there
     got = ask(question, passage("cia402", quote), *[(x, quote) for x in allowed])
     assert "Bit 0 must be set to 0" in got["reply"] and [c["text"] for c in got["claims"]] == said
-    assert mvp4.CAPPED["en"] not in got["reply"]  # five: the model wrote past what it was asked for and ended the list itself
+    assert mvp4.CAPPED["en"] not in got["reply"]  # five of eight: the model ended the list itself
 
 
 def test_the_prompts_ask_for_the_number_the_notice_goes_by():
@@ -113,8 +113,8 @@ def test_a_reply_with_as_many_sentences_as_the_model_may_write_says_there_may_be
     lines = table[at:at + cap + 1]
     said = [(f"CN4 第 {x.split('|')[1].strip()} 腳是 {x.split('|')[2].strip()}。", x) for x in lines]
     full = "可能還有其他內容未列出；請看出處的手冊原頁。"
-    # the prompt asks for one to four and the schema stops at eight: at either the model may have left something out
-    assert [n for n in range(1, cap + 1) if full in ask(*pins, *said[:n])["reply"]] == [4, 8]
+    # the prompt asks for one to eight and the schema stops there: a shorter list was ended by the model itself
+    assert [n for n in range(1, cap + 1) if full in ask(*pins, *said[:n])["reply"]] == [8]
     at = ask(*pins, *said[:cap])
     assert len(at["claims"]) == cap == 8 and at["reply"].endswith("）\n" + full)
     assert at["reply"] == mvp4.render("zh", at["claims"]) + "\n" + full

@@ -36,7 +36,7 @@ KS = (6, 10)  # decision 23.3: measured on dev, the lower error rate wins
 MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b",  # the LLM1 candidates (llm1_host.MODELS)
           "qwen3.6-27b-int4", "qwen3.6-35b-a3b-awq", "qwen3-14b-awq", "qwen3-8b-awq")  # HW-1 4-bit candidates
 MAX_TOKENS = 3500  # eight long claims fit (a reply cut here reads as no answer); with the longest prompt still under deploy.config.MAX_MODEL_LEN
-CLAIMS_ASKED = 4  # the most claims the system prompts ask for; SCHEMA stops a reply that writes on
+CLAIMS_ASKED = 8  # the most claims the system prompts ask for; SCHEMA stops a reply that writes on
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
                          "claims": {"type": "array", "maxItems": 8, "items": {

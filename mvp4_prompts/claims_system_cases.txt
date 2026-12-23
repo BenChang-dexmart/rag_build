@@ -10,7 +10,7 @@ Output one JSON object: {"cases": [...], "status": "answer" | "cases" | "insuffi
 - "status": "cases" with "claims": [] when "cases" lists two or more cases and the question does not say which one holds.
 - "status": "insufficient" with "cases": [] and "claims": [] when the passages do not answer the question under any condition.
   An answer that depends on a condition is not insufficient.
-- "status": "answer" with "cases": [] for every other question. It needs one to four claims. Each claim states one fact the question asks for:
+- "status": "answer" with "cases": [] for every other question. It needs one to eight claims. Each claim states one fact the question asks for:
   {"text": <one sentence in {{LANG_NAME}}>, "passage": <the passage number it comes from>, "quote": <exact text copied from that passage>}
 
 Rules:
