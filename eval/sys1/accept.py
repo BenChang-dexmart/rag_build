@@ -5,7 +5,8 @@
   accept.py run --out DIR --until HH:MM [--parts P,P]     laptop. The same command again goes on where it stopped
   accept.py report --out DIR --old RECORDS                laptop, no network: DIR/report.md and DIR/report.json
 
-Parts: probe (50 questions, 2 accounts at once), pairs (20 questions in 3 spellings, 2 accounts), four (the 50, 4 accounts).
+Parts: probe (50 questions, 2 accounts at once), pairs (20 questions in 3 spellings, 2 accounts, never
+two spellings of one question at once), four (the 50, 4 accounts).
 Every question starts a conversation of its own; one with `after` asks that first, in the same conversation, as the page does.
 DIR/<part>.jsonl gets one line per question. A question without an HTTP answer (tunnel down, timeout) or refused for want of a
 login (401) is asked again by the next run; every other answer counts, a 500 too (--retry-failed asks those again as well; the
@@ -154,7 +155,7 @@ def clock(ts: float) -> str:
 
 
 def run_part(part: str, todo: list[dict], accounts: list[Account], out: Path, stop_at: float) -> None:
-    lock, left, total, n = threading.Lock(), collections.deque(todo), len(todo), 0
+    lock, left, asking, total, n = threading.Lock(), list(todo), set(), len(todo), 0
     f = out / f"{part}.jsonl"
     if f.exists() and f.read_bytes()[-1:] not in (b"", b"\n"):  # stopped inside a write: the next line starts on its own
         with open(f, "ab") as g:
@@ -166,10 +167,18 @@ def run_part(part: str, todo: list[dict], accounts: list[Account], out: Path, st
             with lock:
                 if not left:
                     return
-                q = left.popleft()
+                # never two spellings of one question at once: a mix-up between them would be the hardest to see
+                q = next((t for t in left if t["id"] not in asking), None)
+                if q:
+                    left.remove(q)
+                    asking.add(q["id"])
+            if q is None:
+                time.sleep(0.1)
+                continue
             r = acc.ask(q)
             r = {"part": part} | r | {"at": clock(r["ended"])}
             with lock:
+                asking.discard(q["id"])
                 with open(f, "a", encoding="utf-8", newline="\n") as g:
                     g.write(json.dumps(r, ensure_ascii=False) + "\n")
                 n += 1
@@ -321,7 +330,10 @@ class Products:
 def mixups(got: dict[str, dict], names: Products, reference) -> tuple[list[dict], list[dict]]:
     """(suspects, rewritten questions). A suspect: no request id, a reply to another question, or a product in the answer that
     another question asked at the same time names and this one does not. reference(key): the claims of the same question
-    elsewhere; when they show that product too, the other question is not the likely cause."""
+    elsewhere; when they show that product too, the other question is not the likely cause.
+    The service gives back a question without a conversation before it as it came, letter case and width too (demo/server.py
+    resolve_followup_question): any other text is a suspect, `dev` for `DEV` as well. Only a question asked after a first one
+    may come back longer (asked.follow_up), with the words sent in it as they were."""
     bad, rewritten, ok = [], [], [r for r in got.values() if r["http"] == 200 and isinstance(r["body"], dict)]
     asked = {r["key"]: names.named(r["question"], r.get("after")) for r in got.values()}
     start = {r["key"]: (r.get("first") or r)["started"] for r in got.values()}
@@ -331,7 +343,8 @@ def mixups(got: dict[str, dict], names: Products, reference) -> tuple[list[dict]
             if not b.get("request_id"):
                 bad.append({"key": r["key"], "why": "no request_id"})
             if back.strip() != q.strip():
-                (rewritten if norm(q) in norm(back) else bad).append({"key": r["key"], "why": "question", "sent": q, "returned": back})
+                led = r.get("first") and b is r["body"]
+                (rewritten if led and q.strip() in back else bad).append({"key": r["key"], "why": "question", "sent": q, "returned": back})
         foreign = names.answered(r["body"].get("claims") or []) - asked[r["key"]]
         for o in got.values() if foreign else []:
             both = o["account"] != r["account"] and start[r["key"]] < o["ended"] and start[o["key"]] < r["ended"]
@@ -349,7 +362,7 @@ def numbers(todo: list[dict], got: dict[str, dict], beside: list[dict]) -> dict:
             "error_internal": [k for k, r in got.items() if r["http"] == 500 or said[k] == "error_internal"],
             "attempts_without_result": sum(not has_result(r) for r in beside),
             "errors_asked_again": [f"{r['key']} {r['http']} {seen(r)['state']}" for r in beside if has_result(r)], "median_s": round(statistics.median(ok), 1) if ok else None,
-            "p95_s": round(load.pct(ok, .95), 1) if ok else None, "max_s": round(max(ok), 1) if ok else None}
+            "p95_s": round(load.pct(ok, .95), 1) if ok else None, "not_in_seconds": len(todo) - len(ok), "max_s": round(max(ok), 1) if ok else None}
 
 
 def build(a) -> dict:
@@ -413,11 +426,11 @@ ZH = {"state": "狀態", "citations": "引用", "values": "數值", "text": "文
 
 def markdown(s: dict) -> str:
     j = lambda x: "、".join(x) or "無"  # noqa: E731
-    md = ["# 主機驗收結果", "", "只整理差異，不判對錯。秒數由筆電端量，含通道時間。", "",
-          "| 部分 | 題數 | 有回答（200） | 缺漏 | 非 200 | 內部錯誤 | 沒收到回應的嘗試 | 中位數秒 | p95 秒 | 最大秒 |", "|" + "---|" * 10]
+    md = ["# 主機驗收結果", "", "只整理差異，不判對錯。秒數由筆電端量，含通道時間；中位數、p95、最大只算 200 的回答，錯誤、逾時、缺漏的題不在內（看「未計入」）。", "",
+          "| 部分 | 題數 | 有回答（200） | 缺漏 | 非 200 | 內部錯誤 | 沒收到回應的嘗試 | 中位數秒（只算 200） | p95 秒（只算 200） | 最大秒（只算 200） | 秒數未計入題數 |", "|" + "---|" * 11]
     for p, x in s["parts"].items():
         md.append(f"| {p} | {x['questions']} | {x['answered_200']} | {len(x['missing'])} | {len(x['not_200'])} | {len(x['error_internal'])} | "
-                  f"{x['attempts_without_result']} | {cell(x['median_s'])} | {cell(x['p95_s'])} | {cell(x['max_s'])} |")
+                  f"{x['attempts_without_result']} | {cell(x['median_s'])} | {cell(x['p95_s'])} | {cell(x['max_s'])} | {x['not_in_seconds']} |")
     for p, x in s["parts"].items():
         for name, v in (("缺漏", j(x["missing"])), ("非 200", j([f"{k}（{e}）" for k, e in x["not_200"].items()])), ("內部錯誤", j(x["error_internal"])),
                         ("曾出錯、重問過", j(x["errors_asked_again"]))):

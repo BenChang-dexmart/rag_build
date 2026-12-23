@@ -277,6 +277,53 @@ class Accept(unittest.TestCase):
         s, _ = self.report([])
         self.assertEqual(sorted((x["key"], x["why"]) for x in s["mixups"]["four"]["suspects"]), [("q1", "question"), ("q3", "no request_id")])
 
+    def test_replies_swapped_between_two_spellings_are_found(self):
+        self.srv.act["DEV 幾伏"] = lambda *_: (200, {"question": "dev 幾伏"})
+        self.srv.act["dev 幾伏"] = lambda *_: (200, {"question": "DEV 幾伏"})
+        self.go(parts="pairs")
+        s, md = self.report([])
+        x = s["mixups"]["pairs"]
+        self.assertEqual(sorted((b["key"], b["why"]) for b in x["suspects"]), [("g1/lower", "question"), ("g1/original", "question")])
+        self.assertEqual(x["rewritten"], [])
+        self.assertIn("送出「DEV 幾伏」，回應寫「dev 幾伏」", md)
+
+    def test_a_longer_question_is_a_rewrite_only_after_a_first_question(self):
+        self.files([{"id": "q3", "question": QS["q3"]}, {"id": "f", "question": "DEV 呢", "after": "過壓幾伏"}])
+        self.srv.act[QS["q3"]] = lambda *_: (200, {"question": QS["q1"]})  # q1 holds the words of q3
+        self.srv.act["DEV 呢"] = lambda *_: (200, {"question": "dev 呢（上一題：過壓幾伏）"})
+        self.go()
+        s, _ = self.report([])
+        self.assertEqual(sorted((b["key"], b["why"]) for b in s["mixups"]["probe"]["suspects"]), [("f", "question"), ("q3", "question")])
+
+    def test_spellings_of_one_question_are_never_asked_together(self):
+        together, now, lock = [], collections.Counter(), threading.Lock()
+
+        def slow(i):
+            def act(*_):
+                with lock:
+                    now[i] += 1
+                    together.append(dict(+now))
+                time.sleep(0.15)
+                with lock:
+                    now[i] -= 1
+            return act
+        ts = [{"id": i, "variant": v, "question": f"{i} {v}"} for i in ("g1", "g2", "g3") for v in ("original", "lower", "upper")]
+        self.jsonl("pairs.jsonl", ts)
+        self.srv.act = {t["question"]: slow(t["id"]) for t in ts}
+        self.assertEqual(self.go(parts="pairs"), 0)
+        self.assertEqual(len(self.lines("pairs")), 9)
+        self.assertEqual(max(n for x in together for n in x.values()), 1)
+        self.assertEqual(self.srv.most, 2)  # two accounts still ask at once
+
+    def test_seconds_say_what_they_leave_out(self):
+        self.srv.act[QS["q1"]] = lambda *_: (500, {"status": "error_internal"})
+        self.srv.act[QS["q2"]] = lambda *_: time.sleep(1.5)
+        self.go(timeout="1")
+        s, md = self.report([])
+        self.assertEqual((s["parts"]["probe"]["answered_200"], s["parts"]["probe"]["not_in_seconds"]), (2, 2))
+        self.assertIn("只算 200", md)
+        self.assertEqual(s["parts"]["four"]["not_in_seconds"], 4)
+
     def test_old_and_new_side_by_side(self):
         def rec(q, ts, release, outcome, claims, status="ok"):
             return {"kind": "request", "status": status, "question": q, "ts_start": ts, "release_id": release, "outcome": outcome, "route_kind": None,
