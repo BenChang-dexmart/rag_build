@@ -583,12 +583,14 @@ _YES = (r"沒錯|没错|沒問題|没问题|嗯|好[的滴]?|是[的滴]|[對对
         r"(?<![A-Za-z])(?:yes|yep|yup|yeah|yea|sure(?: thing)?|fine|correct|right|exactly|absolutely|definitely|indeed|of course|sounds good|no problem|i did|o?k|okay|y)(?![A-Za-z])")
 _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("H", r"^(?:什[麼么](?:意思)?|what|pardon)\s*[?？]*$|不(?:太?確定|太?确定|知道|清楚|[曉晓]得)|要不是|\b(?:not|isn'?t|never) (?:so |very |really )?sure\b|\bunsure\b|\bno idea\b|\bdon'?t know\b"),  # says nothing for certain
-    ("f1", r"不好意思|[對对]不起|[打看寫写輸输記记說说講讲弄搞][錯错]字?了?|[特分][別别]|[無无][刷框]|好像|非常|沒關係|没关系|沒事|没事|[別别][家牌的]|\bno worries\b|"  # no denial in it
+    ("t", r"[打看寫写輸输記记說说講讲弄搞][錯错]字?了?|\b(?:(?:was|is) )?(?:an? |my )?typo\b|\b(?:was )?mis(?:typed|spelled|spelt)\b"),  # a typing error: of the name before it, else a courtesy
+    ("f1", r"不好意思|[對对]不起|[特分][別别]|[無无][刷框]|好像|非常|沒關係|没关系|沒事|没事|[別别][家牌的]|\bno worries\b|"  # no denial in it
            r"(?:[會会能要行對对]不[會会能要行對对]|可不可[能以]|是不是|是否|[說说]不定|搞不好|[難难]道|要?不然|(?:有[沒没])?有可能|怎[麼么]?[樣样]|如何|"
            r"(?:可以|行)(?=[嗎吗吧])|(?:可以|能|[會会])(?=[是換换改查]))是?|"  # these and the next put a name forward
            r"\bwhat if\b|\b(?:isn|shouldn|wouldn|couldn)'?t (?:it|that)(?=[\s?？.!]*$)|\b(?:what|how) about\b|\b(?:could|can|might|may|would|will) (?:(?:it|that|this) )?be\b|\b(?:did|do) you mean\b|\b(?:can|could|would|will) you\b|"
            r"\b(?:switch|chang)(?:e|ing)?(?: it)? to\b|"
            r"也[有是會会能]?(?:一[樣样]|相同)?(?=[\s嗎吗?？]*$)|\b(?:too|as well|(?:the )?same for)\b"),  # the same question about it
+    ("m", r"是?(?:多少|[幾几])(?!\s*A(?![A-Za-z]))|\bhow (?:much|many)\b|\bwhat(?: is|'s) it\b(?!\s+for\s*(?:[,，.?？]|$))"),  # a bare question word: of the question that waits, where that asks an amount
     ("A", rf"(?:{_YES})(?![不錯错])|(?<!不)(?:可以|行)(?=[啊喔哦的呀]*\s*(?:[,，。.!！~]|$))"),
     ("P", r"(?:兩個|两个|全|以上)?(?:都|皆)(?:不是|不對|不对|不|非)|皆非|不對|不对|錯了?|错了?|\b(?:(?:is )?not|isn'?t) (?:right|correct)\b|\bwrong\b"),
     ("X", r"[也並并而]?(?:(?:不是)+|並非|并非|不要)|\b(?:don'?t|do not) mean\b|\b(?:is not|not|isn'?t|(?:neither|none)(?: of (?:these|them|those))?)\b"),
@@ -603,7 +605,7 @@ _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("g", r"(?:可以|能否)(?:幫我|帮我)|[的指用問问說说講讲查]|要問|想問|在問|要问|那[台個款]|這[台個款]|这[台个款]|\b(?:the|an?|that|this|my)\b"),  # may stand between a denial and its name
     ("f", r"[而啦喔哦啊呀吧呢嗯耶了齁欸嘛囉嘿它]|也(?![許许])|都(?:要|可以|行|查|好)?(?=\s*[嗎吗]?\s*(?:[,，。.!！?？]|$))|所以|順便|顺便|我[猜想]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|幫忙|一下|再|您|你|那[麼么]?|[換换改][成為为用]?|可能|也[許许]|或[許许]|大概|"
            r"[兩两][個个]|[要先看]|"
-           r"\b(?:i (?:think|guess|believe)|(?:my )?guess|(?:i'?m |i was )asking|let'?s|want|need|have|either|typo|it|i|we|mean(?:t)?|sorry|please|thank(?: you|s)?(?: (?:very|so) much| a lot)?|series|(?:servo )?drive|model|ones?|should|be|maybe|perhaps|possibly|probably|(?:most )?likely|then|so|well|actually|instead|just|try(?:ing)?|h+m+|u[mh]+|[oa]h+|oops|"
+           r"\b(?:i (?:think|guess|believe)|(?:my )?guess|(?:i'?m |i was )asking|let'?s|want|need|have|either|it|i|we|mean(?:t)?|sorry|please|thank(?: you|s)?(?: (?:very|so) much| a lot)?|series|(?:servo )?drive|model|ones?|should|be|maybe|perhaps|possibly|probably|(?:most )?likely|then|so|well|actually|instead|just|try(?:ing)?|h+m+|u[mh]+|[oa]h+|oops|"
            r"check|look (?:it )?up|find|show me|tell me|help(?: me)?|me|for|about)\b"),
     ("E", r"[不沒没無无勿未別别非否除]|[以之]外|\b(?:never|without|except|excluding|besides|other than|anything but|cannot|\w+n't)\b"),  # any other denial: of what, is not known
     ("W", r"[A-Za-z0-9\u3400-\u9fff]"), ("s", r"."))), re.I | re.S)
@@ -612,7 +614,9 @@ _NAMES_ROW = "[NC](?:g*Lg*[NC])*"
 _EITHER = re.compile(f"Xg*{_NAMES_ROW}[fg]*B?Jg*{_NAMES_ROW}")  # 不是 A 就是 B: one of the two
 _BEFORE_NAME = re.compile(f"[XV]g*{_NAMES_ROW}(?!g*[NC])")
 _AFTER_NAME = re.compile(f"{_NAMES_ROW}[fg]*Q?[fg]*Y?(?:[XP](?=[fg]*(?:[BYJ]|$))|P(?=g*[NC])|O(?=[fg]*(?:[BYJ]|$)))")
+_MISTYPED = re.compile(f"{_NAMES_ROW}[fgY]*t(?=[fg]*(?:[BYJ]|$))")
 _ALONE = re.compile("(?:^|(?<=[BA]))[fg]*(?:[XPO](?=[fg]*(?:[BYJXP]|$))|P(?=g*[NC]))")
+_AMOUNT = re.compile(r"多少|(?<![這这那好])[幾几](?!乎)|\bhow (?:much|many)\b|\bwhat(?: is|'s| are)\b.*\b(?:voltage|power|current|speed|torque|baud|time|frequency|temperature|humidity|dimensions?|weight|ratio|accuracy|resolution|altitude|capacit\w+)\b", re.I)
 NONE_OF = {"zh": "都不是", "en": "None of these"}  # the last option of the second ask-back, and how it is known as the second
 
 
@@ -623,6 +627,7 @@ class Reply(NamedTuple):
     no: bool  # the offer is turned down
     yes: bool  # a plain yes and nothing else
     clear: bool  # every denial has its object
+    apart: bool  # one name, and nothing is denied or doubted in its own part of the reply
     near: tuple[str, ...]  # what an unclear word may mean
     cut: bool  # something is turned down, and `rest` is without it
     more: bool  # `rest` says something: not only names, a yes or no, courtesies, and words that put a name forward
@@ -631,7 +636,7 @@ class Reply(NamedTuple):
 
 
 def _plain_yes(signs: str) -> bool:
-    return bool(re.fullmatch("[fgBAYJ]*", signs) and re.search("A|^f*Yf*(?:B|$)", signs))
+    return bool(re.fullmatch("[fgtBAYJ]*", signs) and re.search("A|^[ft]*Y[ft]*(?:B|$)", signs))
 
 
 def agrees(turn: str) -> bool:
@@ -639,8 +644,9 @@ def agrees(turn: str) -> bool:
     return _plain_yes("".join(m.lastgroup[0] for m in _SIGNS.finditer(turn.translate(_WIDE)) if m.lastgroup != "s"))
 
 
-def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
-    """What the reply to 您是指 DEV 嗎 says about the names in it; `offered`, the names it was asked with. A denial counts only where its object is certain: right
+def read_reply(turn: str, offered: tuple[str, ...] = (), amount: bool = False) -> Reply:
+    """What the reply to 您是指 DEV 嗎 says about the names in it; `offered`, the names it was asked with; `amount`, whether the
+    question that waits asks one: only then 多少 adds nothing to it. A denial counts only where its object is certain: right
     before or behind a name, or alone. Any denial left over, or one inside a question or a condition, makes it unclear."""
     text = names(turn)
     slips = _slipped(text)
@@ -665,8 +671,10 @@ def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
         elif sign == "W":
             spans[-1][1] = end
         i = end
-    signs = "".join(row)
+    signs = "".join(row).replace("m", "f" if amount else "W")
     down, gone, stays, no = set(), set(), set(), False
+    wrong = {k for m in _MISTYPED.finditer(signs) for k in range(*m.span())}  # DEV 那個打錯了
+    signs = signs.replace("t", "f")
     if either := _EITHER.search(signs):
         gone.update(range(*either.span()))
     else:
@@ -677,6 +685,10 @@ def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
                 no |= rx is _ALONE
                 if rx is not _ALONE and not any(row[k] == "N" or what[k] in slips for k in range(*m.span())):
                     stays.update(range(*m.span()))  # 不是 RS485: a condition of the question
+        error = {what[k].casefold() for k in wrong if what[k]}
+        if {what[k].casefold() for k, c in enumerate(signs) if c == "N" and k not in gone | wrong} - error:
+            gone |= wrong  # another name is left: that one is meant
+            down |= error
     kept = [k for k, c in enumerate(signs) if c == "N" and (k not in gone or either)]
     left = {k: c for k, c in enumerate(signs) if k not in gone}
     clause = [signs[:k].count("B") for k in range(len(signs))]
@@ -685,13 +697,15 @@ def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
         down, gone, stays, no, clear = set(), set(), set(), False, False
     else:
         clear = not set(left.values()) & set("XPVOEH") and not {what[k].casefold() for k in kept} & down
+    ours = {what[k].casefold() for k in kept}
+    apart = len(ours) == 1 and not ours & down and any(not {c for j, c in left.items() if clause[j] == clause[k]} & set("XPVOEHDQ") for k in kept)
     unsure = [w for w, (_, sure) in slips.items() if not sure and w.casefold() not in down]
     ends = [a for a, _ in spans[1:]] + [len(text)]  # each part with the space behind it
     over = [k for k in range(len(signs)) if k not in gone or either or k in stays]
     return Reply(tuple({what[k].casefold(): what[k] for k in kept}.values()),
                  tuple((w, read[0]) for w, (read, sure) in slips.items() if sure and read[0].casefold() not in down),
                  frozenset(down), no, not gone and _plain_yes(signs),
-                 clear and not (unsure and not kept), tuple(n for w in unsure for n in slips[w][0]),
+                 clear and not (unsure and not kept), apart, tuple(n for w in unsure for n in slips[w][0]),
                  bool(gone - stays) and not either, any(signs[k] == "W" or signs[k] == "C" and what[k] not in slips for k in over),
                  not kept and "W" not in (said := {signs[k] for k in over}) and "C" in said
                  and not any(signs[k] == "C" and what[k].upper() in _in_manuals() for k in over),
@@ -753,8 +767,8 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
     as it was offered is that option. The question is kept: the names the reply does not turn down are put in, and whatever
     else it says stands beside it; after a no the word is left out and the rest of
     the reply said beside the question. Only a question of its own (new_question, or another item: EV 的重量) takes its
-    place. A tuple: the reply is not clear, these are the names to ask with once more; after the second time the word is
-    left out. None when `pending` is no such question."""
+    place. A tuple: the reply is not clear, these are the names to ask with once more; the second time the one name that is
+    apart from what is denied is put in, else the word is left out. None when `pending` is no such question."""
     got = spelling(pending)
     if not got or not got.ask:
         return None
@@ -767,7 +781,7 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
         if pick in NONE_OF.values():
             return _left_out(pending, typed, "", mine)
         return _name_put(pending, typed, (pick,))
-    said = read_reply(turn, offered)
+    said = read_reply(turn, offered, bool(_AMOUNT.search(pending)))
     named = {n.casefold() for n in said.names}
     agree = len(offered) == 1 and not (said.down or said.no) and (said.yes or _AGREE.match(turn))
     condition = _CONDITION.search(said.rest)
@@ -780,12 +794,12 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
         return said.rest if said.cut else turn
     if not named and agree and not said.near and said.clear:
         said = said._replace(names=offered)
-    if said.names and said.clear and not (said.no and mine <= named):
+    if said.names and (said.clear or again and said.apart) and not (said.no and mine <= named):
         if out := _name_put(pending, typed, said.names, said.typed):
             extra = functools.reduce(lambda x, w: _put(x, w[0], ""), said.typed, said.rest) if said.more else ""
             extra = re.sub(rf"(?:\b(?:the|an?|my|our)\s+)?{_reply_names(offered).pattern}", "", _AGREE.sub("", extra), flags=re.I)
             extra = re.sub(r"\s{2,}", " ", extra)
-            return f"{out} {re.sub(r'^[\s,，、的]+|[\s,，、]+$', '', extra)}".strip()  # what else it says, beside the question
+            return f"{out} {re.sub(r'^[\s,，、的]+|(?:[,，]\s*(?:是|it.?s(?: the)?))?[\s,，、]*$', '', extra)}".strip()  # what else it says, beside the question
     elif not said.names and (said.no or said.down & mine) and not (set(said.near) - set(offered)):
         return _left_out(pending, typed, said.rest if said.more else "", mine | said.down)
     refused = said.down | (mine - named if said.no else set())
