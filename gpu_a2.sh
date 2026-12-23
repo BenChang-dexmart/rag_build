@@ -20,7 +20,7 @@ fetch() {
 }
 stop_host() { remote "sudo shutdown -h now || sudo poweroff" || echo "SSH shutdown failed: check that the host stops, it is billed" >&2; }
 # Exit 3 when a run started since the host booted has not ended; one cut short by a power-off is not going.
-idle="test ! -d $root || test -f $root/dev/DONE || ! cmp -s $root/BOOT /proc/sys/kernel/random/boot_id || exit 3"
+idle="test ! -d $root || test -f $root/dev/DONE || ! cat /proc/sys/kernel/random/boot_id | cmp -s - $root/BOOT || exit 3"
 going() { echo "a run is still going in $root: it stops the host itself, nothing is touched" >&2; }
 
 if [[ ${1:-} == --host ]]; then

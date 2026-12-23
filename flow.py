@@ -47,12 +47,15 @@ HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。
 
 
 def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
-    """The controller's single request: the question, the fact reply and its claims."""
+    """The controller's single request: the question, the fact reply (without mvp4.CAPPED, for the customer only) and its claims."""
+    reply = fact.get("reply") or ""
+    for line in mvp4.CAPPED.values():
+        reply = reply.replace("\n" + line, "")
     claims = "\n".join(
         f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
         for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
     user = (f"Question: {asked.plain(question)}{mvp4.likely(question)}\nFact route status: {fact.get('status')}\n"
-            f"Fact route reply:\n{(fact.get('reply') or '')[:1500]}\nVerified claims:\n{claims}")
+            f"Fact route reply:\n{reply[:1500]}\nVerified claims:\n{claims}")
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 
 

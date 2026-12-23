@@ -94,6 +94,21 @@ class LetterCase(unittest.TestCase):
         for x in ("cia402 can I change the mode", "how can the drive start", "can bits be read"):
             self.assertFalse(asked.can_bus(x), x)
 
+    def test_7_can_the_verb_in_a_sentence_in_capitals(self):
+        for x in ("HOW FAST CAN THE EV GO?", "WHICH CONTROLWORD BITS CAN I SET WITH CIA 402?", "CAN YOU SET 09-22?", "WHAT SPEED CAN WE USE", "CAN IT RUN AT 48V?",
+                  "CAN THEY SHARE A SUPPLY", "HOW MANY AXES CAN A DRIVE RUN", "CAN AN ENCODER BE USED", "CAN THIS BE READ", "HOW FAST CAN THAT GO",
+                  "HOW FAST CAN MY M1 RUN", "WHICH BITS CAN BE SET", "HOW FAST CAN  THE EV GO"):
+            with self.subTest(x):
+                self.assertEqual((asked.can_bus(x), asked.can_bus(x.capitalize())), (False, False))
+        self.assertEqual(asked.meant("HOW FAST CAN THE EV GO?"), asked.meant("How fast can the EV go?"))
+        x = "WHICH CONTROLWORD BITS CAN I SET WITH CIA 402?"
+        self.assertNotIn("canopen", server.question_search_route(RULE.route(x), x))
+        for x in ("CAN BUS", "CAN ID", "CAN NODE", "CAN BAUD RATE", "WHAT IS THE CAN BAUD RATE OF THE EV?", "DEV CAN 最高能跑多快", "CAN A/B 版本", "CAN A 線接哪", "CAN I/O",
+                  "HOW FAST CAN CAN BE", "CAN THE DRIVE RUN OVER CAN?", "WHAT SPEED CAN I SET FOR CAN", "HOW FAST IS THE EV OVER CAN THE BUS",
+                  "When using CAN the drive stops", "When using CAN I get an error", "CANopen", "DEV 用 CAN THE SPEED 是多少", "CiA 402 CAN"):
+            with self.subTest(x):
+                self.assertTrue(asked.can_bus(x), x)
+
     def test_8_a_word_in_capitals_is_no_model(self):
         nothing = {"status": "abstain", "reply": desk.ABSTAIN["en"], "claims": [], "flow": {"next": "ask_product"}, "trace": {"route": []}}
         for q in ("What is the rated current?", "Alarm code 5?", "WEIGHT", "Peak Current", "ip rating?"):

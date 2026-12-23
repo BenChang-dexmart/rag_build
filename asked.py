@@ -249,6 +249,8 @@ def _protocols(q: str) -> str:
 
 # --- item 17: can, the bus ---
 _CAN = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # in capitals it is the bus
+# but not where only the verb can stand, in a sentence in capitals (HOW FAST CAN THE EV GO); CAN A/B and "using CAN I get" are the bus
+_CAN_VERB = re.compile(r"(?<![A-Za-z])CAN\s+(?:I|YOU|WE|IT|THEY|THE|AN?|THIS|THAT|MY|BE)(?![\w/]|\s+[a-z])")
 _CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|baud|bit\s?rate|heartbeat|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
                       r"|\b(?:over|via|through)\s+(?:a\s+|the\s+)?can(?![A-Za-z'’])"
                       r"|(?<![A-Za-z])can(?=\s*(?:[?？。.!,，]?\s*$|[\u3400-\u9fff]))"  # nothing to do after it: not the verb
@@ -258,7 +260,7 @@ _CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|baud|bit\s?rate|heartbe
 def can_bus(question: str) -> bool:
     """Whether the question writes CAN, the bus. In small letters only where the English verb cannot stand."""
     q = names(question)
-    return bool(_CAN.search(q) or _CAN_BUS.search(q))
+    return bool(_CAN.search(q if re.search(r"[\u3400-\u9fff]", q) else _CAN_VERB.sub(" ", q)) or _CAN_BUS.search(q))
 
 
 # --- a word with two readings: how fast, which voltage, how much current ---
