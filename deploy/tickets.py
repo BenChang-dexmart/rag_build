@@ -33,6 +33,7 @@ from deploy.config import REPO, iso, level_rank
 
 CREATED, ANSWERED, VIEWED, MAILED = "ticket_created", "ticket_answered", "ticket_viewed", "ticket_mailed"
 MAIL_STATE = {"pending": "待寄出", "sent": "已寄出", "failed": "寄送失敗，請稍後再試"}
+MAIL_STATE_RD = {"pending": "信件待寄出", "sent": "信件已寄出", "failed": "信件寄送失敗"}
 NAME_MAX, DETAIL_MAX = 80, 1000
 CATEGORIES = ("engineering", "sales")
 CATEGORY_LABEL = {"engineering": "技術（工程）", "sales": "業務"}
@@ -68,7 +69,7 @@ main{width:calc(100% - 2rem);padding:1.2rem 0 2rem}h1{font-size:1.4rem}.ticket h
 {% if t.answer %}<div class="reply"><small>回覆　{{ t.answered_ts|local }}</small>{{ t.answer }}</div>{% endif %}</article>{% endfor %}</div></main></div></body></html>""",
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
 {% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>{% if t.urgent %} <b>緊急</b>{% endif %}
-（{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}
+（{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}{% if mail and t.mail %}，{{ mail[t.mail] }}{% endif %}）{{ t.ts }}
 提問人：{{ t.display_name or t.username }}<div>題目：{{ t.question or '' }}</div>{% if t.question_asked %}<div>連同前文：{{ t.question_asked }}</div>{% endif %}{% if t.reply %}<div>系統回覆：{{ render(t.reply) }}</div>{% endif %}{% if t.ticket_note %}<div>備註：{{ t.ticket_note }}</div>{% endif %}
 {% if t.answer %}<div>回覆（{{ t.answered_by }}，{{ t.answered_ts }}）：{{ t.answer }}</div>{% endif %}
 <form method="post" action="/rd/tickets/answer"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -94,10 +95,11 @@ def ticket_offer(outcome, flow) -> str | None:
 class Tickets:
     """In-memory request_id -> ticket, rebuilt from the log at start (like app.Index)."""
 
-    def __init__(self):
+    def __init__(self, by_mail: bool = False):
+        self.by_mail = by_mail
         self.t: dict[str, dict] = {}
         self.offer: dict[str, str] = {}
-        self.urgent: set[str] = set()  # request ids of a reported accident (desk.py)
+        self.urgent: set[str] = set()  # request ids of a reported accident (desk.py); by mail also of one that may be
         self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
         self.asked: dict[str, str] = {}  # request_id -> the question with the one before it, when that is not what was typed
         self.conv: dict[str, str] = {}  # request_id -> its conversation
@@ -110,7 +112,8 @@ class Tickets:
             off = ticket_offer(rec.get("outcome"), rec.get("flow"))
             if off:
                 self.offer[rid] = off
-            if rec.get("route_kind") == "desk_danger":
+            if rec.get("route_kind") == "desk_danger" or (  # the page showed the safety warning (desk.layout)
+                    self.by_mail and desk.danger(rec.get("question_asked") or rec.get("question") or "") == "unsure"):
                 self.urgent.add(rid)
             if rec.get("conversation_id"):
                 self.conv[rid] = rec["conversation_id"]
@@ -147,7 +150,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
           mail_conf: dict | None = None) -> Tickets:
     """Routes on `app`; `need` / `page` / `form` / `read_body` are create_app's helpers, `index` its app.Index.
     `mail_conf`: cases go by mail (mail.load_conf); None = the ticket queue only."""
-    T = Tickets()
+    T = Tickets(mail_conf is not None)
     T.load(store.cfg.logs)
     app.state.tickets = T
 
@@ -216,6 +219,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         return sorted(out, key=lambda x: x["ts"] or "", reverse=True)
 
     def queue(u: dict) -> list[dict]:
+        T.reconcile()
         out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"]),
                     "question_asked": T.asked.get(x["request_id"]),
                     "urgent": x["request_id"] in T.urgent}
@@ -276,7 +280,8 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         if err:
             return err
         items = queue(u)
-        return page(request, "rd_tickets.html", user=u, csrf=s["csrf"], items=items, labels=CATEGORY_LABEL)
+        return page(request, "rd_tickets.html", user=u, csrf=s["csrf"], items=items, labels=CATEGORY_LABEL,
+                    mail=MAIL_STATE_RD if mail_conf is not None else None)
 
     @app.post("/rd/tickets/answer")
     async def answer_form(request: Request):
@@ -371,9 +376,20 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
             got.append({"request_id": rid, "question": question_of(rid, username) or "", "reply": T.reply.get(rid) or "", "sources": []})
         return got
 
+    def feedback(rid: str, username: str, until: str) -> dict | None:
+        """What the asker said is wrong with the reply: their last word up to `until`, when that is "not helpful"."""
+        if rid not in index.rating:
+            return None
+        asked_on = next((conversations.local_day(h["ts"]) for h in index.history[username] if h["request_id"] == rid), "")
+        with store.lock:  # as store.records_today
+            said = [x for sg in logstore.segments(store.cfg.logs) if sg.date >= asked_on for x in logstore.read_records(sg.path)[0]
+                    if x.get("kind") == "feedback" and x["request_id"] == rid and x["ts"] <= until]
+        return {"category": said[-1]["category"], "text": said[-1]["correction_text"]} if said and said[-1]["rating"] == "down" else None
+
     def case_of(rid: str, username: str, category: str, name: str, email: str, details: dict, until: str) -> dict:
         return {"request_id": rid, "category": category, "urgent": rid in T.urgent, "name": name, "email": email, "details": details,
-                "question": question_of(rid, username) or "", "turns": turns(rid, username, until)}
+                "question": T.asked.get(rid) or question_of(rid, username) or "",  # as it was looked up: "BVP" alone says nothing
+                "feedback": feedback(rid, username, until), "turns": turns(rid, username, until)}
 
     def put(case: dict) -> None:
         for left in (f"{case['request_id']}.json", f"{case['request_id']}.tries"):  # of an earlier mail that failed
@@ -403,7 +419,11 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
                 p.unlink(missing_ok=True)
             for rid, x in T.t.items():
                 if x.get("mail") == "pending" and rid not in waiting:
-                    put(case_of(rid, x["username"], x["category"], x["name"], x["email"], x["details"], x["ts"]))
+                    case = case_of(rid, x["username"], x["category"], x["name"], x["email"], x["details"], x["ts"])
+                    try:
+                        put(case)
+                    except OSError as e:  # it stays "pending" and is put back the next time; the pages do not depend on it
+                        print(f"tickets: case {rid[:8]} not in the outbox ({type(e).__name__}); tried again", flush=True)
     T.reconcile = reconcile
 
     def wanted(u: dict, data) -> tuple[tuple | None, dict]:
@@ -450,7 +470,7 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
                 return 409, {"error": "exists", "ticket": rid[:8], "mail": x.get("mail")}, {}
             ts = iso(clock())
             if T.mailed_on[u["username"], conversations.local_day(ts)] >= daily:
-                return 429, {"error": "daily", "message": f"今天已寄出 {daily} 件，已達每日上限，請明天再寄。"}, {}
+                return 429, {"error": "daily", "message": f"今天已送出 {daily} 次，已達每日上限，請明天再試。"}, {}
             if data.get("preview") != seen(case)["preview"]:  # nothing goes out that the asker has not seen
                 return 409, {"error": "changed", "message": "內容和預覽不同，請重新預覽。"}, {}
             T.add(store.append({"kind": CREATED, "request_id": rid, "user": {"username": u["username"], "display_name": u["display_name"]},
@@ -472,8 +492,10 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
         texts = turns(request_id, u["username"], iso(clock()))
         texts = [t["question"] for t in sorted(reversed(texts), key=lambda t: t["request_id"] != request_id)]  # this one, then the latest
         models = next((m for q in texts if (m := list(dict.fromkeys(official(x) for x in desk.models(q))))), [])
+        series = lambda names: {n.partition("-")[0].casefold() for n in names}  # noqa: E731
+        same = [q for q in texts if not (named := series(desk.models(q))) or named & series(models)]  # not the alarm of another product
         return {"contact_name": u["display_name"], "case_details": {"model": "、".join(models),
-                "alarm": next((m[0].strip() for q in texts if (m := alarm.search(q))), "")}}
+                "alarm": next((m[0].strip() for q in same if (m := alarm.search(q))), "")}}
 
     @app.post("/api/tickets/preview")
     async def preview_api(request: Request):
