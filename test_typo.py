@@ -407,9 +407,16 @@ class Conversation(unittest.TestCase):
                                     (en, "How much is the EV?", "What is the rated current of the EV?"), (en, "What is it for the EV?", "What is the rated current of the EV?")):
             with self.subTest(turn):
                 self.assertEqual(turn_of(turn, {"pending": pending, "candidates": ["DEV"]}), (want, None))
-        for turn in ("EV 多少錢？", "EV 是幾伏？", "EV 的重量是多少？", "EV 有幾軸？", "How much does the EV cost?", "How many poles does the EV have?", "EV 是什麼？"):  # its own question
+        for turn in ("EV 多少錢？", "EV 多少 A", "EV 是幾A呢？", "EV 是幾伏？", "EV 的重量是多少？", "EV 有幾軸？", "How much does the EV cost?", "How many poles does the EV have?", "EV 是什麼？"):  # its own question
             with self.subTest(turn):
                 self.assertEqual(turn_of(turn, {"pending": zh, "candidates": ["DEV"]}), (turn, None))
+        for pending in ("DVE 支援 CANopen 嗎", "DVE 怎麼接線", "DVE 這幾天一直報警怎麼辦", "How do I wire the DVE?", "What is the DVE?", "What is the wiring of the DVE?"):  # no amount is asked there
+            for turn in ("EV 是多少？", "EV 多少", "How much is the EV?", "What is it for the EV?", "是多少？"):
+                with self.subTest(pending=pending, turn=turn):
+                    self.assertEqual(turn_of(turn, {"pending": pending, "candidates": ["DEV"]}), (turn, None))
+        for turn in ("What is it for, the EV?", "EV, what is it for?"):  # its use
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": en, "candidates": ["DEV"]}), (turn, None))
 
     def test_the_word_left_out_takes_its_article_and_preposition_along(self):
         for q, want in (("What is the rated current of the DEVX?", "What is the rated current?"), ("How do I connect a PLC to the DEVX drive?", "How do I connect a PLC?"), ("Does the DEVX support CANopen?", "Does it support CANopen?"),

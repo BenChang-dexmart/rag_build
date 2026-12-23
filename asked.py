@@ -589,8 +589,8 @@ _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
            r"(?:可以|行)(?=[嗎吗吧])|(?:可以|能|[會会])(?=[是換换改查]))是?|"  # these and the next put a name forward
            r"\bwhat if\b|\b(?:isn|shouldn|wouldn|couldn)'?t (?:it|that)(?=[\s?？.!]*$)|\b(?:what|how) about\b|\b(?:could|can|might|may|would|will) (?:(?:it|that|this) )?be\b|\b(?:did|do) you mean\b|\b(?:can|could|would|will) you\b|"
            r"\b(?:switch|chang)(?:e|ing)?(?: it)? to\b|"
-           r"是?(?:多少|[幾几])|\bhow (?:much|many)\b|\bwhat(?: is|'s) it\b|"  # a bare question word: of the question that waits
            r"也[有是會会能]?(?:一[樣样]|相同)?(?=[\s嗎吗?？]*$)|\b(?:too|as well|(?:the )?same for)\b"),  # the same question about it
+    ("m", r"是?(?:多少|[幾几])(?!\s*A(?![A-Za-z]))|\bhow (?:much|many)\b|\bwhat(?: is|'s) it\b(?!\s+for\s*(?:[,，.?？]|$))"),  # a bare question word: of the question that waits, where that asks an amount
     ("A", rf"(?:{_YES})(?![不錯错])|(?<!不)(?:可以|行)(?=[啊喔哦的呀]*\s*(?:[,，。.!！~]|$))"),
     ("P", r"(?:兩個|两个|全|以上)?(?:都|皆)(?:不是|不對|不对|不|非)|皆非|不對|不对|錯了?|错了?|\b(?:(?:is )?not|isn'?t) (?:right|correct)\b|\bwrong\b"),
     ("X", r"[也並并而]?(?:(?:不是)+|並非|并非|不要)|\b(?:don'?t|do not) mean\b|\b(?:is not|not|isn'?t|(?:neither|none)(?: of (?:these|them|those))?)\b"),
@@ -616,6 +616,7 @@ _BEFORE_NAME = re.compile(f"[XV]g*{_NAMES_ROW}(?!g*[NC])")
 _AFTER_NAME = re.compile(f"{_NAMES_ROW}[fg]*Q?[fg]*Y?(?:[XP](?=[fg]*(?:[BYJ]|$))|P(?=g*[NC])|O(?=[fg]*(?:[BYJ]|$)))")
 _MISTYPED = re.compile(f"{_NAMES_ROW}[fgY]*t(?=[fg]*(?:[BYJ]|$))")
 _ALONE = re.compile("(?:^|(?<=[BA]))[fg]*(?:[XPO](?=[fg]*(?:[BYJXP]|$))|P(?=g*[NC]))")
+_AMOUNT = re.compile(r"多少|(?<![這这那好])[幾几](?!乎)|\bhow (?:much|many)\b|\bwhat(?: is|'s| are)\b.*\b(?:voltage|power|current|speed|torque|baud|time|frequency|temperature|humidity|dimensions?|weight|ratio|accuracy|resolution|altitude|capacit\w+)\b", re.I)
 NONE_OF = {"zh": "都不是", "en": "None of these"}  # the last option of the second ask-back, and how it is known as the second
 
 
@@ -643,8 +644,9 @@ def agrees(turn: str) -> bool:
     return _plain_yes("".join(m.lastgroup[0] for m in _SIGNS.finditer(turn.translate(_WIDE)) if m.lastgroup != "s"))
 
 
-def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
-    """What the reply to 您是指 DEV 嗎 says about the names in it; `offered`, the names it was asked with. A denial counts only where its object is certain: right
+def read_reply(turn: str, offered: tuple[str, ...] = (), amount: bool = False) -> Reply:
+    """What the reply to 您是指 DEV 嗎 says about the names in it; `offered`, the names it was asked with; `amount`, whether the
+    question that waits asks one: only then 多少 adds nothing to it. A denial counts only where its object is certain: right
     before or behind a name, or alone. Any denial left over, or one inside a question or a condition, makes it unclear."""
     text = names(turn)
     slips = _slipped(text)
@@ -669,7 +671,7 @@ def read_reply(turn: str, offered: tuple[str, ...] = ()) -> Reply:
         elif sign == "W":
             spans[-1][1] = end
         i = end
-    signs = "".join(row)
+    signs = "".join(row).replace("m", "f" if amount else "W")
     down, gone, stays, no = set(), set(), set(), False
     wrong = {k for m in _MISTYPED.finditer(signs) for k in range(*m.span())}  # DEV 那個打錯了
     signs = signs.replace("t", "f")
@@ -779,7 +781,7 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
         if pick in NONE_OF.values():
             return _left_out(pending, typed, "", mine)
         return _name_put(pending, typed, (pick,))
-    said = read_reply(turn, offered)
+    said = read_reply(turn, offered, bool(_AMOUNT.search(pending)))
     named = {n.casefold() for n in said.names}
     agree = len(offered) == 1 and not (said.down or said.no) and (said.yes or _AGREE.match(turn))
     condition = _CONDITION.search(said.rest)
