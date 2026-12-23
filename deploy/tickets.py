@@ -8,7 +8,7 @@ the listed ids). Field names: docs/briefs/2026-11-23/ct_fields.md.
 
 With DEXRAG_HUMAN_MAIL=1 (docs/briefs/2026-12-23/2-human-mail.md) the asker also gives a name, an address and what is known of
 the fault, sees the mail first, and the case goes to the sender (deploy/mail.py) through <state>/outbox. `ticket_created`
-then carries contact_name, contact_email, case_details; `ticket_mailed` carries the outcome. reconcile() is the one place that
+then carries contact_name, contact_email, case_details, urgent; `ticket_mailed` carries the outcome. reconcile() is the one place that
 moves outcomes into the log and puts back a waiting file that is missing: at start and whenever a state is asked for.
 """
 from __future__ import annotations
@@ -100,6 +100,7 @@ class Tickets:
         self.t: dict[str, dict] = {}
         self.offer: dict[str, str] = {}
         self.urgent: set[str] = set()  # request ids of a reported accident (desk.py); by mail also of one that may be
+        self.settled: set[str] = set()  # request ids answered, or asked back for the model, and not handed to a person
         self.reply: dict[str, str] = {}  # request_id -> the recorded reply, for the engineer's queue
         self.asked: dict[str, str] = {}  # request_id -> the question with the one before it, when that is not what was typed
         self.conv: dict[str, str] = {}  # request_id -> its conversation
@@ -112,6 +113,8 @@ class Tickets:
             off = ticket_offer(rec.get("outcome"), rec.get("flow"))
             if off:
                 self.offer[rid] = off
+            elif rec.get("outcome") in ("answer", "clarify"):
+                self.settled.add(rid)
             if rec.get("route_kind") == "desk_danger" or (  # the page showed the safety warning (desk.layout)
                     self.by_mail and desk.danger(rec.get("question_asked") or rec.get("question") or "") == "unsure"):
                 self.urgent.add(rid)
@@ -127,7 +130,7 @@ class Tickets:
             self.t[rid] = {"request_id": rid, "ticket": rid[:8], "ts": rec.get("ts"), "username": u.get("username"),
                            "display_name": u.get("display_name"), "category": rec.get("category"),
                            "ticket_note": rec.get("ticket_note"), "state": "pending", "answer": None, "answered_ts": None,
-                           "answered_by": None, "first_answer_ts": None}
+                           "answered_by": None, "first_answer_ts": None, "urgent": bool(rec.get("urgent"))}
             if "contact_email" in rec:  # by mail; a redacted case has no state to show and nothing left to send
                 self.t[rid] |= {"name": rec["contact_name"], "email": rec["contact_email"], "details": rec["case_details"],
                                 "mail": None if rec["contact_email"] == logstore.REDACTED else "pending"}
@@ -222,7 +225,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
         T.reconcile()
         out = [x | {"question": question_of(x["request_id"], x["username"]), "reply": T.reply.get(x["request_id"]),
                     "question_asked": T.asked.get(x["request_id"]),
-                    "urgent": x["request_id"] in T.urgent}
+                    "urgent": x["urgent"] or x["request_id"] in T.urgent}
                for x in T.t.values()]
         out.sort(key=lambda x: x["ts"] or "", reverse=True)
         out.sort(key=lambda x: (x["state"] != "pending", not x["urgent"]))  # pending first, accidents first, then newest
@@ -353,6 +356,14 @@ def official(model: str) -> str:
     return name + model[len(head):].upper() if name else model
 
 
+def product_words(text: str) -> list[str]:
+    """What desk.models takes for a model, without the words of letters only that no product or series begins with (PWR, CMD, UVW).
+    OMSX is a series in the registry's chapters only; OMS and PJI are what the site itself gives as examples of a model."""
+    chapters = json.loads(desk.REGISTRY.read_text("utf-8"))["products"]["canopen"]["product_chapters"]
+    names = {n.casefold() for n in (*asked.registry_names(), *chapters, *desk.models(desk.CLARIFY["zh"]))}
+    return [w for w in desk.models(text) if re.search(r"\d", w) or any(n.startswith(w.partition("-")[0].casefold()) for n in names)]
+
+
 def turn(rec: dict) -> dict:
     """One question and its reply as the page showed it, with the manuals it cites."""
     r = conversations.shown(rec)
@@ -387,9 +398,11 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
         return {"category": said[-1]["category"], "text": said[-1]["correction_text"]} if said and said[-1]["rating"] == "down" else None
 
     def case_of(rid: str, username: str, category: str, name: str, email: str, details: dict, until: str) -> dict:
-        return {"request_id": rid, "category": category, "urgent": rid in T.urgent, "name": name, "email": email, "details": details,
+        talk = turns(rid, username, until)
+        urgent = any(t["request_id"] in T.urgent for t in talk) or any(desk.danger(v) for v in details.values())  # said in the conversation, or in the form
+        return {"request_id": rid, "category": category, "urgent": urgent, "name": name, "email": email, "details": details,
                 "question": T.asked.get(rid) or question_of(rid, username) or "",  # as it was looked up: "BVP" alone says nothing
-                "feedback": feedback(rid, username, until), "turns": turns(rid, username, until)}
+                "feedback": feedback(rid, username, until), "turns": talk}
 
     def put(case: dict) -> None:
         for left in (f"{case['request_id']}.json", f"{case['request_id']}.tries"):  # of an earlier mail that failed
@@ -475,7 +488,7 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
                 return 409, {"error": "changed", "message": "內容和預覽不同，請重新預覽。"}, {}
             T.add(store.append({"kind": CREATED, "request_id": rid, "user": {"username": u["username"], "display_name": u["display_name"]},
                                 "actor": u["username"], "category": case["category"], "ticket_note": None, "contact_name": case["name"],
-                                "contact_email": case["email"], "case_details": case["details"],
+                                "contact_email": case["email"], "case_details": case["details"], "urgent": case["urgent"],
                                 "pii_flag": True, "offer": T.offer.get(rid), "source": src, "ts": ts}))
             with contextlib.suppress(OSError):  # the case is in the log: reconcile() puts the file back
                 put(case)
@@ -490,10 +503,12 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
         if index.owner.get(request_id) != u["username"]:
             return JSONResponse({"error": "not found"}, status_code=404)
         texts = turns(request_id, u["username"], iso(clock()))
-        texts = [t["question"] for t in sorted(reversed(texts), key=lambda t: t["request_id"] != request_id)]  # this one, then the latest
-        models = next((m for q in texts if (m := list(dict.fromkeys(official(x) for x in desk.models(q))))), [])
+        texts = texts[[t["request_id"] for t in texts].index(request_id)::-1]  # this one, then the ones before it, the latest first
+        models = next((m for t in texts if (m := list(dict.fromkeys(official(x) for x in product_words(t["question"]))))), [])
+        now = T.asked.get(request_id) or texts[0]["question"]
+        old = [t["question"] for t in texts[1:] if not (product_words(now) and t["request_id"] in T.settled)]  # a new question, not that alarm
         series = lambda names: {n.partition("-")[0].casefold() for n in names}  # noqa: E731
-        same = [q for q in texts if not (named := series(desk.models(q))) or named & series(models)]  # not the alarm of another product
+        same = [q for q in (now, *old) if not (named := series(product_words(q))) or named & series(models)]  # not the alarm of another product
         return {"contact_name": u["display_name"], "case_details": {"model": "、".join(models),
                 "alarm": next((m[0].strip() for q in same if (m := alarm.search(q))), "")}}
 

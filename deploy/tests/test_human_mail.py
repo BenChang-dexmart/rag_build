@@ -298,6 +298,90 @@ class TestFlow(Base):
             got = self.s.c.get("/api/tickets/draft", params={"request_id": body["request_id"]}).json()["case_details"]
             self.assertEqual((got["model"], got["alarm"]), want, (before, now))
 
+    def draft(self, body) -> tuple[str, str]:
+        got = self.s.c.get("/api/tickets/draft", params={"request_id": body["request_id"]}).json()["case_details"]
+        return got["model"], got["alarm"]
+
+    def marks(self, body, **details) -> tuple[bool, bool]:
+        """Urgent in the subject, urgent in the text of the preview."""
+        seen = self.s.c.post("/api/tickets/preview", json=asked(body, category="engineering", case_details=details)).json()
+        return "[緊急]" in seen["subject"], "緊急：是" in seen["text"]
+
+    def test_a_conversation_with_an_accident_in_it_stays_urgent(self):
+        for accident in ("EV 馬達冒煙了，同事的手燙傷了", "BVP 馬達暴衝停不下來怎麼辦"):
+            before = self.s.ask("BVP 查無 顏色")
+            self.assertEqual(self.marks(before), (False, False))
+            first = self.s.ask(accident, before["conversation_id"])
+            for later in ("請幫我轉真人", "EV-N045CQE，用 48V 電池"):
+                self.assertEqual(self.marks(self.s.ask(later, first["conversation_id"])), (True, True), later)
+            self.assertEqual(self.marks(before), (True, True))  # the whole conversation is in its mail, the accident too
+            self.assertEqual(self.marks(self.s.ask("請幫我轉真人")), (False, False))  # another conversation
+
+    def test_an_accident_written_in_the_form_is_urgent(self):
+        body = self.s.ask("DEV 有引用 額定電流多少")
+        for details, urgent in (({"symptom": "驅動器冒煙，同事手被夾住了"}, True), ({"symptom": "馬達停不下來"}, True), ({"alarm": "漏電"}, True),
+                                ({"symptom": "過電流，沒有冒煙"}, False), ({"wiring": "漏電斷路器 30 mA"}, False), ({}, False)):
+            self.assertEqual(self.marks(body, **details), (urgent, urgent), details)
+
+    def test_an_urgent_case_is_one_in_the_mail_the_file_and_the_engineers_list(self):
+        plain, form = self.s.ask("BVP 查無 顏色"), self.s.ask("DEV 有引用 額定電流多少")
+        talk = self.s.ask("請幫我轉真人", self.s.ask("馬達冒煙了")["conversation_id"])
+        for body, details, urgent in ((form, {"symptom": "驅動器冒煙"}, True), (talk, {}, True), (plain, {}, False)):
+            n = len(self.box.mails)
+            self.assertEqual(self.send(asked(body, category="engineering", case_details=details)).status_code, 200)
+            file = self.s.cfg.outbox / f"{body['request_id']}.json"
+            put = json.loads(file.read_text("utf-8"))
+            self.assertEqual(put["urgent"], urgent)
+            self.s.ask("馬達冒煙了", body["conversation_id"])  # after the case was sent: it stays as it was previewed
+            file.unlink()
+            self.s.start()  # the file is put back from the log
+            self.state()
+            self.assertEqual(json.loads(file.read_text("utf-8")), put)
+            self.step()
+            self.assertEqual((len(self.box.mails), self.text_of(), str(fake_smtp.parsed(self.box.mails[-1])["Subject"])),
+                             (n + 1, self.seen["text"], self.seen["subject"]))
+        listed = self.s.client("adm").get("/rd/tickets").text
+        order = [(m[1], bool(m[2])) for m in re.finditer(r'<div class="ev"><b>(\w{8})</b>( <b>緊急</b>)?', listed)]
+        self.assertEqual(order, [(talk["request_id"][:8], True), (form["request_id"][:8], True), (plain["request_id"][:8], False)])
+
+    def test_the_form_takes_nothing_from_what_was_asked_after_it(self):
+        first = self.s.ask("EV 查無 一直報警 21")
+        body = self.s.ask("請幫我轉真人", first["conversation_id"])
+        self.assertEqual(self.draft(body), ("EV", "報警 21"))
+        self.s.ask("LC1 查無 吃幾 V 電 警報 14", first["conversation_id"])
+        self.assertEqual((self.draft(body), self.draft(first)), (("EV", "報警 21"), ("EV", "報警 21")))
+
+    def test_the_alarm_of_an_answered_question_is_not_that_of_a_new_one(self):
+        for before, now, want in (("DEV 有引用 紅燈閃 7 下是什麼問題", "DEV 查無 防水等級 IP 幾", ("DEV", "")),
+                                  ("有引用 警報 21 是什麼", "DEV 查無 防水等級", ("DEV", "")),
+                                  ("DEV 有引用 紅燈閃 7 下是什麼問題", "請幫我轉真人", ("DEV", "閃 7 下")),
+                                  ("DEV 有引用 紅燈閃 7 下是什麼問題", "PWR 燈查無", ("DEV", "閃 7 下")),
+                                  ("DEV 有引用 紅燈閃 7 下是什麼問題", "DEV 查無 警報 14", ("DEV", "警報 14"))):
+            self.assertEqual(self.draft(self.s.ask(now, self.s.ask(before)["conversation_id"])), want, (before, now))
+
+    def test_the_alarm_of_a_question_the_model_was_asked_for(self):
+        with mock.patch.dict(CITED, {"status": "clarify", "reply": desk.CLARIFY["zh"], "claims": [], "flow": None}):
+            first = self.s.ask("有引用 報警 21 怎麼辦")
+        self.assertEqual(self.s.records("request")[-1]["outcome"], "clarify")
+        self.s.clock.advance(seconds=1)
+        body = self.s.c.post("/api/ask", json={"question": "DEV", "conversation_id": first["conversation_id"],
+                                               "state": {"pending": "有引用 報警 21 怎麼辦", "candidates": []}}).json()
+        self.assertEqual(self.draft(body), ("DEV", "報警 21"))
+        self.assertEqual(self.draft(self.s.ask("DEV 查無 防水等級", first["conversation_id"])), ("DEV", ""))
+
+    def test_a_lamp_a_terminal_or_a_command_is_not_a_model(self):
+        for q, want in (("bvp 的 PWR 燈查無", "BVP"), ("Multi-Drive Lite 的 CMD 查無", ""), ("DEV 的 UVW 三條線查無", "DEV"), ("SVON 沒有亮，BVP 查無", "BVP"),
+                        ("EV 按 FWD 查無", "EV"), ("OMS1 的 UART 查無", "OMS1"), ("OMS2 的 CANH 跟 CANL 查無", "OMS2"), ("DEV 的 SPD-OUT 查無", "DEV"),
+                        # what the company calls its products, and what is not in its table but has a model's shape
+                        ("OMS 查無", "OMS"), ("OMSX 查無", "OMSX"), ("OMJ 查無", "OMJ"), ("PJI 查無", "PJI"), ("PJI78 查無", "PJI78"), ("OMS1E 查無", "OMS1E"),
+                        ("EV-N045CQE 查無", "EV-N045CQE")):
+            body = self.s.ask(q)
+            self.assertEqual(self.draft(body)[0], want, q)
+            seen = self.s.c.post("/api/tickets/preview", json=asked(body, category="engineering", case_details={"model": want})).json()
+            self.assertIn("[技術]" + (f"[{want}] " if want else " "), seen["subject"])
+        with_lamp = self.s.ask("PWR 燈查無", self.s.ask("DEV 查無 警報 21")["conversation_id"])
+        self.assertEqual(self.draft(with_lamp), ("DEV", "警報 21"))
+
     def test_18_a_tab_between_two_numbers_keeps_them_apart(self):
         with mock.patch.dict(CITED, {"reply": "欄1\t欄2\n12\t34（合成手冊，第 3–4 頁）", "claims": [CITED["claims"][0] | {"text": "欄1\t欄2\n12\t34"}]}):
             body = self.s.ask("有引用 表格")
