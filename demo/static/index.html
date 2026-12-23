@@ -376,9 +376,19 @@
       .map(function (c) { return c.trim().replace(/\\\|/g, "|").replace(/<br\s*\/?>/gi, "\n"); });
   }
   const isRule = function (cells) { return cells.every(function (c) { return /^:?-{2,}:?$/.test(c); }); };
+  // Remarks we wrote into the text of the manuals are not the manual's words: retrieve.NOTE_RX, and [圖], [判讀] as hr.unmarked puts it
+  const REMARK = /[ \t]*\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 |截圖印 |依新版規格書 )[^\]]*\]/g;
+  function printedText(text) {
+    return String(text).replace(REMARK, "").replace(/\[圖\][ \t]*/g, "").replace(/\[判讀\]\s*([^|\n]*[^|\s])/g, "$1（依圖判讀，手冊未印名稱）");
+  }
+  function correctedFrom(text) {  // what the page prints where the text holds a corrected value: [原印 X，依 Y 修正] -> 「X」
+    const was = (String(text).match(REMARK) || []).map(function (m) { return /\[(?:原印|截圖印) (.*?)(?:[，,；]\s*(?:依|操作員).*)?\]$/.exec(m); }).filter(Boolean)
+      .map(function (m) { return m[1][0] === "「" ? m[1] : "「" + m[1] + "」"; });
+    return was.filter(function (x, i) { return was.indexOf(x) === i; }).join("、");
+  }
   function quoteText(target, text) {  // the manual's words; its table rows ("a | b") as cells
     let table = null;
-    const rows = String(text).replace(/<!--[\s\S]*?-->/g, "").replace(/\|\s+\|(?=\s*\S)/g, "|\n|").split("\n").filter(function (line) { return line.trim(); })
+    const rows = printedText(text).replace(/<!--[\s\S]*?-->/g, "").replace(/\|\s+\|(?=\s*\S)/g, "|\n|").split("\n").filter(function (line) { return line.trim(); })
       .map(cellsOf).filter(function (cells) { return !isRule(cells); }).map(function (cells) { return cells.filter(Boolean); });
     rows.forEach(function (filled) {
       // a very long row that no other row matches is many rows written as one: it reads as text, not as a table
@@ -419,6 +429,8 @@
         const quote = item.appendChild(node("div", "ev-quote"));
         quote.appendChild(node("div", "ev-quote-label", "手冊原文"));
         quoteText(quote, ev.quote);
+        const was = correctedFrom(ev.quote);
+        if (was) item.appendChild(node("p", "ev-claim", "上面有更正過的內容，手冊此頁印的是" + was + "。"));
       }
       if (ev === chosen) { item.classList.add("active"); active = item; }
       panelList.appendChild(item);

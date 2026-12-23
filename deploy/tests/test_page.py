@@ -12,6 +12,7 @@ import glob
 import http.server
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -22,6 +23,7 @@ from pathlib import Path
 from unittest import mock
 
 import desk
+import retrieve
 from deploy import app as A
 from deploy.config import REPO
 from deploy.tests import helpers as H
@@ -69,6 +71,16 @@ class Browser(unittest.TestCase):
         return got
 
 
+class TestRemarks(unittest.TestCase):
+    def test_the_page_knows_every_remark_of_the_corpus(self):
+        """The page takes our remarks off a quote (REMARK in index.html): the ones the engine reads as remarks, and no bracket of a manual."""
+        found = re.findall(r"const REMARK = /(.+)/g;", PAGE.read_text("utf-8"))
+        self.assertEqual(found, [retrieve.NOTE_RX.pattern])
+        left = {m for f in (REPO / "corpus_v3" / "src").glob("*.md") for m in re.findall(r"\[[^\[\]]*(?:原印|不一致|疑似|遮擋|待確認|依新版|截圖印)[^\[\]]*\]",
+                                                                                   re.sub(found[0], "", f.read_text("utf-8")))}
+        self.assertEqual(left, set())
+
+
 class TestFailures(Browser):
     def test_a_reply_that_cannot_be_shown_is_not_a_connection_error(self):
         self.drive(["broken_replies"])
@@ -89,7 +101,7 @@ class TestFailures(Browser):
         self.drive(["one_filled_button", "wide_table_and_growing_input_on_a_phone", "the_selected_quote_is_bold"])
 
     def test_the_manual_beside_the_answer(self):
-        self.drive(["the_cited_sentence_is_in_sight", "rows_quoted_on_one_line"])
+        self.drive(["the_cited_sentence_is_in_sight", "rows_quoted_on_one_line", "our_remarks_are_not_the_manuals_words"])
 
     def test_what_the_customer_typed_is_not_lost(self):
         self.drive(["a_rating_keeps_the_open_form", "too_long_is_said", "typed_text_stays_when_another_conversation_is_opened"])

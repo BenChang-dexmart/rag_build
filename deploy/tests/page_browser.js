@@ -351,6 +351,23 @@ const FAKE = {
     assert.deepStrictEqual([v[0].tables, v[0].wide, v[1].tables, v[1].rows], [0, false, 1, 2]);
     assert(v[0].text.includes("11 | OUT-11 | What output 11 does."), v[0].text);
   },
+  async our_remarks_are_not_the_manuals_words({ p, S }) {  // what we wrote into the text of a manual is taken off; a bracket the manual prints stays
+    const quotes = ["| 連接台數 | 最多 14 台 (Multi-drive 協定最多 4 台)[中英版不一致：zh p3 = max 14；en p3 = 14 units max] |",
+      "| 09-03 | 範圍 [單位=1%] | -32767 ~ +32768[手冊疑似錯誤：範圍印 -32767 ~ +32768；原文照留] | ALM-RST [8] |",
+      "| 04-05 | 0408h ~ 040Bh [原印 0404h ~ 0407h，依同份 p17 M2 編排修正（操作員 2026-11-23）] | 4008h ~ 400Bh[原印 4004h ~ 4007h，依同份 p17 M2 編排修正（操作員 2026-11-23）] |",
+      "範圍 -255~255[截圖印 Limit ±256；操作員 2026-11-23 確認範圍 -255~255；本頁 p3]", "[圖] 3.3. 連接\n| [判讀] overall width | 190 max. |"];
+    S.ask = () => ({ body: Object.assign({}, OK, { claims: quotes.map((quote, i) => ({ text: "句" + i, title: "手冊", pages: [i + 1, i + 1], quote })), sections: { notes: [], next: [],
+      answer: quotes.map((_, i) => ({ text: "句" + i, refs: [i + 1] })), sources: quotes.map((_, i) => ({ n: i + 1, title: "手冊", page: "第 " + (i + 1) + " 頁" })) } }) });
+    await send(p, "連接台數");
+    await p.locator("button.ref").first().click();
+    const v = await p.evaluate(() => [...document.querySelectorAll(".ev-item")].map((e) => [[...e.querySelectorAll(".ev-quote td, .ev-quote .quote-text")].map((c) => c.innerText.trim()),
+      e.querySelector(".ev-quote").nextElementSibling ? e.querySelector(".ev-quote").nextElementSibling.innerText : ""]));
+    assert.deepStrictEqual(v, [[["連接台數", "最多 14 台 (Multi-drive 協定最多 4 台)"], ""],
+      [["09-03", "範圍 [單位=1%]", "-32767 ~ +32768", "ALM-RST [8]"], ""],
+      [["04-05", "0408h ~ 040Bh", "4008h ~ 400Bh"], "上面有更正過的內容，手冊此頁印的是「0404h ~ 0407h」、「4004h ~ 4007h」。"],
+      [["範圍 -255~255"], "上面有更正過的內容，手冊此頁印的是「Limit ±256」。"],
+      [["3.3. 連接", "overall width（依圖判讀，手冊未印名稱）", "190 max."], ""]]);
+  },
   async a_rating_keeps_the_open_form({ p, S }) {
     S.ask = () => ({ body: Object.assign({}, OK, { request_id: "r1" }) });
     S.more["/api/feedback"] = () => ({ body: { ok: true } });

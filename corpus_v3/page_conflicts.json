@@ -2861,6 +2861,100 @@
      }
     }
    ]
+  },
+  {
+   "doc_id": "canopen-zh",
+   "parameter": "CANopen",
+   "field": "CAN 鮑率的參數編號",
+   "about": "09-22",
+   "notice": {
+    "zh": "注意：CAN 鮑率的參數編號依系列不同：BVP 為 09-22（中文通訊手冊第 28 頁）；DEV 為 09-20（中文通訊手冊第 28 頁），DEV 的 09-22 標為保留（第 29 頁）。請依您的型號對照。",
+    "en": "Note: the parameter for the CAN baud rate depends on the series: 09-22 on BVP (English communication manual, p. 27); 09-20 on DEV (English communication manual, p. 29), where 09-22 is reserved (same page). Please check it against your model."
+   },
+   "keep": true,
+   "values": [
+    {
+     "page": 149,
+     "value": "參數 09-22: CAN Baud-Rate",
+     "shown": {
+      "zh": "09-22",
+      "en": "09-22"
+     }
+    },
+    {
+     "doc_id": "canopen-en",
+     "page": 145,
+     "value": "Parameter 09-22: CAN Baud-Rate",
+     "shown": {
+      "zh": "09-22",
+      "en": "09-22"
+     }
+    },
+    {
+     "doc_id": "dev-com-zh",
+     "page": 28,
+     "value": "| 09-20 | RS485/CAN Baud-Rate |",
+     "shown": {
+      "zh": "09-20",
+      "en": "09-20"
+     }
+    },
+    {
+     "doc_id": "dev-com-en",
+     "page": 29,
+     "value": "| 09-20 | RS485/CAN Baud-Rate |",
+     "shown": {
+      "zh": "09-20",
+      "en": "09-20"
+     }
+    }
+   ]
+  },
+  {
+   "doc_id": "ev-um",
+   "parameter": "09-16",
+   "field": "設定範圍",
+   "about": ".",
+   "notice": {
+    "zh": "注意：EV 英文通訊手冊第 23 頁在 09-16 這一列印有「Do not change this setting」（請勿更改此設定）；EV 使用手冊第 28、39、53 頁沒有印這句。",
+    "en": "Note: the English EV communication manual, p. 23, prints \"Do not change this setting\" in the row of 09-16; the EV user manual, pp. 28, 39 and 53, does not."
+   },
+   "keep": true,
+   "values": [
+    {
+     "page": 28,
+     "value": "RS-485 訊號與協定設定",
+     "shown": {
+      "zh": "沒有印「請勿更改」",
+      "en": "no such remark"
+     }
+    },
+    {
+     "page": 39,
+     "value": "RS-485 訊號與協定設定",
+     "shown": {
+      "zh": "沒有印「請勿更改」",
+      "en": "no such remark"
+     }
+    },
+    {
+     "page": 53,
+     "value": "RS-485 訊號與協定設定",
+     "shown": {
+      "zh": "沒有印「請勿更改」",
+      "en": "no such remark"
+     }
+    },
+    {
+     "doc_id": "ev-com-en",
+     "page": 23,
+     "value": "(Do not change this setting)",
+     "shown": {
+      "zh": "印有「Do not change this setting」",
+      "en": "\"Do not change this setting\""
+     }
+    }
+   ]
   }
  ]
 }

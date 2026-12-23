@@ -48,6 +48,57 @@ def test_another_manual_of_the_series_is_given():
     assert len(got) == 1 and "「5000」" in got[0] and mvp4.titles()["ev-com-en"] in got[0]
 
 
+@pytest.mark.parametrize("doc,page,text,other", [
+    ("m1-um-zh", 9, "M1 的 X2 預設功能為 ALM-RST（警報重置）。", "m1-ss 6 5"), ("m1-um-zh", 9, "M1 的 X2 預設功能為 8（ALM-RST）。", "m1-ss 6 5"),
+    ("m1-ss", 6, "M1 的 X2 預設功能為 FREE（自由停車）。", "m1-um-zh 9 8"), ("m1-um-en", 9, "The default function of X2 is ALM-RST.", "m1-ss 6 5"),
+    ("m1-um-zh", 9, "X2 可設為 ALM-RST 或 FREE。", None),  # no default
+    ("m1-um-zh", 9, "X2 的預設值請見手冊；可設為 FREE。", None), ("m1-um-zh", 9, "預設時 X2 不是 EBRAKE/ALM-RST。", None)])  # another code's name
+def test_a_default_given_by_its_name_has_the_other_manuals_value_too(doc, page, text, other):
+    got = notes(doc, page, "| 06-03", text)
+    if other is None:
+        assert got == []
+    else:
+        d, p, value = other.split(" ")
+        assert len(got) == 1 and f"{mvp4.titles()[d]}，第 {p} 頁" in got[0] and f"寫為「{value}」" in got[0], got
+
+
+def test_a_default_given_by_its_name_has_the_notice_of_its_entry():
+    for page in (49, 52):
+        got = notes("ev-um", page, "|05-01", "EV 馬達過溫感測器類型預設為關閉保護功能。")
+        assert len(got) == 1 and "英文通訊手冊第 18、22 頁為 1" in got[0], got
+
+
+def test_the_can_baud_rate_parameter_is_given_by_series():
+    """2026-12-24, dn-009: the shared CANopen manual names 09-22, the number of BVP only."""
+    for doc, page, start in (("canopen-zh", 149, "  - 參數 09-22"), ("canopen-en", 145, "  - Parameter 09-22")):
+        for lg, says in (("zh", ("BVP 為 09-22（中文通訊手冊第 28 頁）", "DEV 為 09-20（中文通訊手冊第 28 頁）", "DEV 的 09-22 標為保留（第 29 頁）")),
+                         ("en", ("09-22 on BVP (English communication manual, p. 27)", "09-20 on DEV (English communication manual, p. 29)"))):
+            got = notes(doc, page, start, "CANopen 的通訊鮑率使用參數 09-22 (CAN Baud-Rate) 設定。", lg)
+            assert len(got) == 1 and all(x in got[0] for x in says) and not isinstance(got[0], mvp4.TwoValues), got
+        assert notes(doc, page, start, "範例把 CAN Baud-Rate 設為 1000K。") == []
+    for doc, page, start, says in (("bvp-com-zh", 28, "| 09-22 |", "CAN Baud-Rate"), ("bvp-com-en", 27, "| 09-22 |", "CAN Baud-Rate"),  # what the notice says
+                                   ("dev-com-zh", 28, "| 09-20 |", "RS485/CAN Baud-Rate"), ("dev-com-en", 29, "| 09-20 |", "RS485/CAN Baud-Rate"),
+                                   ("dev-com-zh", 29, "| 09-22 ~", "保留"), ("dev-com-en", 29, "| 09-22 ~", "Reserved")):
+        assert says in line(doc, page, start).split("|")[2]
+    assert notes("dev-com-zh", 28, "| 09-20", "DEV 的 CAN 鮑率用參數 09-20 設定。") == notes("bvp-com-zh", 28, "| 09-22", "BVP 的 CAN 鮑率用參數 09-22 設定。") == []
+
+
+def test_ev_09_16_comes_with_the_warning_the_english_manual_prints():
+    for doc, page, start in (("ev-um", 28, "|09-16"), ("ev-um", 39, "|09-16"), ("ev-um", 53, "|09-16"), ("ev-com-en", 23, "| 09-16")):
+        got = notes(doc, page, start, "參數 09-16 的 Bit 2 用於設定 Stop Bits，其中 1 代表 2 bits。")
+        assert len(got) == 1 and "英文通訊手冊第 23 頁" in got[0] and "「Do not change this setting」（請勿更改此設定）" in got[0], got
+        assert ("Do not change this setting" in line(doc, page, start)) is (doc == "ev-com-en")
+
+
+def test_a_quote_that_copies_our_remark_gets_the_notice_too():
+    """The page shows a quote without our remarks, so the reply says what the remark says."""
+    raw = line("ev-com-en", 17, "| 07-09")
+    tag = re.search(r"\[手冊疑似錯誤[^\]]*\]", raw)[0]
+    for quote in (raw, raw.replace(tag, "")):
+        cl = {"text": "07-09 to 07-16 的預設值為 5800。", "quote": quote, "cite": ["ev-com-en", 17, 17]}
+        assert any("5800" in n for _, n in mvp4.claim_notices("zh", cl)), quote
+
+
 def test_the_newer_edition_gives_the_older_ones_value():
     got = notes("dev-com-en", 46, "| M2", "The M2 alarm code is at 0031h.")
     assert any("0013h" in n for n in got)
@@ -138,7 +189,7 @@ def test_every_value_of_the_file_is_on_its_page_of_its_manual():
     moved["values"][0]["page"] = 2
     assert conflicts.wrong([moved])
     families = [{(v.get("doc_id") or r["doc_id"]).split("-")[0] for v in r["values"]} for r in rows]
-    assert all(len(f) == 1 for f in families)  # one series per entry
+    assert all(len(f - {"canopen"}) == 1 for f in families)  # one series per entry; the CANopen manual is shared by the series
 
 
 def pairs(doc, pages, word):
