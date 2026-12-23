@@ -105,11 +105,11 @@ _AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|
             r"[- ]?(?:test|detector|sensor|alarm|hazard|warning|risk|label|symbol|sign|rating|protection|procedure|retardan|resist|proof)))")
 # People and parts of the body. 手 and 人 are also in 機械手, 機器人, 手動, 手冊, 手煞車, 人機介面, 人工: those are no one.
 _HAND = (r"(?:(?<!機器人)(?<!機器人的)(?<!機械人)(?<!機械人的)(?<!靈巧)(?<!夾爪)(?<!夾爪的)(?<!機械)(?<!機器)(?<!仿生)(?<![扳把助選握搖新對二接動推])手(?![動冊臂煞剎柄輪持控把感機勢寫上邊工套法])(?:指頭?|[掌腕肘背])?|"
-         r"手套|(?<![接針引\d])腳(?![位本座架踏])趾?|[我你他她人事傅員工孩]的?(?:手臂|頭(?![端尾]))|頭髮|頭部|衣服|袖子|眼睛|臉|身體|大腿|小腿|肩膀)")
+         r"手套|(?<![接針引\d])腳(?![位本座架踏])趾?|(?<!機器)(?<!機械)[我你他她人事傅員工孩]的?(?:手臂|頭(?![端尾]))|頭髮|頭部|衣服|袖子|眼睛|臉|身體|大腿|小腿|肩膀)")
 _PEOPLE = (r"(?:同事|同仁|師傅|作業員|操作員|技術員|維修員|工程師|員工|工人|小孩|小朋友|孩子|路人|朋友|客人|客戶(?![的端那現])|老師|學生|老闆|(?<![器械無])人(?![機工形型孔因為偶力]|員(?:防護|保護|安全|偵測|感測))|"
            r"[我你他她]們?(?=\W|$|了|被|受|送|怎|要|該|現|流|好|痛))")
 _ONTO = r"(?:了|到|[我你他她]們?的?|自己的?|別人的|有|一?[個位名隻]|現場的?|旁邊的?|隔壁的?|操作的?|同事的?|師傅的?|作業員的?|員工的?|客戶的?|工人的?|人的|左|右|兩隻|\s)*"
-_JUST = r"(?:們|的|剛剛?|才|不小心|突然|差一?點|整個|整隻|昨天|今天|都|也|又|就|已經|好像|可能|快要?|要|會|左|右|\s)*"
+_JUST = r"(?:們|的|剛|才|不小心|突然|差一?點|整個|整隻|昨天|今天|都|也|又|就|已經|好像|可能|快|要|會|左|右|\s)*"
 _STRUCK = r"(?:[撞砸壓捲絞夾打割燙刺軋拖甩切削擊電][到傷住進入斷倒中死飛爛在]|[撞砸壓捲絞夾打割燙刺軋拖甩切電](?=\W|$|了))"
 PERSONAL = (rf"(?:[撞砸壓捲絞夾打割燙刺軋甩切削擊傷](?:[到傷住進入斷倒中死]|著)|(?<![通送斷上充放供停來發導蓄觸接])電到){_ONTO}(?:{_HAND}|{_PEOPLE})|"
             rf"(?:{_PEOPLE}|{_HAND})(?:{_JUST}{_HAND})?{_JUST}被[^，,。;；!！?？]{{0,8}}{_STRUCK}|"
@@ -123,11 +123,16 @@ PERSONAL = (rf"(?:[撞砸壓捲絞夾打割燙刺軋甩切削擊傷](?:[到傷�
             r"(?:is |are |was |were |got |gets? |has been |have been |just |still )*(?:stuck|caught|trapped|crushed|pinched|pulled|cut|burn(?:ed|t)|injured|hurt|bleeding|numb)\b|"
             r"\b(?:someone|somebody|he|she|i|(?:a|an|the|my|our)\s+(?:worker|operator|colleague|co-?worker|technician|employee|engineer|child|kid|man|woman|person))\s+(?:is |was |got |has been |just |almost |nearly |been )+"
             r"(?:hit by|struck|crushed|trapped|pinched|knocked (?:down|over)|injured|hurt|electrocuted|shocked|burn(?:ed|t)|pulled into|caught in)\b|\bambulance\b|\bunconscious\b")
+# 壓傷, 割傷 ... with no one named is a person, unless the word before is a thing (工件被壓傷); a thing that did it, or that was
+# being handled (被外殼燙傷, 拆外殼割傷), is again a person. So is who was caught or hit when the turn opens with 被.
+_HURT = (r"(?:(?<![線軸纜殼材])(?<![件線軸纜殼材]被)(?<!外皮)(?<!外皮被)(?<!表面)(?<!表面被)|"
+         r"(?:[被拆換搬拿裝修剪拉摸碰]|(?<!連)接)[^，,。;；!！?？沒無未不免防]{1,8})")
 _ON_FIRE = r"(?:電容|馬達|電機|驅動器|控制器|電池|機器|機台|電源(?:供應器)?|電路板|板子|電阻|保險絲)"
 HAZARD = re.compile(r"(?:(?:冒[出著了起]*(?:很多|大量|一[陣股點直])?[白黑濃灰青]?|有)(?:[煙烟菸]霧|[煙烟菸](?!霧))|[煙烟]霧?冒|燒焦(?:的?味)?|焦味|燒起來|[起著着失冒走]火|火災|冒?火花|爆炸|炸[開掉了]|爆[開掉]|"
                     rf"{_ON_FIRE}(?:突然|剛剛|就|整個|都|也|已經|內部)*爆(?![震發])|"
                     r"(?<!接)[觸触][電电](?![阻壓位氣容感機路極源])|漏電|被電(?:[到了擊]|(?=\W|$))|摸.{0,8}(?:會|有點|感覺).{0,3}麻|"
-                    r"(?<![線軸纜皮面])受[傷伤]|(?<![線軸纜皮面殼材被])[壓割燙夾灼]傷(?![線電]|外皮)|"
+                    rf"(?<![線軸纜皮面])受[傷伤]|{_HURT}[壓割燙夾灼]傷(?![線電]|外皮)|"
+                    rf"(?:(?<!機械)(?<!機器)(?<!機器人)手臂{_JUST}被[^，,。;；!！?？]{{0,8}}夾|\A[^\w\s]*{_JUST}被[^，,。;；!！?？]{{0,8}}[撞夾砸捲])[到住倒進入]|"
                     r"骨折|流了?(?:很多|好多)?血|送醫|急診|昏倒|暈倒|昏迷|救護車)" + _AS_NAME +
                     r"|(?:\bsmok(?:e|es|ing|eing)\b|\bon fire\b|\bfire\b(?=\W*$)|\bcaught fire\b|\bcatching fire\b|\bflames?\b|\bburn(?:ing|t) smell|"
                     r"\bsmells? (?:like )?(?:it'?s )?burn\w*|\bspark(?:s|ing)\b|\bexplod(?:es?|ed|ing)\b|\bexplosion\b|\belectric(?:al)? shock|\belectrocuted\b|"

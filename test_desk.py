@@ -448,7 +448,39 @@ My hand got crushed
 Sparks are coming out of the connector
 线路走火了
 马达冒白烟
-手指夹在机器里""".splitlines()
+手指夹在机器里
+被割傷了
+被割伤了
+剛剛被割傷了怎麼辦
+被燙傷了
+不小心被燙傷
+被壓傷了
+被夾傷了
+被灼傷
+腿被壓傷了
+腿被夾傷了
+手臂被割傷
+顏面被燙傷
+頭皮被割傷
+從後面被夾傷了
+在裡面割傷了
+被外殼燙傷了
+被零件割傷了怎麼辦
+被線材割傷
+手臂被馬達外殼燙傷
+摸外殼燙傷了
+摸到外殼被燙傷
+拆外殼時割傷
+拆外殼被割傷了
+換工件被夾傷
+接線被燙傷了
+拆編碼器線被割傷
+手臂被夾住了
+手臂被夾到怎麼辦
+被機械手夾住了
+剛剛被機器手臂夾到
+不小心被機器人撞到
+被夾住了""".splitlines()
 # answered by the manuals, the safety sentence first
 MOVING = """馬達暴衝停不下來
 急停按了沒反應
@@ -624,7 +656,25 @@ is it explosion-proof
 the client was caught in the middle
 his arm is 700 mm long
 burns 5 W at idle
-the connector shocked pin 3""".splitlines()
+the connector shocked pin 3
+工件被壓傷
+工件被壓傷了怎麼調扭力
+零件被夾傷
+外殼被壓傷
+外殼壓傷
+外皮被夾傷
+工件表面被壓傷
+電線被燙傷會怎樣
+連接線被夾傷會怎樣
+線材被割傷
+摸外殼不會燙傷吧
+拆外殼怎麼避免割傷
+機械手臂被夾住
+機器人手臂被夾住後過載
+機器人手臂被撞到後跳警報
+工件被機械手臂夾住
+被切到手動模式後怎麼復歸
+被重設後參數還在嗎""".splitlines()
 
 
 def test_people_hurt_come_before_any_lookup():
@@ -644,7 +694,7 @@ def test_a_gripper_a_wire_and_a_value_are_no_accident():
 def test_long_text_is_searched_for_an_accident_at_once():
     import time
     at = time.perf_counter()
-    for q in ("馬達失控" * 5000, "冒煙" * 5000, "手被" * 5000, "有人被" * 5000, "my hand is " * 3000, "你們這裡系統目前現在總共都公司有支援可以能會可查提供包含問"):
+    for q in ("馬達失控" * 5000, "冒煙" * 5000, "手被" * 5000, "有人被" * 5000, "my hand is " * 3000, "剛剛" * 5000, "手" + "剛剛快要" * 500, "被" * 10000, "拆" * 10000, "你們這裡系統目前現在總共都公司有支援可以能會可查提供包含問"):
         desk.front(q)
     assert time.perf_counter() - at < 5
 
