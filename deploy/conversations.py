@@ -116,12 +116,14 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, tickets, clock, need
         x = C.mine(u, cid)
         if x is None:
             return gone()
+        tickets.reconcile()
         recs = [r for r in store.read_at(list(x["at"])) if r.get("conversation_id") == cid and r["user"]["username"] == u["username"]]
         recs.sort(key=lambda r: r["ts_start"])
         return {"id": cid, "title": x["title"], "turns": [
             {"question": r["question"], "state": r["state"], "code": r["view"]["code"], "reply": shown(r),
              "ticket": r["request_id"][:8] if r["request_id"] in tickets.t else None,
-             "rating": index.rating.get(r["request_id"])} for r in recs]}
+             "rating": index.rating.get(r["request_id"])}
+            | ({"mail": tickets.t[r["request_id"]]["mail"]} if "mail" in tickets.t.get(r["request_id"], ()) else {}) for r in recs]}
 
     def remove(u: dict, cid: str) -> JSONResponse:
         with store.lock:  # the check and the write together, as tickets.create

@@ -28,9 +28,9 @@ from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
 import desk
-from deploy import conversations, docgap, inputs, logstore, tickets, worker
+from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, t48_conf, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -208,6 +208,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     t48 = release.get("backend", "search") == "t48"  # Prod-1 item 2; the search path below is unchanged
     t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
     desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
+    mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
+    say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -473,7 +475,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
 
     def front_door(rec: dict, kind: str, q: str, st) -> dict:
         """A turn that is no question for the manuals (desk.front): its reply, recorded like the engine's."""
-        reply = desk.front_reply(kind, q, desk_c, st)
+        reply = say(desk.front_reply(kind, q, desk_c, st))
         rec |= {"status": "ok", "question_asked": q[:t48c["max_chars"]], "route_kind": reply["route"], "outcome": outcome(reply),
                 "reply": reply["reply"], "claims": [], "flow": reply["flow"]}
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
@@ -582,7 +584,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
                 if desk_c is not None:
-                    body |= desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip())
+                    body |= say(desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip()))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away
@@ -602,7 +604,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 if cls == "WorkerUnavailable":
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
-            body |= desk.trouble(body["status"], ask_lang) | {"ticket_offer": "engineering"}
+            body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
@@ -619,6 +621,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return code, body, hdr
 
     page_html = (REPO / "demo" / "static" / "index.html").read_text("utf-8") if t48 else None
+    if mail_conf:
+        page_html = tickets.mail_page(page_html)
     examples = (REPO / "demo" / "questions.json").read_bytes() if t48 else None
 
     def questions(request: Request):
@@ -765,8 +769,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return page(request, "rd.html", user=u, csrf=s["csrf"], level=lv, views=views)
 
     ticket_state = tickets.mount(app, store=store, index=index, clock=clock, need=need, page=page, form=form,
-                                 read_body=read_body, notice=NOTICE)
+                                 read_body=read_body, notice=NOTICE, mail_conf=mail_conf)
     talks = conversations.mount(app, store=store, index=index, tickets=ticket_state, clock=clock, need=need) if desk_c is not None else None
+    ticket_state.reconcile()  # needs the conversations
 
     if scheduler:
         threading.Thread(target=_scheduler, args=(cfg, store, clock, t48), daemon=True).start()

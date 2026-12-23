@@ -548,3 +548,23 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
     return packed("notfound", lg, [CANNOT[lg] + (searched(reply, lg) + ("，沒有找到這一題的答案。" if zh else " and did not find the answer."))],
                   nxt=["請補充產品型號、參數編號或現象，再問一次。" if zh else
                        "Add the product model, the parameter number or what happens, and ask again.", TICKET[lg]])
+
+
+# --- DEXRAG_HUMAN_MAIL (deploy/mail.py): the button sends the case by mail, so the sentences that name it change with it --
+MAILED = tuple((re.compile(a), b) for a, b in (
+    (r"按「轉人工」建立工單", "按「寄給真人處理」"),
+    (r"請填寫下方表單並按「建立工單」", "請填寫下方表單，看過預覽後送出"),
+    (r"請建立工單，由(業務|工程)人員為您處理", r"請把問題寄給\1人員處理"),
+    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r"\1ress 寄給真人處理 (send to a person)"),
+    (r"Fill in the form below and press 建立工單 \(create ticket\)", "Fill in the form below, check the preview and send it"),
+    (r"Create a ticket and (?:an engineer|our sales team) will take it from there", "Send your question to our staff")))
+
+
+def mailed(out: dict) -> dict:
+    def say(x):
+        if isinstance(x, str):
+            for rx, new in MAILED:
+                x = rx.sub(new, x)
+            return x
+        return {k: say(v) for k, v in x.items()} if isinstance(x, dict) else [say(v) for v in x] if isinstance(x, list) else x
+    return out | {k: say(out[k]) for k in ("text", "reply", "sections") if k in out}

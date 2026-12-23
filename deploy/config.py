@@ -69,7 +69,8 @@ T48 = {"queue_depth": 4, "concurrency": 1,  # concurrency: requests the worker r
                "HF_HUB_DISABLE_TELEMETRY": "1",
                # H1 (fable-h1c.md section 4): evidence context, hand-off to a person, quotes traced to their evidence
                "DEXRAG_EVCTX": "1", "DEXRAG_HR": "1", "DEXRAG_EVQUOTE": "1",
-               "DEXRAG_DESK": None}  # "1": the service desk in the web process (desk.py); None = off
+               "DEXRAG_DESK": None,  # "1": the service desk in the web process (desk.py); None = off
+               "DEXRAG_HUMAN_MAIL": None}  # "1", with the desk: a case goes to the company by mail (deploy/mail.py); None = off
               | dict.fromkeys(ENGINE_ENV_ABSENT)}
 
 
@@ -85,6 +86,8 @@ def t48_conf(release: dict) -> dict:
         raise SystemExit("t48 release: DEXRAG_MVP must be 3 (the engine's index_mvp3); refusing to start")
     if type(conf["concurrency"]) is not int or conf["concurrency"] < 1:
         raise SystemExit("t48 release: concurrency must be a whole number of at least 1; refusing to start")
+    if human_mail_on(conf) and not desk_on(conf):  # a case carries the conversation, which only the desk keeps
+        raise SystemExit("t48 release: DEXRAG_HUMAN_MAIL needs DEXRAG_DESK=1; refusing to start")
     return conf
 
 
@@ -97,6 +100,11 @@ def hr_on(conf: dict) -> bool:
 def desk_on(conf: dict) -> bool:
     """The service desk (desk.py): the front door and the four-section layout."""
     return conf["env"].get("DEXRAG_DESK") == "1"
+
+
+def human_mail_on(conf: dict) -> bool:
+    """A question handed to a person is mailed to the company (deploy/mail.py) instead of waiting in the ticket queue."""
+    return conf["env"].get("DEXRAG_HUMAN_MAIL") == "1"
 
 
 def apply_env(env: dict) -> None:
@@ -158,6 +166,7 @@ class Config:
     backup: Path = Path("/data/backup/dexmart-rag")  # item 27
     releases: Path = Path("/opt/dexmart-rag/releases")  # item 28
     hf_cache: Path = Path(os.path.expanduser("~/.cache/huggingface/hub"))
+    mail_config: Path = Path("/etc/dexmart-rag/mail.json")  # deploy/mail.py; read only with DEXRAG_HUMAN_MAIL=1
     window_days: tuple = (0, 1, 2, 3, 4)  # item 26: weekdays
     window_start: str = "09:00"
     window_stop: str = "22:30"
@@ -179,7 +188,8 @@ class Config:
     @classmethod
     def from_env(cls, **over) -> "Config":
         env = {"state": "DEXRAG_STATE", "handoff": "DEXRAG_HANDOFF", "anchor": "DEXRAG_ANCHOR", "export": "DEXRAG_EXPORT",
-               "backup": "DEXRAG_BACKUP", "releases": "DEXRAG_RELEASES", "hf_cache": "DEXRAG_HF_CACHE"}
+               "backup": "DEXRAG_BACKUP", "releases": "DEXRAG_RELEASES", "hf_cache": "DEXRAG_HF_CACHE",
+               "mail_config": "DEXRAG_MAIL_CONFIG"}
         kw = {k: Path(os.environ[v]) for k, v in env.items() if os.environ.get(v)}
         if os.environ.get("DEXRAG_PORT"):  # Prod-1 host fix 5: install.sh writes it on t48
             kw["port"] = int(os.environ["DEXRAG_PORT"])
@@ -213,6 +223,11 @@ class Config:
     @property
     def run(self) -> Path:
         return self.state / "run"
+
+    @property
+    def outbox(self) -> Path:
+        """Cases waiting for the sender (deploy/mail.py); on a host a link to a folder that both processes can use."""
+        return self.state / "outbox"
 
     def socket(self, level: str) -> Path:
         return self.run / f"worker-{level}.sock"

@@ -25,7 +25,7 @@ REPO = Path(__file__).resolve().parents[2]
 BASH = Path.home() / "AppData/Local/Programs/Git/usr/bin/bash.exe"
 PY = REPO / ".venv/Scripts/python.exe"
 GPU_UP, DEMO_UP = REPO / "gpu_up.sh", REPO / "eval/sys1/demo_up.sh"
-TUNNELS = {"dexmart-ssh22": (2222,), "dexmart-demo-tunnel": (2223, 8810)}
+TUNNELS = {"dexmart-ssh22": (2222,), "dexmart-demo-tunnel": (2223, 8810, 8812)}
 EXCLUDED = {"index/blocks.jsonl", "index/chunks.jsonl", "index/lookup.jsonl", "index/lookup.meta.json", "index/report.json"}
 
 PLUGIN = """import socket, sys, time
@@ -33,16 +33,16 @@ s = socket.socket(); s.bind(("127.0.0.1", int(sys.argv[1]))); s.listen(8); held 
 while True: held.append(s.accept()[0])
 """
 FORWARD = """import socket, sys, time, select
-lp, sp = int(sys.argv[1]), int(sys.argv[2])
+lps, sp = [int(x) for x in sys.argv[1].split(",")], int(sys.argv[2])
 for _ in range(60):
     try: up = socket.create_connection(("127.0.0.1", sp)); break
     except OSError: time.sleep(0.5)
 else: sys.exit(255)
-s = socket.socket(); s.bind(("127.0.0.1", lp)); s.listen(8); held = []
+ls, held = [socket.create_server(("127.0.0.1", lp)) for lp in lps], []
 while True:
-    r, _, _ = select.select([s, up], [], [])
+    r, _, _ = select.select([*ls, up], [], [])
     if up in r and not up.recv(1): sys.exit(255)  # the SSM side went away: ssh -N ends
-    if s in r: held.append(s.accept()[0])
+    held += [s.accept()[0] for s in ls if s in r]
 """
 FAKES = {
     "aws": r'''echo "FAKE-AWS $*" >>"$FAKE/calls"
@@ -63,8 +63,8 @@ esac''',
 if [ "$FAKE_MODE" = records ]; then exec tar cz -C "$FAKE/records" .; fi
 if [ "$FAKE_MODE" = extend ]; then exit 0; fi
 p=22 L=
-while [ $# -gt 0 ]; do case "$1" in -p) p=$2; shift ;; -L) L=$2; shift ;; esac; shift; done
-if [ -n "$L" ]; then L=${L#127.0.0.1:}; exec "$FAKE_PY" "$FAKE/forward.py" "${L%%:*}" "$p"; fi
+while [ $# -gt 0 ]; do case "$1" in -p) p=$2; shift ;; -L) l=${2#127.0.0.1:}; L=$L${L:+,}${l%%:*}; shift ;; esac; shift; done
+if [ -n "$L" ]; then exec "$FAKE_PY" "$FAKE/forward.py" "$L" "$p"; fi
 [ -e "$FAKE/ssh_dead" ] && exit 255
 exec "$FAKE_PY" -c "import socket,sys; socket.create_connection(('127.0.0.1', $p), 2)" 2>/dev/null''',
     "scp": 'echo "FAKE-SCP $*" >>"$FAKE/calls"; exit 1',
@@ -122,7 +122,7 @@ class Laptop(unittest.TestCase):
     def setUp(self):
         for name in TUNNELS:
             self.assertFalse(tunnel_procs(name), f"a {name} window is already open; close it before testing")
-        for port in (2222, 2223, 8810):
+        for port in (2222, 2223, 8810, 8812):
             self.assertIsNone(holder(port), f"port {port} is in use")
         self.d = Path(tempfile.mkdtemp(prefix="laptopwin."))
         b = self.d / "bin"
@@ -156,7 +156,7 @@ class Laptop(unittest.TestCase):
         self.assertEqual(self.fakes_left(), [])
         for name in TUNNELS:
             self.assertFalse(tunnel_procs(name), f"{name} left processes")
-        for port in (2222, 2223, 8810):
+        for port in (2222, 2223, 8810, 8812):
             self.assertIsNone(holder(port), f"port {port} still held")
 
     def sh(self, script, *args, mode="", timeout=300):
@@ -210,18 +210,18 @@ class Laptop(unittest.TestCase):
     def open_demo(self):
         rc, out = self.sh(DEMO_UP, "--tunnel")
         self.assertEqual(rc, 0, out)
-        self.assertTrue(wait(lambda: holder(2223) and holder(8810)), out)
+        self.assertTrue(wait(lambda: holder(2223) and holder(8810) and holder(8812)), out)
 
     def test_demo_tunnel_ssh_killed(self):
         self.open_demo()
         psutil.Process(holder(8810)).kill()
-        self.assert_down("dexmart-demo-tunnel", (2223, 8810))
+        self.assert_down("dexmart-demo-tunnel", (2223, 8810, 8812))
         self.open_demo()  # the one command the window shows
 
     def test_demo_tunnel_plugin_killed(self):
         self.open_demo()
         psutil.Process(holder(2223)).kill()
-        self.assert_down("dexmart-demo-tunnel", (2223, 8810))
+        self.assert_down("dexmart-demo-tunnel", (2223, 8810, 8812))
 
     def test_demo_tunnel_window_closed(self):
         """WM_CLOSE to the console window is what its close button sends."""
@@ -230,7 +230,7 @@ class Laptop(unittest.TestCase):
         self.assertEqual(len(wins), 1, wins)
         user32.PostMessageW(wins[0][0], 0x0010, 0, 0)
         self.assertTrue(wait(lambda: not tunnel_procs("dexmart-demo-tunnel")))
-        self.assertTrue(wait(lambda: holder(2223) is None and holder(8810) is None))
+        self.assertTrue(wait(lambda: holder(2223) is None and holder(8810) is None and holder(8812) is None))
         self.assertTrue(wait(lambda: not self.fakes_left()), self.fakes_left())
 
     def test_marker_in_command_text_survives_close(self):
@@ -336,7 +336,7 @@ class Laptop(unittest.TestCase):
         self.assertIn("ec2 stop-instances", self.calls())
         for name in TUNNELS:
             self.assertFalse(tunnel_procs(name), name)
-        for port in (2222, 2223, 8810):
+        for port in (2222, 2223, 8810, 8812):
             self.assertIsNone(holder(port), port)
 
     def test_a_failure_before_the_service_is_ready_stops_the_host(self):

@@ -10,6 +10,8 @@ copy, field-by-field check, digest + anchor, then delete the old file), and step
   reports/rd/                  RD-view files hold aggregates only (examples only via the curator tool): change recorded
   audit_tiers.jsonl            reason text of records targeting the user -> "[redacted]" (redacted_by + content_sha256,
                                original hashes kept; chain verified before replacing)
+  outbox/                      a waiting case (deploy/mail.py) of a redacted question is deleted, never sent; a redacted
+                               question inside another waiting case is taken out. outbox/results/ holds no text
 Backups are not rewritten; they expire after 35 days (item 27).
 """
 from __future__ import annotations
@@ -25,7 +27,8 @@ from deploy.config import Config, write_private
 FIELDS = ["question", "question_nfkc", "user.display_name", "correction_text", "answer", "query_tokens", "identifiers", "hit_terms", "package_id",
           "question_asked", "state", "reply", "claims", "flow",  # Prod-1 item 5: schema 2 (t48) text fields; Flow-1: flow (schema 3)
           "trace", "ticket_note", "ticket_answer",  # Cloud-Trial-1: engine trace, ticket texts
-          "view"]  # the reply as it was shown (conversations.py)
+          "view",  # the reply as it was shown (conversations.py)
+          "contact_name", "contact_email", "case_details"]  # a case sent by mail (deploy/tickets.py)
 
 
 def request_ids_of(cfg: Config, username: str) -> set[str]:
@@ -68,8 +71,18 @@ def other_stores_for(cfg: Config, username: str):
         aud = logstore.read_records(aud_p)[0] if aud_p.exists() else []
         aud_hit = [x["seq"] for x in aud if x.get("target") == username and x.get("reason")]
         changes.append({"store": "audit_tiers", "seqs": aud_hit, "fields": ["reason"]})
+        if cfg.outbox.exists():
+            changes.append({"store": "outbox", "request_ids": sorted(ids & {p.stem for p in cfg.outbox.glob("*.json")})})
         if dry:
             return changes
+        for p in [*cfg.outbox.glob("*.json"), *cfg.outbox.glob("*.tmp")]:
+            if p.suffix == ".tmp" or p.stem in ids:
+                p.unlink(missing_ok=True)
+                continue
+            case = json.loads(p.read_text("utf-8"))
+            if any(t["request_id"] in ids for t in case["turns"]):
+                case["turns"] = [t for t in case["turns"] if t["request_id"] not in ids]
+                write_private(p, json.dumps(case, ensure_ascii=False).encode(), 0o640)
         for k_pid, pid in enumerate(sorted(set(pids))):
             p = cfg.packages / f"{pid}.json"
             if p.exists():
