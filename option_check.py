@@ -36,7 +36,12 @@ NAME_CODE = re.compile(rf"(?:{_OPEN}|{_NUMBER})*(?:,\s*{_NUMBER}(?:{_OPEN}|{_NUM
 DENIED = re.compile(r"(?:不是|並非|而非|非|不為|\bnot|\binstead of|\brather than|\bthan|\bunlike)[\s\"(]*$", re.I)
 
 DEFAULT = re.compile(r"(?<!non-)(?<!非)預設|出廠|初始值|默認|(?<!non-)\bdefaults?\b|\bfactory\b", re.I)
-_BREAK = re.compile(r"[,;。\n]|[改若可不非]|如果|\b(?:change[ds]?|if|when|unless|not|(?-i:can|may)|from)\b|\d\D*\bto\b", re.I)
+_BREAK = re.compile(r"[,;。\n]|(?<!\bno)\.\s|[改若可不非]|如果|\b(?:change[ds]?|if|when|unless|not|(?-i:can|may)|from)\b|"
+                    + CODE.pattern + r"(?:(?!\b(?:is|are)\b).)*\bto\b", re.I)  # the default 8 of X2 to FREE; not: default X2 is set to FREE
+# the default as an opening phrase, up to its comma: By default, ... / In the factory default state, ... / 預設情況下，... / 出廠時，...
+_OPENS = re.compile(r"(?:^|[.,;。\n])\s*(?:(?:by|as|in|at|with|under)\s+)?(?:the\s+)?(?:factory\s+)?$", re.I)
+_OPENING = re.compile(r"\s*(?:settings?|configuration|state|conditions?)?\s*,(?=\s*\S)", re.I)
+_OPENING_ZH = re.compile(r"(?:的|出廠|預設|設定|設置|狀態|狀況|情況|情形|值|之)*[下時]\s*,(?=\s*\S)")
 _LINK = re.compile(r"(?:^|值|功能|標示|設定|是|為|:|=|\d|\b(?:is|are|to|as|function|setting|value))[\s\"'(]*(?:the\s+)?"
                    + _GLOSS + "$", re.I)
 NAME_DEFAULT = re.compile(r"[\s\"]*\(?\s*(?:(?:是|為|\bis\b)[^,;。\n]{0,30}?|as|by)?\s*(?:the\s+)?(?:factory\s+)?(?:預設|出廠|defaults?\b)"
@@ -170,7 +175,8 @@ def defaults(text: str, names: dict[str, set[int]]) -> list[set[int]]:
     said, out, end = _find(text, names), [], None
     for a, b, codes in said:
         d = next((m for m in reversed(list(DEFAULT.finditer(text, 0, a)))), None)
-        between = text[d.end():a] if d else ","
+        opening = d and (_OPENING_ZH.match(text, d.end(), a) or _OPENS.search(text[:d.start()]) and _OPENING.match(text, d.end(), a))
+        between = text[opening.end() if opening else d.end():a] if d else ","
         before = (not _BREAK.search(between) and len(between) <= 80 and _LINK.search(between)
                   and len(CODE.findall(between)) < 2 and not any(d.end() <= x < a for x, *_ in said))
         after = NAME_DEFAULT.match(text, b)
@@ -183,11 +189,15 @@ def defaults(text: str, names: dict[str, set[int]]) -> list[set[int]]:
 
 def fix(claim: dict, passage: dict) -> str | None:
     """Corrects claim['text'] when it puts a code or the default with another code's name (its quote becomes the whole row).
-    A reason to drop the claim when the quote does not say which row it is from; None otherwise."""
-    if not isinstance(claim.get("quote"), str) or claim.get("quote_extra") or claim.get("row"):
+    A reason to drop the claim when the quote does not say which row it is from; None otherwise. A claim that takes its
+    numbers from another line (quote_extra) and does not name the quoted row is left as it was."""
+    if not isinstance(claim.get("quote"), str) or claim.get("row"):
         return None
     text = claim["text"].translate(SAME_WIDTH)
     found, sure = quoted(passage, claim["quote"])
+    if extra := claim.get("quote_extra"):  # a line with the claim's numbers: check the quoted row when it is that line, or the claim names it
+        found, sure = [f for f in found if mvp_index.ws(" ".join(f[1])) == extra
+                       or (own := mvp4.row_cell("".join(f[1][:1])).split(" ")[0]) and own in text], True
     rows = [r for h, x, _ in found if (r := Row(h, x)).options]
     lg = mvp4.written(claim["text"])
     if not rows:
@@ -210,6 +220,7 @@ def fix(claim: dict, passage: dict) -> str | None:
     claim["text"] = (condition + ("：" if lg == "zh" else ": ")) * bool(condition) + ("" if lg == "zh" else " ").join(said)
     if len(rows) == 1:  # the evidence shown must hold the code now given
         claim["quote"] = "| " + " | ".join(rows[0].cells) + " |"
+        claim.pop("quote_extra", None)
     return None
 
 

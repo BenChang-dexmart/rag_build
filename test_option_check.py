@@ -51,7 +51,10 @@ def test_the_recorded_reply_with_the_two_manuals_names_exchanged(route):  # 2026
     "X2 的預設值 8 可改為 FREE。", "X2 的預設不是 FREE。", "FREE 不是 X2 的預設功能。", "X2 可選 START/STOP、FREE、ALM-RST，預設值為 8。",
     "設定值 1 為 START/STOP、2 為 CCW/CW、5 為 FREE。", "START/STOP (1)、FREE (5)、ALM-RST (8)", "ALM-RST 8、FREE 5",
     "The default function of X2 is ALM-RST (8); set 5 for FREE.", "X2 can be set to FREE; the default is 8.",
-    "FREE is not the default function of X2.", "Change the default 8 to FREE (5).", "0: NC, 1: START/STOP (FWD), 5: FREE"])
+    "FREE is not the default function of X2.", "Change the default 8 to FREE (5).", "0: NC, 1: START/STOP (FWD), 5: FREE",
+    "By default the X2 input is set to ALM-RST.", "By default, X2 is ALM-RST.", "By default, X2 is not FREE.", "By default, X2 is ALM-RST, FREE is 5.",
+    "預設情況下，X2 為 ALM-RST。", "出廠時，X2 為 ALM-RST，FREE 為 5。", "Change the default 8 of X2 to FREE.", "Set X2 from the default 8 to FREE.",
+    "X2 is ALM-RST by default, FREE is 5.", "X2 is 8 by default. X2 is set to FREE by writing 5."])
 def test_a_right_sentence_stays_letter_for_letter(text):
     assert said(text, UM) == text
 
@@ -64,13 +67,35 @@ def test_a_right_sentence_stays_letter_for_letter(text):
     ("設定值 0 為 FREE。", "06-03（輸入X2功能）：設定 0。"),  # printed for 0: NC and A-IN, so no name
     ("1 為 START/STOP、2 為 FREE、8 為 ALM-RST。",
      "06-03（輸入X2功能）：設定 1（START/STOP (FWD)）、設定 2（CCW/CW (REV)）、設定 8（ALM-RST）。"),
+    ("預設情況下，X2 為 FREE。", "06-03（輸入X2功能）：預設 8（ALM-RST）。"),
+    ("出廠時，X2 為 FREE。", "06-03（輸入X2功能）：預設 8（ALM-RST）。"),
+    ("M1 在出廠預設狀態下，X2 的功能為 FREE。", "06-03（輸入X2功能）：預設 8（ALM-RST）。"),
     ("The default function of X2 is FREE.", "06-03: default 8 (ALM-RST).")])
 def test_a_wrong_pair_becomes_the_rows_own_words(text, printed):
     assert said(text, UM) == printed
 
 
-def test_an_english_reply():
-    assert said("X2 is set to FREE by default.", UM_EN) == "06-03 (Input X2 function): default 8 (ALM-RST)."
+@pytest.mark.parametrize("text", [
+    "X2 is set to FREE by default.", "By default the X2 input is set to FREE.", "By default X2 is assigned to FREE.", "By default, X2 is FREE.",
+    "By default, 06-03 is set to FREE.", "On the M1, by default, input 2 is set to FREE.", "In the factory default configuration, X2 is assigned to FREE."])
+def test_an_english_reply(text):
+    assert said(text, UM_EN) == "06-03 (Input X2 function): default 8 (ALM-RST)."
+
+
+@pytest.mark.parametrize("doc, start, quote, right, wrong, printed", [
+    ("bvp-com-en", "| 02-32 |", "0 = OFF (DI_5V disabled)", "02-32 setting 0 is OFF (DI_5V disabled).", "02-32 setting 0 is ON (DI_5V enabled).",
+     "02-32 (Internal logic supply): setting 0 (OFF (DI_5V disabled))."),
+    ("lc1-com", "| 4605h |", "0 = OFF", "4605h 設定值 0 為 OFF。", "4605h 設定值 0 為 ON。", "4605h（6）：設定 0（OFF）。"),
+    # the number stands in a sentence above the table too, which is found first
+    ("ev-um", "|02-01|SC/CC 模式|0: SC Mode。", "0: SC Mode。", "02-01 設定值 0 為 SC Mode。", "02-01 設定值 0 為 CC Mode。",
+     "02-01（SC/CC 模式）：設定 0（SC Mode）。")])
+def test_a_number_from_the_rest_of_the_quoted_row(doc, start, quote, right, wrong, printed):
+    c, row = cited(doc, start)  # the parameter number is not in the quote: _checked finds it in the row (quote_extra)
+    asked = "this parameter?" if doc.endswith("en") else "這個參數？"
+    [claim] = ask(asked, (right, (c, quote)))["claims"]
+    assert claim["text"] == right and claim["quote"] == quote
+    [claim] = ask(asked, (wrong, (c, quote)))["claims"]
+    assert claim["text"] == printed and claim["quote"].replace(" ", "").startswith(start.replace(" ", ""))
 
 
 @pytest.mark.parametrize("doc, start, right, wrong, printed", [
@@ -104,8 +129,10 @@ def test_a_quote_of_one_option_alone():
     assert not got["claims"] and got["dropped"][0]["reason"] == option_check.DIFFER
 
 
-RIGHT_ZH, RIGHT_EN = ("{p} 的預設值為 {d}，對應的功能是 {n}。", "{p} 預設功能是 {n}。", "{n} 是 {p} 的預設功能。", "設定值 {d} 代表 {n}。"), \
-                     ("The default of {p} is {d} ({n}).", "{p} is set to {n} by default.", "{p} is {d} by default, which corresponds to {n}.")
+RIGHT_ZH, RIGHT_EN = ("{p} 的預設值為 {d}，對應的功能是 {n}。", "{p} 預設功能是 {n}。", "{n} 是 {p} 的預設功能。", "設定值 {d} 代表 {n}。",
+                      "預設情況下，{p} 為 {n}。"), \
+                     ("The default of {p} is {d} ({n}).", "{p} is set to {n} by default.", "{p} is {d} by default, which corresponds to {n}.",
+                      "By default {p} is set to {n}.", "By default, {p} is {n}.")
 
 
 def test_every_parameter_row_with_a_list_and_a_default():
