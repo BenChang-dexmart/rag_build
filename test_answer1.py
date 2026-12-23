@@ -625,10 +625,18 @@ class Batch1ProtocolCodes(unittest.TestCase):
                         ("EV 驅動器支援 CANopen 嗎？", ["canopen", "ev"])):
             self.assertEqual(RULE.route(q), want, q)
 
+    def test_rms_beside_a_current_or_a_voltage_is_the_effective_value(self):
+        for q, want in (("額定電流是 RMS 值嗎", []), ("額定輸出電流 (rms) 是多少", []), ("額定輸出電流（RMS）是多少", []), ("DEV 的電流是 rms 還是峰值", ["dev"]), ("DEV 電流是峰值還是 rms", ["dev"]),
+                        ("OMS2 額定電流 rms 多少", ["oms2"]), ("EV output current rms", ["ev"]), ("Is the EV current in RMS or peak?", ["ev"]), ("EV 是 22.5 A rms 嗎", ["ev"]),
+                        ("What is the rated output current (rms) of the OMJ1E-N006RE?", ["omj1e"]), ("RMS1 額定輸出電流 (rms) 是多少", ["rms1"]),
+                        ("RMS 校正怎麼做", ["rms1"]), ("rms 校正", ["rms1"]), ("RMS 的額定電流", ["rms1"]), ("rms 額定電流", ["rms1"]), ("RMS 的 rms 值", ["rms1"]), ("額定電流 RMS1", ["rms1"]),
+                        ("RMS1E-N012RE 電流", ["rms1"]), ("RMS 跟 OMS1 哪個大", ["oms1", "rms1"])):
+            self.assertEqual(RULE.route(q), want, q)
+
     def test_each_excluded_code_is_printed_in_a_protocol_manual(self):
         texts = [retrieve.normalize(c["text"]) for c in CHUNKS.values() if c["doc_id"] in ("canopen-zh", "canopen-en", "cia402")]
         prods = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"]
-        self.assertEqual(sorted(retrieve.route_excludes()), ["ev", "m1", "omx"])
+        self.assertEqual(sorted(retrieve.route_excludes()), ["ev", "m1", "omx", "rms1"])
         for product in ("ev", "m1", "omx"):
             for part in prods[product]["route_exclude"]:  # each pattern on its own
                 self.assertTrue(any(re.search(part, t) for t in texts), (product, part))

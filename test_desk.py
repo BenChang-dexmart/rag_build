@@ -351,3 +351,373 @@ def test_an_open_question_survives_small_talk():
     assert desk.front_reply("unclear", "？？", None, st)["state"] == st
     assert "state" not in desk.front_reply("human", "找真人", None, st)
     json.dumps(desk.front_reply("hello", "hi"))
+
+
+# --- people hurt, a machine that does not stop, and the sentences of every day that only look like it -------------------
+HURT = """機器失控撞到人
+人夾住了
+手掌剛剛被夾住
+手指頭不小心夾到，怎麼辦
+有人的手被壓傷
+機械手臂撞到人了
+機器手臂打到同事
+同事的手指被馬達捲進去
+有人被機器壓住
+小孩被夾傷
+手臂掉下來砸到腳
+電線走火
+冒出白煙
+手被夾到了
+我的手被機械手夾住
+機械手夾住我的手
+機器人撞到作業員，現在怎麼辦
+師傅的手指被夾爪夾住了
+頭髮被捲進馬達
+袖子捲進去了
+手套被捲入關節
+手指卡在關節裡
+關節壓到我的手
+模組掉下來壓傷同事
+有人被電到
+通電到手麻
+摸外殼手會麻
+驅動器冒出濃煙
+機台冒很多煙
+馬達爆了
+電容炸了
+同事被手臂撞倒
+員工的頭被打到
+工人被困在機台裡
+夾到手流了很多血
+師傅暈倒了
+手被割到流血
+机器冒烟了
+手被夹到了
+有人触电
+机械手臂撞到人
+同事的手指被马达卷进去
+电机起火了
+驱动器爆炸了
+the robot crushed his finger
+my hand is stuck in the joint
+motor suddenly ran away and hit someone
+the arm hit a worker
+my colleague was hit by the robot
+someone got hurt
+his fingers got caught in the gripper
+the gripper pinched my finger
+operator's hand is trapped under the arm
+the cable shocked me
+she is unconscious, the motor hit her head
+call an ambulance, the robot struck my coworker
+there was an explosion in the cabinet
+工程師的手被壓在模組下面
+我被機器夾住了
+他的手臂被捲進關節
+我手被夾了
+手指斷了
+機器撞傷人了
+有人被砸到
+有人被燙到
+皮帶夾到衣服了
+隔壁同事被甩到
+機械手打到我
+關節突然轉動打到我的臉
+我被電了一下
+馬達轉動時割到手指
+手卡住了拔不出來
+有人掉進機台
+機器人壓住我的腳
+機器人的手夾住我同事
+機器壓到老師了
+客戶被機器撞到
+小朋友的手指夾在關節
+操作人員受傷
+腳被 AGV 壓到
+我的手指被 OMS1 夾到，怎麼鬆開
+The arm fell on my foot
+My finger is stuck in the OMS1 joint, how do I release it?
+the joint crushed my hand
+A technician was hurt by the arm
+Someone is trapped
+I got shocked by the drive
+i got an electric shock
+the motor cut my hand
+robot hit me
+My hand got crushed
+Sparks are coming out of the connector
+线路走火了
+马达冒白烟
+手指夹在机器里""".splitlines()
+# answered by the manuals, the safety sentence first
+MOVING = """馬達暴衝停不下來
+急停按了沒反應
+馬達失控
+馬達停不下來怎麼辦
+按急停沒有用
+緊急停止失效，馬達還在轉
+馬達不會停
+電機失控了怎麼辦
+電机停不下来
+手臂撞到人會自動停嗎
+夾到手會不會過電流停下來
+the motor won't stop
+motor ran away
+emergency stop has no effect
+the e-stop does not work and the arm keeps moving
+the robot is out of control
+runaway, does not stop, emergency stop has no effect
+失控、停不下來、急停沒有作用""".splitlines()
+NO_ACCIDENT = """the gripper hits the arm at full speed
+手掌大小的驅動器有哪些
+機械手夾住工件後過載
+機器人夾住箱子後過電流警報
+手臂夾到零件後不動
+通電到手臂不會動
+通電到手煞車放開要多久
+斷電到人員離開要多久
+我們現場有煙霧感測器要接 DI
+送電到手動要多久
+機械手夾住工件要設多少扭力
+Is the cable flame retardant?
+接觸電阻多少
+漏電規格多少
+漏電流規格是多少
+接觸電壓上限
+夾爪夾到工件後電流多少
+機器人手指夾住物件要多大扭力
+靈巧手夾住雞蛋要設多少扭力
+手臂撞到治具後跳過電流
+手臂撞到工件，編碼器異常
+機械手臂撞到機台後原點跑掉
+撞到限位開關會怎樣
+怎麼做碰撞偵測
+電壓打到 60V 會跳警報嗎
+電壓被拉到多少會低壓報警
+馬達捲線方式
+捲揚機要用哪個模式
+絞線要用幾號線
+壓接端子規格
+壓到第 3 腳短路了
+手動模式怎麼切
+手冊在哪裡
+手煞車卡住
+把手被壓到會斷電嗎
+人機介面被重啟後連不上
+人工歸零怎麼做
+無人搬運車撞到牆後警報
+外殼燙不燙
+外殼材質防火嗎
+燙金標籤
+防爆等級
+編碼器線被夾傷會怎樣
+電線壓傷會跳什麼警報
+新手接線要注意什麼
+對手件尺寸
+接頭卡住拔不出來
+鏡頭被撞到
+驅動器燒掉了要怎麼送修
+保險絲燒斷了
+記憶體爆了
+電流爆表
+馬達會抖
+馬達停止時間多少
+減速停止要多久
+無法停止模式切換
+STO 觸發後多久停止
+急停要接哪一腳
+急停後怎麼復歸
+急停按鈕的規格
+怎麼防止失控
+如何避免馬達暴衝
+失控保護怎麼設定
+速度失控時會跳什麼警報
+E-stop wiring on DEV
+How do I wire the emergency stop?
+Does the drive stop when the hall sensor fails?
+What happens when the arm hits a hard stop?
+gripper is stuck on the part
+the robot hand cannot grip the box
+the motor hits the limit switch
+hit the enter key and nothing happens
+our operator is stuck on parameter 04-01
+How to prevent runaway in torque mode
+is the housing flame-resistant
+the connector is stuck
+the arm cuts the power when idle
+the cable was cut, which fuse blew
+burn the firmware
+runaway protection setting
+LED does not stop blinking
+手邊沒有手冊
+手上這台夾到線
+右手座標系
+人手不足怎麼辦
+老闆說要換 DEV
+他的手臂要多長
+機器人被撞到後跳警報
+機械手被撞到後原點偏了
+工程師說參數被改到
+有人把急停撞到了，怎麼復歸
+工件撞到治具
+撞到人員防護網會停嗎
+機器人夾人偶測試
+雙手指令怎麼下
+手指令
+一手貨源
+選手夾具
+夾手指令
+電到馬達的電壓多少
+供電到人機要幾伏
+接地線接觸電機外殼
+馬達熱到燙手正常嗎
+運轉時很燙手
+手感調整
+手把卡住
+對人體有害嗎
+輻射對人的影響
+有人知道 DEV 額定電流嗎
+師傅說 DEV 要接 24V
+同事問 BVP 站號怎麼設
+作業員要怎麼復歸警報
+員工手冊
+客人問過壓報警
+我被警報搞混了
+參數被人改掉怎麼還原
+設定被同事打亂了
+編碼器被同事拆掉
+驅動器被工人摔到
+我打到一半畫面不見
+打到人工客服
+捲到底時電流多少
+打斷電源後怎麼復歸
+切到手動
+切到手動模式
+切入手動
+壓到手輪
+斷到人機的線
+人被偵測到時要減速
+協作模式人員靠近會停嗎
+壓力感測
+壓傷線材
+他們的手臂被我們撞到
+電流會不會停下來
+有沒有停止指令
+怎麼讓馬達停下來
+能不能停止輸出
+無法停止輸出 PDO
+手持式操作器
+fire the motor event
+does the motor stop at the limit
+the encoder does not stop counting
+stop command does not respond
+the arm hit the table
+arm got stuck at position 0
+hand wheel is stuck
+hit the operator panel button
+what cuts the power
+hurt the performance
+my hand controller is stuck
+how to burn in the drive
+fire rating
+is it explosion-proof
+the client was caught in the middle
+his arm is 700 mm long
+burns 5 W at idle
+the connector shocked pin 3""".splitlines()
+
+
+def test_people_hurt_come_before_any_lookup():
+    assert len(set(HURT)) >= 40
+    assert {q: desk.front(q) for q in HURT} == dict.fromkeys(HURT, "danger")
+
+
+def test_a_machine_that_does_not_stop_gets_the_safety_sentence_before_the_answer():
+    assert {q: (desk.front(q), desk.danger(q)) for q in MOVING} == dict.fromkeys(MOVING, (None, "unsure"))
+
+
+def test_a_gripper_a_wire_and_a_value_are_no_accident():
+    assert len(set(NO_ACCIDENT)) >= 60
+    assert {q: got for q in NO_ACCIDENT if (got := (desk.front(q), desk.danger(q))) != (None, None)} == {}
+
+
+def test_long_text_is_searched_for_an_accident_at_once():
+    import time
+    at = time.perf_counter()
+    for q in ("馬達失控" * 5000, "冒煙" * 5000, "手被" * 5000, "有人被" * 5000, "my hand is " * 3000, "你們這裡系統目前現在總共都公司有支援可以能會可查提供包含問"):
+        desk.front(q)
+    assert time.perf_counter() - at < 5
+
+
+SAID = {
+    "complaint": ["沒有解決", "你沒有回答我", "你們沒有回覆我", "沒有幫助", "很沒有幫助", "沒有回答", "沒有說明啊", "我沒有收到", "沒有收到回覆", "沒解決", "問題沒有解決", "還是沒有解決", "你答錯了", "亂講", "你錯了", "答案不對", "答案有誤", "答非所問", "你好笨", "this is useless", "that's wrong", "You are wrong!", "wrong answer", "that didn't help", "this does not help", "you didn't answer my question"],
+    "thanks": ["沒有問題", "沒有了 謝謝", "沒有了，已經解決", "沒有其他問題 了解", "沒有，了解", "沒有，解決了", "收到", "解決了", "那謝謝", "那就這樣", "那沒事了", "讚", "很棒", "不錯", "厲害", "懂了", "原來如此", "No, thanks", "great", "never mind, thanks", "算了", "太棒了", "OK", "nice"],
+    "hello": ["測試", "test", "Hi", "你是真人嗎", "你可以幫我做什麼"],
+    "translate": ["可以翻譯嗎", "幫我翻譯一下", "can you translate this", "please translate"],
+    "offtopic": ["幫我翻譯一首詩", "今天天氣如何"],
+    "nomodel": ["我不知道型號", "不確定型號", "型號在哪裡看", "型號要去哪裡找", "不知道是哪一款", "我忘記型號了", "沒有型號", "I don't know the model", "not sure which model", "where do I find the model number", "I don't know which model I have"],
+    "about": ["你支援哪些產品", "你們有哪些產品", "可以查哪些型號", "你是 ChatGPT 嗎", "手冊可以下載嗎", "資料會存多久", "對話會被記錄嗎", "支援哪些系列", "what products do you support", "which models can you look up", "are you ChatGPT?", "do you store my data", "how long do you keep my data", "can I download the manual?", "你用的是什麼模型"],
+}
+STILL_LOOKED_UP = ["不對", "錯了", "對", "嗯嗯", "不錯的 DEV 設定", "DEV 有哪些型號", "參數會保存多久", "斷電後資料會保存嗎", "參數可以上傳嗎", "DEV 手冊可以下載嗎", "翻譯成英文", "英文", "警報紀錄會保存嗎", "沒有回應", "沒有反應", "沒有輸出", "型號 EVDR 是什麼", "which models support EtherCAT", "哪些型號支援 CANopen", "哪些產品有 EtherCAT", "DEV 的型號怎麼看", "不知道", "不確定", "紀錄可以刪除嗎", "參數不正確", "有哪些模式", "支援哪些模式", "不是", "都不是", "沒用", "馬達沒有解決辦法", "參數存在哪裡", "是什麼語言寫的", "問題紀錄"]
+
+
+def test_complaints_praise_and_questions_about_the_assistant_are_not_looked_up():
+    assert {q: desk.front(q) for qs in SAID.values() for q in qs} == {q: k for k, qs in SAID.items() for q in qs}
+    assert {q: k for q in STILL_LOOKED_UP if (k := desk.front(q))} == {}
+    for lg, q in (("zh", "沒有解決"), ("en", "this is useless")):
+        out = desk.front_reply("complaint", q)
+        assert out["lang"] == lg and out["flow"]["next"] == "handoff" and "轉人工" in out["text"] and "感謝" not in out["text"]
+
+
+def test_the_assistant_names_the_series_of_the_registry_and_promises_nothing():
+    for q in ("你支援哪些產品", "資料會存多久", "what products do you support"):
+        text = desk.front_reply("about", q)["text"]
+        assert all(n in text for n in desk.options({})) and "{" not in text
+        assert not re.search("保存|儲存|刪除|隱私|GPT|store|privacy", text)
+
+
+def test_the_question_waits_while_the_customer_has_no_model():
+    st = {"pending": "最大連續電流多少安培", "candidates": desk.options({}), "inferred": False}
+    out = desk.front_reply("nomodel", "我不知道型號", None, st)
+    assert out["state"] == st and out["options"] == desk.options({}) and "可選型號" in out["text"]
+    assert desk.joined("DEV", out["state"]) == {"pending": st["pending"], "candidates": [], "inferred": False}
+    alone = desk.front_reply("nomodel", "我不知道型號")
+    assert alone["options"] == [] and "state" not in alone
+
+
+def test_a_model_given_in_a_sentence_joins_the_question():
+    left = {"pending": "最大電流多少", "candidates": desk.options({}), "inferred": False}
+    for q in ("應該是 BVP", "BVP 謝謝", "BVP，謝謝你", "抱歉 BVP", "我們買的是 BVP", "哦 是 BVP", "BVP 和 DEV", "BVP 多少", "DEV, thanks", "the DEV one", "I have a DEV", "sorry, DEV", "好像是 dve"):
+        assert desk.joined(q, left) == {"pending": "最大電流多少", "candidates": [], "inferred": False}, q
+    for q in ("謝謝", "嗯", "", "BVP 幾伏", "應該是 04-01", "多少"):
+        assert desk.joined(q, left) is None, q
+
+
+def test_oms_and_pji_join_the_question_a_series_list_answered():
+    listed = {"pending": "過壓報警是幾伏", "candidates": ["OMS1", "DEV"], "inferred": True}
+    for q in ("OMS", "PJI", "OMS 系列"):
+        assert desk.joined(q, listed) == {"pending": "過壓報警是幾伏", "candidates": [], "inferred": False}, q
+    for q in ("DEV", "那 DEV 呢", "OMS 的重量", "重量多少", "STEP"):  # as before
+        assert desk.joined(q, listed) is listed, q
+    assert desk.joined("OMS", {"last": "過壓報警是幾伏"}) == {"last": "過壓報警是幾伏"}
+
+
+def test_ok_and_hi_keep_the_language_of_the_conversation():
+    for q, kind in (("OK", "thanks"), ("ok thanks", "thanks"), ("Hi", "hello")):
+        for key in ("last", "pending"):
+            assert desk.front_reply(kind, q, None, {key: "EV 過壓報警是幾伏"})["lang"] == "zh"
+            assert desk.front_reply(kind, q, None, {key: "What is the EV voltage?"})["lang"] == "en"
+        assert desk.front_reply(kind, q, None, {"last": "EV 過壓報警是幾伏（請用英文回答）"})["lang"] == "en"
+        assert desk.front_reply(kind, q)["lang"] == "en"
+    assert desk.front_reply("thanks", "謝謝", None, {"last": "What is the EV voltage?"})["lang"] == "zh"
+
+
+def test_a_reply_to_the_one_name_offered_is_no_thank_you():
+    offer = {"pending": "DVE 過壓報警是幾伏", "candidates": ["DEV"]}
+    assert all(desk.front(q) == "thanks" and desk.accepts(q, offer) for q in ("No, thanks", "不錯", "great", "好"))
+    assert not any(desk.accepts(q, offer) for q in ("謝謝", "那謝謝", "算了", "先這樣"))
+
+
+def test_rms_beside_a_current_is_no_model():
+    assert desk.models("額定電流是 RMS 值嗎") == [] and desk.models("DEV 的電流是 rms 還是峰值") == ["DEV"]
+    assert desk.models("RMS 校正") == ["RMS"] and desk.models("RMS1 額定電流 (rms)") == ["RMS1"]

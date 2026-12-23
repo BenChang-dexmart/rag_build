@@ -192,7 +192,16 @@
    "source": "RMS1-SpecSheet-EN 20260616 p1-4; RMS1校正手法 p1 (Model: RMS)",
    "answer1_sources": {
     "RMS1E": "corpus_v3/rms1-ss-en.md:17"
-   }
+   },
+   "route_exclude": [
+    "\\( ?rms ?\\)",
+    "rms ?(?:有效)?(?:值|values?(?![a-z]))",
+    "rms ?(?:還是|或是?|or|/|vs\\.?) ?(?:峰值|尖峰|最大值|peak)",
+    "(?:峰值|尖峰|最大值|peak) ?(?:還是|或是?|or|/|vs\\.?) ?rms(?![0-9a-z])",
+    "(?:(?:電流|電壓)(?:是|為|的)?|(?:current|voltage)s?(?: is| in| are)?) ?(?:in )?rms(?![0-9a-z\\-])",
+    "(?<![0-9a-z])[0-9.]+ ?[av] ?rms(?![0-9a-z\\-])"
+   ],
+   "route_exclude_source": "2026-12-23: rms beside a current or a voltage is the effective value, not the RMS1: the specification sheets print 'Rated output current (rms)', '額定輸出電流 (rms)' (ev-ss-zh, ev-ss-en, oms1-ss, oms2-ss, rms1-ss-en)"
   },
   "canopen": {
    "aliases": [
