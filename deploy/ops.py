@@ -51,7 +51,7 @@ def tls(cfg: Config, host: str, ip: str, days: int = 825) -> dict:
             "-subj", f"/CN={host}")
         ext = d / "server.ext"
         ext.write_text(f"subjectAltName=DNS:{host},IP:{ip}\nbasicConstraints=CA:FALSE\nkeyUsage=digitalSignature,keyEncipherment\n"
-                       "extendedKeyUsage=serverAuth\n")
+                       "extendedKeyUsage=serverAuth\nauthorityKeyIdentifier=keyid\n")  # Python 3.13+ refuses a certificate without it
         run("openssl", "x509", "-req", "-in", str(d / "server.csr"), "-CA", str(d / "ca.crt"), "-CAkey", str(d / "ca.key"),
             "-CAcreateserial", "-out", str(d / "server.crt"), "-days", str(days), "-extfile", str(ext))
     finally:

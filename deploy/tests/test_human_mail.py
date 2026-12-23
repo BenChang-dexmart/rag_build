@@ -544,7 +544,6 @@ class TestConfig(Base):
             mail.send(mail.message(case, conf), conf, "pw")
         self.assertEqual((self.box.logins, self.box.mails), ([], []))
         trusted = ssl.create_default_context(cafile=crt["ca"])
-        trusted.verify_flags &= ~ssl.VERIFY_X509_STRICT  # ops.tls writes no authority key identifier
         with mock.patch.object(mail.ssl, "create_default_context", lambda: trusted):
             mail.send(mail.message(case, conf), conf, mail.secret(conf))
         self.assertEqual((len(self.box.logins), len(self.box.mails)), (1, 1))

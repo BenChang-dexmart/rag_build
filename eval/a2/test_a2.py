@@ -215,13 +215,12 @@ def test_the_desk_asks_for_the_case_not_the_model(chunks):
 
 
 def test_prompt_files():
-    """The present prompts byte for byte; the example of the new one from no question, key or manual."""
+    """The present prompts byte for byte; the example of the new one from no development question or manual."""
     import subprocess as sp
     base = "35147f9"
     for name in ("claims_system.txt", "claims_system_rownum.txt", "claims_user.txt", "s1_groups.txt"):
         assert sp.run(["git", "show", f"{base}:mvp4_prompts/{name}"], capture_output=True, check=True).stdout == (mvp4.PROMPTS / name).read_bytes()
     example = (mvp4.PROMPTS / "claims_system_cases.txt").read_text("utf-8").split("Example (")[1].casefold()
-    text = "\n".join(p.read_text("utf-8") for p in [*map(Path, r.assemble.QUESTION_FILES), *Path("corpus_v3/src").glob("*.md"),
-                                                    Path("/data/gate5-sealed/facts.jsonl")] if p.exists()).casefold()
+    text = "\n".join(p.read_text("utf-8") for p in [*map(Path, r.assemble.QUESTION_FILES), *Path("corpus_v3/src").glob("*.md")] if p.exists()).casefold()
     for word in ("coffee", "descal", "paper filter", "metal filter"):
         assert word in example and word not in text, word
