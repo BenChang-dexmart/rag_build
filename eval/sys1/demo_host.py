@@ -5,7 +5,7 @@
   demo_host.py up --work DIR --engine DIR --commit SHA [--set K=V ...]     host, detached; --redeploy: vLLM keeps running
 
 eval/run2/s5.py's preflight and install.sh (as conc.py), with concurrency 4 and the settings already in the first release.
-Then the demo account, the HTTP bridge and three development questions. <work>/RESULT is written last: `ok` or `failed ...`.
+Then the demo accounts, the HTTP bridge and three development questions. <work>/RESULT is written last: `ok` or `failed ...`.
 It never stops the service or the host: demo_up.sh does that when RESULT is not `ok`.
 """
 from __future__ import annotations
@@ -21,13 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "eval" / "run2")]
 
 import s5  # noqa: E402
-from deploy.config import T48  # noqa: E402
+from deploy.config import T48, t48_conf  # noqa: E402
 
 G = s5.G
 CONCURRENCY = 4
 WEB, BRIDGE, MAILBOX = "dexmart-rag-web.service", "dexrag-demo-bridge.service", "dexrag-demo-mailbox.service"
 SENDER = "dexmart-rag-mail.service"
-ACCOUNTS = {"demo": "展示帳號", "democheck": "Demo check"}  # both staff / L3, as trial users; democheck asks the three questions
+# all staff / L3, as trial users. One per person at a show: five wrong passwords lock an account, and one account shares its
+# conversations. democheck asks the three questions
+ACCOUNTS = {"demo": "展示帳號", "democheck": "Demo check"} | {f"demo{i}": f"展示帳號 {i}" for i in range(1, 7)}
 ASK_IDS = ("mvp3-189", "mvp3-203", "dt-026")  # one-value lookups, answered in every group of run-3156e30
 LIMIT_MIN = 35
 # DEXRAG_HUMAN_MAIL=1: the sender mails to eval/sys1/fake_smtp.py on the host; no mail leaves it (the page of the mails: 8802)
@@ -44,6 +46,7 @@ def settings(pairs: list[str]) -> dict:
         if not eq or not k.startswith("DEXRAG_") or k not in T48["env"]:
             raise SystemExit(f"demo refused: --set {p}: this commit's deploy/config.py has no such DEXRAG_ setting")
         out[k] = v
+    t48_conf({"t48": {"env": out}})  # refuses what the service would refuse to start with
     return out
 
 

@@ -211,7 +211,9 @@ def server(recorded: dict[str, dict], port: int, html: str | None = None, listin
         def log_message(self, *a):
             pass
 
-    return http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    class Server(http.server.ThreadingHTTPServer):
+        allow_reuse_address = os.name != "nt"  # on Windows it lets a second program listen on a port in use
+    return Server(("127.0.0.1", port), Handler)
 
 
 def main() -> int:
@@ -229,7 +231,10 @@ def main() -> int:
     shown, missing = listed(recorded, a.list) if a.list else (None, [])
     if shown == []:
         raise SystemExit(f"fallback: none of the questions in {a.list} was recorded")
-    srv = server(recorded, a.port, listing=shown)
+    try:
+        srv = server(recorded, a.port, listing=shown)
+    except OSError as e:
+        raise SystemExit(f"fallback: port {a.port} is in use or not allowed; close the other fallback window first ({e})") from None
     print(started(recorded, shown, missing, skipped, unread, srv.server_address[1]), flush=True)
     try:
         srv.serve_forever()

@@ -4,6 +4,7 @@ DEXRAG_FALLBACK_RECORDS=<path>  the browser test plays real records instead (not
 DEXRAG_PAGE_SHOTS=<dir>         screenshots"""
 from __future__ import annotations
 
+import contextlib
 import http.client
 import json
 import os
@@ -150,6 +151,22 @@ class TestServer(Case):
         self.assertEqual(call("POST", "/ask", {"question": 5})[0], 400)
         self.assertEqual(call("GET", "/api/session")[0], 404)
         self.assertEqual(call("GET", "/", Host="example.com")[0], 404)
+
+    def test_a_second_one_on_the_same_port_says_so_and_ends(self):
+        """Windows lets two programs listen on one port when both ask for it; the browser then sees the older one."""
+        path = self.write(record(1, "BVP 電壓"))
+        srv = fallback.server(fallback.load(path)[0], 0)
+        port = srv.server_address[1]
+        r = subprocess.run([sys.executable, str(HERE / "fallback.py"), str(path), "--port", str(port)], capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(f"port {port} is in use", r.stderr)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        with contextlib.closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as c:
+            c.request("GET", "/")
+            c.getresponse().read()
+        srv.shutdown()
+        srv.server_close()
+        fallback.server(fallback.load(path)[0], port).server_close()  # closed and opened again at once
 
     def test_the_product_has_no_trace_of_it(self):
         files = subprocess.run(["git", "-C", str(ROOT), "ls-files", "deploy", "demo", "*.py", ":!eval", ":!deploy/tests"], capture_output=True, text=True, check=True).stdout.splitlines()

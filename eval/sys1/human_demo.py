@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """The hand-off to a person, shown on one machine: the real site and the real sender, with recorded AI replies and a mail
-server that delivers nothing. One command; Ctrl-C ends all of it. Works on Windows. Nothing leaves 127.0.0.1.
+server that delivers nothing. One command; Ctrl-C ends all of it (a closed window can leave the folder below behind). Works on
+Windows. Nothing leaves 127.0.0.1.
 
   DEXRAG_MVP=3 python eval/sys1/human_demo.py RECORDS [--list FILE] [--port 8814] [--mail-port 8815]
 
 RECORDS: a req-<day>.jsonl, or a folder with some below it (as eval/sys1/fallback.py). They are customers' questions: never
-commit them. FILE: the questions the start page offers, one per line.
+commit them. The recorded questions are printed in this window, not on the page; FILE: print these only, one per line.
 The accounts, their passwords, the log and the outbox are in a new folder under the system's temp folder, deleted at the end.
 
 Only the answers are recorded. The front door, the four sections, the case, the preview, the outbox, the sender and the state
@@ -41,6 +42,7 @@ STYLE = """  body { display: flex; flex-direction: column; }
   .evidence, .rail, .scrim { top: 2.7rem !important; }
 </style>"""
 BODY = '<body class="side-docked">'
+COOKIES = ("dexrag_show", "dexrag_show_pre")  # a browser keeps one jar for all ports of 127.0.0.1: a login here must not end that of the real page
 ACCOUNTS = (("customer", "展示客戶"), ("customer2", "另一位客戶"))
 
 
@@ -49,7 +51,7 @@ def recorded(path: Path) -> dict[tuple[str, str], tuple[str, str, dict]]:
     A question that only means something after the one before it is left out, as on the fallback page."""
     out, before = {}, {}
     for f in [path] if path.is_file() else sorted(path.rglob("req-*.jsonl")):
-        for line in f.read_text("utf-8").splitlines():
+        for line in f.read_bytes().split(b"\n"):  # bytes: half a line may end inside a character
             try:
                 r = json.loads(line)
             except ValueError:  # half a line of a host that went down
@@ -71,7 +73,8 @@ def replay(plays: dict):
         if req["op"] != "ask":
             return {"status": "ok", "banner": None}
         q = req["question"].strip()
-        got = plays.get((fallback.key(q), fallback.key((req.get("state") or {}).get("pending") or "")))
+        k = fallback.key(q)
+        got = plays.get((k, fallback.key((req.get("state") or {}).get("pending") or ""))) or plays.get((k, ""))
         if got is None:
             return {"status": "ok", "question": q, "reply": {"status": "abstain", "reply": MISS, "claims": [], "flow": None}}
         return {"status": "ok", "question": got[1], "reply": json.loads(json.dumps(got[2]))}
@@ -112,7 +115,7 @@ def build(state: Path, plays: dict, questions: list[str], smtp_port: int, mail_p
         tickets.mail_page = real
 
     @app.middleware("http")
-    async def offered(request, call_next):  # the start page offers what was recorded
+    async def offered(request, call_next):
         if request.url.path == "/questions":
             return site.JSONResponse([{"question": q} for q in questions])
         return await call_next(request)
@@ -123,7 +126,7 @@ def main() -> int:
     import uvicorn
     ap = argparse.ArgumentParser(description="展示：寄給真人處理")
     ap.add_argument("records", type=Path, help="req-<day>.jsonl, or a folder with some below it")
-    ap.add_argument("--list", type=Path, help="text file with the questions to offer, one per line")
+    ap.add_argument("--list", type=Path, help="text file with the questions to print here, one per line (default: every recorded one)")
     ap.add_argument("--port", type=int, default=8814)
     ap.add_argument("--mail-port", type=int, default=8815)
     a = ap.parse_args()
@@ -142,11 +145,12 @@ def main() -> int:
                 print("清單裡沒有錄到：" + x)
     else:
         questions = list(first.values())
-    for name in ("SIGTERM", "SIGBREAK"):  # a closed window or a kill cleans up too, as Ctrl-C does
+    for name in ("SIGTERM", "SIGBREAK"):  # as Ctrl-C
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
     state = Path(tempfile.mkdtemp(prefix="dexrag-human-demo-"))
     app = sender = None
+    site.COOKIE, site.PRE_COOKIE = COOKIES
     try:
         box = fake_smtp.Mailbox()
         web = fake_smtp.viewer(box, a.mail_port)
@@ -158,7 +162,8 @@ def main() -> int:
         login = state / "login.txt"
         login.write_text("".join(f"帳號: {n}\n密碼: {p}\n" for n, p in passwords.items()), "utf-8")
         print(f"網站 http://127.0.0.1:{a.port}/\n信件 {mails}　（這封信會長這樣）\n帳號與密碼 {login}\n"
-              f"已錄製 {len(first)} 題。Ctrl-C 結束，暫存資料一併刪除。", flush=True)
+              f"已錄製 {len(first)} 題：\n" + "".join(f"  {q}\n" for q in questions)
+              + "用 Ctrl-C 結束，暫存資料才會一併刪除；不要直接關視窗。", flush=True)
         uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning", access_log=False, server_header=False)
     except KeyboardInterrupt:
         pass
