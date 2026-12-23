@@ -220,7 +220,7 @@ def test_prompt_files():
     base = "35147f9"
     for name in ("claims_system.txt", "claims_system_rownum.txt", "claims_user.txt", "s1_groups.txt"):
         assert sp.run(["git", "show", f"{base}:mvp4_prompts/{name}"], capture_output=True,
-                      check=True).stdout.replace(b"one to four claims", b"one to eight claims") == (mvp4.PROMPTS / name).read_bytes()
+                      check=True).stdout.replace(b"one to four claims", b"one to eight claims").replace(b"one-to-four limit", b"one-to-eight limit") == (mvp4.PROMPTS / name).read_bytes()
     example = (mvp4.PROMPTS / "claims_system_cases.txt").read_text("utf-8").split("Example (")[1].casefold()
     text = "\n".join(p.read_text("utf-8") for p in [*map(Path, r.assemble.QUESTION_FILES), *Path("corpus_v3/src").glob("*.md")] if p.exists()).casefold()
     for word in ("coffee", "descal", "paper filter", "metal filter"):
