@@ -95,8 +95,9 @@ def resolve_followup_question(question: str, state, engine) -> str:
     got = asked.spelling(question)
     if got is None:
         if isinstance(last := state.get("last"), str) and (old := asked.spelling(last)) and old.ask and asked._models().search(question):
-            state = dict(state, last=asked._put(last, old.typed[0], "").strip())
+            state = dict(state, last=asked._put(old.text, old.typed[0], "").strip())
         return _with_language(_resolve(question, state, engine), question, state)
+    question = asked.half(question)
     if not got.ask:
         beside = f"{question} {state['pending']}" if isinstance(state.get("pending"), str) else question
         return asked.as_typed(_with_language(_resolve(got.text, state, engine), got.text, state), got) or (beside if asked.spelling(beside) else question)

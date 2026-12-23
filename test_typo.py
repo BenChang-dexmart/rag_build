@@ -273,7 +273,7 @@ class Conversation(unittest.TestCase):
         self.assertEqual(turn_of("不是，是電晶體", {"pending": "MOS2 溫度過高怎麼辦？", "candidates": ["OMS2"]})[0], "電晶體 溫度過高怎麼辦？")
 
     def test_an_unclear_reply_is_asked_once_more_with_the_options(self):
-        for turn, pending, names in (("不確定", "DEVX 的額定電流", ["DEV"]), ("是不是 DEV", "DEVX 的額定電流", ["DEV"]), ("不是 DEV 嗎？", "DEVX 的額定電流", ["DEV"]), ("什麼意思？", "DEVX 的額定電流", ["DEV"]), ("DEVX", "What is the rated current of the DEVX?", ["DEV"]), ("what?", "DEVX 的額定電流", ["DEV"]),
+        for turn, pending, names in (("不確定", "DEVX 的額定電流", ["DEV"]), ("不是 DEV 嗎？", "DEVX 的額定電流", ["DEV"]), ("什麼意思？", "DEVX 的額定電流", ["DEV"]), ("DEVX", "What is the rated current of the DEVX?", ["DEV"]), ("what?", "DEVX 的額定電流", ["DEV"]),
                                      ("是", "MS1 減速比", ["OMS1", "RMS1"]), ("不只 DEV，還有 EV", "DEVX 的額定電流", ["DEV", "EV"]), ("DEV 以外的", "DEVX 的額定電流", ["DEV"]), ("不是 DEV 的話就 EV", "DEVX 的額定電流", ["DEV", "EV"]),
                                      ("不是，是 DEV", "DEVX 的額定電流", None), ("不用 STO 可以運轉 EV 嗎？", "DEVX 的額定電流", ["DEV", "EV"]), ("EV 跟 DEV 不是同一款嗎？", "DEVX 的額定電流", ["DEV", "EV"]), ("OMS3", "DEVX 的額定電流", ["DEV"]),
                                      ("not only the DEV but the EV", "What is the rated current of the DEVX?", ["DEV", "EV"]), ("not sure, maybe DEV", "What is the rated current of the DEVX?", ["DEV"])):
@@ -299,7 +299,65 @@ class Conversation(unittest.TestCase):
                     self.assertEqual((desk.accepts(turn, state), turn_of(turn, state)), (True, ("DEV 的額定電流", None)))
             for state in (None, {}, {"last": q}, {"pending": q, "candidates": ["OMS1", "RMS1"]}, {"pending": q, "candidates": desk.options({})}, {"pending": q, "candidates": ["DEV"], "inferred": True}):
                 self.assertFalse(desk.accepts(turn, state))
-        self.assertFalse(any(desk.accepts(x, {"pending": q, "candidates": ["DEV"]}) for x in ("謝謝", "好的，謝謝", "收到", "👍")))
+        self.assertFalse(any(desk.accepts(x, {"pending": q, "candidates": ["DEV"]}) for x in ("謝謝", "收到", "不用了", "thanks", "👍")))
+
+    def test_a_yes_with_a_courtesy_or_a_particle_is_a_yes(self):
+        for q, want, turns in (("DEVX 的額定電流", "DEV 的額定電流", ("好喔", "好啊", "好的，謝謝", "嗯好", "是滴", "對滴", "沒問題", "可以", "行啊", "對齁", "嗯，就是它")),
+                               ("What is the rated current of the DEVX?", "What is the rated current of the DEV?", ("OK 謝謝", "ok thanks", "sure", "yup", "Sure, thank you", "ＯＫ", "yes, that's it", "OK, thank you very much"))):
+            for turn in turns:
+                with self.subTest(turn):
+                    state = {"pending": q, "candidates": ["DEV"]}
+                    self.assertTrue(desk.front(turn) is None or desk.front(turn) == "thanks" and desk.accepts(turn, state))
+                    self.assertEqual(turn_of(turn, state), (want, None))
+
+    def test_a_reply_that_only_puts_a_name_forward_picks_it(self):
+        for q, want, forms in (("DEVX 的額定電流", "{} 的額定電流", ("那 {} 呢？", "那麼 {} 呢", "會不會是 {}？", "可能是 {}？", "也許是 {}", "換成 {} 呢？", "改成 {}", "如果是 {} 呢？", "是不是 {}？", "還是 {}？", "是 {} 嗎？", "{} 吧？", "要不要改查 {}？", "有沒有可能是 {}？", "{} 也行嗎？", "是 {} 對不對？", "{} 怎麼樣？", "我記錯了，應該是 {} 吧？", "不然 {} 呢？")),
+                               ("What is the rated current of the DEVX?", "What is the rated current of the {}?", ("How about {}?", "What about the {}?", "Maybe {}?", "Could it be {}?", "Is it the {}?", "Perhaps the {}?", "Did you mean {}?", "Can you check the {}?", "Hmm, might be the {}?", "What if it's {}?", "Should be the {}, shouldn't it?"))):
+            for form in forms:
+                for name in ("EV", "DEV", "OMS2"):
+                    with self.subTest(form.format(name)):
+                        self.assertEqual(turn_of(form.format(name), {"pending": q, "candidates": ["DEV"]}), (want.format(name), None))
+        self.assertEqual(turn_of("那 OSM2 呢？", {"pending": "DEVX 的額定電流", "candidates": ["DEV"]})[1]["state"]["candidates"], ["DEV", "OMS2", "都不是"])
+        for turn in ("OMS3 呢？", "難道不是 DEV 嗎？"):  # no name of ours; a denial inside a question
+            self.assertEqual(turn_of(turn, {"pending": "DEVX 的額定電流", "candidates": ["DEV"]})[1]["state"]["candidates"], ["DEV", "都不是"])
+
+    def test_the_question_stays_the_same_over_several_turns(self):
+        for first, second, third, want in (("OMS1 的額定電流多少", "那 OSM2 呢", "那 EV 呢？", "EV 的額定電流多少"), ("OMS1 的額定電流多少", "那 OSM2 呢", "會不會是 BVP？", "BVP 的額定電流多少"),
+                                           ("What is the rated current of the OMS1?", "and the OSM2?", "How about EV?", "What is the rated current of the EV?")):
+            with self.subTest(third):
+                back, _ = ask(said(second, last=first))
+                self.assertEqual(turn_of(third, back["state"]), (want, None))
+
+    def test_a_question_with_its_own_content_stands_alone(self):
+        for turn in ("那 EV 的重量呢？", "那 EV 的保固呢", "會不會是 EV 的重量？", "EV 會不會過熱", "換成 EV 可以用 48V 嗎？", "那重量呢", "那重量呢？",
+                     "How about the weight of the EV?", "Maybe EV, but what is its weight?", "Could the EV run on 48V?"):
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": "DEVX 的額定電流", "candidates": ["DEV"]}), (turn, None))
+        for turn, want in (("對 但是我想問重量", "DEV 對 但是我想問重量"), ("好喔，那重量呢", "DEV 好喔，那重量呢"), ("sure, what about the weight?", "DEV sure, what about the weight?")):
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": "DEVX 的額定電流", "candidates": ["DEV"]}), (want, None))
+
+    def test_the_word_left_out_takes_its_article_and_preposition_along(self):
+        for q, want in (("What is the rated current of the DEVX?", "What is the rated current?"), ("How do I connect a PLC to the DEVX drive?", "How do I connect a PLC?"), ("Does the DEVX support CANopen?", "Does it support CANopen?"),
+                        ("What is the DEVX rated current?", "What is the rated current?"), ("How do I wire the DEVX?", "How do I wire it?"), ("DEVX rated current", "rated current"),
+                        ("and the DEVX? (previous question: What is the rated current of the EV?)", "What is the rated current?"), ("在 DEVX 上怎麼設站號", "怎麼設站號"), ("把 DEVX 接到 PLC 要用什麼線", "接到 PLC 要用什麼線"),
+                        ("My DEVX shows alarm 5, what should I do?", "It shows alarm 5, what should I do?"), ("Is there a brake on the DEVX?", "Is there a brake?"), ("Show me the DEVX manual", "Show me the manual")):
+            with self.subTest(q):
+                self.assertEqual(turn_of("no", {"pending": q, "candidates": ["DEV"]}), (want, None))
+
+    def test_full_width_letters_are_read_like_the_others(self):
+        for q in ("ＤＶＥ 額定電流", "ｄｖｅ 額定電流"):
+            with self.subTest(q):
+                back, seen = ask(q)
+                self.assertEqual((back["status"], back["state"]["candidates"], seen), ("clarify", ["DEV"], []))
+                self.assertEqual(turn_of("是", back["state"]), ("DEV 額定電流", None))
+                self.assertEqual(turn_of("ＥＶ", back["state"]), ("EV 額定電流", None))
+        for q, want in (("０ＭＳ２ 額定電流", "OMS2 額定電流"), ("０ＭＳ１Ｃ－ＮＯ１０ＲＥ 額定電流", "OMS1C-N010RE 額定電流")):
+            with self.subTest(q):
+                self.assertEqual(ask(q)[1], [want] * 2)
+        self.assertEqual(ask(said("那 ０ＭＳ２ 呢", last=self.EV))[1][0], "OMS2 的電源電壓範圍是多少？")
+        self.assertEqual(ask(said("ＤＶＥ", pending="額定電流是多少？", candidates=["DEV", "EV"]))[0]["state"]["candidates"], ["DEV"])
+        self.assertIsNone(asked.spelling("ＯＭＳ２ 的額定電流"))
 
     def test_a_name_mistyped_again_is_read_beside_an_unknown_word_and_said(self):
         got, again = turn_of("DVE", {"pending": "Foo DEVX 的額定電流", "candidates": ["DEV"]})
