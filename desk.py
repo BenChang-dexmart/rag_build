@@ -469,29 +469,10 @@ def models(text: str) -> list[str]:
             if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
-# A product our manuals do not have, only where it is certain: a name written as ours are and in no registry (PJI78, OMS3, OMS1E;
-# not OMS 3台, PJI100Ah, PJI24.5V), or another maker's name with a type behind it. PJI names are not read as OMS or OMJ: not confirmed.
-# RMS is an effective value too (電流 RMS2.5A, RMS5): only RMS1 with an ending we do not know.
+# A product written as ours are and in no registry (PJI78, OMS3, OMS1E; not OMS 3台, PJI100Ah, PJI24.5V). PJI names are not read as
+# OMS or OMJ: not confirmed. RMS is an effective value too (電流 RMS2.5A, RMS5): only RMS1 with an ending we do not know.
 _AS_OURS = re.compile(rf"(?<![A-Za-z0-9])(?:PJI(?:-?[1-9]\d{{1,2}}| (?:57|78|106))|(?:OMS|OMJ)[1-9]|RMS1)(?!\d|[.,~/±到至-]\d|(?:[0-9A-F]*h|kg|[AV]rms)(?![A-Za-z])){asked._QUANTITY}"
                       r"(?:[A-Za-z](?![A-Za-z0-9])(?:-[A-Za-z0-9]+)*)?", re.I)
-_RIVAL = re.compile(rf"(?:{asked._MAKER.pattern})\s*(?:的|牌)?\s*(?P<type>(?=[A-Z0-9-]*\d)[A-Z]{{2,}}[A-Z0-9]*(?:-[A-Z0-9]+)*)(?![A-Za-z0-9]|[.,]\d)", re.I)
-_TYPE_NOT = re.compile(r"(?:AL|ALM|ER|ERR|PN|PR|FN|CN|DI|DO|AI|AO|CH|CAT|AWG|PT|NTC|BIT|PIN|NODE|ISO|IEC|UL|EN|UN|NEMA|CISPR|AC|DC|RMS)-?\d", re.I)  # its alarm, parameter, terminal; a standard; an amount
-# the other maker's part beside ours (可以接台達 DVP-14SS2 嗎): asked of our products, so for the engine
-_BESIDE = re.compile(r"你們|您們|貴公司|搭|配合|相容|兼容|取代|替代|替換|換成|改成|對應|比較|差[別異在]|[跟和與及]|接(?![線地頭腳])|連[接到線]|驅動(?!器)|(?:可以|能不能|能否|能)用|控制器|主站|上位|編碼器|減速機|電源|"
-                     r"\b(?:your?|dexmart|with|to|and|or|vs|replac\w*|instead|compatib\w*|equivalent|connect\w*|controller|master|encoder|plc|hmi)\b|PLC|HMI", re.I)
-
-
-def _printed(word: str) -> bool:
-    """A type the manuals print too (EL6751). Of MR-J4 the parts alone say nothing."""
-    head, _, rest = word.partition("-")
-    return head in asked._in_manuals() and not (len(head) == 2 and rest[:1].isalpha())
-
-
-@functools.cache
-def _code_heads() -> frozenset[str]:
-    """The first part of every model code the manuals print (DLV-N050CQE, M1S-K010R: device names of no product we list)."""
-    import retrieve
-    return frozenset(m[1] for c in retrieve.load_chunks() for m in re.finditer(r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]+)-[A-Z]\d{3}[A-Z]{0,3}(?![A-Za-z0-9])", c["text"]))
 
 
 def unlisted(question: str) -> tuple[str, ...]:
@@ -504,11 +485,7 @@ def unlisted(question: str) -> tuple[str, ...]:
         read = asked.names(text)
         if scope.named(read, asked._router().route(read)) or asked.either(text) or asked.spelling(text):
             return ()
-        found = [m[0] for m in _AS_OURS.finditer(text) if m[0].casefold() not in ours]
-        if not _BESIDE.search(asked._MAKER.sub(" ", text)):
-            found += [m[0] for m in _RIVAL.finditer(text) if ("-" in m["type"] or m["type"].isupper()) and not _TYPE_NOT.match(m["type"])
-                      and not NO_MODEL.match(m["type"].replace("-", "")) and not _printed(m["type"].upper())]
-        if found:
+        if found := [m[0] for m in _AS_OURS.finditer(text) if m[0].casefold() not in ours]:
             return tuple(dict.fromkeys(found))
     return ()
 
@@ -517,18 +494,6 @@ def not_ours(names: tuple[str, ...], lg: str) -> str:
     typed = ("、" if lg == "zh" else ", ").join(names)
     return (f"手冊裡沒有「{typed}」這個型號，請確認型號；需要的話可以轉由專人處理。" if lg == "zh" else
             f'The manuals do not cover the model "{typed}". Please check the model name; we can also hand this to a person.')
-
-
-def a_type_written(question: str) -> bool:
-    """The question holds a word that looks like a type (DLV, M1S: the manuals print codes that begin so; DEVR-F050CE): its reply
-    does not say that no model was written. Worker only."""
-    return any(head in _code_heads() or any(c.isdigit() for c in w) and w.isupper() and head not in asked._in_manuals()
-               and not NO_MODEL.match(w) and not _TYPE_NOT.match(w) for w in models(question) for head in [w.partition("-")[0].upper()])
-
-
-def as_written(reply: str) -> str:
-    """The reply to such a question (infer_scope's first lines)."""
-    return reply.replace("您未寫明型號", "無法確認您寫的型號", 1).replace("No model was named", "The model you wrote could not be identified", 1)
 
 
 def joined(turn: str, state: dict | None) -> dict | None:

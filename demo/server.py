@@ -605,15 +605,14 @@ class DemoEngine:
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
         got = asked.spelling(question)
         lang = mvp4.lang(question)
-        import reason
-        # no search: only other series could answer; a price or a delivery time is for sales, whatever the model
-        if got is None and _desk_on() and not reason.BUSINESS.search(question) and (names := desk.unlisted(question)):
-            return {"status": "abstain", "claims": [], "reply": desk.not_ours(names, lang), "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
-                    "model": self.model_name if self.replay is not None else self.llm_model, "flow": {"next": "handoff", "reason": "desk: model not in the manuals"},
-                    "trace": {"route": [], "gate": "unlisted", "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
         if got is None:
-            reply = DemoEngine._ask(self, question, mode)
-            return {**reply, "reply": desk.as_written(reply["reply"])} if _desk_on() and desk.a_type_written(question) else reply
+            import reason
+            # no search: only other series could answer; a price or a delivery time is for sales, whatever the model
+            if _desk_on() and not reason.BUSINESS.search(question) and (names := desk.unlisted(question)):
+                return {"status": "abstain", "claims": [], "reply": desk.not_ours(names, lang), "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
+                        "model": self.model_name if self.replay is not None else self.llm_model, "flow": {"next": "handoff", "reason": "desk: model not in the manuals"},
+                        "trace": {"route": [], "gate": "unlisted", "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
+            return DemoEngine._ask(self, question, mode)
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
             return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)

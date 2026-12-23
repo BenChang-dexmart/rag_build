@@ -84,9 +84,9 @@ def one_series_lead(family: str, question: str, lang: str) -> str:
     """The first line of a W2 reply: what the manuals print, not an inference from the search."""
     name = json.loads(retrieve.REGISTRY.read_text("utf-8"))["products"][family]["aliases"][0]
     keys = asked.keys(question)
-    return (f"No model was named; among our manuals only the {name} series manuals list {', '.join(keys)}, so this "
+    return (f"No model was recognised; among our manuals only the {name} series manuals list {', '.join(keys)}, so this "
             f"follows the {name} manual. Tell me if you use another model." if lang == "en" else
-            f"您未寫明型號；手冊中只有 {name} 系列的手冊有 {'、'.join(keys)} 這個編號，以下依 {name} 系列手冊回答；"
+            f"未辨識到型號；手冊中只有 {name} 系列的手冊有 {'、'.join(keys)} 這個編號，以下依 {name} 系列手冊回答；"
             "若您使用其他型號請告知。")
 
 
@@ -127,17 +127,22 @@ def _protocol_majority(top: list) -> list | None:
     return ["omx"] if top.count("omx") >= 3 else None
 
 
+def as_now(record: str) -> str:
+    """A record from before 2026-12-24 with the leads as they read now: for the replays that compare a rebuilt reply with it."""
+    return record.replace("您未寫明型號", "未辨識到型號").replace("No model was named", "No model was recognised")
+
+
 def lead(scope: str, gate: str, lang: str) -> str:
     """The first line of an inferred reply; it always says the scope is inferred (推論 / inferred, rule of 11-23)."""
     if gate == "protocol":
         zh, en = LABEL[scope]
-        return (f"(Inferred) No model was named; this is answered from the {en} manual as a general protocol question. "
+        return (f"(Inferred) No model was recognised; this is answered from the {en} manual as a general protocol question. "
                 "Tell me if you use a specific model." if lang == "en" else
-                f"（推論）您未寫明型號，以下視為通用協定問題，依 {zh} 手冊回答；若您使用特定型號請告知。")
+                f"（推論）未辨識到型號，以下視為通用協定問題，依 {zh} 手冊回答；若您使用特定型號請告知。")
     name = scope.upper()
-    return (f"(Inferred) No model was named; the search results point to the {name} series, so this follows its manual. "
+    return (f"(Inferred) No model was recognised; the search results point to the {name} series, so this follows its manual. "
             "Tell me if you use another model." if lang == "en" else
-            f"（推論）您未寫明型號，依檢索結果推論為 {name} 系列，以下依該系列手冊回答；若您使用其他型號請告知。")
+            f"（推論）未辨識到型號，依檢索結果推論為 {name} 系列，以下依該系列手冊回答；若您使用其他型號請告知。")
 
 
 # --- S1 item 2 (spec_s1_gate.md section 2; DEXRAG_S1=0 turns it off): a question that names nothing and that infer() leaves without
@@ -469,9 +474,9 @@ def s1_list(question: str, raw: str | None, per: dict, values: dict, passages: l
     if not lines or len(sources) + len(reserved) < 2:
         return None
     silent = [s1_group_name(g, lg) for g, v in values.items() if g and not v and g not in per and g not in reserved]
-    reply = [("No model was named; this is what each series' manual prints, so match it to your model. "
+    reply = [("No model was recognised; this is what each series' manual prints, so match it to your model. "
               "Series not listed were not confirmed this time." if lg == "en" else
-              "您未寫明型號；以下依系列列出，請依您的型號對照。未列出的系列本次未確認。"), mvp4.render(lg, lines)]
+              "未辨識到型號；以下依系列列出，請依您的型號對照。未列出的系列本次未確認。"), mvp4.render(lg, lines)]
     if reserved:
         names = [s1_group_name(g, lg) for g in reserved]
         reply.append(f"The {', '.join(names)} manuals mark it as reserved." if lg == "en" else f"{'、'.join(names)} 的手冊標為保留。")
@@ -519,10 +524,10 @@ def s1_reply(question: str, raw: str | None, ans: dict, passages: list[dict], gr
     pages = {g: sorted({cl["cite"][1] for cl in cls}) for g, cls in per.items()}
     listed = [f"{s1_group_name(g, lg)}（p.{', '.join(map(str, pages[g]))}）" if lg != "en" else
               f"{s1_group_name(g, lg)} (p. {', '.join(map(str, pages[g]))})" for g in per]
-    head = (f"No model was named; these are the series whose manuals list this item with the same value: "
+    head = (f"No model was recognised; these are the series whose manuals list this item with the same value: "
             f"{', '.join(listed)}. The manuals of the other series were not confirmed for this item this time; "
             "tell me if your model is not listed." if lg == "en" else
-            f"您未寫明型號；以下為手冊有列此項且數值相同的系列：{'、'.join(listed)}。"
+            f"未辨識到型號；以下為手冊有列此項且數值相同的系列：{'、'.join(listed)}。"
             "其他系列的手冊本次未確認此項，若您的型號不在上列請告知。")
     others = list(dict.fromkeys(s1_group_name(s1_group(g), lg) for g in groups if s1_group(g) not in per))
     return ({**ans, "reply": head + "\n" + ans["reply"], "state": {"pending": question, "candidates": others}},

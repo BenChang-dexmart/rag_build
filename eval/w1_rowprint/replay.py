@@ -25,6 +25,7 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DEXRAG_MVP", "3")
 
+import infer_scope  # noqa: E402
 import mvp4  # noqa: E402
 import mvp_index  # noqa: E402
 
@@ -74,7 +75,6 @@ def kind(cls: list[dict]) -> str:
 
 
 def rebuild_fact(question, fact, cls):
-    import infer_scope
     import series_check
 
     lg = mvp4.lang(question)
@@ -153,7 +153,7 @@ def main() -> int:
     rows = []
     for s in SETS:
         for line in Path(a.run1, s, "matrix.jsonl").read_text("utf-8").splitlines():
-            rows.append((s, json.loads(line)))
+            rows.append((s, json.loads(infer_scope.as_now(line))))
     qs = questions({r["id"] for _, r in rows})
 
     os.environ["DEXRAG_ONESERIES"] = "0"  # W2 off, as run 1 ran (unset is W2 on since Gate-4 prep)

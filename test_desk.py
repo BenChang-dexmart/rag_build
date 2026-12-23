@@ -117,7 +117,7 @@ def claim(text, title="BVP 手冊", pages=(3, 3)):
 
 
 def test_an_answer_keeps_every_claim_note_and_page_and_the_reply():
-    r = reply(text="（推論）您未寫明型號，以下依 BVP 手冊回答。\n1. 甲為 5 A。（BVP 手冊，第 3 頁）\n注意：手冊此處前後記載不一致，尚待工程部確認。\n"
+    r = reply(text="（推論）未辨識到型號，以下依 BVP 手冊回答。\n1. 甲為 5 A。（BVP 手冊，第 3 頁）\n注意：手冊此處前後記載不一致，尚待工程部確認。\n"
                    "2. 乙為 5 A。（DEV 手冊，第 4–5 頁）\n3. 丙為 6 A。（BVP 手冊，第 3 頁）\n這部分需要工程部確認，建議轉給工程部。",
               claims=[claim("甲為 5 A。"), claim("乙為 5 A。", "DEV 手冊", (4, 5)), claim("丙為 6 A。")], flow={"next": "handoff"})
     before = copy.deepcopy(r)
@@ -125,7 +125,7 @@ def test_an_answer_keeps_every_claim_note_and_page_and_the_reply():
     assert r == before
     assert out["sections"]["answer"] == [{"text": "甲為 5 A。", "refs": [1]}, {"text": "乙為 5 A。", "refs": [2]}, {"text": "丙為 6 A。", "refs": [1]}]
     assert out["sections"]["sources"] == [{"n": 1, "title": "BVP 手冊", "page": "第 3 頁"}, {"n": 2, "title": "DEV 手冊", "page": "第 4–5 頁"}]
-    assert [(n["item"], n["text"][:4]) for n in out["sections"]["notes"]] == [(None, "您未寫明"), (1, "注意：手"), (None, "這部分需")]
+    assert [(n["item"], n["text"][:4]) for n in out["sections"]["notes"]] == [(None, "未辨識到"), (1, "注意：手"), (None, "這部分需")]
     assert re.findall("【(.*?)】", out["text"]) == ["答案", "說明", "出處", "下一步"] and "（第 1 項）注意" in out["text"]
 
 
@@ -306,7 +306,7 @@ def test_only_a_model_joins_a_question_left_by_not_found():
 def test_one_value_per_series_shows_each_with_its_source_and_asks_for_the_model():
     names = ["AFS", "BVP", "DEV", "EV", "LC1", "M1", "OMS1", "OMS2", "OMJ1", "RMS1", "M0X"]
     claims = [claim(f"{n} 為 {i} A。", f"{n} 手冊", (i, i)) for i, n in enumerate(names, 1)]
-    text = "您未寫明型號，以下列出各系列手冊的值。\n" + "\n".join(f"{i}. {c['text']}（{c['title']}，第 {i} 頁）" for i, c in enumerate(claims, 1))
+    text = "未辨識到型號，以下列出各系列手冊的值。\n" + "\n".join(f"{i}. {c['text']}（{c['title']}，第 {i} 頁）" for i, c in enumerate(claims, 1))
     for kw in ({"flow": {"next": "ask_product"}}, {"flow": {"next": "finish"}, "state": {"pending": "q", "candidates": names, "inferred": False}}):
         out = desk.layout(reply(text=text, claims=claims, **kw), "最大電流多少")
         s = out["sections"]
