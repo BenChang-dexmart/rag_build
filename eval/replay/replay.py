@@ -261,7 +261,7 @@ def main():
         titles = {c["doc_id"]: c["title"] for c in chunks.values()}
         selected = [(path, row) for path in args.matrix
                     for line in path.read_text("utf-8").splitlines() if line.strip()
-                    for row in [json.loads(line)] if ids is None or row["id"] in ids]
+                    for row in [json.loads(infer_scope.as_now(line))] if ids is None or row["id"] in ids]
         results = ordered((row for _, row in selected), (args, qs, chunks, endpoint, titles))
         for (path, row), result in zip(selected, results, strict=True):
             key = row["id"]

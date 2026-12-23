@@ -31,7 +31,7 @@ OUT = Path(__file__).parent
 ROOT = Path('/data/Dexmart/rag')
 labels = json.loads((ROOT/'docs/briefs/2026-12-17/e1/e1_labels.json').read_text())['e1']
 STORED = ROOT/'gpu_job/e1/e1/replay/matrix.jsonl'
-matrix = {x['id']:x for x in map(json.loads,STORED.open())}
+matrix = {x['id']:x for x in map(json.loads,map(infer_scope.as_now,STORED.open()))}
 refs = {x['id']:x for p in [*sorted(Path('eval').glob('*/dev_*.jsonl')),Path('eval/mvp3_dev.jsonl')]
         if p.name!='dev_input.jsonl' for x in map(json.loads,p.open()) if x.get('id') in matrix}
 assert matrix.keys()==refs.keys()==labels.keys()
@@ -283,7 +283,7 @@ def judge_pack(combined,out):
     than when they were graded, replies no longer handed off that are not the stored ones, and seven controls drawn from
     the unchanged hand-offs. A hand-off is shown as it is served: the hook sees the reply before the controller, which for
     do-017 attaches one table where the graded reply had two (h1c-verdict.md). The key says which is which."""
-    blind = {x['id']:x for p in BLIND for x in map(json.loads,p.open())}
+    blind = {x['id']:x for p in BLIND for x in map(json.loads,map(infer_scope.as_now,p.open()))}
     before = set(json.loads(subprocess.run(['git','show',f'{V3_COMMIT}:eval/h1/result.json'],check=True,capture_output=True).stdout)['combined']['handoffs'])
     hand = set(combined['handoffs'])
     text = lambda i: combined['rows'][i]['served' if i in hand & set(combined['live_differences']) else 'text']

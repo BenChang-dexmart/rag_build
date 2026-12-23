@@ -225,7 +225,7 @@ class S1ByGroup(unittest.TestCase):
         got, calls = self.run_q(table, out)
         self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", "s1_same"), got)
         first = got["reply"].split("\n", 1)[0]
-        self.assertTrue(first.startswith("您未寫明型號；以下為手冊有列此項且數值相同的系列：OMS1（p.3）、OMS2（p.3）。"), first)
+        self.assertTrue(first.startswith("未辨識到型號；以下為手冊有列此項且數值相同的系列：OMS1（p.3）、OMS2（p.3）。"), first)
         self.assertIn("其他系列的手冊本次未確認此項", first)
         self.assertNotIn("推論", got["reply"])
         self.assertEqual(got["state"]["pending"], self.Q)
@@ -240,6 +240,12 @@ class S1ByGroup(unittest.TestCase):
         self.assertIn("at most one claim for each of those groups", messages[-1]["content"])
         self.assertEqual(set(got["trace"]["chunk_ids"]), {p["chunk_id"] for p in passages})
 
+    def test_a_record_from_before_reads_as_the_lead_now(self):
+        for lg, old in (("zh", "（推論）您未寫明型號，以下視為通用協定問題，依 CANopen 手冊回答；若您使用特定型號請告知。"),
+                        ("en", "(Inferred) No model was named; this is answered from the CANopen manual as a general protocol question. "
+                               "Tell me if you use a specific model.")):
+            self.assertEqual(infer_scope.as_now(old), infer_scope.lead("canopen", "protocol", lg))
+
     def test_english_lead(self):
         table = {"oms1": [OMS1_ENV], "oms2": [OMS2_ENV]}
         q = "What is the altitude limit of the operating environment of the drive?"
@@ -248,7 +254,7 @@ class S1ByGroup(unittest.TestCase):
                   {"text": "The operating altitude is < 1000 m.", "passage": 2, "quote": ALT})
         got, _ = self.run_q(table, out, q=q)
         self.assertEqual(got["trace"]["gate"], "s1_same")
-        self.assertTrue(got["reply"].startswith("No model was named; these are the series whose manuals list this item"
+        self.assertTrue(got["reply"].startswith("No model was recognised; these are the series whose manuals list this item"
                                                 " with the same value: OMS1 (p. 3), OMS2 (p. 3)."), got["reply"])
 
     def test_different_values_are_all_listed_each_with_its_series_and_page(self):
@@ -259,7 +265,7 @@ class S1ByGroup(unittest.TestCase):
         got, _ = self.run_q(table, out, q="驅動器可以在多少溫度範圍內運轉？")
         self.assertEqual((got["status"], got["trace"]["gate"]), ("answer", "s1_differ"))
         lines = got["reply"].split("\n")
-        self.assertTrue(lines[0].startswith("您未寫明型號；以下依系列列出，請依您的型號對照"), lines[0])
+        self.assertTrue(lines[0].startswith("未辨識到型號；以下依系列列出，請依您的型號對照"), lines[0])
         self.assertNotIn("不同", lines[0])  # no verdict: the values may be equal (dp-050)
         self.assertRegex(got["reply"], r"\n1\. DEV：工作溫度為 0 ~ 40 ℃。（.*，第 \d+ 頁）\n2\. BVP：工作溫度為 -20 ~ 45 ℃。（.*，第 \d+ 頁）")
         self.assertEqual([c["text"] for c in got["claims"]], ["DEV：工作溫度為 0 ~ 40 ℃。", "BVP：工作溫度為 -20 ~ 45 ℃。"])
@@ -299,7 +305,7 @@ class S1ByGroup(unittest.TestCase):
         got = self.differ(self.DEV_T | {"text": "The DEV works at 0 ~ 40 ℃."}, self.BVP_T | {"text": "Works at -20 ~ 45 ℃."},
                           q="At what temperature can the drive work?")
         self.assertEqual([c["text"] for c in got["claims"]], ["The DEV works at 0 ~ 40 ℃.", "BVP: Works at -20 ~ 45 ℃."])
-        self.assertTrue(got["reply"].startswith("No model was named; this is what each series' manual prints"))
+        self.assertTrue(got["reply"].startswith("No model was recognised; this is what each series' manual prints"))
 
     def test_naming_the_series_is_no_condition(self):
         for a, b in (("For the BVP series, the drive works up to 45 ℃.", "For the BVP series, the drive works down to -20 ℃."),

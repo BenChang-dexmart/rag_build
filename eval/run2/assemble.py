@@ -99,7 +99,7 @@ def read_rows(run: Path) -> list[tuple[str, dict]]:
     for m in sorted(run.glob("*/matrix.jsonl")):
         seen: dict[str, dict] = {}
         for line in m.read_text("utf-8").splitlines():
-            r = json.loads(line) if line.strip() else {}
+            r = json.loads(infer_scope.as_now(line)) if line.strip() else {}
             if r.get("step") == "flow" and "reply" in r:
                 seen[r["id"]] = r
         out += [(m.parent.name, r) for r in seen.values()]

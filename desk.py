@@ -474,6 +474,33 @@ def models(text: str) -> list[str]:
             if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
+# A product written as ours are and in no registry (PJI78, OMS3, OMS1E; not OMS 3台, PJI100Ah, PJI24.5V). PJI names are not read as
+# OMS or OMJ: not confirmed. RMS is an effective value too (電流 RMS2.5A, RMS5): only RMS1 with an ending we do not know.
+_AS_OURS = re.compile(rf"(?<![A-Za-z0-9])(?:PJI(?:-?[1-9]\d{{1,2}}| (?:57|78|106))|(?:OMS|OMJ)[1-9]|RMS1)(?!\d|[.,~/±到至-]\d|(?:[0-9A-F]*h|kg|[AV]rms)(?![A-Za-z])){asked._QUANTITY}"
+                      r"(?:[A-Za-z](?![A-Za-z0-9])(?:-[A-Za-z0-9]+)*)?", re.I)
+
+
+def unlisted(question: str) -> tuple[str, ...]:
+    """The products the question names, as typed, when our manuals have none of them and it names no product they have; in
+    doubt empty. Of a follow-up its own words are read, then the question before it. Reads the manuals' words: worker only."""
+    import scope
+    turn, last = asked.about(asked.half(question)) or (asked.plain(asked.half(question)), "")
+    ours = {n.casefold() for n in asked._offerable()}
+    for text in filter(None, (turn, last)):
+        read = asked.names(text)
+        if scope.named(read, asked._router().route(read)) or asked.either(text) or asked.spelling(text):
+            return ()
+        if found := [m[0] for m in _AS_OURS.finditer(text) if m[0].casefold() not in ours]:
+            return tuple(dict.fromkeys(found))
+    return ()
+
+
+def not_ours(names: tuple[str, ...], lg: str) -> str:
+    typed = ("、" if lg == "zh" else ", ").join(names)
+    return (f"手冊裡沒有「{typed}」這個型號，請確認型號；需要的話可以轉由專人處理。" if lg == "zh" else
+            f'The manuals do not cover the model "{typed}". Please check the model name; we can also hand this to a person.')
+
+
 def joined(turn: str, state: dict | None) -> dict | None:
     """The state the engine gets with this turn. The question kept by "not found without a model" (its candidates are every
     product) is joined only by a turn that is a model and nothing else (應該是 BVP, 謝謝); any other turn is a new question. After an
@@ -635,6 +662,8 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         lg = lang(reply["state"]["pending"])  # the reply to the first ask-back may be a yes or a code alone
         zh = lg == "zh"
         return packed("model", lg, [text], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
+    if (reply.get("trace") or {}).get("gate") == "unlisted":  # its own sentence says it all
+        return packed("notfound", lg, [text], nxt=[TICKET[lg]])
     if status == "clarify":
         why = (("各產品的手冊內容不同，需要先知道您使用的型號。" if zh else "the manuals differ by product, so I need to know your model first.")
                if text in CLARIFY.values() else text)

@@ -18,10 +18,11 @@ from types import SimpleNamespace
 from eval.h1.measure import gold
 import flow
 import hr
+import infer_scope
 
 
 def read(path):
-    return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+    return [json.loads(infer_scope.as_now(l)) for l in Path(path).read_text().splitlines() if l.strip()]
 
 
 def write(path,rows):

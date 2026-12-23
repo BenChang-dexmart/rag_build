@@ -35,7 +35,7 @@ RELEASED = {"dev": Path("/data/Dexmart/rag/gpu_job/fix-round/released.jsonl"), "
 
 
 def read(path):
-    return [json.loads(x) for x in Path(path).read_text("utf-8").splitlines() if x.strip()]
+    return [json.loads(r.infer_scope.as_now(x)) for x in Path(path).read_text("utf-8").splitlines() if x.strip()]
 
 
 def release(name, row, question, result, ctl):
