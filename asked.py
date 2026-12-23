@@ -459,7 +459,7 @@ def _model_names() -> dict[str, str]:
         for a in v["aliases"]:
             if a.isascii() and a.isalnum() and (family not in scope.PROTOCOL_FAMILIES or v.get("kind") != "protocol" and a.casefold() == family):
                 out[a] = family
-    for name in _products()[scope.SHARED].get("product_chapters", {}):
+    for name in _products().get(scope.SHARED, {}).get("product_chapters", {}):  # the first registry has no shared manual
         out.setdefault(name, name)
     return out
 
