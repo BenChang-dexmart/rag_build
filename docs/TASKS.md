@@ -26,6 +26,16 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **操作員待辦**：轉寄工程部問題清單（`docs/engineering-confirm-v3/2026-12-15-questions.md`，43 項，先問前 3 項）；Gate-4 過後確認試用經費與人員。
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
+## 2026-12-23 晚：12-29 彩排版（目標與六項完成條件由操作員 12-23 訂；派工單 `docs/briefs/2026-12-23/`）
+
+- 分工：操作員 12-23 晚「用claude做事情」，實作由 Claude Opus agent，另一個 Claude 審。
+- [x] 1 移機修改 commit d186705，審查 FAIL 3 點 → 修 → PASS。筆電全套與基準比：新增失敗 271、消失或跳過 175，逐項歸因，產品缺陷造成 0（`docs/testing/windows-2026-12-23.md`）。d186705 還沒在 Linux 跑過，上主機那場補跑。
+- [ ] 2 錯字與大小寫（sys-acc）：PM 決定縮小功能，字母對調等一律反問，只有 0/O、1/l/I 自動更正。
+- [ ] 3 寄給真人（sys-human）：SMTP＋應用程式密碼，現在只寄假伺服器。
+- [ ] 4 真主機驗證（工具與步驟在 sys-accept，`host-run.md`）。
+- [ ] 5 備援頁重播、彩排步驟、展示題。
+- 待辦（舊問題）：`deploy/ops.py` `tls()` 憑證缺 Authority Key Identifier，Python 3.13+ 嚴格驗證會拒連；`eval/a2/test_a2.py`、`test_score.py` 會讀封存題，要改；`deploy/search.py:115` 在 MVP3 設定下可能丟 ValueError（推論，未重現）。
+
 ## 2026-12-23 移機到 Windows 筆電
 
 - [ ] 展示流程在筆電可跑：環境、`gpu_up.sh`、`eval/sys1/demo_up.sh`、`fallback.py`（12-29 彩排前）@claude_2

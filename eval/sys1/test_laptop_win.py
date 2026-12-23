@@ -22,7 +22,7 @@ if os.name != "nt":
 import psutil
 
 REPO = Path(__file__).resolve().parents[2]
-BASH = Path(os.environ["LOCALAPPDATA"]) / "Programs/Git/usr/bin/bash.exe"
+BASH = Path.home() / "AppData/Local/Programs/Git/usr/bin/bash.exe"
 PY = REPO / ".venv/Scripts/python.exe"
 GPU_UP, DEMO_UP = REPO / "gpu_up.sh", REPO / "eval/sys1/demo_up.sh"
 TUNNELS = {"dexmart-ssh22": (2222,), "dexmart-demo-tunnel": (2223, 8810)}
