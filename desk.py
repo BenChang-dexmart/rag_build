@@ -472,10 +472,7 @@ def models(text: str) -> list[str]:
 def joined(turn: str, state: dict | None) -> dict | None:
     """The state the engine gets with this turn. The question kept by "not found without a model" (its candidates are every
     product) is joined only by a turn that is a model and nothing else (應該是 BVP, 謝謝); any other turn is a new question. After an
-    answer for a model the system chose, or for every series, so are OMS and PJI, names the registry has only in longer ones.
-    It moves and does not stop (danger): asked alone whatever waits, so that neither the turn nor the warning is lost."""
-    if state and state.get("pending") and danger(turn):
-        return None
+    answer for a model the system chose, or for every series, so are OMS and PJI, names the registry has only in longer ones."""
     if not state or not state.get("pending") or not state.get("inferred") and state.get("candidates") != options({}):
         return state
     names, rest = models(turn), unicodedata.normalize("NFKC", turn)

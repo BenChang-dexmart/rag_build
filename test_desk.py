@@ -755,18 +755,6 @@ def test_which_one_of_the_model_it_is_joins_the_question_too():
         assert desk.joined(q, left) is None, q
 
 
-def test_a_motor_that_does_not_stop_is_asked_alone_whatever_waits():
-    waits = ({"pending": "DVE 過壓報警幾伏", "candidates": ["DEV"], "inferred": False}, {"pending": "DVE 過壓報警幾伏", "candidates": ["DEV", "都不是"], "inferred": False},
-             {"pending": "讀 100Ah 會看到什麼版本", "candidates": ["DEV", "BVP"], "inferred": False}, {"pending": "過壓報警是幾伏", "candidates": ["DEV", "BVP"], "inferred": True},
-             {"pending": "最大電流多少", "candidates": desk.options({}), "inferred": False})
-    for st in waits:
-        for q in ("馬達停不下來", "急停沒反應", "馬達失控了", "馬達一直暴衝", "the motor still won't stop", "DEV 停不下來", "DEV 還是 EV 不知道，馬達失控"):
-            assert desk.joined(q, st) is None, (q, st)
-            assert "warning" in desk.layout(reply("abstain", desk.ABSTAIN[desk.lang(q)], flow={"next": "ask_product"}), q), q
-    for q in ("DEV", "不太確定", "都不是", "DEV 沒有失控", "DEV 的停止時間怎麼設"):  # no danger in it: as before
-        assert desk.joined(q, waits[1]) is waits[1], q
-
-
 def test_oms_and_pji_join_the_question_a_series_list_answered():
     listed = {"pending": "過壓報警是幾伏", "candidates": ["OMS1", "DEV"], "inferred": True}
     for q in ("OMS", "PJI", "OMS 系列"):

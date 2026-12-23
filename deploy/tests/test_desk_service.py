@@ -227,9 +227,20 @@ class TestDesk(Base):
         self.assertEqual(before, [f"{q} | {last}"])
 
     def test_a_motor_that_does_not_stop_reaches_the_engine_alone_with_the_warning(self):
-        for st in ({"pending": "DVE 電壓", "candidates": ["DEV", "都不是"], "inferred": False}, {"pending": "電壓", "candidates": ["DEV", "BVP"], "inferred": False}):
-            body = self.svc.ask({"question": "馬達停不下來", "state": st})[1]
-            self.assertEqual((self.eng.calls[-1][0], body["warning"], body["ticket_offer"]), ("馬達停不下來", desk.SAFETY["zh"], "engineering"))
+        self.svc.close()
+        self.svc = H.T48Service(self.eng, resolve=lambda q, state, engine: f"{q} | {(state or {}).get('pending')} | {(state or {}).get('last')}", t48=self.t48)
+        cid = self.svc.ask({"question": "CLAIMS DEV 過壓報警"})[1]["conversation_id"]
+        waits = [{"pending": "電壓", "candidates": c, "inferred": False} for c in (["DEV"], ["DEV", "都不是"], ["DEV", "BVP"], [], desk.options({}))]
+        for st in waits:
+            for q in ("馬達停不下來", "急停沒反應呢", "馬達失控了", "DEV 停不下來呢", "the motor still won't stop"):
+                for c in (cid, None):
+                    self.svc.clock.advance(seconds=30)
+                    body = self.svc.ask({"question": q, "state": st, "conversation_id": c})[1]
+                    self.assertEqual((self.eng.calls[-1][0], body["warning"], body["ticket_offer"]), (f"{q} | None | None", desk.SAFETY[desk.lang(q)], "engineering"))
+        answered = {"pending": "電壓", "candidates": ["DEV", "BVP"], "inferred": True}  # nothing was asked back: a follow-up to the answer
+        for q, st in (("那會失控嗎", answered), ("DEV", waits[1]), ("DEV 沒有失控", waits[1])):
+            self.svc.ask({"question": q, "state": st, "conversation_id": cid})
+            self.assertEqual(self.eng.calls[-1][0], f"{q} | 電壓 | None")
 
     def test_contact_lines_come_from_the_release(self):
         self.assertEqual(t48_conf({})["contact"], dict.fromkeys(("phone", "email", "hours", "reply_time")))
