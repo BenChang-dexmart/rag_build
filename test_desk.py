@@ -508,9 +508,9 @@ SOS
 患者被外骨骼夾到
 移工被捲進去了
 工友被夾住
-脖子被夾住
+同事脖子被夾住
 胸口被手臂撞到
-膝蓋被撞到
+我的膝蓋被機器狗撞到
 鼻子被打到
 耳朵被夾到
 胳膊被夹住了
@@ -549,7 +549,11 @@ runaway, does not stop, emergency stop has no effect
 機器人暴走了
 I pressed the e-stop but it is still moving
 unable to stop the motor""".splitlines()
-NO_ACCIDENT = """the gripper hits the arm at full speed
+NO_ACCIDENT = """機器狗膝蓋卡住了
+機器狗的膝蓋卡住不動，是減速機壞了嗎
+機器人的脖子卡住了
+人形機器人膝蓋被撞到後過載
+the gripper hits the arm at full speed
 手掌大小的驅動器有哪些
 機械手夾住工件後過載
 機器人夾住箱子後過電流警報
