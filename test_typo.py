@@ -339,6 +339,12 @@ class Conversation(unittest.TestCase):
                         self.assertEqual((got.ask, got.names, asked.plain(waits), mvp4.lang(waits)), (True, ("DEV",), q, want))
                         then, _ = turn_of("DEV", {"pending": waits, "candidates": ["DEV"]})
                         self.assertEqual((asked.plain(then), mvp4.lang(then)), (name, want))
+        q, state = "DVE 過壓報警是幾伏", {"pending": "DVE 過壓報警是幾伏（請改用英文回答）", "candidates": ["DEV"]}  # asked in English already: never a third time
+        for turn, want, lang in (("中文", "過壓報警是幾伏", "zh"), ("English please", "過壓報警是幾伏", "en"), ("不確定", "過壓報警是幾伏", "en"), ("對", "DEV 過壓報警是幾伏", "en")):
+            with self.subTest(turn):
+                then, offer = turn_of(turn, state)
+                self.assertEqual((asked.plain(then), mvp4.lang(then), asked.spelling(then), offer), (want, lang, None, None))
+        self.assertIsNotNone(turn_of("不確定", {"pending": q + "（請用英文回答）", "candidates": ["DEV"]})[1])  # the customer's own words: the first time
         for turn in ("英文手冊第幾頁", "過壓的英文怎麼說"):  # no request
             self.assertNotIn("回答）", turn_of(turn, {"pending": "DVE 過壓報警是幾伏", "candidates": ["DEV"]})[0])
 

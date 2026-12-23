@@ -51,7 +51,7 @@ _POLITE = r"(?:請|请|麻煩|麻烦|幫我|帮我|(?:你|您)?(?:可以|可否|
 _THANKS = r"(?:\s*(?:please|thanks|謝謝|谢谢|即可|就好|就可以了?))?"
 _STARTS, _ENDS = r"(?:^|(?<=[\s,，。?？!！;；:：(（]))", r"(?=\s*(?:$|[)）,，。.?？!！;；]))"
 _ASKED_FOR = [re.compile(x, re.I) for x in (
-    rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*(?:{_TELL}|[說说](?=一[次遍]))(?:我|一下|一[次遍]|嗎|吗)*{_THANKS}",  # 請用英文回答
+    rf"{_POLITE}\s*(?:改用|使用|用|以)\s*{_LANGUAGE}\s*(?:來|来|再)?\s*{_TELL}(?:我|一下|一次|嗎|吗)*{_THANKS}",  # 請用英文回答
     rf"(?:{_STARTS}|請|请|麻煩|麻烦)(?:改用|用|以)\s*{_LANGUAGE}{_THANKS}{_ENDS}",  # …，用英文
     rf"(?:{_STARTS}|請|请){_LANGUAGE}\s*{_REPLY}(?:我|一下)*{_THANKS}(?:{_ENDS}|(?=\s))",  # 英文回答
     rf"(?:{_STARTS}(?:請|请|麻煩|麻烦|幫我|帮我)+)\s*{_LANGUAGE}\s*{_TELL}(?:我|一下)*",  # 麻煩英文說明 …
@@ -61,7 +61,6 @@ _ASKED_FOR = [re.compile(x, re.I) for x in (
     rf"\s+in\s+{_LANGUAGE}(?:\s*please)?",
     rf"{_STARTS}in\s+{_LANGUAGE}(?:\s*please)?(?=\s*(?:$|[)）,，。.?？!！;；]))",
     rf"^\s*{_LANGUAGE}{_THANKS}\s*[。.!！]*\s*$",  # the whole turn, after an answer
-    rf"^\s*{_POLITE}\s*(?:改用|用|以|說|说|講|讲)\s*{_LANGUAGE}\s*[嗎吗]?\s*[?？。.!！]*\s*$",  # 可以用英文嗎
     rf"(?:(?<=[\s,，。?？!！;；])|[(（]\s*){_LANGUAGE}{_THANKS}\s*[)）]?\s*[。.!！]*\s*$")]  # … 英文
 # before the language's name: the language of a manual, a screen or a word, not of the reply
 _LANGUAGE_OF = re.compile(
@@ -84,6 +83,12 @@ def language(question: str) -> tuple[str | None, str]:
             rest = " ".join(x for x in (before.rstrip(" ,，;；(（　"), question[m.end():].lstrip(" ,，。.;；:：?？!！)）　")) if x)
             return ("en" if m["en"] else "zh"), rest
     return None, question
+
+
+def language_alone(turn: str) -> str | None:
+    """The language a turn asks for that asks nothing else: English please, 可以用英文嗎, 用英文再說一次."""
+    wanted, rest = language(re.sub(rf"^\s*{_POLITE}\s*[說说講讲]?|再?[說说講讲]一[次遍]|[嗎吗?？]", "", turn))
+    return None if re.search(r"[^\W_]", rest) else wanted
 
 
 _GREETING = frozenset("hi hey hello help ok okay yes no thx thanks bye please stop".split())
@@ -797,11 +802,14 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
     if not got or not got.ask:
         return None
     pending = got.text
-    wanted, rest = language(half(turn))
-    if wanted and not re.search(r"[^\W_]", rest):  # English please: the same ask-back in that language, and the answer after it
-        return f"{plain(pending)}（請用{_IN[wanted]}回答）"
     again = bool(candidates) and candidates[-1] in NONE_OF.values()
     offered = tuple(candidates[:-1]) if again else got.names
+    repeated = pending.endswith(tuple(f"（請改用{x}回答）" for x in _IN.values()))  # only written here
+    if wanted := language_alone(half(turn)):  # English please: the same ask-back in that language, once, and the answer after it
+        pending = f"{plain(pending)}（請改用{_IN[wanted]}回答）"
+        if not repeated:
+            return pending
+    again |= repeated
     typed, mine = got.typed[0], {n.casefold() for n in offered}
     bare = lambda x: re.sub(r"[\W_]", "", half(x)).casefold()  # noqa: E731
     if pick := next((n for n in (*offered, *candidates[-1:]) if bare(n) == bare(turn)), None):  # an option, as the page sends it
@@ -1053,7 +1061,7 @@ _LEAD = re.compile(r"^\s*(?:(?:and\s+|so\s+|then\s+)?(?:what|how)\s+about\s+(?:t
                    r"(?:那麼|那么|那(?!個|个|些|台|款|種|种|顆|颗|邊|边|裡|里|時|时|一))[\s,，]*)", re.I)
 _THANKING = re.compile(r"^\s*(?:(?:ok(?:ay)?|好的?|了解|瞭解|謝謝|谢谢|感謝|收到|嗯|thanks?|thank you)(?=[\s,，。.!！那])[\s,，。.!！]*)+", re.I)
 _CHANGE = re.compile(r"^\s*(?:換成|换成|換|换|改成|改用|如果是|如果用|若是|要是)\s*")
-_TAIL = re.compile(r"[呢咧]\s*[?？。.!！~～]*\s*$")
+_TAIL = re.compile(r"呢\s*[?？。.!！~～]*\s*$")
 _BEFORE = re.compile(r"^(.*?)\s*(?:（上一題：(.*)）|\(previous question: (.*)\))$", re.S)
 _IN = {"en": "英文", "zh": "中文"}
 
@@ -1104,7 +1112,11 @@ def follow_up(turn: str, last: str) -> str | None:
     if not re.search(r"（以..回答）$", last):  # this function's own choice for `last`, not the customer's
         wanted = wanted or language(last)[0]
     last = plain(last)
-    out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES) if text.strip() else last
+    # two models or more in `last` or in what it leans on: nothing says which of them a turn points at or puts right
+    one = len(set(_router().route(last)) - set(scope.PROTOCOL_FAMILIES)) < 2 and len({m[0].casefold() for m in _models().finditer(names(last))}) < 2
+    if one and (alone := language_alone(turn)):
+        wanted, text = alone, ""
+    out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES, one) if text.strip() else last
     want = wanted or _written(text) or _written(last)
     if out is not None and want not in (None, _written(out)):
         out = f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
@@ -1119,7 +1131,6 @@ _OF_ANSWER = re.compile(
 _OF_VALUE = re.compile(r"[單单]位|意思|峰值|[額额]定|最[大小高低]值?|[連连][續续]|瞬[間间時时]|[預预默][設设认認]值?|[範范][圍围]|上限|下限|原因|排除|[處处]理|"
                        r"\b(?:units?|causes?|reasons?|meaning|mean|peak|rated|nominal|continuous|max(?:imum)?|min(?:imum)?|default|range)\b", re.I)
 _IT = re.compile(r"(?<!其)它|^\s*他的|(?:這|这|此|該|该)[台款顆颗](?!機|机)|\b(?:it|its|they|their|them|this (?:one|drive|model|motor|unit))\b", re.I)
-_COMPARED = re.compile(r"差|不同|不一[樣样]|比|相[同容]|一[樣样]|哪|互|之[間间]|搭配|\b(?:differ\w*|compar\w*|versus|vs|same|which|better|between|compatible|both)\b", re.I)
 
 
 def _bare(turn: str) -> bool:
@@ -1134,34 +1145,30 @@ def _numbered(turn: str) -> set[str]:
 
 
 def _points_back(turn: str) -> bool:
-    """它的重量, does it ..: a word for what was asked about before, and nothing before it in the turn that it can stand for."""
+    """它的重量, does it ..: a word for what was asked about before, and nothing before it in the turn that it can stand for.
+    A question for sales (Can I return it?) has no use for the question before."""
+    import flow
     m = _IT.search(turn)
-    return bool(m) and not (_MAKER.search(turn) or _ITEM.search(turn[:m.start()]) or _CODE.search(turn[:m.start()]) or _router().route(turn[:m.start()]))
+    return bool(m) and not (flow.SALES_WORD.search(turn) or re.search(r"\breturn(?:ed|ing)? (?:it|them|this)\b", turn, re.I) or _MAKER.search(turn)
+                            or _ITEM.search(turn[:m.start()]) or _CODE.search(turn[:m.start()]) or _router().route(turn[:m.start()]))
 
 
-@functools.cache
-def _names_row() -> re.Pattern:
-    """Product names one after the other: DEV, EV 跟 OMS2."""
-    one = _models().pattern
-    return re.compile(rf"{one}(?:\s*(?:[、,，/&跟和與与及或]|\b(?:and|or)\b)?\s*{one})*", re.I)
-
-
-def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
+def _joined(turn: str, last: str, filler: re.Pattern, protocols, one: bool) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
-    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x)) for x in (turn, last))
-    while (was := about(last)) and _bare(was[0]) and not _OF_VALUE.search(was[0]):  # 你確定嗎 asked nothing new
+    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x) if one else x) for x in (turn, last))
+    while one and (was := about(last)) and _bare(was[0]) and not _OF_VALUE.search(was[0]):  # 你確定嗎 asked nothing new
         last = was[1]
     turn = _THANKING.sub("", turn)
     lead, tail = _LEAD.match(turn), _TAIL.search(turn)
     body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
-    said = read_reply(re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "，", turn), amount=bool(_AMOUNT.search(last)))
-    if said.names and said.clear and not said.more:  # names and no other content: 不是，我問的是 EV; EV、OMS2 呢
+    said = one and read_reply(re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "，", turn), amount=bool(_AMOUNT.search(last)))
+    if said and said.names and said.clear and not said.more:  # names and no other content: 不是，我問的是 EV; EV、OMS2 呢
         body = " ".join(said.names)
     model, asks, mine = _models().search(body), _ASKS.search(body), set(keys(body))
     rest = filler.sub("", _models().sub(" ", body))
     bare = _bare(turn)
-    leans = not model and (_points_back(turn) or bare and bool(_OF_ANSWER.search(turn) or _OF_VALUE.search(turn)))
+    leans = one and not model and (_points_back(turn) or bare and bool(_OF_ANSWER.search(turn) or _OF_VALUE.search(turn)))
     if not body or not (tail or leans or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
         return None
     route = _router().route
@@ -1176,13 +1183,12 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             return f"{old[0]} {turn}" if len({x.casefold() for x in old}) == 1 else None
     if model:
         was = set(route(last)) - set(protocols)
-        # two models or more before: they go only where this turn chooses from them or corrects one (只要 EV; 不是 EV，是 LC1)
-        if len(was) < 2 or was & set(route(turn)) and all(len(_names_row().findall(x)) < 2 for x in about(last) or (last,)) and not _COMPARED.search(last):
-            named = (" and " if _written(last) == "en" else " 跟 ").join({m[0].casefold(): m[0] for m in _models().finditer(body)}.values())
-            swapped = _names_row().sub(named, last) if old else f"{named} {last}"
+        if len(was) < 2:
+            named = (" and " if _written(last) == "en" else " 跟 ").join({m[0].casefold(): m[0] for m in _models().finditer(body)}.values()) if one else model[0]
+            swapped = _models().sub(named, last) if old else f"{named} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
                 before = filler.sub("", (about(last) or (last,))[0])  # the question before, never one further back; CN1 is not CN13
-                if re.search(rf"(?<!\d(?=\d)){re.escape(rest)}(?<!\d(?=\d))", before, re.I):
+                if re.search(rf"(?<!\d(?=\d)){re.escape(rest)}(?<!\d(?=\d))", before, re.I) if one else rest.casefold() in filler.sub("", last).casefold():
                     return swapped
                 last = swapped
     if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out
@@ -1193,7 +1199,8 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
                 return last
     # A short question between the two is left out, except where the turn leans on it: 那最大呢 after 扭力呢, 腳位呢 after CN4 呢.
-    while (root := about(last)) and not (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0]))
-                                        or not model and set(route(root[0])) - set(route(root[1])) - set(protocols)):  # 那 EV 呢, the others still beside it
+    root = about(last)
+    while root and not (one and (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0])))):
         last = root[1]
+        root = one and about(last)
     return f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"
