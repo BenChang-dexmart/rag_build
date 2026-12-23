@@ -41,20 +41,46 @@ def _bare(text: str) -> str:
 
 FILL = r"(?:請問一下|請問|想請問|不好意思|打擾了|一下|你們|您們|大家|各位|客服|小幫手|機器人|[你您妳啊阿喔哦噢囉啦呀呢嗎吧了唷哈])"
 GREET = (r"(?:[你您妳尼泥]好|哈[囉嘍摟羅]|嗨+|嘿+|安安|早安|午安|晚安|早上好|下午好|晚上好|早|有人在嗎|有人嗎|在不在|在嗎|"
-         r"hi+|hello+|helo|hallo|hey+|there|goodmorning|goodafternoon|goodevening|anyonethere|anybodythere)")
+         r"hi+|hello+|helo|hallo|hey+|there|goodmorning|goodafternoon|goodevening|anyonethere|anybodythere|測試(?:一下)?|test(?:ing)?)")
 ABOUT = (r"(?:[你您妳]?(?:們|這裡|這邊|這個|系統)?(?:可以|能夠|能|會)?(?:幫我|幫忙|協助|回答|提供|查詢|查|做|問)*(?:什麼|甚麼|神麼|啥|哪些)"
          r"(?:問題|東西|事情|事|資料|服務|功能|忙)?|(?:可以|能)(?:問|查)(?:你|您)?(?:什麼|甚麼|啥|哪些)(?:問題|東西|資料)?|"
          r"[你您妳]是(?:誰|什麼|真人|機器人|ai|不是真人|不是機器人)|(?:這個)?(?:要)?(?:怎麼|如何)(?:用|使用|問|開始)|"
          r"有(?:什麼|哪些)(?:功能|服務)|服務項目|使用方法|使用說明|"
          r"whatcan(?:you|i)(?:do|ask|help(?:me)?with|askyou)(?:forme|here)?|howcanyouhelp(?:me)?|how(?:do|can)iusethis|whoareyou|"
          r"whatareyou|whatisthis|areyoua?(?:bot|robot|human|ai|realperson)|help(?:me)?)")
-THANK = (r"(?:謝謝|謝拉|謝啦|謝囉|謝了|感謝|感恩|多謝|3q|thx|tks|thankyou|thanks+|thank|thanx|辛苦|了解|瞭解|知道|好的|好喔|好|okay|ok|收到|"
+PRAISE = r"讚|[很超太真]棒|不錯|厲害|懂了|原來如此|great|awesome|excellent|nice|goodjob|welldone"
+THANK = (rf"(?:{PRAISE}|謝謝|謝拉|謝啦|謝囉|謝了|感謝|感恩|多謝|3q|thx|tks|thankyou|thanks+|thank|thanx|辛苦|了解|瞭解|知道|好的|好喔|好|okay|ok|收到|"
          r"明白|沒(?:有)?(?:其他)?(?:問題|事)|沒有|沒了|解決|可以|掰掰|拜拜|再見|goodbye|bye|gotit|thatsall|nothingelse|"
-         r"noproblem|不用了|先這樣|就這樣)")
-THANK_FILL = (r"(?:[你您妳的喔哦啊囉啦了唷我嗯]|們|非常|很|太|真的|已經|幫忙|幫助|協助|回答|回覆|說明|"
-              r"so|very|much|alot|foryourhelp|forthehelp|foryour(?:time|answer)|you|again|all|good|great|perfect)")
+         r"noproblem|不用了|先這樣|就這樣|算了|nevermind)")
+THANK_FILL = (r"(?:[你您妳的喔哦啊囉啦了唷我嗯那]|們|非常|很|太|真的|已經|幫忙|幫助|協助|回答|回覆|說明|"
+              r"so|very|much|alot|foryourhelp|forthehelp|foryour(?:time|answer)|you|again|all|good|great|perfect|no)")
 HELLO_RX = re.compile(rf"{FILL}*(?:(?:{GREET}{FILL}*)+(?:{ABOUT}{FILL}*)?|{ABOUT}{FILL}*)")
 THANK_RX = re.compile(rf"{THANK_FILL}*(?:{THANK}{THANK_FILL}*)+")
+# 沒有解決, 你答錯了: not a thank-you, and nothing to look up. 不對 and 錯了 alone stay with the engine: replies to 您是指 DEV 嗎
+_NOT_DONE = r"沒有?[你您妳我們]*(?:得到)?(?:任何)?(?:幫忙|幫助|協助|回答|回覆|答覆|說明|解決|收到)"
+COMPLAINT = re.compile(
+    rf"(?:[你您妳我們的]|這樣?|題|個|還是|根本|完全|一直|都|也|很|真|好|太|是|有|並|答案|回答|系統|機器人|問題|好像|可能)*"
+    rf"(?:{_NOT_DONE}|答錯|(?:答案|回答|答|講|說|你|您)(?:的|得|好像|根本|完全|都|是|有)*(?:不對|錯|不正確|有誤|不準)|亂[講說答回]|胡說(?:八道)?|答非所問|沒幫助|沒有用|笨|[很好]爛)"
+    rf"(?:[你您妳我們的了啊喔吧耶啦呀嘛欸哦]|回覆|回答|答案|問題|到|吧|八道)*|"
+    r"(?:sorry|no|but|so|well)*(?:(?:you|the|that|this|it|your)*(?:answer)?(?:is|are|s|re|was|were)?(?:all|still|completely|totally|just)?(?:wrong|incorrect|notcorrect|useless|nothelpful|unhelpful|nonsense|stupid)(?:answer)?|"
+    r"(?:that|this|it|you)?(?:didnot|didnt|doesnot|doesnt)(?:really)?(?:help|answer|solve)(?:me|my|the|it|question|problem)*|notwhati(?:asked|meant))(?:atall)?")
+NO_MODEL_KNOWN = re.compile(  # asked for the model, the customer has none to give
+    r"(?:可是|但是?|抱歉|不好意思|我們?|目前|現在|也|還|就|真的)*(?:不知道|不確定|不清楚|不曉得|不太確定|忘了|忘記|找不到|看不到|沒有)(?:我們?|是|的|這[台個款]|產品|馬達|驅動器|哪一?[個款種台]|什麼|正確|確切)*(?:型號|哪一?[款種台]|哪個型號)(?:是|的|什麼|哪一?[個款種台]|多少|在|哪裡?|怎麼看|啊|耶|了|欸|呢)*|"
+    r"(?:請問|這[台個款]|產品|馬達|驅動器|我|的|要)*型號(?:要|可以|是|會|應該|通常)*(?:去|在|從|寫在|印在|標在)*(?:哪裡?|哪邊|怎麼|如何)(?:可以|才能)?(?:看|找|查|知道|確認|得知|看到|找到|查到)?(?:得?到)?(?:啊|呢|嗎)*|"
+    r"(?:sorry|but)*(?:i(?:am|m)?)?(?:donot|dont|not)(?:know|sure|remember|have)(?:about|of|what|which)*(?:the|my|our)*(?:exact)?(?:model|partnumber)(?:number|name|code|itis|is|ihave|do|wehave)*|"
+    r"where(?:can|do|is|s)(?:i|we)?(?:find|see|check)?(?:the|my)?(?:model|partnumber)(?:number|name|code)?")
+# asked about the assistant itself: what it covers, what it is, what it keeps
+ASSISTANT = re.compile(
+    r"(?:請問|想問|[你您妳]們?|這裡|這邊|這個?|系統|目前|現在|總共|都|公司)*(?:有|支援|可以|能|會|可|查得?到?|查詢|提供|包含|收錄|涵蓋|問|回答|知道)+(?:了|的|到)?(?:哪些|哪幾[種個]|什麼|多少[種個]?)(?:產品|型號|系列|手冊|機種|機型|的|資料)+(?:可以查|可查|可以問)?[呢啊嗎]*|"
+    r"(?:哪些|什麼)(?:產品|型號|系列|手冊|機種|機型)(?:是)?(?:可以|能|可|有)(?:查詢?|問|支援)(?:得?到)?[呢啊嗎]*|"
+    r"(?:請問|所以)?[你您妳](?:們)?(?:背後)?(?:是不是|不是|是|用的?是?|使用)+(?:哪一?[個種家]|什麼|用)*(?:chatgpt|gpt\d*o?|openai|gemini|claude|copilot|deepseek|llama|qwen|人工智慧|ai|語言|大型|模型|做|的)+(?:版本)?[呢啊嗎吧]*|"
+    r"(?:請問|[你您妳]們?|我們?|的|這些|系統|這裡)*(?:資料|(?:對話|聊天|提問)的?(?:紀錄|記錄|內容)?|個資|隱私)(?:的|會|不會|會不會|是否|被|有沒有|有|要|可以|能)*(?:保存|儲存|記錄|紀錄|存|保留|留|外洩|上傳|刪除|保密|安全)+(?:下來|著|起來)?(?:到|在)?(?:多久|多長時間|幾天|哪裡?)?[呢啊嗎]*|"
+    r"(?:請問|[你您妳]們?|的|產品)*(?:手冊|說明書)(?:的)?(?:pdf|檔案?)?(?:可以|能|能不能|可不可以|有沒有|要|在|從|怎麼|哪裡?)*(?:下載|給我|提供)[呢啊嗎]*|"
+    r"(?:what|which)(?:products?|models?|manuals?|series)(?:do|does|can|are)(?:you|i|we|it|this|there)?(?:support|cover|have|lookup|askabout|know|searchin|search|check|available|supported)*(?:about|up|in)?|"
+    r"(?:so)?(?:areyou|isthis|areyouusing|doyouuse)(?:a|an|based|on|powered|by|using)*(?:chatgpt|gpt\d*o?|openai|gemini|claude|copilot|deepseek|llama|qwen|llm|chatbot|languagemodel)|"
+    r"(?:whatmodel|whichmodel|whichai|whatai)(?:areyou|doyouuse|areyouusing)|"
+    r"(?:do|will|are|how|long|is|does)+(?:you|it|my|the)*(?:data|question|questions|chat|conversation|conversations)?(?:be|is|are)?(?:keep|store|save|saved|stored|recorded|record|kept|private|safe)(?:my|the|our)*(?:data|questions?|chats?|conversations?)?(?:for)?|"
+    r"(?:can|may|where|how)+(?:can|do)?i(?:download|get)(?:the|your|a|product)*manuals?(?:pdf|here)?")
 
 # Small talk, off topic and a person or sales wanted hold only when the whole turn is made of the words below: one word that
 # is not here (a model, a number, a unit, 防水, 剛性, panel) and the turn goes to the engine.
@@ -75,23 +101,59 @@ HUMAN = re.compile(rf"{_WHO}|轉人工|人工(?:客服|服務)?|(?:跟|找|和)�
 SALES = re.compile(r"業務|\bsales", re.I)
 
 # An accident: the words, unless denied right before, or part of a name (爆炸圖, 火災警報, 漏電斷路器).
-_AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|防護|保護|風險|危險|等級|測試|試驗|感測|偵測|檢測|斷路|開關|流|電流|距離|"
-            r"(?:test|detector|sensor|alarm|hazard|warning|risk|label|symbol|sign|rating|protection|procedure)))")
-HAZARD = re.compile(r"(?:冒[白黑濃]?[煙烟菸]|有[煙烟]|[煙烟]冒|燒焦(?:的?味)?|焦味|燒起來|[起著着失冒]火|火災|冒?火花|爆炸|炸[開掉了]|爆[開掉]|電容爆|"
-                    r"[觸触][電电]|漏電|被電[到了擊]|電到(?:人|手)|摸.{0,8}(?:會|有點|感覺).{0,3}麻|"
-                    r"(?<![線軸纜皮面])受[傷伤]|[壓割燙]傷|(?:手|腳|指|人|頭髮|衣服|袖子|同事).{0,4}夾[住到傷]|夾[住到傷]了?.{0,3}(?:手|腳|人|指)|"
-                    r"骨折|流血|送醫|急診|昏倒)" + _AS_NAME +
+_AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|防護|保護|風險|危險|等級|測試|試驗|感測|傳感|偵測|探測|檢測|斷路|開關|流|電流|距離|規格|"
+            r"[- ]?(?:test|detector|sensor|alarm|hazard|warning|risk|label|symbol|sign|rating|protection|procedure|retardan|resist|proof)))")
+# People and parts of the body. 手 and 人 are also in 機械手, 機器人, 手動, 手冊, 手煞車, 人機介面, 人工: those are no one.
+_HAND = (r"(?:(?<!機器人)(?<!機器人的)(?<!機械人)(?<!機械人的)(?<!靈巧)(?<!夾爪)(?<!夾爪的)(?<!機械)(?<!機器)(?<!仿生)(?<![扳把助選握搖新對二接動推])手(?![動冊臂煞剎柄輪持控把感機勢寫上邊工套法])(?:指頭?|[掌腕肘背])?|"
+         r"手套|(?<![接針引\d])腳(?![位本座架踏])趾?|(?<!機器)(?<!機械)[我你他她人事傅員工孩]的?(?:手臂|頭(?![端尾]))|頭髮|頭部|衣服|袖子|眼睛|臉|身體|大腿|小腿|肩膀)")
+_PEOPLE = (r"(?:同事|同仁|師傅|作業員|操作員|技術員|維修員|工程師|員工|工人|小孩|小朋友|孩子|路人|朋友|客人|客戶(?![的端那現])|老師|學生|老闆|(?<![器械無])人(?![機工形型孔因為偶力]|員(?:防護|保護|安全|偵測|感測))|"
+           r"[我你他她]們?(?=\W|$|了|被|受|送|怎|要|該|現|流|好|痛))")
+_ONTO = r"(?:了|到|[我你他她]們?的?|自己的?|別人的|有|一?[個位名隻]|現場的?|旁邊的?|隔壁的?|操作的?|同事的?|師傅的?|作業員的?|員工的?|客戶的?|工人的?|人的|左|右|兩隻|\s)*"
+_JUST = r"(?:們|的|剛|才|不小心|突然|差一?點|整個|整隻|昨天|今天|都|也|又|就|已經|好像|可能|快|要|會|左|右|\s)*"
+_STRUCK = r"(?:[撞砸壓捲絞夾打割燙刺軋拖甩切削擊電][到傷住進入斷倒中死飛爛在]|[撞砸壓捲絞夾打割燙刺軋拖甩切電](?=\W|$|了))"
+PERSONAL = (rf"(?:[撞砸壓捲絞夾打割燙刺軋甩切削擊傷](?:[到傷住進入斷倒中死]|著)|(?<![通送斷上充放供停來發導蓄觸接])電到){_ONTO}(?:{_HAND}|{_PEOPLE})|"
+            rf"(?:{_PEOPLE}|{_HAND})(?:{_JUST}{_HAND})?{_JUST}被[^，,。;；!！?？]{{0,8}}{_STRUCK}|"
+            rf"(?:{_PEOPLE}|{_HAND})(?:{_JUST}{_HAND})?{_JUST}(?:[捲絞拉掉][進入]|被困|受困)|手指頭?(?:被|都|快)?斷|{_PEOPLE}{_JUST}夾[到傷住](?=\W|$|[了在])|"
+            rf"{_HAND}{_JUST}(?:夾傷|[壓撞砸割燙夾絞][到傷住斷](?=\W|$|[了在受流怎拿出抽不很好會該])|[夾壓卡]在|卡[住到進](?=\W|$|[了關馬齒機裡夾皮輪驅縫抽拔不]))|"
+            r"[撞砸夾捲軋電傷]死?人(?![員機工形型偶力])|[手腳][都會有點就一直發好]{0,4}麻(?!煩)|"
+            r"(?:hits?|hitting|struck|crush\w*|pinch\w*|trapp\w+|injur\w+|hurts?|knock\w*(?: down| over)?|burn(?:ed|t|s)|cuts?|shock(?:ed|s)|electrocut\w+|smash\w*|squash\w*|caught|pulled in|(?:fell|dropped|landed|rolled) on)\s+"
+            r"(?:(?:someone|somebody|people|a person|me|him|us|(?:(?:a|an|the|my|our|his|one of (?:our|the))\s+)?(?:worker|operator|colleague|co-?worker|technician|employee|engineer|child|kid|man|woman|guy)s?)\b(?!\s+(?:with|up|panel|interface|input|mode))|"
+            r"(?:my|his|her|their|your|someone'?s|somebody'?s|(?:(?:the|a|an|our|my)\s+)?(?:worker|operator|colleague|co-?worker|technician|employee|person)'?s)\s+(?:left |right )?(?:hand(?!le|wheel|shake)|finger|thumb|arm|leg|foot|feet|hair|sleeve|head|face|eye|wrist|toe|skin)s?\b)|"
+            r"\b(?:my|his|her|their|someone'?s|somebody'?s|(?:(?:the|a|an|our|my)\s+)?(?:worker|operator|colleague|co-?worker|technician|employee|person)'?s)\s+(?:left |right )?(?:hand|finger|thumb|leg|foot|hair|sleeve|glove|clothes|wrist|(?<!my )arm)s?\s+"
+            r"(?:is |are |was |were |got |gets? |has been |have been |just |still )*(?:stuck|caught|trapped|crushed|pinched|pulled|cut|burn(?:ed|t)|injured|hurt|bleeding|numb)\b|"
+            r"\b(?:someone|somebody|he|she|i|(?:a|an|the|my|our)\s+(?:worker|operator|colleague|co-?worker|technician|employee|engineer|child|kid|man|woman|person))\s+(?:is |was |got |has been |just |almost |nearly |been )+"
+            r"(?:hit by|struck|crushed|trapped|pinched|knocked (?:down|over)|injured|hurt|electrocuted|shocked|burn(?:ed|t)|pulled into|caught in)\b|\bambulance\b|\bunconscious\b")
+# 壓傷, 割傷 ... with no one named is a person, unless the word before is a thing (工件被壓傷); a thing that did it, or that was
+# being handled (被外殼燙傷, 拆外殼割傷), is again a person. So is who was caught or hit when the turn opens with 被.
+_HURT = (r"(?:(?<![線軸纜殼材])(?<![件線軸纜殼材]被)(?<!外皮)(?<!外皮被)(?<!表面)(?<!表面被)|"
+         r"(?:[被拆換搬拿裝修剪拉摸碰]|(?<!連)接)[^，,。;；!！?？沒無未不免防]{1,8})")
+_ON_FIRE = r"(?:電容|馬達|電機|驅動器|控制器|電池|機器|機台|電源(?:供應器)?|電路板|板子|電阻|保險絲)"
+HAZARD = re.compile(r"(?:(?:冒[出著了起]*(?:很多|大量|一[陣股點直])?[白黑濃灰青]?|有)(?:[煙烟菸]霧|[煙烟菸](?!霧))|[煙烟]霧?冒|燒焦(?:的?味)?|焦味|燒起來|[起著着失冒走]火|火災|冒?火花|爆炸|炸[開掉了]|爆[開掉]|"
+                    rf"{_ON_FIRE}(?:突然|剛剛|就|整個|都|也|已經|內部)*爆(?![震發])|"
+                    r"(?<!接)[觸触][電电](?![阻壓位氣容感機路極源])|漏電|被電(?:[到了擊]|(?=\W|$))|摸.{0,8}(?:會|有點|感覺).{0,3}麻|"
+                    rf"(?<![線軸纜皮面])受[傷伤]|{_HURT}[壓割燙夾灼]傷(?![線電]|外皮)|"
+                    rf"(?:(?<!機械)(?<!機器)(?<!機器人)手臂{_JUST}被[^，,。;；!！?？]{{0,8}}夾|\A[^\w\s]*{_JUST}被[^，,。;；!！?？]{{0,8}}[撞夾砸捲])[到住倒進入]|"
+                    r"骨折|流了?(?:很多|好多)?血|送醫|急診|昏倒|暈倒|昏迷|救護車)" + _AS_NAME +
                     r"|(?:\bsmok(?:e|es|ing|eing)\b|\bon fire\b|\bfire\b(?=\W*$)|\bcaught fire\b|\bcatching fire\b|\bflames?\b|\bburn(?:ing|t) smell|"
-                    r"\bsmells? (?:like )?(?:it'?s )?burn\w*|\bspark(?:s|ing)\b|\bexplod(?:es?|ed|ing)\b|\belectric(?:al)? shock|\belectrocuted\b|"
-                    r"\b(?:got|was|were|is|been) (?:shocked|injured|hurt)\b|\bbleeding\b)" + _AS_NAME, re.I)
-DENIED = re.compile(r"(?:沒有?(?:再|任何|看到|聞到)?|未|無|(?<!是)不是|(?<!會)不會再?|並非|(?:\bno|\bnot|\bwithout|\bnever|n't)(?: any| a)?)\s*$", re.I)
-AVOID = re.compile(r"避免|防止|預防|以免|\bavoid|\bprevent", re.I)
+                    r"\bsmells? (?:like )?(?:it'?s )?burn\w*|\bspark(?:s|ing)\b|\bexplod(?:es?|ed|ing)\b|\bexplosion\b|\belectric(?:al)? shock|\belectrocuted\b|"
+                    r"\b(?:got|was|were|is|been) (?:shocked|injured|hurt)\b|\bbleeding\b)" + _AS_NAME + "|" + PERSONAL, re.I)
+# It moves and does not stop: it may be happening now, or be a question for the manuals. Always answered, the warning first.
+RUNAWAY = re.compile(r"(?:暴衝|飛車|失控|不受控(?!制器)|停不(?:下來|住|了)|(?:無法|(?<!能)不能|沒辦法|(?<!會)不會|(?<!有)沒有?)停(?:(?:止|下來?)(?!時間|模式|方式|輸出|通訊|傳送|發送)|(?=\W|$|[了嗎]))|"
+                     r"(?:急停|緊急停止|緊急停機|e-?stop)[^，,。;；]{0,8}(?:(?:沒|無|不|失)[^，,。;；]{0,3}(?:反應|用|效|作用|動作|靈|起作用|停)|壞))" + _AS_NAME +
+                     r"|(?:\brun(?:s|ning)?[- ]?away\b|\bran away\b|\bout of control\b|"
+                     r"\b(?:won'?t|will not|does(?:n'?t| not)|did(?:n'?t| not)|can(?:'?t|not| not)|never) (?:be )?stop(?:s|ped)?\b(?!\s+(?:blink|flash|beep|show|count|send|at|in)))" + _AS_NAME +
+                     r"|\b(?:e-?stop|emergency stop)\b[^.?!,]{0,30}?\b(?:not? (?:work\w*|effect|respon\w+|react\w*|stop\w*)|doesn'?t|didn'?t|isn'?t work\w*|does nothing|did nothing|fail\w*|broken|has no effect)", re.I)
+_TRAD = str.maketrans("触电伤压夹烟烧头脚发员师卷轧机绞缠砸烫断坏着吗几么为撞马达驱动边进开关测险级规阻气应会对话无没来个们过谁哪时医晕救护车这让冲飞紧",
+                      "觸電傷壓夾煙燒頭腳發員師捲軋機絞纏砸燙斷壞著嗎幾麼為撞馬達驅動邊進開關測險級規阻氣應會對話無沒來個們過誰哪時醫暈救護車這讓衝飛緊")
+DENIED = re.compile(r"(?:沒有?(?:再|任何|看到|聞到|人)?|未|無|(?<!是)不是|(?<!會)不會再?|並非|(?:\bno|\bnot|\bwithout|\bnever|n't)(?: any| a)?)\s*$", re.I)
+AVOID = re.compile(r"避免|防止|預防|以免|防$|\bavoid|\bprevent", re.I)
 ASKS = re.compile(r"[?？嗎]|什麼|甚麼|啥|哪|多少|幾|怎麼(?!辦)|如何|為何|是否|會不會|能不能|可不可以|要不要|"
                   r"\b(?:what|which|how|where|when|why|does|do|is there|are there|can|could|should|will)\b", re.I)
 SPOKEN_OF = re.compile(r"手冊|說明書|代表|什麼意思|注意事項|規範|\bmanual|\bmean|\brisk", re.I)
 WHEN = re.compile(r"\s*(?:的時候|時)")  # "what does the drive do when it smokes": asked of the manual
 IF = re.compile(r"如果|若|假如|萬一|\bif\b|\bin case", re.I)
 NOW = re.compile(r"正在|一直|剛剛|剛才|現在|突然|已經|有人|同事|師傅|員工|作業員|救命|趕快|快點|怎麼辦|"
+                 r"我的?(?:手指?|腳)(?:剛剛?|不小心)?[被夾卡]|\bmy (?:left |right )?(?:hand|finger|arm|leg|foot|hair)s? (?:is|are|was|got|has)\b|"
                  r"\b(?:just|now|someone|somebody|colleague|urgent|emergency|got)\b|\bwhat (?:should|do|can|must) (?:i|we) do\b", re.I)
 
 OFF = re.compile(r"天[氣汽]|氣象|氣溫|下雨天?|颱風|股[票價市]|大?樂透|彩[券票]|威力彩|星座|運勢|算命|笑話|故事|歌詞|歌|電影|影集|追劇|韓劇|"
@@ -100,6 +162,7 @@ OFF = re.compile(r"天[氣汽]|氣象|氣溫|下雨天?|颱風|股[票價市]|�
                  r"\b(?:weather|forecast|jokes?|stock (?:price|market)|recipes?|restaurants?|lunch|dinner|breakfast|movies?|songs?|lyrics|poems?|"
                  r"lottery|horoscope|football|soccer|baseball|basketball|president|election|bitcoin|crypto|exchange rate|hotels?|flights?|"
                  r"girlfriend|boyfriend|homework|(?:bedtime )?story)\b", re.I)
+TRANSLATE = re.compile(r"翻譯|\btranslat(?:e|ion)\b", re.I)
 ROWS = tuple(r + r[::-1] for r in ("qwertyuiop", "asdfghjkl", "zxcvbnm"))
 
 
@@ -111,21 +174,25 @@ def only(core: re.Pattern, text: str) -> bool:
 def danger(text: str) -> str | None:
     """"now": an accident is reported. "unsure": a question with a hazard word that may be one (the manuals answer, the
     warning goes first). None: no hazard, or a question about what the manual says of it."""
-    t = unicodedata.normalize("NFKC", text)
+    t = unicodedata.normalize("NFKC", text).translate(_TRAD)
     if re.fullmatch(r"\W*(?:救命|help)\W*[!！]{2,}\W*", t, re.I):
         return "now"
     found, asks = set(), bool(ASKS.search(t))
-    for m in HAZARD.finditer(t):
-        before, after = t[:m.start()], t[m.end():]
+    now, conditional, spoken = NOW.search(t), IF.search(t), SPOKEN_OF.search(t)
+    for m in (*HAZARD.finditer(t), *RUNAWAY.finditer(t)):
+        before, after = t[max(0, m.start() - 40):m.start()], t[m.end():m.end() + 40]
         if DENIED.search(before) or AVOID.search(before[-10:]) or AVOID.search(after[:10]):
             continue
-        if not asks or NOW.search(t):
+        if m.re is RUNAWAY:
+            if not (WHEN.match(after) or spoken):
+                found.add("unsure")
+        elif not asks or now:
             found.add("now")
-        elif IF.search(t):
+        elif conditional:
             found.add("unsure")
         elif after.startswith("了"):
             found.add("now")
-        elif not (WHEN.match(after) or SPOKEN_OF.search(t)):
+        elif not (WHEN.match(after) or spoken):
             found.add("unsure")
     return "now" if "now" in found else "unsure" if found else None
 
@@ -209,7 +276,7 @@ def _confirmed_source(fact: dict, n: int, lg: str) -> dict:
 
 
 def front(question: str) -> str | None:
-    """danger | hello | thanks | human | sales | offtopic | confirmed | unclear, or None: the turn goes to the engine."""
+    """danger | hello | complaint | thanks | nomodel | about | human | sales | translate | offtopic | confirmed | unclear, or None: the turn goes to the engine."""
     t = unicodedata.normalize("NFKC", question).strip()
     if danger(t) == "now":
         return "danger"
@@ -217,12 +284,20 @@ def front(question: str) -> str | None:
     if bare and len(bare) <= 40:
         if HELLO_RX.fullmatch(bare):
             return "hello"
+        if COMPLAINT.fullmatch(bare) and (not THANK_RX.fullmatch(bare) or re.search(_NOT_DONE, t)):  # 沒有，解決了: thanks
+            return "complaint"
         if THANK_RX.fullmatch(bare):
             return "thanks"
+        if NO_MODEL_KNOWN.fullmatch(bare):
+            return "nomodel"
+        if ASSISTANT.fullmatch(bare):
+            return "about"
     if not HUMAN_NOT.search(t) and only(HUMAN, t):
         return "sales" if SALES.search(t) else "human"
     if (fact := confirmed(question)) and fact[1] and not fact[2]:
         return "confirmed"
+    if only(TRANSLATE, t):
+        return "translate"
     if only(OFF, t):
         return "offtopic"
     if not bare:
@@ -231,9 +306,10 @@ def front(question: str) -> str | None:
 
 
 def accepts(turn: str, state: dict | None) -> bool:
-    """好, OK 謝謝 or sure while one name is offered (您是指 DEV 嗎): a yes for the engine, not a thank-you."""
+    """好, OK 謝謝, No, thanks or 不錯 while one name is offered (您是指 DEV 嗎): a reply to it for the engine, not a thank-you."""
     offered = [c for c in (state or {}).get("candidates") or [] if c not in asked.NONE_OF.values()]
-    return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1 and asked.agrees(turn))
+    return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1 and
+                (asked.agrees(turn) or re.match(r"\W*no\b", turn, re.I) or re.search(PRAISE, _bare(turn))))
 
 
 # --- the four sections ------------------------------------------------------------------------------------------------
@@ -256,6 +332,19 @@ FRONT = {  # kind -> (答案, 下一步)
                      ["Type the product model and what you want to look up.", TICKET["en"]])},
     "thanks": {"zh": ("好的，感謝您的詢問。", ["還有其他問題，請直接輸入。"]),
                "en": ("Thank you for contacting us.", ["If you have another question, just type it."])},
+    "complaint": {"zh": ("抱歉，這次的回覆沒有解決您的問題。", ["請指出哪一項不對，或補充產品型號與要查的項目，再問一次。", TICKET["zh"]]),
+                  "en": ("Sorry, that did not solve your problem.",
+                         ["Say which part is wrong, or add the product model and what you want to look up, and ask again.", TICKET["en"]])},
+    "nomodel": {"zh": ("不知道完整型號也可以查，先提供產品系列就好。", ["請點選或輸入產品系列。產品標籤上若印有型號，請照標籤輸入。", TICKET["zh"]]),
+                "en": ("The full model code is not needed; the product series is enough to start.",
+                       ["Select or type the product series. If a model is printed on the product label, type it as printed.", TICKET["en"]])},
+    "about": {"zh": ("這裡是 Dexmart 技術支援助理，由系統自動回覆，只查詢 Dexmart 的產品手冊。可以查詢的產品系列：{products}。",
+                     ["請直接輸入產品型號與要查的項目。", "其他問題請由人員回覆。" + TICKET["zh"]]),
+              "en": ("This is the Dexmart technical support assistant (automatic replies). I only look up the manuals of Dexmart products. "
+                     "Product series: {products}.",
+                     ["Type the product model and what you want to look up.", "Our staff can answer other questions. " + TICKET["en"]])},
+    "translate": {"zh": ("可以用中文或英文回答。", ["請輸入「英文」或「中文」，上一題會用該語言再回答一次。"]),
+                  "en": ("I can answer in English or in Chinese.", ["Type \"English\" or \"Chinese\" and I will answer your last question again in it."])},
     "human": {"zh": ("可以，請建立工單，由工程人員為您處理。", [FORM["zh"]]),
               "en": ("Yes. Create a ticket and an engineer will take it from there.", [FORM["en"]])},
     "sales": {"zh": ("可以，請建立工單，由業務人員為您處理。", [FORM["zh"]]),
@@ -268,7 +357,7 @@ FRONT = {  # kind -> (答案, 下一步)
                 "en": ("Cannot be confirmed yet: I could not read the question.",
                        ["Type the product model and what you want to look up in one sentence."])}}
 NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
-        "confirmed": "desk"}
+        "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
            "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
@@ -302,16 +391,21 @@ def _contact(contact: dict | None, lg: str) -> list[str]:
 
 def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None) -> dict:
     """The whole reply to a turn front() took, in the engine's reply form. The open question of an ask-back is kept."""
-    lg = lang(question)
+    lg, st = lang(question), state or {}
+    if kind in ("hello", "thanks") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
+        lg = lang(before)  # OK, thanks and Hi are written in a Chinese conversation too
     if kind == "confirmed":
         fact = confirmed(question)[0]
         out = packed(kind, lg, [{"text": _fact_answer(fact, question, lg), "refs": [1]}], sources=[_confirmed_source(fact, 1, lg)],
                      nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
     else:
         answer, nxt = FRONT[kind][lg]
+        answer = answer.replace("{products}", ("、" if lg == "zh" else ", ").join(options({})))
         notes = _contact(contact, lg) if kind in ("human", "sales", "danger") else []
-        out = packed(kind, lg, [answer], notes, nxt=nxt)
-    keep = {"state": state} if kind in ("hello", "offtopic", "unclear") and (state or {}).get("pending") else {}
+        # a model picked under this reply is joined to the question that waits for it
+        offered = (st.get("candidates") or options({})) if kind in ("nomodel", "about") and st.get("pending") else ()
+        out = packed(kind, lg, [answer], notes, nxt=nxt, options=offered)
+    keep = {"state": state} if kind in ("hello", "offtopic", "unclear", "complaint", "nomodel", "about", "translate") and st.get("pending") else {}
     return {"status": "desk", "route": "desk_" + kind, "reply": out["text"], "claims": [],
             "flow": {"next": NEXT[kind], "reason": "desk: " + kind}} | keep | out
 
@@ -366,6 +460,8 @@ def models(text: str) -> list[str]:
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
     t = unicodedata.normalize("NFKC", text)
+    for x in (x for e in reg.values() for x in e.get("route_exclude", ())):  # 電流 (rms): no RMS1
+        t = re.sub(x, " ", t, flags=re.I)
     # RATED CURRENT: a sentence all in capitals; a word that is only letters says nothing about being a model there
     shouted = not re.search(r"[a-z\u3400-\u9fff]", t) and len(re.findall(r"(?<![A-Za-z0-9-])[A-Z]{2,}(?![A-Za-z0-9-])", t)) > 1
     plain = lambda w: w.isalpha() and (shouted or w.isupper() and asked._ITEM.fullmatch(w))  # noqa: E731
@@ -375,15 +471,19 @@ def models(text: str) -> list[str]:
 
 def joined(turn: str, state: dict | None) -> dict | None:
     """The state the engine gets with this turn. The question kept by "not found without a model" (its candidates are every
-    product) is joined only by a turn that is a model and nothing else; any other turn is a new question."""
-    if not state or state.get("inferred") or state.get("candidates") != options({}):
+    product) is joined only by a turn that is a model and nothing else (應該是 BVP, 謝謝); any other turn is a new question. After an
+    answer for a model the system chose, or for every series, so are OMS and PJI, names the registry has only in longer ones."""
+    if not state or not state.get("pending") or not state.get("inferred") and state.get("candidates") != options({}):
         return state
     names, rest = models(turn), unicodedata.normalize("NFKC", turn)
     for w in names:
         rest = rest.replace(w, " ")
-    rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|\b(?:it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
+    rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|應該|好像|可能|大概|抱歉|不好意思|謝謝|感謝|多謝|公司|買|多少|[哦喔嗯啊呀吧嗎呢那和跟與你您]|"
+                  r"\b(?:thanks?|thank you|sorry|please|and|ones?|maybe|probably|(?:i )?think|bought|it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
                   r"drive|driver|motor)\b", " ", rest, flags=re.I)
     word = _bare(rest)  # dve: a model mistyped in small letters
+    if state.get("inferred"):
+        return state | {"candidates": [], "inferred": False} if names and not word and not asked._models().search(turn) else state
     return state | {"candidates": []} if names and not word or not names and word.isascii() and any(
         asked.slip(word, n) for n in asked.registry_names()) else None
 
