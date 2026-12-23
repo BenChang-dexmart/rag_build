@@ -53,7 +53,7 @@ cd /data/Dexmart/rag && git rev-parse --verify '<要驗收的 commit>^{commit}' 
 source /data/Dexmart/rag/eval/sys1/host_env.sh
 aws sts get-caller-identity --profile isaac --query Account --output text >/dev/null && echo 'AWS login ok'     # 過期：操作員執行 aws sso login --profile isaac
 bash eval/sys1/demo_up.sh "$COMMIT" --until 21:30 --set DEXRAG_DESK=1 --set DEXRAG_HUMAN_MAIL=1 --dry-run    # 只在筆電檢查；21:00 後會被拒
-"$PY" eval/sys1/suite_pack.py "$COMMIT" --to C:/data/tmp/dx/sys1/suite/suite.tgz                              # 第 5 步的測試包，約半分鐘
+"$PY" eval/sys1/suite_pack.py "$COMMIT" --to C:/data/tmp/dx/sys1/suite-pack/suite.tgz                         # 第 5 步的測試包，約半分鐘
 ```
 
 ## 1. 開機、建帳號
@@ -75,7 +75,7 @@ source /data/Dexmart/rag/eval/sys1/host_env.sh
 source /data/Dexmart/rag/eval/sys1/host_env.sh
 (umask 077; "${H[@]}" 'cd /home/ubuntu/sys1demo/engine && PYTHONUTF8=1 /home/ubuntu/rag/.venv-llm/bin/python eval/sys1/accept.py accounts' >"$D/accept-login.txt")
 grep -c '^帳號' "$D/accept-login.txt"     # 要是 4；不要把檔案內容印出來
-(cd /data/tmp/dx/sys1/suite && scp -P 2223 -i ~/.ssh/isaac_gpu -o BatchMode=yes suite.tgz suite.tgz.sha256 ubuntu@127.0.0.1:)
+(cd /data/tmp/dx/sys1/suite-pack && scp -P 2223 -i ~/.ssh/isaac_gpu -o BatchMode=yes suite.tgz suite.tgz.sha256 ubuntu@127.0.0.1:)
 "${H[@]}" 'set -e; sha256sum -c suite.tgz.sha256; [ ! -e suite ] || [ -f suite/COMMIT ] || { echo "~/suite is not ours; stop"; exit 1; }; rm -rf suite; mkdir suite; tar xzf suite.tgz -C suite; rm suite.tgz suite.tgz.sha256; cat suite/COMMIT'
 ```
 
