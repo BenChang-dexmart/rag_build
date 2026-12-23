@@ -37,6 +37,7 @@ except ImportError:
     import torch  # noqa: F401
 
 import asked  # noqa: E402
+import desk  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
 import mvp3_gpu  # noqa: E402
@@ -52,6 +53,10 @@ MAX_QUESTION_CHARS = 500
 RRONCE_PAIRS = 4 * gpu.RR_GPU_BATCH  # rerank_once: pairs per hold of the engine lock
 TOKENS_RX = re.compile(r"[A-Za-z]+|[^A-Za-z\s]")  # rerank_once: about how many tokens a text has, for the length order
 INSUFFICIENT_JSON = '{"status":"insufficient","claims":[],"answer_type":"concise"}'
+
+
+def _desk_on() -> bool:
+    return os.environ.get("DEXRAG_DESK") == "1"
 
 
 def _product_only_turn(turn: str, products: list[str], reason) -> bool:
@@ -94,8 +99,11 @@ def resolve_followup_question(question: str, state, engine) -> str:
         return now if isinstance(now, str) else state["pending"]
     got = asked.spelling(question)
     if got is None:
-        if isinstance(last := state.get("last"), str) and (old := asked.spelling(last)) and old.ask and asked._models().search(question):
-            state = dict(state, last=asked._put(old.text, old.typed[0], "").strip())
+        if isinstance(last := state.get("last"), str) and asked._models().search(question):
+            if (old := asked.spelling(last)) and old.ask:
+                state = dict(state, last=asked._put(old.text, old.typed[0], "").strip())
+            for name in desk.unlisted(last) if _desk_on() else ():  # PJI78, then OMS2: the question is about the OMS2 alone
+                state = dict(state, last=asked.half(state["last"]).replace(name, "").strip())
         return _with_language(_resolve(question, state, engine), question, state)
     question = asked.half(question)
     if not got.ask:
@@ -596,9 +604,16 @@ class DemoEngine:
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
         the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
         got = asked.spelling(question)
-        if got is None:
-            return DemoEngine._ask(self, question, mode)
         lang = mvp4.lang(question)
+        import reason
+        # no search: only other series could answer; a price or a delivery time is for sales, whatever the model
+        if got is None and _desk_on() and not reason.BUSINESS.search(question) and (names := desk.unlisted(question)):
+            return {"status": "abstain", "claims": [], "reply": desk.not_ours(names, lang), "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
+                    "model": self.model_name if self.replay is not None else self.llm_model, "flow": {"next": "handoff", "reason": "desk: model not in the manuals"},
+                    "trace": {"route": [], "gate": "unlisted", "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
+        if got is None:
+            reply = DemoEngine._ask(self, question, mode)
+            return {**reply, "reply": desk.as_written(reply["reply"])} if _desk_on() and desk.a_type_written(question) else reply
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
             return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
