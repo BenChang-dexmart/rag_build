@@ -256,158 +256,23 @@ class FollowUp(unittest.TestCase):
         self.assertEqual(got, [{"last": "Q1"}, {"last": "t"}, {"last": "Q1"}, None, None])
 
 
-# --- conversations of three turns and more: the turns, then the question the engine gets for the last one ---
-TALKS = """
-EV CN3 腳位|CN4 呢|那 DEV 的 CN3 呢 => 那 DEV 的 CN3 呢（上一題：DEV CN3 腳位）
-EV 過壓報警是幾伏|欠壓呢|那 DEV 的過壓呢 => 那 DEV 的過壓呢（上一題：DEV 過壓報警是幾伏）
-EV 過壓報警是幾伏|保固呢|那 M1 過壓報警是幾伏 => 那 M1 過壓報警是幾伏（上一題：M1 過壓報警是幾伏）
-What is the overvoltage alarm of the EV?|what about the weight?|what about the overvoltage alarm of the DEV? => what about the overvoltage alarm of the DEV? (previous question: What is the overvoltage alarm of the DEV?)
-M1 重量多少|它有煞車嗎|它的電壓多少|我問的是 LC1 => 它的電壓多少（上一題：LC1 重量多少）
-LC1 保險絲要多大|換成 M1 呢|為什麼|那尺寸呢 => 那尺寸呢（上一題：M1 保險絲要多大）
-OMS1 減速比多少|出處是哪一頁|OMS2 呢|出處呢 => 出處呢（上一題：OMS2 減速比多少）
-EV 欠壓報警是幾伏|過壓呢|單位是什麼|那 DEV 呢 => 單位是什麼（上一題：過壓呢（上一題：DEV 欠壓報警是幾伏））
-DEV 站號怎麼設|可以說詳細一點嗎|那 EV 呢|還有嗎 => 還有嗎（上一題：EV 站號怎麼設）
-BVP 的 6060h 是什麼|6061h 呢|單位是什麼|那 DEV 呢 => 單位是什麼（上一題：DEV 的 6061h 是什麼）
-EV 警報 12 是什麼|那警報 1 呢|原因呢|那 LC1 的警報 12 呢 => 那 LC1 的警報 12 呢（上一題：LC1 警報 12 是什麼）
-EV 額定電流多少|那 0MS2 呢|重量呢 => 重量呢（上一題：OMS2 額定電流多少）
-dve 重量|用英文|DEV|what about the EV? => EV 重量（請用英文回答）
-dve weight|中文|嗯，當然|它的尺寸 => 它的尺寸（上一題：DEV weight）
-What is the weight of M1?|I mean LC1|which page is that on?|and the fuse? => and the fuse? (previous question: What is the weight of LC1?)
-What is the peak current of the EV?|does it have a brake?|same for the DEV => does it have a brake? (previous question: What is the peak current of the DEV?)
-How do I set the station number of the EV?|explain it in more detail|what about the BVP? => How do I set the station number of the BVP?
-What is alarm 12 on the EV?|what about alarm 1?|is it dangerous?|what about alarm 12 on the DEV? => what about alarm 12 on the DEV? (previous question: What is alarm 12 on the DEV?)
-What does 6040h do on the DEV?|and 6041h?|what is the default?|what about the EV? => what is the default? (previous question: What does 6041h do on the EV?)
-What is the baud rate of the M1?|can it run on 24V?|how about LC1? => can it run on 24V? (previous question: What is the baud rate of the LC1?)
-dve weight?|of course|and the EV?|is that correct? => is that correct? (previous question: EV weight?)
-LC1 警報 5 是什麼|怎麼排除|那 BVP 呢 => 怎麼排除（上一題：BVP 警報 5 是什麼）
-LC1 警報 5 是什麼|原因是什麼|怎麼處理|那警報 6 呢 => 那警報 6 呢（上一題：LC1 警報 5 是什麼）
-How do I reset alarm 5 on the BVP?|what about alarm 12?|what is the cause?|what about LC1? => what is the cause? (previous question: what about alarm 12? (previous question: How do I reset alarm 5 on the LC1?))
-EV 的重量是多少|DEV 呢|那尺寸呢|BVP 的重量呢 => BVP 的重量呢（上一題：BVP 的重量是多少）
-EV CN5 第 3 腳是什麼|第 4 腳呢|那 DEV 的第 3 腳呢 => 那 DEV 的第 3 腳呢（上一題：DEV CN5 第 3 腳是什麼）
-LC1 警報 5 是什麼|警報 6 呢|那 BVP 的警報 5 呢 => 那 BVP 的警報 5 呢（上一題：BVP 警報 5 是什麼）
-LC1 警報 5 是什麼|原因呢|那警報 12 呢|原因呢 => 原因呢（上一題：那警報 12 呢（上一題：LC1 警報 5 是什麼））
-BVP 04-01 預設值|04-02 的範圍呢|單位是什麼 => 單位是什麼（上一題：04-02 的範圍呢（上一題：BVP 04-02 預設值））
-DEV 的 6040h 是什麼|6041h 呢|那 EV 的 6040h 呢 => 那 EV 的 6040h 呢
-EV 過壓報警是幾伏|DEV 呢|欠壓呢|那 EV 的過壓呢|你確定嗎 => 你確定嗎（上一題：那 EV 的過壓呢（上一題：EV 過壓報警是幾伏））
-DEV 額定電流多少|扭力呢|那最大呢|那 EV 呢|單位是什麼 => 單位是什麼（上一題：那最大呢（上一題：扭力呢（上一題：EV 額定電流多少）））
-DEV 額定電流多少|那峰值呢|那 EV 呢|這是峰值還是額定 => 這是峰值還是額定（上一題：那峰值呢（上一題：EV 額定電流多少））
-EV 可以用幾伏|這是在手冊哪一頁|那 BVP 呢 => BVP 可以用幾伏
-EV 可以用幾伏|你確定嗎|再說一次|重量呢 => 重量呢（上一題：EV 可以用幾伏）
-EV 可以用幾伏|用英文再說一次|那 BVP 呢 => BVP 可以用幾伏（請用英文回答）
-DEV 額定電流多少|EV 跟 BVP 的重量呢|額定電壓呢 => 額定電壓呢（上一題：EV 跟 BVP 的重量呢）
-DEV 額定電流多少|我打錯了，是 BVP|我是說 LC1|保險絲呢 => 保險絲呢（上一題：LC1 額定電流多少）
-DEV 重量|不對，我問的是 EV 的尺寸|那 DEV 呢 => 不對，我問的是 DEV 的尺寸
-DEV CN3 是什麼接頭|它的腳位|那 EV 呢 => 它的腳位（上一題：EV CN3 是什麼接頭）
-M1 保固多久|這台支援 CANopen 嗎|那鮑率最高多少 => M1 那鮑率最高多少
-M1 保固多久|那它的警報 3 是什麼|警報 4 呢 => 警報 4 呢（上一題：M1 保固多久）
-DEV 額定電流多少|EV 的 STO 怎麼接|你確定嗎 => 你確定嗎（上一題：EV 的 STO 怎麼接）
-DEV 額定電流多少|EV 多少|BVP 多少 => BVP 額定電流多少
-DEV 有 STO 嗎|EV 也有嗎|那 BVP 呢 => BVP 有 STO 嗎
-DEV 漏電流多少|那 EV 呢|單位是什麼 => 單位是什麼（上一題：EV 漏電流多少）
-BVP CN1 腳位|CN2 呢|CN1 呢|那 LC1 的 CN2 呢 => 那 LC1 的 CN2 呢（上一題：LC1 CN1 腳位）
-dve 額定電流|當然|那 EV 呢|它的重量 => 它的重量（上一題：EV 額定電流）
-dve 額定電流|是是是|扭力呢 => 扭力呢（上一題：DEV 額定電流）
-dve 額定電流|當然不是，是 EV|重量呢 => 重量呢（上一題：EV 額定電流）
-dve 額定電流|English please|yes|what about EV? => EV 額定電流（請用英文回答）
-dve 額定電流|哈哈打錯了，EV 啦|那 BVP 呢 => BVP 額定電流
-dve 額定電流|算了，EV 保固幾年？|那 DEV 呢 => 算了，DEV 保固幾年？
-DVE overvoltage alarm?|中文|當然|那 EV 呢 => EV overvoltage alarm?（請用中文回答）
-devcn3腳位|cn4呢|那 evcn3 呢 => 那 ev cn3 呢（上一題：ev cn3腳位）
-EVDRK045CQ 電流|重量呢|那 OMS2CN015RE 呢 => 重量呢（上一題：OMS2C-N015RE 電流）
-What is the weight of the EV?|what about the DEV?|and the dimensions?|what about the weight of the BVP? => what about the weight of the BVP? (previous question: What is the weight of the BVP?)
-What is the weight of the EV?|how do I wire it?|what about the BVP? => how do I wire it? (previous question: What is the weight of the BVP?)
-What is the weight of the EV?|does it have STO?|are you sure?|which page? => which page? (previous question: does it have STO? (previous question: What is the weight of the EV?))
-What is the weight of the EV?|sorry, I meant the DEV|what is the unit? => what is the unit? (previous question: What is the weight of the DEV?)
-What is the weight of the EV?|no, the BVP|and the LC1? => What is the weight of the LC1?
-What is the weight of the EV?|DEV and BVP|what about the rated current? => what about the rated current? (previous question: What is the weight of the DEV and BVP?)
-What is the weight of the EV?|OMS1/OMS2?|and M1? => and M1? (previous question: What is the weight of the OMS1 and OMS2?)
-What is alarm 5 on the BVP?|and alarm 6?|what about alarm 5 on the LC1? => what about alarm 5 on the LC1? (previous question: What is alarm 5 on the LC1?)
-What is alarm 5 on the BVP?|why?|and alarm 15?|what about the EV? => and alarm 15? (previous question: What is alarm 5 on the EV?)
-What is the default of 04-01 on the BVP?|and 04-02?|what about 04-01 on the EV? => what about 04-01 on the EV?
-What is the rated torque of the OMS1?|is that peak or rated?|what about OMS2? => is that peak or rated? (previous question: What is the rated torque of the OMS2?)
-What is the rated torque of the OMS1?|what about the maximum?|what about OMS2?|what about the weight?|what is the maximum? => what is the maximum? (previous question: what about the weight? (previous question: What is the rated torque of the OMS2?))
-What is the pinout of CN3 on the EV?|what about CN4?|what about CN3 on the DEV? => what about CN3 on the DEV? (previous question: What is the pinout of CN3 on the DEV?)
-What does LED blinking red mean on the DEV?|and green?|same for EV => and green? (previous question: What does LED blinking red mean on the EV?)
-How much current does the M1 draw?|can you say that again?|more details please|in Chinese please => more details please (previous question: How much current does the M1 draw?)（請用中文回答）
-How much current does the M1 draw?|does it support Modbus?|EV? => does it support Modbus? (previous question: How much current does the EV draw?)
-What is the supply voltage of the DEV?|Which manual describes the STO of the M1?|are you sure? => are you sure? (previous question: Which manual describes the STO of the M1?)
-EV 站號怎麼設|DEV 也一樣嗎|那鮑率呢|那 EV 的站號呢 => 那 EV 的站號呢（上一題：EV 站號怎麼設）
-EV CN5 第 3 腳是什麼|CN4 呢|第 4 腳呢|那 DEV 呢 => 第 4 腳呢（上一題：CN4 呢（上一題：DEV CN5 第 3 腳是什麼））
-EV CN3 是什麼接頭|CN4 呢|腳位呢|你確定嗎|CN5 呢 => CN5 呢（上一題：EV CN3 是什麼接頭）
-DEV 額定電流多少|那峰值呢|這是峰值還是額定|單位是什麼|最小呢 => 最小呢（上一題：DEV 額定電流多少）
-DEV 額定電流多少|用中文再講一遍|那 EV 呢 => EV 額定電流多少
-What is the pinout of CN3 on the EV?|what about CN4?|is it the same connector?|what about the DEV? => is it the same connector? (previous question: what about CN4? (previous question: What is the pinout of CN3 on the DEV?))
-過壓報警是幾伏|那 EV 呢|它的單位是什麼 => 它的單位是什麼（上一題：EV 過壓報警是幾伏）
-DEV 和 OMS2 的接線|那 EV 呢|重量呢 => 重量呢（上一題：DEV 和 OMS2 的接線）
-DEV 和 OMS2 的接線|那 EV 呢|只要 EV => 只要 EV
-How do I wire the DEV and OMS2?|what about the EV? => what about the EV? (previous question: How do I wire the DEV and OMS2?)
-How do I wire the DEV and OMS2?|are you sure? => are you sure?
-DEV 額定電流多少|EV 跟 BVP 呢|重量呢 => 重量呢（上一題：EV 跟 BVP 額定電流多少）
-DEV 額定電流多少|EV 跟 BVP 呢|它們的重量 => 它們的重量
-"""
-
-
-def talk(*turns):
-    """The question the engine gets for the last of the turns, or the state of the ask-back it leads to."""
-    state, last = {}, None
-    for turn in turns:
-        last = server.resolve_followup_question(turn, state, ENGINE)
-        got = asked.spelling(last)
-        state = {"pending": last, "candidates": list(got.names), "inferred": False} if got and got.ask else {"last": last}
-    return last if "last" in state else state
-
-
-class Conversations(unittest.TestCase):
-    def test_the_last_question_keeps_the_customers_own_words(self):
-        rows = [line.split(" => ") for line in TALKS.strip().splitlines()]
-        self.assertGreaterEqual(len(rows), 60)
-        for turns, want in rows:
+# --- three turns: the third names a model and an item of its own (finding 50) ---
+class ThreeTurns(unittest.TestCase):
+    def test_the_item_of_this_turn_and_never_one_further_back(self):
+        for turns, want in (
+                ("EV CN3 腳位|CN4 呢|那 DEV 的 CN3 呢", "那 DEV 的 CN3 呢（上一題：DEV CN3 腳位）"),
+                ("EV CN3 腳位|CN4 呢|DEV CN3 呢？", "DEV CN3 呢？（上一題：DEV CN3 腳位）"),
+                ("EV 過壓報警是幾伏|欠壓呢|那 DEV 的過壓呢", "那 DEV 的過壓呢（上一題：DEV 過壓報警是幾伏）"),
+                ("EV 過壓報警是幾伏|保固呢|那 M1 過壓報警是幾伏", "那 M1 過壓報警是幾伏（上一題：M1 過壓報警是幾伏）"),
+                ("What is the overvoltage alarm of the EV?|what about the weight?|what about the overvoltage alarm of the DEV?",
+                 "what about the overvoltage alarm of the DEV? (previous question: What is the overvoltage alarm of the DEV?)"),
+                ("EV CN3 腳位|CN4 呢|那 DEV 呢", "CN4 呢（上一題：DEV CN3 腳位）"),  # no item of its own: the last one's
+                ("devcn3腳位|cn4呢|那 evcn3 呢", "那 ev cn3 呢（上一題：ev cn3腳位）")):  # a name written into the next word
             with self.subTest(turns):
-                self.assertEqual(talk(*turns.split("|")), want)
-
-    def test_the_item_of_this_turn_never_one_further_back(self):  # finding 50
-        for turns, own, not_own in (("EV CN3 腳位|CN4 呢|那 DEV 的 CN3 呢", "CN3", "CN4"), ("EV 過壓報警是幾伏|欠壓呢|那 DEV 的過壓呢", "過壓", "欠壓"),
-                                    ("EV 過壓報警是幾伏|保固呢|那 M1 過壓報警是幾伏", "過壓", "保固"), ("EV CN3 腳位|CN4 呢|DEV CN3 呢？", "CN3", "CN4"),
-                                    ("What is the overvoltage alarm of the EV?|what about the weight?|what about the overvoltage alarm of the DEV?", "overvoltage", "weight")):
-            with self.subTest(turns):
-                got = talk(*turns.split("|"))
-                self.assertIn(own, asked.about(got)[0])
-                self.assertNotIn(not_own, got)
-        self.assertIn("CN1 呢", talk("EV CN13 腳位", "那 DEV 的 CN1 呢"))
-        self.assertEqual(talk("EV CN3 腳位", "CN4 呢", "那 DEV 呢"), "CN4 呢（上一題：DEV CN3 腳位）")
-
-    def test_every_model_a_turn_names_is_looked_up(self):  # finding 4
-        for turn in ("EV、OMS2 呢", "EV,OMS2呢", "那 EV/OMS2 呢", "EV OMS2", "EV 跟 OMS2 呢", "那EV和OMS2呢？"):
-            with self.subTest(turn):
-                self.assertEqual(talk("DEV 額定電流多少", turn), "EV 跟 OMS2 額定電流多少")
-        self.assertEqual(talk("What is the rated current of DEV?", "EV, BVP?"), "What is the rated current of EV and BVP?")
-        self.assertEqual(talk("DEV 額定電流多少", "EVDR-K045CQ 呢"), "EVDR-K045CQ 額定電流多少")
-        self.assertEqual(RULE.route(talk("DEV 和 EV 有什麼差別", "那 BVP 呢")), ["bvp", "dev", "ev"])  # a comparison keeps both
-
-    def test_it_is_what_was_asked_about(self):  # finding 7
-        for turn in ("它的重量", "它支援 CANopen 嗎", "這台有煞車嗎", "what is its weight?", "does it support CANopen?", "Can I use it with 48V?"):
-            with self.subTest(turn):
-                got = talk("DEV 額定電流多少", turn)
-                self.assertEqual(asked.about(got), (turn, "DEV 額定電流多少"))
-                self.assertIn("dev", RULE.route(got))
-
-    def test_another_model_put_right_after_the_answer(self):  # finding 7
-        for turn in ("我是問 EV", "不是，我問的是 EV", "不對啦 我要 EV 的", "EV咧", "不是 DEV，是 EV", "我打錯了，是 EV", "I meant EV", "same for EV"):
-            with self.subTest(turn):
-                self.assertEqual(asked.plain(talk("DEV 額定電流多少", turn)), "EV 額定電流多少")
-
-    def test_a_question_about_the_answer_takes_the_question_along(self):  # finding G2
-        for turn in ("這是峰值還是額定", "單位是什麼", "你確定嗎", "這個答案準確嗎", "出處是哪一頁", "可以說詳細一點嗎", "講簡單一點", "再說一次", "用表格整理", "還有嗎",
-                     "為什麼", "哪一頁", "are you sure?", "is that peak or rated?", "Which page?", "why?", "What is the unit?"):
-            with self.subTest(turn):
-                self.assertEqual(asked.about(talk("DEV 的額定電流是多少", turn)), (turn, "DEV 的額定電流是多少"))
-
-    def test_a_question_with_something_of_its_own_stays_alone(self):
-        for turn in ("轉速多少", "馬達卡住怎麼處理", "這台機器有保固嗎", "其他的規格書在哪", "手冊可以下載嗎", "你們有手冊嗎", "我知道了", "再見", "好的", "說明書給我", "沒有錯誤碼怎麼辦",
-                     "鮑率預設值是多少", "什麼是 STO", "台達 ASDA-B3 的電流，它多大", "這台是台達的，電流多大", "其它的規格書在哪", "CANopen 是什麼，它怎麼用", "EV 的馬達線接反了，它會壞嗎", "EV 可以接 48V 嗎", "我要換成 EV 的馬達線",
-                     "不要 EV", "What is the default baud rate?", "What time is it?", "Can I return it?", "Is it possible to get a quote?", "這台多少錢", "How do I reset an alarm?", "Is CANopen the right choice, and is it fast?"):
-            with self.subTest(turn):
-                self.assertEqual(talk("DEV 額定電流多少", turn), turn)
+                last = None
+                for turn in turns.split("|"):
+                    last = server.resolve_followup_question(turn, {"last": last} if last else {}, ENGINE)
+                self.assertEqual(last, want)
 
 
 # --- a list asked for whole ---

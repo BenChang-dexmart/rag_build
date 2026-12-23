@@ -755,7 +755,7 @@ def _dropped(question: str, name: str) -> str:
     """The question without a product name (a pattern), and without what the name would leave behind. Chinese: 在 .. 上, 對.
     English: its article and preposition; `it` where the sentence needs a noun (Does it support CANopen?)."""
     name = rf"(?<![A-Za-z0-9])(?:{name})(?![A-Za-z0-9])"
-    if _written(question) != "en":
+    if _written(plain(question)) != "en":
         beside = rf"(?:關於|关于|針對|针对|在|(?<!不)[對对][於于]?|[於于]|(?<![\u3400-\u9fff])[用把將将拿])\s*{name}(?:\s*(?:[上裡里中]面?(?![電电文限])|來說|来说|而言))?\s*"
         return re.sub(name + r"\s*", "", re.sub(beside, "", question, flags=re.I), flags=re.I)
 
@@ -847,7 +847,7 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
 def _name_put(pending: str, typed: str, chosen_names: tuple[str, ...], again: tuple[tuple[str, str], ...] = ()) -> str | None:
     """The question with the names of the reply in the place of the mistyped word. A name the reply mistypes again stays as
     typed, so that the answer says how it was read; None where it cannot."""
-    out = _put(pending, typed, (" and " if _written(pending) == "en" else " 跟 ").join(chosen_names))
+    out = _put(pending, typed, (" and " if _written(plain(pending)) == "en" else " 跟 ").join(chosen_names))
     want = language(pending)[0]
     if later := about(out):
         out = follow_up(*later) or out
@@ -867,7 +867,7 @@ def _left_out(pending: str, typed: str, rest: str, refused: set[str]) -> str:
     while (got := spelling(out)) and {n.casefold() for n in got.names} & refused:
         for w in got.typed:
             out = _put(out, w, "").strip()
-    return out.strip() or ("不是" if _written(pending) != "en" else "no")
+    return out.strip() or ("不是" if _written(plain(pending)) != "en" else "no")
 
 
 def ask_again(pending: str, options: tuple[str, ...], lang: str) -> str:
@@ -1112,71 +1112,30 @@ def follow_up(turn: str, last: str) -> str | None:
     if not re.search(r"（以..回答）$", last):  # this function's own choice for `last`, not the customer's
         wanted = wanted or language(last)[0]
     last = plain(last)
-    # two models or more in `last` or in what it leans on: nothing says which of them a turn points at or puts right
-    one = len(set(_router().route(last)) - set(scope.PROTOCOL_FAMILIES)) < 2 and len({m[0].casefold() for m in _models().finditer(names(last))}) < 2
-    if one and (alone := language_alone(turn)):
-        wanted, text = alone, ""
-    out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES, one) if text.strip() else last
+    out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES) if text.strip() else last
     want = wanted or _written(text) or _written(last)
     if out is not None and want not in (None, _written(out)):
         out = f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
     return out if out is None or len(out) <= LONGEST else None
 
 
-# a turn that has nothing to look up: about the answer as a whole (你確定嗎, 再說一次), or about its value (這是峰值還是額定)
-_OF_ANSWER = re.compile(
-    r"確定|确定|準確|准确|正確|正确|[對对真]的?(?=[嗎吗])|答案|出處|出处|來源|来源|依據|依据|(?:手冊|手册|文件|說明書|说明书)(?=.*[頁页])|哪一?[頁页]|第?[幾几][頁页]|[頁页][碼码數数]|"
-    r"詳細|详细|仔細|簡單|简单|簡短|再?[說说講讲](?:明|一次|一遍)?|一[點点些]|用?表格|整理|[還还]有(?=[嗎吗別别其])|[別别其][的他]|[為为]什[麼么]|[為为]何|"
-    r"\b(?:sure|certain|correct|right|accurate|answer|source|pages?(?:(?: \w+){0,3} manual)?|(?:more )?detail(?:s|ed)?|simpl\w+|shorter|again|repeat|say|explain|(?:put|show|give)(?= )|table|else|why)\b", re.I)
-_OF_VALUE = re.compile(r"[單单]位|意思|峰值|[額额]定|最[大小高低]值?|[連连][續续]|瞬[間间時时]|[預预默][設设认認]值?|[範范][圍围]|上限|下限|原因|排除|[處处]理|"
-                       r"\b(?:units?|causes?|reasons?|meaning|mean|peak|rated|nominal|continuous|max(?:imum)?|min(?:imum)?|default|range)\b", re.I)
-_IT = re.compile(r"(?<!其)它|^\s*他的|(?:這|这|此|該|该)[台款顆颗](?!機|机)|\b(?:it|its|they|their|them|this (?:one|drive|model|motor|unit))\b", re.I)
-
-
-def _bare(turn: str) -> bool:
-    """Whether the turn has nothing of its own to look up: no name, number, code or item."""
-    text = _OF_VALUE.sub(" ", _OF_ANSWER.sub(" ", turn))
-    return not (re.search(r"\d", turn) or _CODE.search(turn) or _ITEM.search(turn) or _router().route(turn) or _models().search(turn) or _own_subject(text, ""))
-
-
-def _numbered(turn: str) -> set[str]:
-    """What the numbers of a turn count: CN of CN4, 報 of 警報 12, 第 of 第 3 腳."""
-    return {m[1].casefold() for m in re.finditer(r"([A-Za-z]+|[\u3400-\u9fff]|)\s*\d+", _models().sub(" ", turn))}
-
-
-def _points_back(turn: str) -> bool:
-    """它的重量, does it ..: a word for what was asked about before, and nothing before it in the turn that it can stand for.
-    A question for sales (Can I return it?) has no use for the question before."""
-    import flow
-    m = _IT.search(turn)
-    return bool(m) and not (flow.SALES_WORD.search(turn) or re.search(r"\breturn(?:ed|ing)? (?:it|them|this)\b", turn, re.I) or _MAKER.search(turn)
-                            or _ITEM.search(turn[:m.start()]) or _CODE.search(turn[:m.start()]) or _router().route(turn[:m.start()]))
-
-
-def _joined(turn: str, last: str, filler: re.Pattern, protocols, one: bool) -> str | None:
+def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
-    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x) if one else x) for x in (turn, last))
-    while one and (was := about(last)) and _bare(was[0]) and not _OF_VALUE.search(was[0]):  # 你確定嗎 asked nothing new
-        last = was[1]
+    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x)) for x in (turn, last))
     turn = _THANKING.sub("", turn)
     lead, tail = _LEAD.match(turn), _TAIL.search(turn)
     body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
-    said = one and read_reply(re.sub(r"(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])", "，", turn), amount=bool(_AMOUNT.search(last)))
-    if said and said.names and said.clear and not said.more:  # names and no other content: 不是，我問的是 EV; EV、OMS2 呢
-        body = " ".join(said.names)
     model, asks, mine = _models().search(body), _ASKS.search(body), set(keys(body))
     rest = filler.sub("", _models().sub(" ", body))
-    bare = _bare(turn)
-    leans = one and not model and (_points_back(turn) or bare and bool(_OF_ANSWER.search(turn) or _OF_VALUE.search(turn)))
-    if not body or not (tail or leans or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
+    if not body or not (tail or model and not rest or lead and (asks or mine or _ITEM.search(body) or re.search(r"[?？]\s*$", turn) or "about" in lead[0].lower())):
         return None
     route = _router().route
     new = _own_subject(body, last.casefold()) or bool(mine - set(keys(last)))
     old = [m[0] for m in _models().finditer(last)]
-    if new and not leans and (model or set(route(body)) & set(protocols)):
+    if new and (model or set(route(body)) & set(protocols)):
         return None  # its own model or protocol, and its own subject
-    if new and asks and not leans:
+    if new and asks:
         if not lead:
             return None
         if any(m[0].casefold() not in last.casefold() for m in _ITEM.finditer(body)):
@@ -1184,11 +1143,9 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols, one: bool) -> s
     if model:
         was = set(route(last)) - set(protocols)
         if len(was) < 2:
-            named = (" and " if _written(last) == "en" else " 跟 ").join({m[0].casefold(): m[0] for m in _models().finditer(body)}.values()) if one else model[0]
-            swapped = _models().sub(named, last) if old else f"{named} {last}"
+            swapped = _models().sub(model[0], last) if old else f"{model[0]} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
-                before = filler.sub("", (about(last) or (last,))[0])  # the question before, never one further back; CN1 is not CN13
-                if re.search(rf"(?<!\d(?=\d)){re.escape(rest)}(?<!\d(?=\d))", before, re.I) if one else rest.casefold() in filler.sub("", last).casefold():
+                if rest.casefold() in filler.sub("", (about(last) or [last])[0]).casefold():  # the last question itself, never one further back
                     return swapped
                 last = swapped
     if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out
@@ -1198,9 +1155,6 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols, one: bool) -> s
             last = written.replace(was, next(iter(mine)) if len(mine) == 1 else "")
             if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
                 return last
-    # A short question between the two is left out, except where the turn leans on it: 那最大呢 after 扭力呢, 腳位呢 after CN4 呢.
     root = about(last)
-    while root and not (one and (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0])))):
-        last = root[1]
-        root = one and about(last)
+    last = root[1] if root else last
     return f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"

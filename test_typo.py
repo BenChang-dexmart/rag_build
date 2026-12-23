@@ -345,6 +345,11 @@ class Conversation(unittest.TestCase):
                 then, offer = turn_of(turn, state)
                 self.assertEqual((asked.plain(then), mvp4.lang(then), asked.spelling(then), offer), (want, lang, None, None))
         self.assertIsNotNone(turn_of("不確定", {"pending": q + "（請用英文回答）", "candidates": ["DEV"]})[1])  # the customer's own words: the first time
+        for turn, want in (("EV and OMS2", "What is the weight of the EV and OMS2?"), ("neither", "What is the weight?")):  # the words between the names stay English
+            waits, _ = turn_of("中文", {"pending": "What is the weight of the DVE?", "candidates": ["DEV"]})
+            with self.subTest(turn):
+                then, _ = turn_of(turn, {"pending": waits, "candidates": ["DEV"]})
+                self.assertEqual((asked.plain(then), mvp4.lang(then)), (want, "zh"))
         for turn in ("英文手冊第幾頁", "過壓的英文怎麼說"):  # no request
             self.assertNotIn("回答）", turn_of(turn, {"pending": "DVE 過壓報警是幾伏", "candidates": ["DEV"]})[0])
 
