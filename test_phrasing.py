@@ -235,6 +235,28 @@ class FollowUp(unittest.TestCase):
             got = self.ask(VOLT, turn)
             self.assertEqual((mvp4.lang(got), asked.plain(got)), ("en", VOLT), turn)
 
+    def test_a_wish_for_a_language_alone_is_about_the_question_before(self):
+        for turn, lang in (("可以用英文嗎", "en"), ("可以說英文嗎", "en"), ("請用英文再說一次", "en"), ("講英文", "en"), ("可以翻譯成英文嗎", "en"), ("可以用中文嗎", "zh")):
+            for state in ({"last": VOLT}, {"last": "What is the supply voltage of the DEV?"}, {"pending": VOLT, "candidates": ["DEV", "EV"], "inferred": True}):
+                got = server.resolve_followup_question(turn, state, ENGINE)
+                self.assertEqual((mvp4.lang(got), asked.plain(got)), (lang, state.get("last") or state.get("pending")), turn)
+        for turn in ("英文手冊第幾頁", "有英文版嗎"):
+            self.assertEqual(self.ask(VOLT, turn), turn)
+
+    def test_the_amperes_of_the_old_model_do_not_go_to_another_one(self):
+        for last, turn, want in (
+                ("BVP 190A 那顆連續電流多少", "那 DEV 呢", "DEV 連續電流多少"), ("BVP 190A 那顆連續電流多少", "OMS2 呢？", "OMS2 連續電流多少"),
+                ("BVP 190A 那顆連續電流多少", "那 BVPC-F130CE 呢", "BVPC-F130CE 連續電流多少"), ("BVP 130A 那款的連續輸出電流是多少 A？", "EV 呢", "EV 的連續輸出電流是多少 A？"),
+                ("BVP 190A 那顆 最大連續電流多少安培", "那 DEV 呢", "DEV 最大連續電流多少安培"), ("BVP 的 190A 機種連續電流多少", "那 DEV 呢", "DEV 機種連續電流多少"),
+                ("What is the continuous current of the BVP 190A model?", "what about the DEV?", "What is the continuous current of the DEV model?"),
+                ("BVP 190A 那顆連續電流多少", "那 BVP 呢", "BVP 190A 那顆連續電流多少"),  # the same model
+                ("LC1 30A 可以嗎", "DEV 呢", "DEV 30A 可以嗎"), ("LC1 直接接 60V 電池可以嗎", "那 DEV 呢", "DEV 直接接 60V 電池可以嗎"),  # what the customer has
+                ("BVP 190A 的保險絲要多大", "那 DEV 呢", "DEV 190A 的保險絲要多大")):
+            with self.subTest(f"{last} / {turn}"):
+                self.assertEqual(asked.plain(self.ask(last, turn)), want)
+        peak = self.ask("BVP 190A 那顆連續電流多少", "那峰值呢")
+        self.assertEqual(asked.about(self.ask(peak, "那 DEV 呢")), ("那峰值呢", "DEV 連續電流多少"))
+
     def test_the_search_finds_the_command_not_the_state(self):
         bm = retrieve.BM25(CHUNKS, analyzer=retrieve.Analyzer(retrieve.DEFAULT))
         got = self.ask(NMT, "那 pre-op 的碼呢")

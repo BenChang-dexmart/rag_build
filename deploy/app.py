@@ -582,8 +582,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             body = front_door(rec, taken, q, st if open_ else {"last": talk["last"][1] or talk["title"]})
         else:
             budget = t48c["budget_s"][mode]
-            ask_st = desk.joined(q, st) if desk_c is not None else st
-            if talks is not None and not (ask_st or {}).get("pending"):
+            # it moves and does not stop, said to an ask-back: asked alone, joined neither to the question that waits nor to the last
+            alone = desk_c is not None and st and st.get("pending") and not st.get("inferred") and desk.danger(q)
+            ask_st = None if alone else desk.joined(q, st) if desk_c is not None else st
+            if talks is not None and not alone and not (ask_st or {}).get("pending"):
                 last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
                 ask_st = {"last": last} if last else None
             # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places

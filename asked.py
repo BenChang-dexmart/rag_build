@@ -1110,7 +1110,7 @@ def follow_up(turn: str, last: str) -> str | None:
     question further back."""
     import mvp_answer
     import scope
-    wanted, text = language(turn)
+    wanted, text = (alone, "") if (alone := language_alone(turn)) else language(turn)
     if not re.search(r"（以..回答）$", last):  # this function's own choice for `last`, not the customer's
         wanted = wanted or language(last)[0]
     last = plain(last)
@@ -1119,6 +1119,13 @@ def follow_up(turn: str, last: str) -> str | None:
     if out is not None and want not in (None, _written(out)):
         out = f"{out}（{'請用' if wanted else '以'}{_IN[want]}回答）"
     return out if out is None or len(out) <= LONGEST else None
+
+
+def _other_size(last: str, name: str) -> str:
+    """The question without the amperes that say which one of another model it is (BVP 190A 那顆). An amount that is not
+    said to be one of the model (LC1 30A 可以嗎) is the customer's condition and stays."""
+    return re.sub(rf"({_models().pattern})\s*的?\s*\d+\s*(?:A|安培)\s*(?:的?\s*[這那]一?[顆款台]\s*|(?=的?機種|(?:model|version|one)\b))",
+                  lambda m: m[0] if m[1].casefold() == name.casefold() else m[1] + " ", last, flags=re.I)
 
 
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
@@ -1145,7 +1152,7 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if model:
         was = set(route(last)) - set(protocols)
         if len(was) < 2:
-            swapped = _models().sub(model[0], last) if old else f"{model[0]} {last}"
+            swapped = _models().sub(model[0], _other_size(last, model[0])) if old else f"{model[0]} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
                 if rest.casefold() in filler.sub("", (about(last) or [last])[0]).casefold():  # the last question itself, never one further back
                     return swapped
