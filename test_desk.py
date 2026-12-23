@@ -752,6 +752,16 @@ def test_oms_and_pji_join_the_question_a_series_list_answered():
     assert desk.joined("OMS", {"last": "過壓報警是幾伏"}) == {"last": "過壓報警是幾伏"}
 
 
+def test_giving_up_closes_an_ask_back_and_a_question_about_cancelling_is_looked_up():
+    st = {"pending": "DVE 過壓報警是幾伏", "candidates": ["DEV", "都不是"], "inferred": False}
+    for q in ("算了", "取消", "不查了", "不問了", "不问了", "取消，謝謝", "好，取消", "那不查了，謝謝", "算了，谢谢", "不用了，谢谢", "不問了。", "取消了"):
+        assert (desk.front(q), desk.accepts(q, st)) == ("thanks", False), q
+        out = desk.front_reply("thanks", q, None, st)
+        assert (out["lang"], "state" in out) == ("zh", False), q
+    for q in ("取消警報", "EV 怎麼取消警報", "取消 enable 要設哪個參數", "怎麼取消", "取消嗎", "取消报警", "不查了，EV 額定電流是多少", "算了，那 DEV 呢"):
+        assert desk.front(q) is None, q
+
+
 def test_ok_and_hi_keep_the_language_of_the_conversation():
     for q, kind in (("OK", "thanks"), ("ok thanks", "thanks"), ("Hi", "hello")):
         for key in ("last", "pending"):

@@ -210,6 +210,18 @@ class TestApp(AppBase):
         csrf = H.login(c, "u1", self.pw["u1"])
         self.assertIsNone(alert(c.post("/logout", data={"csrf": csrf}).text))
 
+    def test_login_page_sends_a_logged_in_person_to_the_desk(self):
+        """The browser's Back leads to /login: it looked like a logout."""
+        c = TestClient(self.app, base_url="https://testserver")
+        csrf = H.login(c, "u6", self.pw["u6"])
+        r = c.get("/login", follow_redirects=False)
+        self.assertEqual((r.status_code, r.headers.get("location"), "set-cookie" in r.headers), (303, "/", False))
+        self.assertEqual(c.get("/api/session").status_code, 200)
+        c.post("/logout", data={"csrf": csrf})
+        self.assertEqual(c.get("/login", follow_redirects=False).status_code, 200)
+        H.login(c, "u7", self.pw["u7"])
+        self.assertEqual(c.get("/api/session").json()["username"], "u7")
+
     def test_10_lockout_csrf_logout_idle_expiry(self):
         c = TestClient(self.app, base_url="https://testserver")
         import re

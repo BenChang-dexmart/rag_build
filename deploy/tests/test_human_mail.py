@@ -412,6 +412,32 @@ class TestDelivery(Base):
             self.step()
         self.assertEqual((self.state(), len(self.box.mails)), (["sent"], 1))
 
+    def test_61_a_bad_goodbye_changes_nothing_and_is_not_waited_for(self):
+        for n, bye in enumerate(("", "421 busy", "554 no", "nonsense")):  # "": none for three seconds
+            if n:
+                self.assertEqual(self.send(asked(self.s.ask(f"查無 第 {n} 件"))).status_code, 200)
+
+            class Rude(fake_smtp.Session):
+                def say(self, *lines):
+                    if lines == ("221 bye",):
+                        if not bye:
+                            time.sleep(3)
+                        lines = (bye,)
+                    super().say(*lines)
+            with self.subTest(bye), mock.patch.object(mail, "TIMEOUT_S", 0.3):
+                self.box.RequestHandlerClass = Rude
+                at = time.monotonic()
+                self.step()
+                self.assertLess(time.monotonic() - at, 2)
+                self.assertEqual((self.state(), len(self.box.mails)), (["sent"] * (n + 1), n + 1))
+
+    def test_5_the_page_of_the_mails_refuses_a_port_in_use(self):
+        """Windows lets two programs listen on one port when both ask for it; the browser then sees the older one."""
+        web = fake_smtp.viewer(self.box)
+        self.addCleanup(web.server_close)
+        with self.assertRaises(OSError):
+            fake_smtp.viewer(self.box, web.server_address[1]).server_close()
+
     def test_19_the_sender_refuses_a_folder_that_is_not_there(self):
         r = subprocess.run([sys.executable, "-m", "deploy.mail", "--config", str(self.s.cfg.mail_config), "--outbox", str(self.s.d / "nowhere")],
                            cwd=REPO, capture_output=True, text=True, timeout=20)

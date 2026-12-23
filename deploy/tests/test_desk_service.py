@@ -75,6 +75,25 @@ class TestDesk(Base):
                 if offer:
                     self.assertEqual(self.ticket(body), 200)
 
+    def test_ok_is_answered_in_the_language_of_the_conversation(self):
+        """Read from the conversation's own records: the page has nothing to send after a reply of the desk."""
+        def said(turns, st=None):
+            cid, out = None, []
+            for q in turns:
+                body = self.svc.ask({"question": q, "conversation_id": cid, "state": st})[1]
+                cid = body["conversation_id"]
+                out.append(body["lang"])
+            return out
+        for first, lg in (("CLAIMS EV 過壓報警是幾伏", "zh"), ("CLAIMS What is the EV voltage?", "en"), ("CLAIMS 電壓是幾伏，請用英文回答", "en"),
+                          ("WHICH 電壓", "zh"), ("HTTP500 電壓是多少", "zh"), ("你好", "zh"), ("我要找真人", "zh")):
+            with self.subTest(first):
+                self.assertEqual(said([first, "OK", "ok", "ok thanks", "bye"])[1:], [lg] * 4)
+        self.assertEqual(said(["CLAIMS EV 電壓", "OK", "CLAIMS What is the EV voltage?", "OK", "謝謝"]), ["zh", "zh", "en", "en", "zh"])
+        self.assertEqual(said(["Hi", "OK"]), ["en", "en"])
+        open_ = {"pending": "WHICH 電壓", "candidates": ["DEV", "EV"], "inferred": False}
+        body = self.svc.ask({"question": "Hi", "state": open_})[1]  # an open question is kept, as before
+        self.assertEqual((body["lang"], body["state"]), ("zh", open_))
+
     def test_an_accident_goes_first(self):
         q = "驅動器冒煙了 " + "很長" * 400
         with mock.patch.object(A.RateLimiter, "allow", return_value=False):

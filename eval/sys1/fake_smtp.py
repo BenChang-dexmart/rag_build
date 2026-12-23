@@ -130,6 +130,8 @@ def viewer(box: Mailbox, port: int = 0) -> http.server.ThreadingHTTPServer:
             pass
 
     class Server(http.server.ThreadingHTTPServer):
+        allow_reuse_address = os.name != "nt"  # on Windows it lets a second program listen on a port in use
+
         def handle_error(self, request, client_address):  # a browser that hung up
             pass
     return Server((HOST, port), Handler)

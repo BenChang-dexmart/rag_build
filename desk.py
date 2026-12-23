@@ -51,7 +51,7 @@ ABOUT = (r"(?:[你您妳]?(?:們|這裡|這邊|這個|系統)?(?:可以|能夠|�
 PRAISE = r"讚|[很超太真]棒|不錯|厲害|懂了|原來如此|great|awesome|excellent|nice|goodjob|welldone"
 THANK = (rf"(?:{PRAISE}|謝謝|謝拉|謝啦|謝囉|謝了|感謝|感恩|多謝|3q|thx|tks|thankyou|thanks+|thank|thanx|辛苦|了解|瞭解|知道|好的|好喔|好|okay|ok|收到|"
          r"明白|沒(?:有)?(?:其他)?(?:問題|事)|沒有|沒了|解決|可以|掰掰|拜拜|再見|goodbye|bye|gotit|thatsall|nothingelse|"
-         r"noproblem|不用了|先這樣|就這樣|算了|nevermind)")
+         r"noproblem|不用了|先這樣|就這樣|算了|取消|不查了|不[問问]了|谢谢|nevermind)")
 THANK_FILL = (r"(?:[你您妳的喔哦啊囉啦了唷我嗯那]|們|非常|很|太|真的|已經|幫忙|幫助|協助|回答|回覆|說明|"
               r"so|very|much|alot|foryourhelp|forthehelp|foryour(?:time|answer)|you|again|all|good|great|perfect|no)")
 HELLO_RX = re.compile(rf"{FILL}*(?:(?:{GREET}{FILL}*)+(?:{ABOUT}{FILL}*)?|{ABOUT}{FILL}*)")

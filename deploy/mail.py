@@ -164,6 +164,7 @@ def send(msg: EmailMessage, conf: dict, password: str | None) -> None:
         s.sock.settimeout(TAKE_S)
         s.send_message(msg, from_addr=conf["sender"], to_addrs=[str(msg["To"])])
         with contextlib.suppress(smtplib.SMTPException, OSError):
+            s.sock.settimeout(TIMEOUT_S)
             s.quit()  # already accepted: a bad goodbye changes nothing
     finally:
         s.close()
