@@ -63,8 +63,10 @@ class Conversations:
                 x["ts"] = max(x["ts"], rec["ts_start"])
                 x["level"] = max(x["level"], rec["record_level"], key=level_rank)
                 x["at"].append((segment, rec["seq"]))
-                # the question a short follow-up leans on (asked.follow_up): not small talk, not one that failed (it is retried)
-                if rec.get("status") == "ok" and rec.get("question_asked") and not str(rec.get("route_kind") or "").startswith("desk_") \
+                # the question a short follow-up leans on (asked.follow_up): not small talk (a confirmed company fact is an
+                # answer), not one that failed (it is retried)
+                kind = str(rec.get("route_kind") or "")
+                if rec.get("status") == "ok" and rec.get("question_asked") and (kind == "desk_confirmed" or not kind.startswith("desk_")) \
                         and rec["ts_start"] >= x["last"][0]:
                     x["last"] = (rec["ts_start"], rec["question_asked"])
 

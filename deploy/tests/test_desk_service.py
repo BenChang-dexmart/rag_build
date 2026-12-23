@@ -214,6 +214,23 @@ class TestDesk(Base):
         again = self.svc.ask({"question": "PJI", "state": body["state"]})[1]
         self.assertEqual((again["desk"], again.get("state")), ("notfound", None))
 
+    def test_a_follow_up_leans_on_a_confirmed_fact_as_on_any_answer(self):
+        self.svc.close()
+        self.svc = H.T48Service(self.eng, resolve=lambda q, state, engine: f"{q} | {(state or {}).get('last')}", t48=self.t48)
+        cid, before = None, None
+        for q, last in (("CLAIMS DEV 過壓報警", None), ("我買 OMS2E 是走 CAN 嗎", None), ("謝謝", None), ("那 OMS2C 呢", "我買 OMS2E 是走 CAN 嗎")):
+            n = len(self.eng.calls)
+            self.svc.clock.advance(seconds=30)
+            body = self.svc.ask({"question": q, "conversation_id": cid})[1]
+            cid = body["conversation_id"]
+            before = [x for x, _ in self.eng.calls[n:]]
+        self.assertEqual(before, [f"{q} | {last}"])
+
+    def test_a_motor_that_does_not_stop_reaches_the_engine_alone_with_the_warning(self):
+        for st in ({"pending": "DVE 電壓", "candidates": ["DEV", "都不是"], "inferred": False}, {"pending": "電壓", "candidates": ["DEV", "BVP"], "inferred": False}):
+            body = self.svc.ask({"question": "馬達停不下來", "state": st})[1]
+            self.assertEqual((self.eng.calls[-1][0], body["warning"], body["ticket_offer"]), ("馬達停不下來", desk.SAFETY["zh"], "engineering"))
+
     def test_contact_lines_come_from_the_release(self):
         self.assertEqual(t48_conf({})["contact"], dict.fromkeys(("phone", "email", "hours", "reply_time")))
         self.assertEqual(t48_conf({"t48": {"contact": {"phone": "x"}}})["contact"]["email"], None)

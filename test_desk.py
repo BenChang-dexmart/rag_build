@@ -259,6 +259,8 @@ def test_the_fact_is_the_answer_when_the_engine_has_none():
             assert [a["text"] for a in out["sections"]["answer"]] == [said + fact[lg]] and out["sections"]["notes"] == []
             assert len(out["sections"]["sources"]) == 1 and "2026-12-21" in out["sections"]["sources"][0]["title"]
             assert desk.CANNOT[lg] not in out["text"] and out["options"] == [] and "state" not in out
+    out = desk.layout(reply("abstain", desk.ABSTAIN["en"], flow={"next": "finish"}), "我買 OMS2E 是走 CAN 嗎（請用英文回答）")  # English please, after the fact
+    assert (out["desk"], out["sections"]["answer"][0]["text"]) == ("confirmed", "The OMS2E is EtherCAT, not CAN (CANBUS). " + fact["en"])
     for q in ("OMS2C 跟 OMS2E 差在哪", "What is the difference between OMS2C and OMS2E?"):  # the manuals first
         assert desk.front(q) is None
         page = "第 3 頁" if desk.lang(q) == "zh" else "p. 3"
@@ -741,6 +743,28 @@ def test_a_model_given_in_a_sentence_joins_the_question():
         assert desk.joined(q, left) == {"pending": "最大電流多少", "candidates": [], "inferred": False}, q
     for q in ("謝謝", "嗯", "", "BVP 幾伏", "應該是 04-01", "多少"):
         assert desk.joined(q, left) is None, q
+
+
+def test_which_one_of_the_model_it_is_joins_the_question_too():
+    left = {"pending": "最大連續電流多少安培", "candidates": desk.options({}), "inferred": False}
+    for q in ("BVP 190A 那顆", "BVP 130A 那款", "就是 DEV", "查 DEV 的", "先看 DEV", "DEV 好了", "應該是 DEV 沒錯", "貴公司的 DEV", "那個 DEV", "DEV 48V 的", "標籤寫 DEV",
+              "標籤上印著 DEV", "上面寫 BVPC-F190CE", "DEV 或 EV", "It's for a BVP drive", "the DEV 100A", "就是 dve"):
+        assert desk.joined(q, left) == left | {"candidates": []}, q
+    for q in ("LC1 直接接 60V 電池可以嗎", "DEV 24V 可以嗎", "DEV 85V 是什麼", "BVP 190A 的重量", "查 DEV 過壓", "DEV 上面的燈", "DEV 標籤", "DEV 100 ms", "DEV 04-01",
+              "是 DEV，不是 EV", "190A 那顆", "先查一下", "What is the DEV for?"):  # a question of its own, a model denied, or no model
+        assert desk.joined(q, left) is None, q
+
+
+def test_a_motor_that_does_not_stop_is_asked_alone_whatever_waits():
+    waits = ({"pending": "DVE 過壓報警幾伏", "candidates": ["DEV"], "inferred": False}, {"pending": "DVE 過壓報警幾伏", "candidates": ["DEV", "都不是"], "inferred": False},
+             {"pending": "讀 100Ah 會看到什麼版本", "candidates": ["DEV", "BVP"], "inferred": False}, {"pending": "過壓報警是幾伏", "candidates": ["DEV", "BVP"], "inferred": True},
+             {"pending": "最大電流多少", "candidates": desk.options({}), "inferred": False})
+    for st in waits:
+        for q in ("馬達停不下來", "急停沒反應", "馬達失控了", "馬達一直暴衝", "the motor still won't stop", "DEV 停不下來", "DEV 還是 EV 不知道，馬達失控"):
+            assert desk.joined(q, st) is None, (q, st)
+            assert "warning" in desk.layout(reply("abstain", desk.ABSTAIN[desk.lang(q)], flow={"next": "ask_product"}), q), q
+    for q in ("DEV", "不太確定", "都不是", "DEV 沒有失控", "DEV 的停止時間怎麼設"):  # no danger in it: as before
+        assert desk.joined(q, waits[1]) is waits[1], q
 
 
 def test_oms_and_pji_join_the_question_a_series_list_answered():

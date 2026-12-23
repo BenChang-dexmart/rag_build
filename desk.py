@@ -472,14 +472,18 @@ def models(text: str) -> list[str]:
 def joined(turn: str, state: dict | None) -> dict | None:
     """The state the engine gets with this turn. The question kept by "not found without a model" (its candidates are every
     product) is joined only by a turn that is a model and nothing else (應該是 BVP, 謝謝); any other turn is a new question. After an
-    answer for a model the system chose, or for every series, so are OMS and PJI, names the registry has only in longer ones."""
+    answer for a model the system chose, or for every series, so are OMS and PJI, names the registry has only in longer ones.
+    It moves and does not stop (danger): asked alone whatever waits, so that neither the turn nor the warning is lost."""
+    if state and state.get("pending") and danger(turn):
+        return None
     if not state or not state.get("pending") or not state.get("inferred") and state.get("candidates") != options({}):
         return state
     names, rest = models(turn), unicodedata.normalize("NFKC", turn)
     for w in names:
         rest = rest.replace(w, " ")
-    rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|這[台個款]|為|應該|好像|可能|大概|抱歉|不好意思|謝謝|感謝|多謝|公司|買|多少|[哦喔嗯啊呀吧嗎呢那和跟與你您]|"
-                  r"\b(?:thanks?|thank you|sorry|please|and|ones?|maybe|probably|(?:i )?think|bought|it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
+    rest = re.sub(r"我們?|手上|使用|用|的|是|型號|系列|產品|驅動器|馬達|關節|模組|[這那]一?[台個款顆]|為|應該|好像|可能|大概|抱歉|不好意思|謝謝|感謝|多謝|貴?公司|買|多少|"
+                  r"就|先|查|看|好了|沒錯|或者?|(?:標籤|上面)上?[寫印]著?|\d+(?:\.\d+)?\s*(?:[AVW](?![A-Za-z])|安培|伏特?|瓦)|[哦喔嗯啊呀吧嗎呢那和跟與你您]|"
+                  r"\b(?:thanks?|thank you|sorry|please|and|or|for|ones?|maybe|probably|(?:i )?think|bought|it'?s|it|is|a|an|the|my|our|we|i|use|have|using|model|series|"
                   r"drive|driver|motor)\b", " ", rest, flags=re.I)
     word = _bare(rest)  # dve: a model mistyped in small letters
     if state.get("inferred"):
@@ -571,7 +575,7 @@ def layout(reply: dict, question: str, again: bool = False) -> dict:
     if lead:
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     out = _layout(reply, question, again)
-    if got := confirmed(question):
+    if got := confirmed(asked.plain(question)):  # English please, after the fact: the fact in English
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
             lg = out["lang"]  # the engine has no answer and nothing else is asked: the fact is the answer
             out = packed("confirmed", lg, [{"text": _fact_answer(got[0], question, lg), "refs": [1]}], sources=[_confirmed_source(got[0], 1, lg)],
