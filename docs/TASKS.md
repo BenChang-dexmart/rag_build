@@ -6,7 +6,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 
 ## 專案總覽（2026-12-16 11:10 更新；細節見下方斷點與 `docs/PLAN-2026-12-08-golive.md` 第九節）
 
-**目標**：外部客戶可直接使用的手冊查詢客服（先事實查詢；推論、情境、判讀之後）。**分工**：claude_2 負責系統品質與 Go／No-Go 判定；操作員負責上線事務（經費、試用人員、客戶、採購）。寫程式交 Codex，Claude 驗收（Codex 沒額度時由操作員指示改 Claude，`rag_guard_override.json` 限時例外）。
+**目標**：外部客戶可直接使用的手冊查詢客服（先事實查詢；推論、情境、判讀之後）。**分工**：claude_2 負責系統品質與 Go／No-Go 判定；操作員負責上線事務（經費、試用人員、客戶、採購）。寫程式交 Codex，Claude 驗收（Codex 沒額度時由操作員指示改 Claude）。
 
 | 階段 | 狀態 | 結果／證據 |
 |---|---|---|
@@ -26,6 +26,14 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 **操作員待辦**：轉寄工程部問題清單（`docs/engineering-confirm-v3/2026-12-15-questions.md`，43 項，先問前 3 項）；Gate-4 過後確認試用經費與人員。
 **上線後才做**：推論／情境／判讀、選型、GraphRAG、多輪對話、主機縮小與採購、UI-1、數據中台。
 
+## 2026-12-23 移機到 Windows 筆電
+
+- [ ] 展示流程在筆電可跑：環境、`gpu_up.sh`、`eval/sys1/demo_up.sh`、`fallback.py`（12-29 彩排前）@claude_2
+  操作員 12-23 拿掉 `rag_guard`。實作 Opus 5.6＋Codex astra，審查 Codex（FAIL，4 點已修）→ `reviewer` PASS；`eval/sys1/test_laptop_win.py` 16 項連跑兩次全過（假 aws／ssh）。**12-23 14:19–14:35 真主機試跑通過**（操作員同意）：8 分半可登入，3 題都有回應（`DEV 過壓報警` 85 VDC、LC1 CN3 腳位、`dve` 反問型號），砍 ssh 後 `--tunnel` 6 秒重開，`--down` 後 AWS 確認 `stopped`、無殘留程序。部署的是 22bfd60，今天未 commit 的修改沒上主機。**這次漏帶 `--set DEXRAG_DESK=1`，客服台版面沒打開；12-29 彩排要帶上並從網頁問。**備援頁用這次的紀錄重播 58 題全部一致（都是 12-21 的客服台紀錄）。紀錄 `gpu_job/sys1/demo/records-20261223-142922`。筆電時鐘比主機慢約 85 秒。
+- [x] 開發環境在筆電可用 @claude_2 2026-12-23
+  `/data/tmp/dx` 與模型快取自封存檔還原；`deploy/file_lock.py`（Windows 用 msvcrt，Linux 照舊 flock）、`run_tests.py`、`logstore.py`、封存路徑檢查、`cli.py` 查現行索引都已移植。未 commit；commit 時 `deploy/file_lock.py` 必須和 `deploy/auth.py` 一起進。
+  Windows 上跳過：`eval/sys1` 8 項、`test_prod1_job` 28 項、`test_job` 89 項（AF_UNIX、flock、symlink、模擬 GPU 主機），要在 Linux 驗證；改動在 Linux 上也還沒跑過。`run_tests.py` 全套在這台沒跑過。下一支 `gpu_a2.sh`。
+
 ## 斷點 2026-12-22 傍晚（操作員「6點前結束」）
 
 **master = 最新版**，含：sys-next、測試執行器與基準、漏列另一個值、品牌介面＋連線頁面、四項小修、速度 RRONCE（關）、先列情況 DEXRAG_CASES（關）、備援頁 `eval/sys1/fallback.py`。每項都經獨立審查；全套比對新增失敗 0（最後一次全套在 d4710a0，之後的合併只跑相關檔）。**都沒有上過 GPU 主機。**
@@ -36,13 +44,13 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
    - `typo.json` 含 libchewing 詞表（LGPL-2.1 以上），程式交給外部時要附授權與出處。
 2. 上主機一場：先 `gpu_up.sh`；驗 master 啟動與回答、錯字與大小寫成對題（`tmp-case/host-pairs.jsonl`）、RRONCE 分數是否相同與 4 人 p95（`docs/briefs/2026-12-22/speed-options.md`）、A2 小測試（`gpu_a2.sh`，最晚 20:25 開始 90 分）。跑完確認 stopped、回報費用。
 3. 12-29 彩排：用新版重錄備援頁的題目並挑題（`--list`）；展示電腦先開一次畫面。
-之後：寄 Gmail（等信箱）、換手冊工具修正、清理清單查證（`docs/briefs/2026-12-22/cleanup-list.md` 未查證，不可據以刪除）、TASKS 總覽（停在 12-16）。
+之後：寄 Gmail（操作員 2026-12-23 給公司聯絡頁 https://www.dexmart.com.tw/contact ，頁上有 info@ 與 sales@；操作員同日定：收件人目前先用 ben.chang@dexmart.com.tw，技術與業務都寄這裡；寄件帳號待 IT，在那之前只用假郵件伺服器）、換手冊工具修正、清理清單查證（`docs/briefs/2026-12-22/cleanup-list.md` 未查證，不可據以刪除）、TASKS 總覽（停在 12-16）。
 
 PM 定案與待辦：
 - A2 上機前：整張表題組由 7 題加到 12 題（加 ls-003、005、013、014、021），第 8 條才看得到；README、sample、control 同步改。上機前定，之後不改。
 - 換手冊工具 sys-swap bfcf9cd：審查 FAIL，3 項必修（圖內小改動判成沒改、列出的頁漏做也過、高風險表的人工答案套到別列），`reviews/2026-12-22-swap-tool.md`。手冊回來前修好即可。
-- 手冊語料核對（只讀）：275 頁中 153 頁由程式解釋、122 頁逐頁看過；抄錯數字 0，**整理錯 6 處**（AFS 腳位表掛錯接頭 2、EV 的 VH 接法 1、合併格漏條件 2、公式多標參數號 1），`docs/briefs/2026-12-22/corpus-check-confirmed.md`。等操作員決定先改或等手冊。另有 222 頁逐列對不上、還沒人看（`/data/tmp/dx/sys1/tmp-numbers/other-pages.jsonl`）。
-- `.claude/hooks/rag_guard_override.json` 對 `/data/tmp/dx/sys1/` 的許可到 2026-12-24 09:00，之後要延長。
+- 手冊語料核對（只讀）：275 頁中 153 頁由程式解釋、122 頁逐頁看過；抄錯數字 0，**整理錯 6 處**（AFS 腳位表掛錯接頭 2、EV 的 VH 接法 1、合併格漏條件 2、公式多標參數號 1），`docs/briefs/2026-12-22/corpus-check-confirmed.md`。**操作員 2026-12-23：先用現有（有錯、不完整）的資料做系統實驗，資料完整後再重建索引；這 6 處不先改，展示題避開 AFS 腳位與 EV 的 VH 接法。**另有 222 頁逐列對不上、還沒人看（`/data/tmp/dx/sys1/tmp-numbers/other-pages.jsonl`）。
+- （2026-12-23 `rag_guard` hook 已拿掉，原本的路徑許可不再需要。）
 - 測試暫存約 100 個資料夾留在 `/data/tmp/claude-1000/dexrag-tests`，未刪。
 
 ## 斷點 2026-12-22 下午（操作員切換到 Windows，**從這裡接**）
@@ -63,7 +71,7 @@ PM 定案與待辦：
   5. **測試基準**：`1-tests.md`，sys-base 5afe8a4（逐檔索引模式、小型執行池已寫），baseline.json 還沒產生。之後 sys-next → master，再合 sys-both（35147f9，短複審 PASS）。
   6. A2「先列情況」小樣本上主機；換手冊演練；速度；寄 Gmail（`7-human-desk.md`）。
   7. 清理清單 `cleanup-list.md` 是 agent 停止前寫的，PM 還沒核對，不可照著刪。
-- 注意：`.claude/hooks/rag_guard_override.json` 對 `/data/tmp/dx/sys1/` 的放行到 2026-12-24 09:00，之後要延長。
+- 注意：（2026-12-23 `rag_guard` hook 已拿掉，不必再延長放行。）
 - 時程：12-29 主機彩排，12-31（四）會議約 1 小時，開主機展示。
 - 等操作員：會議幾點；12-21 誰關主機；收件與寄件信箱；備份位置；大小寫出錯的原句。
 

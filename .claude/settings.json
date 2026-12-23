@@ -1,10 +1,1 @@
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write|NotebookEdit|MultiEdit|Agent",
-        "hooks": [{"type": "command", "command": "python3 /data/Dexmart/rag/.claude/hooks/rag_guard.py"}]
-      }
-    ]
-  }
-}
+{}

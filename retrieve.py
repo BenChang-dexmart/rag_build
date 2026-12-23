@@ -2482,7 +2482,8 @@ def retrieve(query: str, k: int = TOP_K, switches: tuple | None = None, audience
              "candidates": {"before_filter": len(index.chunks), "after_filter": after}}
     if index.analyzer.notation or "model" in switches:  # B2.7: terms each family appended; per hit, those it matched
         trace["appended"] = index.appended(query)
-        if "model" in switches:  # the concept tokens present only because of the model variants
+        # MVP3 aliases collide after normalization without model expansion, so omit this trace comparison.
+        if "model" in switches and MVP_VER != "3":
             plain = _analyzer(tuple(x for x in switches if x in ("aliases", "terms")))
             trace["appended"]["model"] = sorted((collections.Counter(index.analyzer.query(query))
                                                  - collections.Counter(plain.query(query))).elements())

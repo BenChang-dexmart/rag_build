@@ -101,6 +101,8 @@ def test_mvp3_paths_and_visibility():
     """Decision 22.7: DEXRAG_MVP=3 is corpus_v3 -> index_mvp3/ (index_mvp/ stays the baseline); rerank store follows INDEX."""
     env = {k: v for k, v in os.environ.items() if k != "DEXRAG_MVP"} | {"DEXRAG_MVP": "3"}
     code = (f"import sys, json; sys.path.insert(0, {str(ROOT)!r}); import retrieve, embed, mvp_index; "
+            "\nif retrieve.benchmark.CHUNKS.exists():\n"
+            "    assert retrieve.retrieve('manual', dense=None)['hits']\n"
             "print(json.dumps([str(retrieve.INDEX), str(retrieve.MANIFEST), str(retrieve.MVP_DEV), str(embed.RR_OUT), "
             "str(mvp_index.RESULT), retrieve.MVP, retrieve.visible([{'audience': 'internal', 'doc_type': 'user_manual'}, "
             "{'audience': 'internal', 'doc_type': 'catalog'}, {'audience': None, 'doc_type': 'user_manual'}]) ]))")

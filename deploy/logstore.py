@@ -82,6 +82,8 @@ def read_records(p: Path) -> tuple[list[dict], bool]:
 
 
 def fsync_dir(d: Path) -> None:
+    if os.name == "nt":  # Windows has no directory fsync.
+        return
     fd = os.open(d, os.O_RDONLY)
     try:
         os.fsync(fd)

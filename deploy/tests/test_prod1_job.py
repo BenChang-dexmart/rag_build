@@ -4,21 +4,27 @@ and the install path / units / job scripts by syntax check and dry run. No engin
 from __future__ import annotations
 
 import datetime as dt
-import fcntl
 import importlib.util
 import io
 import json
+import multiprocessing
 import os
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
+
+if os.name != "nt":
+    import fcntl
+
+linux_host = unittest.skipIf(os.name == "nt", "Linux host simulation requires POSIX shell and tools")
 
 from fastapi.testclient import TestClient
 
@@ -304,6 +310,7 @@ class TestHostPhasesSmoke(unittest.TestCase):
     """Runs start, egress, regression, drills, load, soak and log end to end against ShellHost (no assertion on the
     drill outcomes: the fake engine cannot lose its LLM); preflight and install need the GPU host."""
 
+    @linux_host
     def test_9_host_phases_run_to_completion_on_the_shell(self):
         users = [(u, "staff", "L3") for u in G.USERS]
         svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=users, depth=8)
@@ -350,6 +357,7 @@ class TestHostPhasesSmoke(unittest.TestCase):
 
 
 class TestLoadT48(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_9d_load_against_the_shell_counts_and_checks(self):
         svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")),
                            t48=H.HR_OFF)  # t48_load sends general / think
@@ -367,6 +375,7 @@ class TestLoadT48(unittest.TestCase):
         finally:
             svc.close()
 
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_h1_load_on_a_hand_off_release_sends_auto_and_judges_its_latency(self):
         eng = FakeEngine()
         svc = H.T48Service(eng, resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")))
@@ -385,6 +394,7 @@ class TestLoadT48(unittest.TestCase):
         finally:
             svc.close()
 
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_9d_a_reply_for_another_question_is_a_mixup(self):
         svc = H.T48Service(FakeEngine(), resolve=lambda q, state, engine: "M1 somebody else's question",
                            t48=H.HR_OFF)
@@ -398,6 +408,7 @@ class TestLoadT48(unittest.TestCase):
 
 
 class TestWorkerDrain(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_9_stop_lets_the_running_job_finish_before_the_queue_drains(self):
         cfg, d = H.tmp_cfg()
         gate, started = threading.Event(), threading.Event()
@@ -464,6 +475,7 @@ class TestInstallAndScripts(unittest.TestCase):
         self.assertIn("--host 127.0.0.1 --port 8000 $VLLM_ARGS", v)
         self.assertIn("EnvironmentFile=/etc/dexmart-rag-vllm.env", v)
 
+    @linux_host
     def test_9_install_sh_syntax_dry_run_and_search_path_kept(self):
         sh = REPO / "deploy" / "install" / "install.sh"
         self.assertEqual(subprocess.run(["bash", "-n", str(sh)]).returncode, 0)
@@ -491,6 +503,7 @@ class TestInstallAndScripts(unittest.TestCase):
                      'srcd="/home/$OPERATOR/.cache/huggingface/hub/models--$repo"'):
             self.assertIn(line, text)  # the search path is unchanged
 
+    @linux_host
     def test_rb2_install_refuses_a_dirty_engine_tree_or_a_copy_without_its_commit(self):
         d = H.tmp_cfg()[1]
         try:
@@ -525,6 +538,7 @@ class TestInstallAndScripts(unittest.TestCase):
         finally:
             H.cleanup(d)
 
+    @linux_host
     def test_9_job_scripts_syntax_and_dry_runs(self):
         for name, needle in (("gpu_prod1.sh", "shutdown -h now"), ("prod1_launch.sh", "check-launch"),
                              ("prod1_watch.sh", "fetch")):
@@ -569,6 +583,7 @@ class TestFix1SourceCommit(unittest.TestCase):
     start: test_t48.TestItem8Release.test_fix1_a_release_built_in_the_installed_copy_of_a_pack_starts)."""
     step3 = staticmethod(install_step3)
 
+    @unittest.skipIf(os.name == "nt", "install step 3 runs in Bash")
     def test_fix1_a_pack_keeps_its_commit_a_checkout_writes_its_head_a_broken_one_stops(self):
         d = H.tmp_cfg()[1]
         try:
@@ -599,6 +614,7 @@ class TestFix1SourceCommit(unittest.TestCase):
             H.cleanup(d)
 
 
+    @linux_host
     def test_fix1_sweep_install_step5_refuses_a_config_it_cannot_read(self):
         text = (REPO / "deploy" / "install" / "install.sh").read_text().splitlines()
         lines = [x.strip() for x in text if x.strip().startswith(("SNAPS=$(", "[[ $(wc -l <<<\"$SNAPS\")", "die() "))]
@@ -654,6 +670,7 @@ class TestFix2To5JobShell(unittest.TestCase):
         """The job's calls without the line of the bounded-restore wrapper (asserted on its own)."""
         return [x for x in calls(self.d) if "gpu_restore_2997be4.sh" not in x]
 
+    @linux_host
     def test_host_review_the_restore_is_bounded_and_the_limit_is_taken_after_it(self):
         self.assertEqual(self.job().returncode, 0)
         c = calls(self.d)
@@ -662,6 +679,7 @@ class TestFix2To5JobShell(unittest.TestCase):
         text = (REPO / "gpu_prod1.sh").read_text()
         self.assertGreater(text.rindex("LIMIT=$(( 21*3600"), text.index("gpu_restore_2997be4.sh \\"))  # recomputed after it
 
+    @linux_host
     def test_fix2_4_5_the_job_stops_the_demo_waits_for_the_watcher_and_shuts_down_now(self):
         r = self.job()
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -677,6 +695,7 @@ class TestFix2To5JobShell(unittest.TestCase):
         self.assertTrue(self.jc()[2].startswith("timeout --signal=TERM --kill-after=60s 5190s "))  # 21:30 - 210 s
         self.assertEqual((self.done()["exit_status"], self.jc()[-1]), (124, "sudo shutdown -h now"))
 
+    @linux_host
     def test_fix4_5_refusals_write_done_and_shut_down_without_touching_the_demo(self):
         for sealed, now, args, msg in ((self.d / "missing.jsonl", (18, 0), (), "sealed question file missing"),
                                        (None, (21, 21), (), "less than 10 min before 21:30"),
@@ -688,6 +707,7 @@ class TestFix2To5JobShell(unittest.TestCase):
                 self.assertEqual(self.done()["exit_status"], 1)
                 self.assertIn(msg, (self.pub / "job.log").read_text())
 
+    @linux_host
     def test_host_fix2_3_a_demo_unit_that_exists_is_stopped_and_a_failed_stop_or_restore_ends_the_session(self):
         r = self.job(DEMO_LOADSTATE="loaded")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -703,6 +723,7 @@ class TestFix2To5JobShell(unittest.TestCase):
                 self.assertFalse([x for x in c if x.startswith("timeout")])
                 self.assertNotEqual(self.done()["exit_status"], 0)
 
+    @linux_host
     def test_fix4_a_second_start_leaves_the_running_job_alone(self):
         (self.root / "out" / "private").mkdir(parents=True)
         fd = os.open(self.root / "out" / "private" / "job.lock", os.O_CREAT | os.O_WRONLY)
@@ -719,6 +740,7 @@ class TestFix2To5JobShell(unittest.TestCase):
 
 
 class TestFix4Launcher(unittest.TestCase):
+    @linux_host
     def test_fix4_the_launcher_checks_uploads_and_unpacks_before_the_job_and_never_stops_the_demo(self):
         d = H.tmp_cfg()[1]
         try:
@@ -776,6 +798,7 @@ class TestFix6And10Watcher(unittest.TestCase):
         return subprocess.run(["bash", str(REPO / "prod1_watch.sh")], env=self.env | env, capture_output=True, text=True,
                               timeout=60)
 
+    @linux_host
     def test_fix6_a_done_of_an_earlier_session_does_not_end_the_watcher(self):
         self.out.mkdir()
         (self.out / "DONE").write_text('{"session":"20261110T180000-11","exit_status":0}\n')  # left by the last session
@@ -787,6 +810,7 @@ class TestFix6And10Watcher(unittest.TestCase):
         self.assertEqual(json.loads((self.out / "DONE").read_text())["session"], "20261111T180000-22")
         self.assertIn("DONE fetched", (self.out / "watch.log").read_text())
 
+    @linux_host
     def test_fix10_a_killed_watcher_does_not_block_the_next_one(self):
         (self.host / "public" / "STARTED").write_text("s1\n")
         (self.host / "public" / "DONE").write_text('{"session":"s1"}\n')
@@ -874,6 +898,7 @@ class TestFix5Kill(unittest.TestCase):
             time.sleep(0.1)
         return False
 
+    @linux_host
     def test_fix5_a_hung_command_is_killed_with_its_children(self):
         pidf = self.d / "pid"
         t0 = time.monotonic()
@@ -942,6 +967,7 @@ class TestFix5Kill(unittest.TestCase):
 
 
 class TestFix7RedactionScan(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_fix7_the_host_scan_is_item_5s_test_scoped_to_the_request(self):
         from deploy import redact
         svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")))
@@ -976,6 +1002,7 @@ class TestFix7RedactionScan(unittest.TestCase):
 
 
 class TestFix8And9(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "The deploy worker requires AF_UNIX")
     def test_fix8_a_load_user_that_dies_is_counted_and_fails_the_run(self):
         svc = H.T48Service(FakeEngine(), resolve=fake_resolve, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3")))
         try:
@@ -988,6 +1015,7 @@ class TestFix8And9(unittest.TestCase):
         finally:
             svc.close()
 
+    @linux_host
     def test_fix9_the_drill_release_is_switched_back_and_load_refuses_another_release(self):
         d = H.tmp_cfg()[1]
         try:
@@ -1017,6 +1045,7 @@ class TestFix8And9(unittest.TestCase):
 
 
 class TestPreflightHostFacts(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "Reads Linux host disk space under /var/lib and /opt")
     def test_host_facts_are_gathered_and_stop_the_session_before_the_install(self):
         d = H.tmp_cfg()[1]
         try:
@@ -1034,6 +1063,14 @@ class TestPreflightHostFacts(unittest.TestCase):
             allowed = {x for u in units for x in __import__("re").findall(r"DeviceAllow=(\S+)", u.read_text())}
             self.assertEqual(allowed, {"/dev/nvidiactl", "/dev/nvidia0", "/dev/nvidia-uvm", "/dev/nvidia-uvm-tools"})
             self.assertEqual(set(f["devices_missing"]), {x for x in allowed if not Path(x).exists()})
+        finally:
+            H.cleanup(d)
+
+    def test_fact_problems_stop_the_session_before_install(self):
+        d = H.tmp_cfg()[1]
+        try:
+            venv = d / "venv"
+            venv.mkdir()
             good = {"same_fs": True, "free_var_lib": 100 << 30, "free_opt": 100 << 30, "need_models": 30 << 30,
                     "need_venv": 10 << 30, "nft": True, "devices_missing": [], "home_paths": []}
             self.assertEqual(G.fact_problems(good), [])
@@ -1096,6 +1133,7 @@ class TestHostFix1Restore(unittest.TestCase):
             (self.dest / v).write_text("venv " + v)
         self.venv_ino = {v: (self.dest / v).stat().st_ino for v in (".venv-llm/bin/python", ".venv-gpu/bin/python")}
 
+    @linux_host
     def test_host_review_a_restore_under_umask_077_stays_readable_for_the_service_user(self):
         """The GPU job runs under umask 077; a 700/600 tree made the install's release build (as dexrag) fail."""
         tgz = Path("/data/Dexmart/rag-post/gpu_job/mvp3_job_demo_2997be4.tgz")
@@ -1121,6 +1159,7 @@ class TestHostFix1Restore(unittest.TestCase):
         for v, ino in self.venv_ino.items():
             self.assertEqual(((self.dest / v).read_text(), (self.dest / v).stat().st_ino), ("venv " + v, ino))
 
+    @linux_host
     def test_host_fix1_restore_verify_and_refusals_on_the_real_pack(self):
         if not PACK_2997.exists():
             self.skipTest("no local copy of the 2997be4 pack")
@@ -1147,6 +1186,7 @@ class TestHostFix1Restore(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout.split(",")[0]), (0, "restore 2997be4: restored"), r.stderr)
         self.venvs_untouched()
 
+    @linux_host
     def test_host_fix1_a_failed_unpack_leaves_nothing_that_counts_as_complete(self):
         if not PACK_2997.exists():
             self.skipTest("no local copy of the 2997be4 pack")
@@ -1159,6 +1199,7 @@ class TestHostFix1Restore(unittest.TestCase):
         self.assertFalse((self.dest / "index_mvp3").exists())
         self.venvs_untouched()
 
+    @linux_host
     def test_host_fix1_wrong_index_unsafe_members_and_the_venvs(self):
         for name, kw, msg in (
                 ("wrong.tgz", {"files": {"index_mvp3/chunks.jsonl": b"{}\n", "reason.py": b"X = 1\n"}},
@@ -1213,6 +1254,7 @@ class TestHostFix4To7(unittest.TestCase):
             self.session(h).guard()
         self.assertEqual(h.t, 2 * 6 * 5)  # each refusal polled for 30 s first
 
+    @linux_host
     def test_host_fix5_the_web_port_comes_from_the_configuration(self):
         import socket
         h = G.Host(REPO, self.d)
@@ -1290,3 +1332,109 @@ class TestHostFix4To7(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _hold_lock(path, ready, entered, release):
+    from deploy.file_lock import exclusive
+    with open(path, "a+b") as stream:
+        ready.set()
+        with exclusive(stream.fileno()):
+            entered.set()
+            release.wait(60)
+
+
+def test_lock_survives_long_wait_and_holder_death():
+    fd, path = tempfile.mkstemp()
+    os.close(fd)
+    ctx = multiprocessing.get_context("spawn")
+    processes = []
+    try:
+        for _ in range(2):
+            ready, entered, release = ctx.Event(), ctx.Event(), ctx.Event()
+            proc = ctx.Process(target=_hold_lock, args=(path, ready, entered, release))
+            proc.start()
+            processes.append(proc)
+            assert ready.wait(10)
+            if len(processes) == 1:
+                assert entered.wait(5)
+        assert not entered.wait(11)
+        assert proc.is_alive()
+        processes[0].kill()
+        processes[0].join(5)
+        assert entered.wait(5)
+        release.set()
+        proc.join(5)
+        assert proc.exitcode == 0
+    finally:
+        for proc in processes:
+            if proc.is_alive():
+                proc.kill()
+            proc.join(5)
+        os.unlink(path)
+
+
+@unittest.skipUnless(os.name == "nt", "Windows job objects")
+class WindowsRunnerTests(unittest.TestCase):
+    def setUp(self):
+        import run_tests
+        import uuid
+        self.base = run_tests.scratch_base() / uuid.uuid4().hex
+        self.base.mkdir()
+        self.addCleanup(run_tests.remove, str(self.base))
+        self.script = self.base / "test_sample.py"
+
+    def check_orphan(self, timeout):
+        import psutil
+        import run_tests
+        pid = self.base / "pid"
+        parent = ("import subprocess, sys; "
+                  "print(subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], "
+                  "stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid)")
+        self.script.write_text(f"""
+import subprocess, sys, time
+from pathlib import Path
+
+def test_spawn():
+    pid = subprocess.check_output([sys.executable, '-c', {parent!r}])
+    Path({str(pid)!r}).write_bytes(pid)
+    time.sleep({60 if timeout else 0})
+""", encoding="utf-8")
+        try:
+            results, output, _ = run_tests.run_file(str(self.script), 5 if timeout else 30, self.base)
+            self.assertTrue(pid.exists(), output)
+            if timeout:
+                self.assertIn("timeout after 5 s", str(results))
+            else:
+                self.assertEqual([r["status"] for r in results.values()], ["passed"], output)
+            self.assertFalse(psutil.pid_exists(int(pid.read_bytes())))
+        finally:
+            if pid.exists():
+                try:
+                    proc = psutil.Process(int(pid.read_bytes()))
+                    if proc.cmdline()[-1:] == ["import time; time.sleep(60)"]:
+                        proc.kill()
+                        proc.wait(5)
+                except psutil.NoSuchProcess:
+                    pass
+
+    def test_normal_exit(self):
+        self.check_orphan(False)
+
+    def test_timeout(self):
+        self.check_orphan(True)
+
+    def test_already_exited(self):
+        import run_tests
+        self.script.write_text("def test_ok(): pass\n", encoding="utf-8")
+        # Simulate a stale poll followed by taskkill finding no process.
+        with mock.patch.object(subprocess.Popen, "poll", return_value=None), \
+                mock.patch.object(subprocess, "run", side_effect=subprocess.CalledProcessError(128, "taskkill")):
+            results, output, _ = run_tests.run_file(str(self.script), 30, self.base)
+        self.assertEqual([r["status"] for r in results.values()], ["passed"], output)
+
+
+def test_sealed_paths():
+    from run_tests import sealed_path
+    for path in (r"C:\data\x-sealed", "C:/DATA/X-Sealed/file", r"\data\x-sealed", "/data/x-sealed/file"):
+        assert sealed_path(path)
+    assert not sealed_path("C:/data/x-sealed-copy/file")

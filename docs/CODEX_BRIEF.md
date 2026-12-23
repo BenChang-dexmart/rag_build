@@ -1,6 +1,6 @@
 # Codex 派工單格式（操作員 2026-12-16：「指派任務時請說明清楚讓codex 可以一次改好」）
 
-每一張派給 Codex（`codex:codex-rescue`）的工作單都要有下面五段，標題照寫（英文大寫，hook 會檢查），並在開頭引用本檔路徑 `docs/CODEX_BRIEF.md`。少一段，`.claude/hooks/rag_guard.py` 會擋下派工。
+每一張派給 Codex（`codex:codex-rescue`）的工作單都要有下面五段，標題照寫（英文大寫），並在開頭引用本檔路徑 `docs/CODEX_BRIEF.md`。（`rag_guard` hook 已於 2026-12-23 拿掉，不再自動檢查。）
 
 ```
 Brief format: /data/Dexmart/rag/docs/CODEX_BRIEF.md

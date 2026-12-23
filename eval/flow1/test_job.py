@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import datetime as dt
-import fcntl
 import json
 import os
 import shutil
@@ -16,6 +15,11 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+
+if os.name != "nt":
+    import fcntl
+
+linux_host = unittest.skipIf(os.name == "nt", "Linux host simulation requires POSIX shell and tools")
 
 REPO = Path(__file__).resolve().parents[2]
 TW = dt.timezone(dt.timedelta(hours=8))
@@ -121,6 +125,7 @@ class TestJob(unittest.TestCase):
     def log(self) -> str:
         return (self.out / "job.log").read_text()
 
+    @linux_host
     def test_host_fix_a_demo_unit_that_does_not_exist_is_nothing_to_stop(self):
         """host_facts 2026-11-10: the DEMO install was purged; `systemctl stop` of a missing unit fails with status 5."""
         stubs(self.d, systemctl="exit 1")  # systemctl cat: no such unit
@@ -132,6 +137,7 @@ class TestJob(unittest.TestCase):
         self.assertIn("no such unit on this host", self.log())
         self.assertNotIn("refused", self.log())
 
+    @linux_host
     def test_a_full_run_in_order_then_done_wait_and_shutdown_at_once(self):
         r = self.job("21:15", "195", "mvp3_gpu.py", "demo_switch.py")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -162,6 +168,7 @@ class TestJob(unittest.TestCase):
         self.assertLess(text.index("trap finish EXIT"), text.index("flock -n 9"))
         self.assertLess(text.index("trap finish EXIT"), text.index("DEADLINE=${1"))
 
+    @linux_host
     def test_the_sealed_session_passes_its_sets_file_to_run_and_summary_and_a_missing_one_is_refused_first(self):
         sets = self.d / "sealed" / "sets.json"
         sets.parent.mkdir()
@@ -178,6 +185,7 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x or "matrix.py verify" in x or "systemctl" in x or "setsid" in x])
         self.assertIn(f"the question-set file {sets} is not there", self.log())
 
+    @linux_host
     def test_gate2_runs_each_row_in_its_own_folder_off_rows_first(self):
         r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_GATE2="1")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -196,6 +204,7 @@ class TestJob(unittest.TestCase):
         self.assertTrue(runs[5].endswith(f"--flow --sets {sealed}/old_fact.json --think"), runs[5])
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_gate2_rows_from_flow1_rows(self):
         """GPU dev run 1: FLOW1_ROWS replaces the Gate-2 row list; thinking off only."""
         r = self.job("21:15", "195", FLOW1_FLOW="1", FLOW1_GATE2="1",
@@ -210,6 +219,7 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in runs if "--think" in x])
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_truth1_replays_before_the_matrix_and_only_skips_it(self):
         """Truth-1 T7: FLOW1_TRUTH1 replays the dev input (and a sealed one under <root>/sealed) after vLLM is ready."""
         (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)
@@ -235,6 +245,7 @@ class TestJob(unittest.TestCase):
         self.assertEqual(c[-1], "sudo shutdown -h now")
         self.assertIn("Truth-1 only: no matrix", self.log())
 
+    @linux_host
     def test_truth1_t8_runs_the_matrix_off_then_on_only_when_the_gate_holds(self):
         (self.d / "engine" / "eval" / "truth1").mkdir(parents=True)
         (self.d / "engine" / "eval" / "truth1" / "dev_input.jsonl").write_text('{"id": "a"}\n')
@@ -260,6 +271,7 @@ class TestJob(unittest.TestCase):
         self.assertIn("no T8", self.log())
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_the_time_limit_is_the_smaller_of_the_cap_and_the_time_to_the_deadline_on_any_host_clock(self):
         for now, args, limit in (((18, 0), (), 11700), ((20, 0), (), 4500), ((20, 0), ("21:00",), 3600),
                                  ((18, 0), ("21:15", "60"), 3600), ((8, 30), ("21:15", "090"), 5400), ((21, 5), (), 600)):
@@ -270,6 +282,7 @@ class TestJob(unittest.TestCase):
                     self.assertIn(f" {limit}s ", run)
                     self.assertTrue(run.endswith(f"--deadline {tw(*now) + limit - 180}"))  # no step starts in the last 180 s
 
+    @linux_host
     def test_a_cap_above_195_only_for_the_final_regression(self):
         r = self.job("21:15", "240")
         self.assertEqual(r.returncode, 1)
@@ -287,6 +300,7 @@ class TestJob(unittest.TestCase):
         f = self.root / "c_env.log"
         return r, (f.read_text().splitlines() if f.exists() else [])
 
+    @linux_host
     def test_gate4_rows_never_set_rownum_and_run_s5(self):
         r = self.job("21:00", "240", now=(14, 0), FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_FINAL1="1",
                      FLOW1_GATE3="1", FLOW1_GATE4="1", FLOW1_ROWS=G4_ROWS, FLOW1_RUN3="1",
@@ -298,6 +312,7 @@ class TestJob(unittest.TestCase):
         self.assertFalse((self.root / "probe.log").exists())
         self.assertTrue(any("eval/run2/s5.py run" in c for c in calls(self.d)))
 
+    @linux_host
     def test_run3_rn_rows_run_with_c_on_and_the_others_with_c_off(self):
         """GPU run 3 (C row numbers): an `rn` row runs with DEXRAG_ROWNUM=1, every other row with it unset (cand2); W1
         off and W2 on in both, whatever the caller's environment holds."""
@@ -307,6 +322,7 @@ class TestJob(unittest.TestCase):
                                f"{sealed}/dev_rowq.json ROWNUM=1 ROWPRINT=unset ONESERIES=1"], self.log())
         self.assertIn("cap 240 min", self.log())
 
+    @linux_host
     def test_run3_probes_the_c_schema_once_before_the_rows_and_a_failed_probe_stops_the_host(self):
         """PM round 3 (4): one fact request with fact_schema() (anyOf) before the 729 rows, with C on; an HTTP error or a
         reply outside the schema (probe exit != 0) refuses the session: no row runs, DONE says 1, the host shuts down."""
@@ -347,6 +363,7 @@ class TestJob(unittest.TestCase):
         c = calls(self.d)
         return r, c, [x.split("--out ")[1].split()[0].rsplit("/", 1)[1] for x in c if "matrix.py run" in x]
 
+    @linux_host
     def test_e2e_runs_the_preflight_then_the_sample_then_s5_and_g5_runs_no_s5(self):
         r, c, rows = self.e2e()
         self.assertEqual((r.returncode, rows), (0, ["preflight", "e2e"]), self.log())
@@ -371,6 +388,7 @@ class TestJob(unittest.TestCase):
                             "23af0959d2c3a48290e57392f450dfcdce98246f --seed 0 --generation-config vllm --port 8000 --max-model-len 24576 "
                             "--max-num-seqs 8 --gpu-memory-utilization 0.6252 --language-model-only --kv-cache-dtype bfloat16"}
 
+    @linux_host
     def test_e2e_and_g5_start_vllm_with_the_arguments_of_the_service_model(self):
         """The model settings read for real from llm1_host.py and deploy/config.py; changing SERVICE_MODEL alone is the rollback."""
         engine = self.d / "engine"
@@ -393,6 +411,7 @@ class TestJob(unittest.TestCase):
                     self.assertEqual((self.root / "argv").read_text().split("\n"),
                                      ["/home/ubuntu/rag/.venv-llm/bin/vllm", "serve", *want.split(" "), ""], self.log())
 
+    @linux_host
     def test_e2e_g5_every_refusal_sends_no_further_question_and_shuts_down(self):
         line = "qwen3.6-27b-int4 Lorbus/Qwen3.6-27B-int4-AutoRound r 0.73 24576 8 --language-model-only"
         for kind in ("dev", "g5"):
@@ -413,11 +432,13 @@ class TestJob(unittest.TestCase):
                     if "T48" in why:
                         self.assertFalse([x for x in c if x.startswith("setsid")])  # vLLM is not even started
 
+    @linux_host
     def test_e2e_goes_on_after_a_failed_preflight(self):
         r, _c, rows = self.e2e(PREFLIGHT_RC="1")
         self.assertEqual((r.returncode, rows), (0, ["preflight", "e2e"]), self.log())
         self.assertIn("the lines do not hold", self.log())
 
+    @linux_host
     def test_an_earlier_boots_preflight_is_put_aside(self):
         for kind in ("dev", "g5"):
             shutil.rmtree(self.out, ignore_errors=True)
@@ -428,6 +449,7 @@ class TestJob(unittest.TestCase):
             self.assertEqual((r.returncode, rows[0]), (0, "preflight"), self.log())
             self.assertFalse(old.exists() and old.read_text().startswith("old"))
 
+    @linux_host
     def test_rn_rows_and_cap_240_are_run3_only(self):
         _r, env = self.run3("dev_rowq_rn:dev_rowq.json::rn", "21:00", "235")
         self.assertEqual(env, [])
@@ -445,6 +467,7 @@ class TestJob(unittest.TestCase):
         f = self.root / "rowenv.log"
         return r, (f.read_text().splitlines() if f.exists() else [])
 
+    @linux_host
     def test_run1_s1_rows_get_the_switch_and_tier_rows_restart_vllm_with_their_pool_and_cpu_retrieval(self):
         r, env = self.run1(FLOW1_TIER_NEED_MIN="44")
         self.assertEqual(r.returncode, 0, self.log())
@@ -471,6 +494,7 @@ class TestJob(unittest.TestCase):
         self.assertIn("gate2 cpu_ret_t32: vLLM at tier 32 (reranker on the card), util 0.4712, pool 21.85 GiB, ready", self.log())
         self.assertEqual(c[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_run1_a_tier_vllm_cannot_load_in_is_recorded_and_the_job_goes_on(self):
         r, env = self.run1(READY_FAIL_FROM="2", FLOW1_TIER_NEED_MIN="44")  # the first restart (tier 32) never answers
         self.assertEqual((r.returncode, self.done()["exit_status"]), (0, 0), self.log())
@@ -483,6 +507,7 @@ class TestJob(unittest.TestCase):
         self.assertEqual(len(env), 3)
         self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_run1_tier_rows_start_only_with_their_estimate_left_r4_cut_first(self):
         # 14:00 + cap 270 min; the stub rows take no time, so set the time left through the deadline
         r, env = self.run1("16:00", "270", now=(14, 0), FLOW1_TIER_NEED_MIN="130")  # 120 min left: no tier row
@@ -495,6 +520,7 @@ class TestJob(unittest.TestCase):
                            "cpu_ret_t24:cpu_ret.json::t24")
         self.assertEqual(len(env), 2, self.log())  # each row's restart moves the clock by 10 s only: both start
 
+    @linux_host
     def test_gate3_a_start_after_2230_runs_to_the_next_days_deadline_and_the_finish_still_waits_for_the_watcher(self):
         r = self.job("21:00", "180", now=(22, 40), FLOW1_GATE3="1", FLOW1_FLOW="1", FLOW1_GATE2="1",
                      FLOW1_ROWS="g3_facts:g3_facts.json:,old_off:old.json:")
@@ -511,6 +537,7 @@ class TestJob(unittest.TestCase):
                 self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])
                 self.assertEqual(calls(self.d)[-1], "sudo shutdown -h now")
 
+    @linux_host
     def test_gate3_and_gate4_jobs_collect_this_boots_gpu_memory_log_and_other_modes_do_not(self):
         """PLAN 九-8 (review 2026-12-16-gate4-prep): --gate3 / --gate4 send FLOW1_GATE3=1; the finish copies gpumem_*.csv."""
         src = self.d / "home"
@@ -528,6 +555,7 @@ class TestJob(unittest.TestCase):
         self.assertEqual(r.returncode, 0, self.log())
         self.assertFalse((self.out / "gpumem").exists())
 
+    @linux_host
     def test_run1_modes_need_flow1_run1_and_a_known_mode_and_the_cap_goes_to_300_only_there(self):
         r = self.job("21:00", "195", FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev:::s1,x:x.json::t32rr")
         self.assertEqual(r.returncode, 0, self.log())
@@ -547,6 +575,7 @@ class TestJob(unittest.TestCase):
         r, env = self.run1("21:00", "300", ROWS="dev:::s1")
         self.assertEqual((r.returncode, env), (0, ["--flow S1=1 ENC= RR="]))
 
+    @linux_host
     def test_refusals_write_done_and_shut_down_and_the_early_ones_leave_the_demo_alone(self):
         for args, kw, msg in ((("21:20",), {}, "21:15 at the latest"), (("9:15",), {}, "21:15 at the latest"),
                               (("21:15", "5"), {}, "cap is 10 to 195"), (("21:15", "x"), {}, "cap is 10 to 195"),
@@ -576,6 +605,7 @@ class TestJob(unittest.TestCase):
                 self.assertEqual((c[-1], self.done()["exit_status"]), ("sudo shutdown -h now", 1))
                 self.assertIn(msg, self.log())
 
+    @linux_host
     def test_fix3_the_wait_for_vllm_ends_five_minutes_before_the_hard_stop(self):
         # vLLM hangs while loading (alive, connection refused): 10 min plan -> the wait may last 5 min, not 180 tries
         r = self.job("21:15", "10", READY_RC="1")
@@ -591,6 +621,7 @@ class TestJob(unittest.TestCase):
         ended = dt.datetime.fromisoformat(self.done()["ended_taiwan"]).replace(tzinfo=TW)
         self.assertLess(ended.timestamp() + 150, tw(21, 30))  # DONE, the watcher wait, and the shutdown before 21:30
 
+    @linux_host
     def test_fix3_a_foreign_service_on_the_port_does_not_pass_for_the_vllm_this_job_started(self):
         pid = self.d / "vllm.pid"
         stubs(self.d, setsid=f'echo $$ > "{pid}"; exit 1')  # this job's vLLM dies at once (the port is taken)
@@ -600,6 +631,7 @@ class TestJob(unittest.TestCase):
         self.assertFalse([x for x in calls(self.d) if "matrix.py run" in x])  # nothing was measured on the foreign service
         self.assertEqual(self.done()["exit_status"], 1)
 
+    @linux_host
     def test_fix9_times_do_not_depend_on_tzdata(self):
         for zone in ("UTC", "Asia/Taipei"):
             r = self.job(now=(20, 0), TZ=zone, NO_TZDATA="1")
@@ -613,6 +645,7 @@ class TestJob(unittest.TestCase):
             (self.out / "job.log").unlink()
         self.assertNotIn("Asia/Taipei", (REPO / "gpu_flow1.sh").read_text())
 
+    @linux_host
     def test_nothing_runs_past_21_30(self):
         for now, wait in (((21, 29, 0), "sleep 60"), ((21, 40), "sleep 0"), ((21, 20), "sleep 150")):
             self.job(now=now)  # refused: the deadline has passed
@@ -620,6 +653,7 @@ class TestJob(unittest.TestCase):
         # the latest start that runs: hard stop 21:15, kill grace 60 s, vLLM 10 s, summary and pack 130 s each, 150 s wait
         self.assertLess(tw(21, 15) + 60 + 10 + 130 + 130 + 150, tw(21, 30))
 
+    @linux_host
     def test_data1_refuses_a_vector_cache_already_in_the_engine_index_and_logs_the_encode_once(self):
         """Data-Fix-1 (FLOW1_DATA1): the first row must encode every chunk anew; other sessions are unchanged."""
         ix = self.d / "engine" / "index_mvp3"
@@ -645,6 +679,7 @@ class TestJob(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len([x for x in calls(self.d) if "eval/flow1/matrix.py run" in x]), 2)
 
+    @linux_host
     def test_data1_job_refuses_a_hard_stop_below_the_estimate_and_a_bad_deadline(self):
         for args, env in ((("21:00", "150"), {"FLOW1_NEED_MIN": "97"}), (("20:99", "150"), {})):
             with self.subTest(args=args):
@@ -657,6 +692,7 @@ class TestJob(unittest.TestCase):
         r = self.job("21:00", "150", now=(19, 0), FLOW1_FLOW="1", FLOW1_GATE2="1", FLOW1_ROWS="dev::", FLOW1_NEED_MIN="97")
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    @linux_host
     def test_a_failed_or_killed_run_and_failed_packing_still_end_in_done_and_shutdown(self):
         r = self.job(RUN_RC="124")  # timeout's status when the hard stop ends the run
         self.assertEqual((r.returncode, self.done()["exit_status"], calls(self.d)[-1]), (124, 124, "sudo shutdown -h now"))
@@ -670,6 +706,7 @@ class TestJob(unittest.TestCase):
         self.assertIn("flow1_result.tgz not written", self.log())
         self.assertIn("summary.json not written", self.log())
 
+    @linux_host
     def test_a_second_start_leaves_the_running_job_alone(self):
         (self.out / "log").mkdir(parents=True)
         fd = os.open(self.out / "job.lock", os.O_CREAT | os.O_WRONLY)
@@ -684,6 +721,7 @@ class TestJob(unittest.TestCase):
         finally:
             os.close(fd)
 
+    @linux_host
     def test_a_rerun_after_a_reboot_starts_everything_again_and_appends(self):
         self.job()
         first = self.done()["session"]
@@ -696,6 +734,7 @@ class TestJob(unittest.TestCase):
         self.assertEqual(self.done()["session"], (self.out / "STARTED").read_text().strip())
         self.assertEqual(len((self.out / "matrix.jsonl").read_text().splitlines()), 2)  # appended, never truncated
 
+    @linux_host
     def test_vllm_and_its_children_are_killed_as_a_group(self):
         pids = self.d / "pids"
         setsid = f'echo $$ > "{pids}"; exec /usr/bin/setsid /bin/bash -c \'/usr/bin/sleep 300 & echo $! >> "{pids}"; wait\''
@@ -744,6 +783,7 @@ class TestLauncher(unittest.TestCase):
                 time.sleep(0.1)
         return r, calls(self.d, skip=("date", "python3"))
 
+    @linux_host
     def test_refused_when_the_plan_does_not_fit_before_21_30_unless_a_shorter_plan_is_given(self):
         r, c = self.launch(now=(18, 1))  # 209 min left; the full plan needs 3 h 30 min
         self.assertEqual((r.returncode, c), (1, []))
@@ -759,11 +799,13 @@ class TestLauncher(unittest.TestCase):
         r, c = self.launch("--check", "60", now=(20, 0))
         self.assertEqual((r.returncode, c), (0, []))  # --check: no host contact
 
+    @linux_host
     def test_fix9_the_launch_rule_does_not_depend_on_tzdata(self):
         r, c = self.launch(now=(18, 1), NO_TZDATA="1")  # read as UTC it would be 10:01 and the launch would go ahead
         self.assertEqual((r.returncode, c), (1, []))
         self.assertIn("209 min left before 21:30 Taiwan", r.stdout)
 
+    @linux_host
     def test_bad_arguments_and_a_failed_pack_never_reach_the_host(self):
         for args, kw, rc in ((("21:30",), {}, 2), (("21:15", "500"), {}, 2), (("21:15", "195", "a;reboot"), {}, 2),
                              ((), {"PACK_RC": "1"}, 1), ((), {"FAKE_COMMIT": ""}, 1)):
@@ -771,6 +813,7 @@ class TestLauncher(unittest.TestCase):
                 r, c = self.launch(*args, **kw)
                 self.assertEqual((r.returncode, c), (rc, []))
 
+    @linux_host
     def test_nothing_changes_on_the_host_until_the_checks_and_the_upload_succeeded(self):
         r, c = self.launch(SSH1_RC="1")
         self.assertEqual((r.returncode, [x.split()[0] for x in c]), (1, ["ssh"]))  # nothing uploaded, nothing started
@@ -782,6 +825,7 @@ class TestLauncher(unittest.TestCase):
         r, c = self.launch(SSH2_RC="1")
         self.assertEqual((r.returncode, [x.split()[0] for x in c]), (1, ["ssh", "scp", "ssh"]))  # no watcher for a job that did not start
 
+    @linux_host
     def test_the_job_is_unpacked_checked_and_started_last_and_the_demo_is_never_touched_here(self):
         r, c = self.launch("21:15", "195", "mvp3_gpu.py", "demo_switch.py")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -845,6 +889,7 @@ class TestLauncherS2(unittest.TestCase):
                 time.sleep(0.1)
         return r, calls(self.d)
 
+    @linux_host
     def test_dev_local_check_is_unchanged_and_never_reads_question_files_or_the_host(self):
         r, c = self.launch("--local")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -853,6 +898,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertEqual([x.split()[:3] for x in c if x.startswith("py")],
                          [["python3", "eval/flow1/matrix.py", "pack"], ["python3", "eval/flow1/matrix.py", "verify"]])
 
+    @linux_host
     def test_sealed_local_checks_the_question_files_and_prints_counts_only(self):
         r, c = self.launch("--sealed", "--local")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -877,6 +923,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("not unique across the set files: ['s1']", r.stderr)
 
+    @linux_host
     def test_sealed_launch_refuses_a_cap_below_the_estimate_and_a_dirty_tree_before_the_host(self):
         r, c = self.launch("--sealed", "21:15", "17")  # 4 questions: 4 * 8.5 + 2 * 55 s = 144 s -> 3 min + 15
         self.assertEqual(r.returncode, 1)
@@ -889,6 +936,7 @@ class TestLauncherS2(unittest.TestCase):
                 self.assertEqual(r.returncode, rc)
                 self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
+    @linux_host
     def test_sealed_launch_checks_the_estimate_against_the_hard_stop_not_only_the_cap(self):
         # 4 questions need 18 min; cap 60, but at 20:58 only 17 min are left before 21:15: the job would be cut
         r, c = self.launch("--sealed", "21:15", "60", now=(20, 58))
@@ -904,6 +952,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertEqual((r.returncode, c), (1, []))
         self.assertIn("9 min left before the 21:15 deadline", r.stdout)
 
+    @linux_host
     def test_sealed_launch_uploads_the_question_files_into_a_closed_folder_and_passes_the_sets_file(self):
         r, c = self.launch("--sealed", "21:15", "60")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -929,6 +978,7 @@ class TestLauncherS2(unittest.TestCase):
         r, c = self.launch("--sealed", "21:15", "60", SCP_RC="1")
         self.assertEqual((r.returncode, [x.split()[0] for x in c if x.split()[0] in ("ssh", "scp", "env")]), (1, ["ssh", "scp"]))
 
+    @linux_host
     def test_truth1_launch_runs_under_its_own_root_and_carries_a_sealed_input_into_a_closed_folder(self):
         r, c = self.launch("--truth1", "--dry-run")
         self.assertEqual((r.returncode, c), (2, []))  # --truth1 only with --upd1
@@ -960,6 +1010,7 @@ class TestLauncherS2(unittest.TestCase):
         self.assertIn("FLOW1_NO_REF=1 FLOW1_TRUTH1=only setsid nohup bash gpu_flow1.sh", start)
         self.assertNotIn("sealed", start)
 
+    @linux_host
     def test_dev2_launch_runs_four_dev_sets_then_dev_and_carries_no_sealed_file(self):
         repo = self.d / "repo"
         for d in ("proto", "sel", "overlap"):
@@ -990,6 +1041,7 @@ class TestLauncherS2(unittest.TestCase):
             self.assertEqual(r.returncode, 2, r.stdout)
             self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
+    @linux_host
     def test_dev2_launch_refuses_every_sealed_part_before_anything_runs(self):
         sealed = self.d / "sealed" / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1003,12 +1055,14 @@ class TestLauncherS2(unittest.TestCase):
         r, _ = self.launch("--upd1", "--gpu1", "--dev2", "--sealed", "21:15", "180")
         self.assertIn("launch refused: --dev2 carries no sealed file", r.stdout)
 
+    @linux_host
     def test_the_s3b_session_is_gone(self):
         """Fact-Table-1 (2026-11-24) removed S3b: --s3b is no session flag any more, so nothing is sent."""
         r, c = self.launch("--upd1", "--gpu1", "--s3b", "--dry-run")
         self.assertNotIn("s3b", r.stdout)
         self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
+    @linux_host
     def test_dev_launch_has_no_sealed_part(self):
         r, c = self.launch("21:15", "150")
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -1070,6 +1124,7 @@ class TestLauncherData1(unittest.TestCase):
     def py(self, c: list[str], what: str) -> list[str]:
         return [x for x in c if x.startswith("python3") and what in x]
 
+    @linux_host
     def test_data1_launch_runs_dev_then_five_dev_sets_with_dev_table_checks_the_index_and_carries_no_sealed_file(self):
         r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1102,6 +1157,7 @@ class TestLauncherData1(unittest.TestCase):
         self.assertEqual((r.returncode, c), (2, []))
         self.assertIn("cap is minutes, 10 to 195", r.stdout)
 
+    @linux_host
     def test_data1_dry_run_builds_and_checks_the_upload_list_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1113,6 +1169,7 @@ class TestLauncherData1(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("data1 launch refused: the upload list", r.stdout)
 
+    @linux_host
     def test_data1_refusals_reach_neither_the_host_nor_the_upload(self):
         sealed = self.d / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1132,6 +1189,7 @@ class TestLauncherData1(unittest.TestCase):
         looked = [x for x in c if x.startswith("ssh ") and "job.lock" in x and x.endswith("exit 3; fi")]
         return bool(looked and [x for x in c if x.startswith("ssh ") and x.endswith(SHUTDOWN)]) and "aws ec2 stop-instances" in r.stdout
 
+    @linux_host
     def test_data1_cheap_refusals_never_connect_and_later_ones_stop_the_host_unless_a_job_holds_it(self):
         for args, kw, rc in ((("21:15", "150"), {}, 2), (("20:99", "150"), {}, 2), (("21:00", "9"), {}, 2),  # format
                              (("21:00", "150"), {"now": (20, 45)}, 1),  # 15 min left < 22 needed
@@ -1168,6 +1226,7 @@ class TestLauncherData1(unittest.TestCase):
         self.assertFalse([x for x in c if x.startswith("scp ") or "matrix.py pack" in x])
         self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_data1_host_side_checks_shut_the_host_down_and_the_estimate_is_rechecked_before_the_upload(self):
         r, c = self.launch("--upd1", "--gpu1", "--data1", "21:00", "150")
         start = [x for x in c if x.startswith("ssh ")][-1]
@@ -1181,6 +1240,7 @@ class TestLauncherData1(unittest.TestCase):
         self.assertFalse([x for x in c if x.startswith("scp ")])
         self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_data1_dry_run_checks_the_estimate_before_the_host_is_started(self):
         r, c = self.launch("--upd1", "--gpu1", "--data1", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1218,6 +1278,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.env |= {"FLOW1_FACT": str(self.fact), "FLOW1_SCENARIO": str(self.scen),
                      "FLOW1_FACT_SHA": self.sha[self.fact], "FLOW1_SCENARIO_SHA": self.sha[self.scen]}
 
+    @linux_host
     def test_final1_runs_dev_then_the_old_pair_thinking_off_then_the_dev_sets_and_the_pair_travels_pinned(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1249,6 +1310,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
         self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/final1/out", c)
 
+    @linux_host
     def test_final1_refuses_gate_and_other_sealed_parts_and_a_start_before_midnight_without_connecting(self):
         sealed = self.d / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1267,6 +1329,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertEqual((r.returncode, c), (1, []), r.stdout)
         self.assertIn("nothing was sent to the host", r.stdout)
 
+    @linux_host
     def test_final1_a_changed_or_renamed_sealed_file_stops_the_launch_and_the_host(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30), FLOW1_FACT_SHA="0" * 64, UPLOAD_RC="1")
         self.assertEqual(r.returncode, 1)
@@ -1280,6 +1343,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertIn("the old pair is mvp10_holdout.jsonl and questions.jsonl", r.stdout)
         self.assertFalse([x for x in c if x.startswith("scp ")])
 
+    @linux_host
     def test_final1_runs_on_the_built_in_pair_only_outside_the_tests(self):
         """Review 2026-11-25 🟡: without the tests' marker (FLOW1_TMP) any other path or sha is refused, before anything."""
         for kw in ({"FLOW1_SCENARIO": "/data/flow1-sealed/scenario/a/questions.jsonl"}, {"FLOW1_FACT_SHA": "0" * 64},
@@ -1292,6 +1356,7 @@ class TestLauncherFinal1(unittest.TestCase):
         r, _ = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(0, 10))  # the marker: allowed
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    @linux_host
     def test_final1_needs_a_tracked_index_proof_and_takes_a_cap_up_to_240(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30),
                            FLOW1_INDEX_PROOF="eval/flow1/mine.json", GIT_MISSING="mine.json")
@@ -1306,6 +1371,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertEqual((r.returncode, c), (2, []))
         self.assertIn("cap is minutes, 10 to 240", r.stdout)
 
+    @linux_host
     def test_final1_a_refusal_on_the_host_removes_the_pair_scp_left_in_home(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "06:00", "180", now=(0, 30))
         start = [x for x in c if x.startswith("ssh ")][-1]
@@ -1321,6 +1387,7 @@ class TestLauncherFinal1(unittest.TestCase):
         self.assertTrue([x for x in c if x.startswith("ssh ") and rm in x])
         self.assertFalse([x for x in c if x.endswith(SHUTDOWN)])
 
+    @linux_host
     def test_final1_dry_run_after_midnight_passes_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "--dry-run", "06:00", "180", now=(0, 10))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1353,6 +1420,7 @@ class TestLauncherPre1(unittest.TestCase):
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps({"id": f"n{i}", "question": "invented", "expected_gate": "PASS"}) + "\n")
 
+    @linux_host
     def test_pre1_runs_dev_then_the_three_new_sets_then_data1_sets_under_its_own_root_with_nothing_sealed(self):
         r, c = self.launch("--upd1", "--gpu1", "--pre1", "21:00", "180")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1377,6 +1445,7 @@ class TestLauncherPre1(unittest.TestCase):
         self.assertIn("--index-proof eval/flow1/data1_index.json", self.py(c, "matrix.py pack")[0])
         self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/pre1/out", c)
 
+    @linux_host
     def test_pre1_refuses_every_sealed_part_an_untracked_set_or_proof_and_a_late_deadline(self):
         sealed = self.d / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1401,6 +1470,7 @@ class TestLauncherPre1(unittest.TestCase):
                 self.assertFalse([x for x in c if x.startswith("scp ")])
                 self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_pre1_dry_run_checks_time_and_the_upload_list_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--pre1", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1434,6 +1504,7 @@ class TestLauncherRun1(unittest.TestCase):
         f.parent.mkdir(parents=True)
         f.write_text(json.dumps({"id": "ds3-001", "question": "invented", "type": "fact"}) + "\n")
 
+    @linux_host
     def test_run1_rows_s1_on_then_sibling2_then_two_tier_rows_under_its_own_root_with_nothing_sealed(self):
         r, c = self.launch("--upd1", "--gpu1", "--run1", "21:00", "270", LC_ALL="C")  # deterministic shell glob order
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1464,6 +1535,7 @@ class TestLauncherRun1(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(f"FLOW1_ROWS={P1_ROWS} FLOW1_DATA1=1 FLOW1_NEED_MIN=24 setsid", [x for x in c if x.startswith("ssh")][-1])
 
+    @linux_host
     def test_run1_refuses_every_sealed_part_an_untracked_set_and_a_late_deadline_or_big_cap(self):
         sealed = self.d / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1488,6 +1560,7 @@ class TestLauncherRun1(unittest.TestCase):
         self.assertIn("run1 launch refused: hard stop 20 min", r.stdout)
         self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp")])
 
+    @linux_host
     def test_run1_dry_run_prints_both_latest_boot_times_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--run1", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1534,6 +1607,7 @@ class TestLauncherGate3(unittest.TestCase):
         self.run1dir = self.d / "run1"
         self.env |= {"FLOW1_GATE3_DIR": str(g3), "FLOW1_RUN1_DIR": str(self.run1dir)}
 
+    @linux_host
     def test_gate3_rows_facts_then_the_old_pair_thinking_off_no_dev_row_and_the_files_travel_to_sealed(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1570,6 +1644,7 @@ class TestLauncherGate3(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_gate3_refuses_other_sealed_parts_another_gate3_path_and_the_2130_2230_gap_without_connecting(self):
         sealed = self.d / "truth1_input.jsonl"
         sealed.write_text('{"id": "s1"}\n')
@@ -1598,6 +1673,7 @@ class TestLauncherGate3(unittest.TestCase):
         self.assertIn("the index proof eval/flow1/s4_index.json is not a file HEAD tracks", r.stdout)
         self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_gate3_a_night_start_after_2230_runs_to_the_next_days_deadline(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate3", "21:00", "180", now=(22, 35))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1605,6 +1681,7 @@ class TestLauncherGate3(unittest.TestCase):
         r, c = self.launch("--upd1", "--gpu1", "--final1", "21:00", "180", now=(22, 35))  # --final1 is unchanged
         self.assertEqual((r.returncode, c), (1, []))
 
+    @linux_host
     def test_gate3_dry_run_prints_the_day_and_night_boot_times_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate3", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1645,6 +1722,7 @@ class TestLauncherGate4(unittest.TestCase):
         proof.write_text((self.repo / "eval" / "flow1" / "data1_index.json").read_text())
         self.env |= {"FLOW1_GATE4_DIR": str(g4)}
 
+    @linux_host
     def test_gate4_rows_g4_first_then_the_guards_and_the_g4_file_travels_by_its_own_scp(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "21:00", "210")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1692,6 +1770,7 @@ class TestLauncherGate4(unittest.TestCase):
         self.assertFalse(self.run1dir.exists())
         self.assertIn(" FLOW1_GATE3=1 ", start)  # the host job then copies gpumem_*.csv into out/gpumem/ (TestJob)
 
+    @linux_host
     def test_gate4_a_failed_upload_of_either_scp_stops_the_host_and_removes_the_sealed_copies(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "21:00", "210", SCP_RC="1")
         self.assertEqual(r.returncode, 1)
@@ -1706,6 +1785,7 @@ class TestLauncherGate4(unittest.TestCase):
         self.assertTrue(self.stopped(c, r))
         self.assertFalse([x for x in c if "setsid nohup" in x])
 
+    @linux_host
     def test_gate4_refuses_without_the_shipped_switches_other_sealed_paths_an_in_repo_fetch_and_the_gap(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "21:00", "210", SWITCH_RC="1")  # wrong engine switches
         self.assertEqual(r.returncode, 1)
@@ -1748,11 +1828,13 @@ class TestLauncherGate4(unittest.TestCase):
         self.assertIn("the index proof eval/flow1/cand2_index.json is not a file HEAD tracks", r.stdout)
         self.assertTrue(self.stopped(c, r))
 
+    @linux_host
     def test_gate4_a_night_start_after_2230_runs_to_the_next_days_deadline(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "21:00", "210", now=(22, 35))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("gpu_flow1.sh '21:00' '210'", [x for x in c if x.startswith("ssh ")][-1])
 
+    @linux_host
     def test_gate4_dry_run_lists_the_upload_and_the_boot_times_and_sends_nothing(self):
         r, c = self.launch("--upd1", "--gpu1", "--gate4", "--dry-run")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1808,6 +1890,7 @@ case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self
         self.g5f.write_text("".join(json.dumps({"id": f"x{i}", "question": "invented gate5", "type": "fact"}) + "\n" for i in range(400)))
         self.env |= {"FLOW1_GATE5_DIR": str(g5)}
 
+    @linux_host
     def test_e2e_carries_dev_questions_only_and_the_services_switches(self):
         r, c = self.launch("--upd1", "--gpu1", "--e2e", "21:00", "240")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1820,6 +1903,7 @@ case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self
         self.assertNotIn("facts", sent)
         self.assertIn(f"env FLOW1_LOCAL={self.fetch} FLOW1_HOST_OUT=/home/ubuntu/e2e/out", c)
 
+    @linux_host
     def test_g5_carries_the_one_sealed_file_by_its_exact_path(self):
         r, c = self.launch("--upd1", "--gpu1", "--g5", "21:00", "240")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -1838,6 +1922,7 @@ case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self
         self.assertTrue(self.stopped(c, r))
         self.assertTrue([x for x in c if x.startswith("ssh ") and "rm -f /home/ubuntu/facts.jsonl;" in x])
 
+    @linux_host
     def test_dry_runs_pass_and_send_nothing(self):
         for mode in ("--e2e", "--g5"):
             with self.subTest(mode=mode):
@@ -1847,6 +1932,7 @@ case "$*" in *"session.py parity"*) [ ! -e {self.d}/drop ] || unset "$(cat {self
                 self.assertNotIn("invented", r.stdout + r.stderr)
                 self.assertFalse([x for x in c if x.split()[0] in ("ssh", "scp", "setsid", "env")])
 
+    @linux_host
     def test_refusals(self):
         for mode in ("--e2e", "--g5"):
             (self.d / "drop").write_text("DEXRAG_HR")  # one switch fewer than the service
@@ -2013,12 +2099,21 @@ class TestRun1Report(unittest.TestCase):
 class TestUploadCheck(unittest.TestCase):
     """eval/flow1/upload_check.py on real archives and a real git commit."""
 
+    def test_windows_sealed_dirs(self):
+        for path in (r"C:\data\mock-sealed\f", "D:/DATA/Mock-Sealed/f", r"\data\mock-sealed\f",
+                     r"\\?\C:\Data\mock-SEALED\f", "//?/C:/data/mock-sealed/f"):
+            with self.subTest(path=path):
+                self.assertRegex(path, self.uc.SEALED_DIR)
+        self.assertNotRegex(r"C:\data\mock-sealed-copy\f", self.uc.SEALED_DIR)
+
     def setUp(self):
         import sys
         sys.path.insert(0, str(REPO / "eval" / "flow1"))
         import upload_check
         self.uc = upload_check
-        self.d = Path(tempfile.mkdtemp())
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)  # Handles read-only Git objects on Windows.
+        self.d = Path(tmp.name)
         self.repo = self.d / "repo"
         (self.repo / "eval").mkdir(parents=True)
         (self.repo / "flow.py").write_text("#\n")
@@ -2037,9 +2132,6 @@ class TestUploadCheck(unittest.TestCase):
         self.tgz("upd1_index.tgz", "index_mvp3/chunks.jsonl", "index/lookup_v3.jsonl")
         (self.up / "data1_index.sha256").write_text("")
         (self.up / "dev_sel.json").write_text(json.dumps([["dev_sel", "/home/ubuntu/data1/engine/eval/sel/dev_sel.jsonl"]]))
-
-    def tearDown(self):
-        shutil.rmtree(self.d)
 
     def tgz(self, name: str, *members: str) -> Path:
         src = self.d / "src" / name
@@ -2063,6 +2155,7 @@ class TestUploadCheck(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("upload check passed: 5 files", r.stdout)
 
+    @unittest.skipIf(os.name == "nt", "Creating the test symlink requires Windows symlink privileges")
     def test_sealed_paths_gate_sets_and_sealed_members_are_refused(self):
         link = self.d / "innocent.jsonl"
         link.symlink_to("/data/mvp10-sealed/mvp10_holdout.jsonl")
@@ -2348,6 +2441,7 @@ class TestWatcher(unittest.TestCase):
     def wlog(self) -> str:
         return (self.local / "watch.log").read_text()
 
+    @linux_host
     def test_a_done_of_an_earlier_session_does_not_end_it_and_the_state_is_reported_until_stopped(self):
         (self.local / "out").mkdir(parents=True)
         (self.local / "out" / "DONE").write_text('{"session":"20261110T180000-11","exit_status":0}\n')  # the last session's
@@ -2363,6 +2457,7 @@ class TestWatcher(unittest.TestCase):
         self.assertTrue(len(aws) == 3 and all(" ec2 describe-instances " in x for x in aws))  # it reads the state, nothing else
         self.assertTrue(all("--exclude=job.lock" in x and x.endswith(f"{self.local}/out/") for x in c if x.startswith("rsync")))
 
+    @linux_host
     def test_an_unreadable_or_running_state_is_never_reported_as_stopped(self):
         (self.host / "DONE").write_text('{"session":"20261111T180000-22"}\n')
         r = self.watch(AWS_RC="255")
@@ -2376,6 +2471,7 @@ class TestWatcher(unittest.TestCase):
         self.assertEqual((r.returncode, self.wlog().count("instance state: stopping")), (2, 20))
         self.assertNotIn("instance state: stopped", self.wlog())
 
+    @linux_host
     def test_a_dropped_tunnel_is_retried_and_given_up_after_30_minutes_or_at_22_05(self):
         r = self.watch(RSYNC_RC="255")
         self.assertEqual(r.returncode, 1)
@@ -2388,6 +2484,7 @@ class TestWatcher(unittest.TestCase):
         self.assertEqual((r.returncode, calls(self.d).count("sleep 60")), (1, 1))
         self.assertIn("past 22:05 Taiwan", self.wlog())
 
+    @linux_host
     def test_a_night_session_after_2230_is_not_ended_by_the_2205_rule(self):
         """S4 (2026-12-09): the rule holds 22:05-22:30 only; a --gate3 night session starts at or after 22:30."""
         for h, m, ends_at_2205 in ((22, 10, True), (22, 40, False), (1, 0, False)):
@@ -2400,6 +2497,7 @@ class TestWatcher(unittest.TestCase):
                 self.assertEqual("past 22:05 Taiwan" in self.wlog(), ends_at_2205, self.wlog())
                 self.assertEqual("no connection for 30 min" in self.wlog(), not ends_at_2205)
 
+    @linux_host
     def test_once_fetches_what_is_on_the_host_disk_and_says_when_it_could_not(self):
         r = self.watch("--once", STOPPED_AT="999")
         self.assertEqual(r.returncode, 0, r.stdout)
@@ -2412,6 +2510,7 @@ class TestWatcher(unittest.TestCase):
         self.assertNotIn("fetched to", r.stdout)
         self.assertEqual(self.watch("--bogus").returncode, 2)
 
+    @linux_host
     def test_a_killed_watcher_does_not_block_the_next_one(self):
         (self.host / "DONE").write_text('{"session":"20261111T180000-22"}\n')
         hold = self.d / "holding"

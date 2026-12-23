@@ -17,7 +17,7 @@ import os
 import secrets
 import sys
 import contextlib
-import fcntl
+from deploy.file_lock import exclusive
 import threading
 import time
 from pathlib import Path
@@ -66,10 +66,9 @@ class Auth:
         with self.lock:
             fd = os.open(self.cfg.state / "users.lock", os.O_RDWR | os.O_CREAT, 0o600)
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX)
-                yield
+                with exclusive(fd):
+                    yield
             finally:
-                fcntl.flock(fd, fcntl.LOCK_UN)
                 os.close(fd)
 
     # --- users ---
@@ -211,10 +210,9 @@ def audit_append(cfg: Config, rec: dict) -> dict:
     p = cfg.state / "audit_tiers.jsonl"
     lk = os.open(cfg.state / "audit_tiers.lock", os.O_RDWR | os.O_CREAT, 0o600)
     try:
-        fcntl.flock(lk, fcntl.LOCK_EX)
-        return _audit_append(cfg, p, rec)
+        with exclusive(lk):
+            return _audit_append(cfg, p, rec)
     finally:
-        fcntl.flock(lk, fcntl.LOCK_UN)
         os.close(lk)
 
 
