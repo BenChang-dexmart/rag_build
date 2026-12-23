@@ -225,6 +225,14 @@ class TestFlow(Base):
             m = rx.search(q)
             self.assertEqual(m and m[0].strip(), want)
 
+    def test_the_model_is_filled_in_as_the_company_spells_it(self):
+        for q, want in (("bvp 查無 重量", "BVP"), ("bvp 跟 BVP 查無", "BVP"), ("oms2c-n015re 查無", "OMS2C-N015RE"), ("Evdr 查無", "EVDR")):
+            body = self.s.ask(q)
+            self.assertEqual(self.s.c.get("/api/tickets/draft", params={"request_id": body["request_id"]}).json()["case_details"]["model"], want)
+        body = self.s.ask("bvp 查無 重量")
+        seen = self.s.c.post("/api/tickets/preview", json=asked(body, case_details={"model": "my bvp"})).json()
+        self.assertTrue(seen["subject"].endswith("[技術][my bvp] bvp 查無 重量"), seen["subject"])  # typed by hand: as typed
+
     def test_what_the_mail_shows_is_what_was_previewed(self):
         a = self.s.ask("查無 一")
         old = self.s.c.post("/api/tickets/preview", json=asked(a)).json()["preview"]
@@ -550,12 +558,44 @@ class TestConfig(Base):
         self.assertEqual((len(self.box.logins), len(self.box.mails)), (1, 1))
 
 
+class TestImports(unittest.TestCase):
+    def test_the_web_process_with_the_switch_on_loads_no_engine_and_opens_no_index(self):
+        """As test_t48 test_2_web_process_on_t48_imports_no_engine_or_torch, with a question and its draft."""
+        code = """import json, re, sys
+opened = []
+sys.addaudithook(lambda name, args: opened.append(str(args[0]).replace(chr(92), "/")) if name == "open" else None)
+from unittest import mock
+from fastapi.testclient import TestClient
+from deploy import app
+from deploy.auth import Auth
+from deploy.tests import helpers as H
+cfg, d = H.tmp_cfg()
+cfg.mail_config = d / "mail.json"
+cfg.mail_config.write_text(json.dumps({"mail": {"host": "127.0.0.1", "port": 9, "security": "none", "sender": "a@example.com",
+                                                "to": {"engineering": "a@example.com", "sales": "a@example.com"}, "allow": ["a@example.com"]}}))
+auth = Auth(cfg)
+pw = H.users(auth, (("u0", "staff", "L3"),))
+reply = {"status": "abstain", "reply": "x", "claims": [], "flow": None}
+app.worker.ask = lambda s, req, timeout=0: {"status": "ok", "question": req.get("question"), "reply": reply}
+c = TestClient(app.create_app(cfg, H.stub_release(cfg) | {"backend": "t48", "t48": {"env": {"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"}}}, auth=auth),
+               base_url="https://testserver")
+c.headers["x-csrf-token"] = H.login(c, "u0", pw["u0"])
+rid = c.post("/api/ask", json={"question": "bvp 警報 21"}).json()["request_id"]
+got = c.get("/api/tickets/draft", params={"request_id": rid}).json()["case_details"]
+engine = ("torch", "openvino", "transformers", "sentence_transformers", "demo.server", "reason", "mvp4", "mvp3_gpu", "llm1_host", "deploy.search", "graph1", "lookup_v3")
+print(json.dumps([got, sorted(m for m in engine if m in sys.modules), sorted({p for p in opened if re.search("/index[^/]*/", p)})], ensure_ascii=False))
+"""
+        p = subprocess.run([sys.executable, "-c", code], cwd=REPO, capture_output=True, encoding="utf-8", timeout=120)
+        self.assertEqual(json.loads(p.stdout or "null"), [{"model": "BVP", "alarm": "警報 21"}, [], []], p.stderr[-800:])
+
+
 class TestPage(Base):
     def test_7_the_words_on_the_page(self):
         page = self.s.c.get("/").text
         for there in ("寄給真人處理", "以下內容會寄給公司人員", "待寄出", "已寄出", "寄送失敗，請稍後再試", "我的案件"):
             self.assertIn(there, page)
         self.assertNotRegex(page + self.s.c.get("/tickets").text, "工單|轉人工[」\"]")
+        self.assertIn('button(row, "primary", "確認寄出")', page)  # 送出 is the button of the question box, right below on a phone
         self.assertRaises(SystemExit, tickets.mail_page, page)  # index.html changed: said at the start, not on the page
 
     def test_7_no_sentence_names_a_button_that_is_not_there(self):
@@ -677,7 +717,7 @@ class TestInstall(unittest.TestCase):
 class TestHost(Base):
     """demo_host.py with DEXRAG_HUMAN_MAIL=1 against a stand-in host: HTTP goes to the app, commands are recorded."""
 
-    def up(self, sender=True):
+    def up(self, sender=True, env=ON["env"]):
         self.s.close()
         self.s = Site(port=self.box.port, accounts=[(u, "staff", "L3") for u in demo_host.ACCOUNTS])
         test, now = self, [0.0]
@@ -716,7 +756,7 @@ class TestHost(Base):
         host.cmds = []
         demo = Demo(d / "work", host, time.time() + 600, d, d, d)
         try:
-            demo.up({"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"}, False)
+            demo.up(dict(env), False)
         finally:
             self.cmds = [c.replace(d.as_posix(), "D").replace(str(d), "D").replace("\\", "/") for c in host.cmds]
         return demo
@@ -733,13 +773,21 @@ class TestHost(Base):
         self.assertEqual((conf["host"], conf["port"], conf["security"]), ("127.0.0.1", 2525, "none"))
         self.assertTrue(all(x.endswith("@example.com") for x in conf["allow"]))
 
+    def test_8_a_start_without_the_mail_after_one_that_failed_leaves_nothing_of_it(self):
+        """install.sh installs the sender when it finds the configuration: a failure there must not come back."""
+        self.up(env={"DEXRAG_DESK": "1"})
+        gone = "rm -f /etc/dexmart-rag/mail.json"
+        self.assertLess(self.cmds.index(gone), self.cmds.index("INSTALL"))
+        self.assertTrue(any("dexmart-rag-mail.service" in c and " stop " in c for c in self.cmds))
+        self.assertFalse(any("fake_smtp" in c for c in self.cmds))
+
     def test_8_a_sender_that_does_not_work_is_a_failure(self):
         with self.assertRaises(demo_host.G.HostError):
             self.up(sender=False)
 
     def test_8_the_tunnel_brings_the_page_of_the_mails(self):
         sh = (REPO / "eval" / "sys1" / "demo_up.sh").read_text("utf-8")
-        self.assertIn('-L "127.0.0.1:$MAILPORT:127.0.0.1:8802"', sh)
+        self.assertIn('-L "127.0.0.1:$MAILPORT:127.0.0.1:8802"', sh)  # when it is there: eval/sys1/test_laptop_win.py
         self.assertEqual(demo_host.settings(["DEXRAG_DESK=1", "DEXRAG_HUMAN_MAIL=1"]), {"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"})
 
 

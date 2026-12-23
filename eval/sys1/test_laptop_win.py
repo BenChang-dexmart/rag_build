@@ -207,10 +207,41 @@ class Laptop(unittest.TestCase):
 
     # demo_up.sh tunnel
 
-    def open_demo(self):
-        rc, out = self.sh(DEMO_UP, "--tunnel")
+    def open_demo(self, mail=False):
+        """The laptop's note of what the running demo has is in OUT: a folder of the test's own."""
+        folder = tempfile.TemporaryDirectory(prefix="demoup.")  # not self.d: the window's command line would count as a fake
+        self.addCleanup(folder.cleanup)
+        script = self.launcher_copy(DEMO_UP, folder=Path(folder.name))
+        (self.d / "demo").mkdir(exist_ok=True)
+        if mail:
+            (self.d / "demo/mail-page").write_text("")
+        rc, out = self.sh(script, "--tunnel")
         self.assertEqual(rc, 0, out)
-        self.assertTrue(wait(lambda: holder(2223) and holder(8810) and holder(8812)), out)
+        self.assertTrue(wait(lambda: holder(2223) and holder(8810) and (holder(8812) or not mail)), out)
+        self.assertEqual(holder(8812) is not None, mail)
+
+    def test_the_page_of_the_mails_is_forwarded_again_after_a_lost_line(self):
+        self.open_demo(mail=True)
+        psutil.Process(holder(8810)).kill()
+        self.assert_down("dexmart-demo-tunnel", (2223, 8810, 8812))
+        self.open_demo(mail=True)
+
+    def test_port_8812_matters_only_with_the_mail(self):
+        p = subprocess.Popen([str(PY), str(self.d / "plugin.py"), "8812"])
+        self.addCleanup(lambda: [k.kill() for k in (*psutil.Process(p.pid).children(recursive=True), p)] if p.poll() is None else None)
+        self.assertTrue(wait(lambda: holder(8812)))
+        # the repository's own script: a copy finds no commit
+        rc, out = self.sh(DEMO_UP, "--redeploy", "HEAD", "--set", "DEXRAG_DESK=1", "--set", "DEXRAG_HUMAN_MAIL=1", "--dry-run")
+        self.assertEqual((rc, "local port 8812 is in use" in out), (1, True), out)
+        out = self.sh(DEMO_UP, "--redeploy", "HEAD", "--dry-run")[1]
+        self.assertNotIn("is in use", out)
+        self.assertIn("demo: redeploy ", out)  # past the check
+        script = self.launcher_copy(DEMO_UP)
+        rc, out = self.sh(script, "--tunnel")
+        self.assertEqual((rc, holder(8810) is not None), (0, True), out)
+        for k in (*psutil.Process(p.pid).children(recursive=True), p):
+            k.kill()
+        self.assertTrue(wait(lambda: holder(8812) is None))
 
     def test_demo_tunnel_ssh_killed(self):
         self.open_demo()
@@ -242,11 +273,11 @@ class Laptop(unittest.TestCase):
             self.assertEqual(rc, 0, out)
             self.assertIsNone(p.poll())
 
-    def launcher_copy(self, script, missing=False):
+    def launcher_copy(self, script, missing=False, folder=None):
         body = script.read_text().replace("OUT=/data/Dexmart/rag/gpu_job/sys1/demo", 'OUT="$(cygpath -u "$FAKE")/demo"')
         if missing:
             body = body.replace("/data/Dexmart/rag/laptop_win.sh", '"$FAKE/missing.sh"')
-        copy = self.d / script.name
+        copy = (folder or self.d) / script.name
         copy.write_text(body, newline="\n")
         return copy
 
