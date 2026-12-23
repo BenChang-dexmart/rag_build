@@ -1,5 +1,5 @@
 """Fix 2 of docs/briefs/2026-12-22/13-four-fixes.md, CPU, no model: a question that asks for each item of a table (各, 每個,
-N 個) gets the rows the model's four claims leave out; one that asks for some of them does not."""
+N 個) gets the rows the model's claims leave out; one that asks for some of them does not."""
 from __future__ import annotations
 
 import json
@@ -26,9 +26,13 @@ def rows(c, first, n):
     return [x for x in lines[i:i + n + 1] if not mvp4.TABLE_SEPARATOR.match(x)][:n]
 
 
-def quoted(question, c, lines):
+def answered(question, c, lines):
     out = {"status": "answer", "answer_type": "detailed", "claims": [{"text": x.strip("| "), "passage": 1, "quote": x} for x in lines]}
-    return mvp4.answer({"id": "x", "question": question}, {"text": json.dumps(out)}, [c])["claims"]
+    return mvp4.answer({"id": "x", "question": question}, {"text": json.dumps(out)}, [c])
+
+
+def quoted(question, c, lines):
+    return answered(question, c, lines)["claims"]
 
 
 CN4 = passage("bvp-ss-zh", "| 18 | PO-PWR |")
@@ -50,6 +54,21 @@ class EachItem(unittest.TestCase):
             with self.subTest(q):
                 all_rows = rows(c, first, n)
                 self.assertEqual([x["quote"] for x in quoted(q, c, all_rows[:4])], all_rows)
+
+    def test_the_whole_table_comes_out_wherever_the_model_stops(self):  # by itself after 4 to 7 rows, or at the limit of 8
+        for q, c, first, n in self.ASKED:
+            all_rows = rows(c, first, n)
+            for wrote in range(4, min(n, 8) + 1):
+                with self.subTest(q, wrote=wrote):
+                    got = answered(q, c, all_rows[:wrote])
+                    self.assertEqual([x["quote"] for x in got["claims"]], all_rows)
+                    self.assertNotIn("最多列出", got["reply"])
+
+    def test_rows_picked_from_the_middle_stay_the_models_answer(self):
+        for picked in ((1, 2, 3, 4, 5), (0, 1, 2, 3, 5), (0, 1, 2, 3, 4, 6, 7, 9)):
+            lines = [rows(CN4, "| 1 | X1 |", 18)[i] for i in picked]
+            with self.subTest(picked):
+                self.assertEqual([x["quote"] for x in quoted(self.ASKED[0][0], CN4, lines)], lines)
 
     def test_a_first_row_read_as_the_header_names_no_column(self):
         got = [x["text"] for x in quoted(self.ASKED[3][0], CODE, rows(CODE, "| ① |", 4))][4:]

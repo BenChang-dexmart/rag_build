@@ -38,7 +38,7 @@ MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b",  # the LLM1 candidates (
 MAX_TOKENS = 2000
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
-                         "claims": {"type": "array", "maxItems": 4, "items": {
+                         "claims": {"type": "array", "maxItems": 8, "items": {
                              "type": "object", "additionalProperties": False, "required": ["text", "passage", "quote"],
                              "properties": {"text": {"type": "string"}, "passage": {"type": "integer"},
                                             "quote": {"type": "string"}}}},
@@ -57,7 +57,7 @@ def fact_schema() -> dict:
     return SCHEMA | {"properties": SCHEMA["properties"] | {"claims": {
         "type": "array", "maxItems": claims["maxItems"], "items": {"anyOf": [ROW_CLAIM, claims["items"]]}}}}
 # DEXRAG_CASES (docs/briefs/2026-12-22/fable-redesign.md section 3, A2): the model lists the printed cases first, then
-# concludes. Guided decoding writes the keys in this order. `claims` keeps its limit of four, which rest_of_list reads.
+# concludes. Guided decoding writes the keys in this order. `claims` keeps SCHEMA's limit.
 CASES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["cases", "status", "claims", "answer_type"],
                 "properties": {"cases": {"type": "array", "maxItems": 8, "items": {
                                    "type": "object", "additionalProperties": False, "required": ["condition", "text", "passage", "quote"],
@@ -1164,6 +1164,7 @@ WHOLE_TABLE = re.compile(
     r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
     r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
 LIST_MAX = 24  # items of one list or table
+LIST_FROM = 4  # rows of one list the model gives before the program adds the others (rest_of_list)
 COUNTED = re.compile(r"(\d+)\s*個")  # 18 個 pin 腳: the whole table only when it has 18 rows (rest_of_list)
 
 
@@ -1215,12 +1216,12 @@ def whole_table(question: str, title: str) -> bool:
 
 
 def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
-    """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
-    whole list (whole_table) and all four claims quote items of one list, its other items are added as the manual prints them, each
-    through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
+    """The model may end a list before its last item, by itself or at SCHEMA's limit. When the question asks for a whole
+    list (whole_table) and the claims, LIST_FROM or more, all quote items of one list, its other items are added as the manual prints
+    them, each through check() like any claim. The claims must be the list's first items (items picked from it are an answer of their
     own), or the question must ask for the features and the section be the features. A list printed in another language than
     the reply's is left as the model gave it."""
-    if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
+    if len(claims) < LIST_FROM or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
             or not whole_table(question, chunks[kept[0]["passage"] - 1].get("section_title") or ""):
         return kept
     n = kept[0]["passage"]

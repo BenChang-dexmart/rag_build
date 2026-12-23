@@ -235,7 +235,7 @@ class S1ByGroup(unittest.TestCase):
         self.assertEqual(len(got["claims"]), 2)
         messages, schema, max_tokens = calls[0]
         self.assertEqual(schema["properties"]["claims"]["maxItems"], len({scope.passage_scope(p) for p in passages}))
-        self.assertEqual(mvp4.SCHEMA["properties"]["claims"]["maxItems"], 4)  # the shared schema is untouched
+        self.assertEqual(mvp4.SCHEMA["properties"]["claims"]["maxItems"], 8)  # the shared schema is untouched
         self.assertEqual(max_tokens, infer_scope.S1_MAX_TOKENS)
         self.assertIn("at most one claim for each of those groups", messages[-1]["content"])
         self.assertEqual(set(got["trace"]["chunk_ids"]), {p["chunk_id"] for p in passages})
