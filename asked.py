@@ -383,7 +383,7 @@ _MAKER = re.compile(r"[台臺][達达]|安川|三菱|[歐欧]姆[龍龙]|松下|
                     r"(?<![A-Za-z])(?:Delta|Yaskawa|Mitsubishi|Omron|Panasonic|Siemens|Schneider|ABB|TECO|Inovance|Maxon|Elmo|Copley|Kollmorgen|Fanuc|Beckhoff|Oriental(?: Motor)?|"
                     r"Fuji|Hitachi|Keyence|Danfoss|Lenze|Bosch|Rexroth|Parker|Nanotec|Trinamic|ODrive|CubeMars|T-Motor|Unitree|Moog|Nidec|Hiwin|Leadshine|Faulhaber|"
                     r"Allen[- ]Bradley|Rockwell|Sanyo)(?![A-Za-z])", re.I)
-_TOKEN = re.compile(r"(?<![A-Za-z0-9_\-.'’=])[A-Za-z0-9]{2,8}(?![A-Za-z0-9_'’=])")
+_TOKEN = re.compile(r"(?<![A-Za-z0-9_\-.'’=])[A-Za-z0-9]{2,8}□?(?![A-Za-z0-9_'’=])")
 
 
 def _slips(word: str, name: str) -> set[str]:
@@ -466,7 +466,7 @@ def _meant_by(word: str, question: str) -> tuple[tuple[str, ...], bool]:
     if by:  # printed: a word of its own (REV, RS), or, where only that product's manuals print it, its name (BV, not BV throttle)
         if by != set(names) or any(x in question.casefold() for x in then):
             return (), False
-    sure = len(names) == 1 and not by and word not in _OR_A_THING.findall(question) and bool(near[next(iter(names.values()))] & {"glyph", "swap", "double"})
+    sure = len(names) == 1 and not by and word not in _OR_A_THING.findall(question) and "glyph" in near[next(iter(names.values()))]
     return tuple(names.values()), sure
 
 
@@ -477,64 +477,16 @@ def _whole_code(head: str, code: str) -> tuple[tuple[str, ...], bool]:
     """_meant_by for a word with the rest of a model code behind it: the code must be a whole one of ours but for the slip
     in its first part and 0 / O, 1 / l / I (0MS1C-NO10RE); ELVDR-K020CQ is not EVDR-K045CQ."""
     glyphs = lambda x: x.upper().translate(_GLYPHS)  # noqa: E731
-    near = {a: k for v in _products().values() for a in v["aliases"] if "-" in a and glyphs(a.partition("-")[2]) == glyphs(code)
-            and (k := _slip_kinds(head, a.partition("-")[0]) - {"other"})}
-    return tuple(sorted(near)), len(near) == 1 and bool(next(iter(near.values())) & {"glyph", "swap", "double"})
-
-
-# words of the language, not of the manuals; 的 or 是 may stand between a maker and its product (台達的 DVE, DVE 是台達的)
-_ZH_WORDS = re.compile(r"伏特?|安培|歐姆|瓦特?|公[斤克分尺里]|毫米|秒|分鐘|小時|[過过][熱热]|[的是在個为為有與与及或用以於由要會会可不把和跟就都也這这那我你您請请問问幾几多少一二三四五六七八九十什麼么怎但嗎吗到"
-                       r"時时裡里做第走改等給给從从各下上接差後后前次又再才只更最很該该應应能想看讀读寫写設设換换買买裝装並并而且則则常被讓让每另它他們们呢啊吧喔啦了過过得地謝谢沒没]")
-_EN_WORDS = frozenset("a an the my your our their his i we you he she it they me us am are was were be been do does did done has had having can could will would shall should may might must "
-                      "not no yes and or but if then than so as at in on to into onto of off for from by with without about how what whats which who when where why whose many much often "
-                      "any some all both each every this that these those there here only also just still again after before while during between made get got let please thanks help".split())
-_THROUGH = re.compile(r"(?:[的之是家牌]|伺服|驅動器|驱动器|馬達|马达|電機|电机|控制器|關節|模組|公司|型號|型号|系列|產品|产品|品牌)+")
-_EN_THROUGH = frozenset("a an the my your our their this that of from by made is servo drive drives driver drivers motor motors actuator joint module series model unit controller product company".split())
-_AROUND = re.compile(r"[\u3400-\u9fff]+|[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*(?:['’][a-z]+)?|[0-9][A-Za-z0-9.\-]*|[，,。.;；!！?？、\n]")
-
-
-@functools.cache
-def _printed_words() -> frozenset[str]:
-    """Every word in Latin letters the manuals print."""
-    import retrieve
-    return frozenset(w.casefold() for c in retrieve.load_chunks() for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", c["text"]))
-
-
-def _unknown(run: str) -> bool:
-    """Whether a run of Chinese has a character that no word of the manuals and no common word covers. 的 and 是 stand
-    alone: 達的 of 馬達的 says nothing about 台達的. A word likely mistyped (過鴨) is the manuals' word."""
-    pairs, left = _manual_words()[2], list(run)
-    for rx in (_ZH_WORDS, _NOT_SUBJECT, _ITEM):
-        for m in rx.finditer(run):
-            left[m.start():m.end()] = " " * len(m[0])
-    for i in range(len(run) - 1):
-        if run[i:i + 2] in pairs and not set(run[i:i + 2]) & set("的是在和與跟之"):
-            left[i:i + 2] = "  "
-    for typed, _ in likely(run):
-        i = run.find(typed)
-        left[i:i + len(typed)] = " " * len(typed)
-    return bool("".join(left).strip())
-
-
-def _clean(before: str, after: str, found) -> bool:
-    """Whether the nearest word on each side of a mistyped name is one the manuals print, a common word or a name of ours.
-    Any other word may be the maker of a product that is not ours: 達妙 OSM1, OSM1 from Foo."""
-    ours = {n.casefold() for n in (*registry_names(), *found)}
-    for side in (reversed(_AROUND.findall(before)), _AROUND.findall(after)):
-        for w in side:
-            w = re.sub("['’]s$", "", w)
-            if re.match(r"[\u3400-\u9fff]", w):
-                if _unknown(w):
-                    return False
-                if not _THROUGH.fullmatch(w):
-                    break
-            elif not w[0].isascii() or not w[0].isalpha() or len(w) == 1 or re.search("['’]", w):
-                break
-            elif w.casefold() not in _EN_THROUGH:
-                if not (w.casefold() in _EN_WORDS or w.casefold() in ours or w.casefold().split("-")[0] in _printed_words() or likely(w)):
-                    return False
-                break
-    return True
+    typed = f"{head}-{code}".upper()
+    aliases = [a for v in _products().values() for a in v["aliases"] if "-" in a]
+    if typed in aliases:
+        return (), False
+    same = sorted({a for a in aliases if glyphs(a) == glyphs(typed)})
+    if same:
+        return tuple(same), len(same) == 1
+    near = {a for a in aliases if glyphs(a.partition("-")[2]) == glyphs(code)
+            and _slip_kinds(head, a.partition("-")[0]) - {"other"}}
+    return tuple(sorted(near)), False
 
 
 def _slipped(text: str) -> dict[str, tuple[tuple[str, ...], bool]]:
@@ -548,7 +500,7 @@ def _slipped(text: str) -> dict[str, tuple[tuple[str, ...], bool]]:
         read, sure = _whole_code(m[0], code[1]) if code else _meant_by(m[0], text)
         if read:
             word = m[0] + (code[0] if code else "")
-            sure = sure and not makers and _clean(before, after[code.end():] if code else after, found)
+            sure = sure and not makers
             found[word] = read, sure and found.get(word, (read, True))[1]
     return found
 
@@ -556,7 +508,7 @@ def _slipped(text: str) -> dict[str, tuple[tuple[str, ...], bool]]:
 @functools.lru_cache(maxsize=4096)
 def spelling(question: str) -> Spelling | None:
     """The mistyped product names of a question that names no product; None when it names one or nothing is close. One
-    product and a slip of the hand (letters swapped or doubled, 0 for O, l for 1): the name is put in. A letter lost or
+    product and a visual substitution (0 for O, l for 1): the name is put in. A letter swapped, lost or
     added, or two products as close: the customer is asked. Of a follow-up the new turn is read; when it has no such word,
     the question before it, where follow_up put the turn's model: only what is read without asking."""
     import scope
@@ -565,6 +517,10 @@ def spelling(question: str) -> Spelling | None:
     earlier = not found and bool(last)
     if earlier:
         found = _slipped(last)
+    # The router recognizes even a damaged suffix by its series prefix.
+    for word, (_, sure) in found.items():
+        if sure and "-" in word:
+            turn = _put(turn, word, "")
     if not found or any(scope.named(names(x), _router().route(x)) or either(x) for x in ((turn, last) if earlier else (turn,))):
         return None
     if unsure := next((w for w, (_, sure) in found.items() if not sure), None):
@@ -611,8 +567,8 @@ def read_as(got: Spelling, lang: str) -> str:
 # --- the reply to 您是指 DEV 嗎 ---
 # A reply is read as a row of signs, one for each part of it. What is no sign of the list is W, a word that decides nothing.
 _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
-    ("H", r"不確定|不确定|不知道|不清楚|不曉得|不晓得|不太?(?:確定|确定)|是不是|要不是|\b(?:not|isn'?t|never) sure\b|\bunsure\b|\bno idea\b|\bdon'?t know\b"),  # says nothing for certain
-    ("f1", r"不好意思|打錯字?了?|打错字?了?|看錯了?|看错了?|寫錯了?|写错了?|輸錯了?|输错了?|特別|特别|無刷|无刷|無框|无框|好像|非常|分別|分别|沒關係|没关系|沒事|没事|[別别][家牌的]|\bno (?:problem|worries)\b"),  # no denial in it
+    ("H", r"^(?:什[麼么](?:意思)?|what|pardon)\s*[?？]*$|不(?:太?確定|太?确定|知道|清楚|[曉晓]得)|是不是|要不是|\b(?:not|isn'?t|never) sure\b|\bunsure\b|\bno idea\b|\bdon'?t know\b"),  # says nothing for certain
+    ("f1", r"不好意思|打錯字?了?|打错字?了?|看錯了?|看错了?|寫錯了?|写错了?|輸錯了?|输错了?|[特分][別别]|[無无][刷框]|好像|非常|沒關係|没关系|沒事|没事|[別别][家牌的]|\bno (?:problem|worries)\b"),  # no denial in it
     ("A", r"沒錯|没错|嗯|好的?|是的|對的?|对的?(?!不)|正確|正确|\b(?:yes|yep|yeah|correct|right|ok(?:ay)?|y)\b"),
     ("P", r"(?:兩個|两个|全|以上)?(?:都|皆)(?:不是|不對|不对|不|非)|皆非|不對|不对|錯了?|错了?|\b(?:(?:is )?not|isn'?t) (?:right|correct)\b|\bwrong\b"),
     ("X", r"[也並并而]?(?:不是|並非|并非|不要)|\b(?:don'?t|do not) mean\b|\b(?:is not|not|isn'?t|neither|none(?: of (?:these|them|those))?)\b"),
@@ -624,11 +580,11 @@ _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("Q", r"[嗎吗?？]|\bwhy\b|為什麼|为什么"),
     ("L", r"跟|和|與|与|及|或|、|/|&|\b(?:or|nor|and)\b"),
     ("B", r"[，,。.;；!！~\n]|\bbut\b"),
-    ("g", r"[的指用問问說说講讲查]|要問|想問|在問|要问|那[台個款]|這[台個款]|\b(?:the|an?|that|this|my)\b"),  # may stand between a denial and its name
+    ("g", r"(?:可以|能否)(?:幫我|帮我)|[的指用問问說说講讲查]|要問|想問|在問|要问|那[台個款]|這[台個款]|\b(?:the|an?|that|this|my)\b"),  # may stand between a denial and its name
     ("f", r"[而啦喔哦啊呀吧呢嗯耶了]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|一下|再|您|你|"
            r"\b(?:it|i|we|mean(?:t)?|sorry|please|thanks?|thank you|series|drive|model|one|should|be)\b"),
     ("E", r"[不沒没無无勿未別别非否除]|[以之]外|\b(?:never|without|except|excluding|besides|other than|anything but|cannot|\w+n't)\b"),  # any other denial: of what, is not known
-    ("s", r"\s+"), ("W", r"[A-Za-z0-9\u3400-\u9fff]"), ("s1", r"."))), re.I | re.S)
+    ("W", r"[A-Za-z0-9\u3400-\u9fff]"), ("s", r"."))), re.I | re.S)
 _CODE = re.compile(r"(?<![A-Za-z0-9])(?=[0-9]*[A-Z])[A-Z0-9]{2,}(?:-[A-Z0-9]+)*(?![A-Za-z0-9])")  # another product, not one of ours
 _NAMES_ROW = "[NC](?:g*Lg*[NC])*"
 _EITHER = re.compile(f"Xg*{_NAMES_ROW}[fg]*B?Jg*{_NAMES_ROW}")  # 不是 A 就是 B: one of the two
@@ -672,7 +628,7 @@ def read_reply(turn: str) -> Reply:
                 sign, name, end = "C", c[0], c.end()
             elif sign == "W" and text[i].isascii():
                 end = re.compile(r"[A-Za-z0-9\-]+").match(text, i).end()
-        if sign not in ("s", "s1") and not (sign == "W" and row and row[-1] == "W"):
+        if sign != "s" and not (sign == "W" and row and row[-1] == "W"):
             row.append(sign[0]), spans.append([i, end]), what.append(name)
         elif sign == "W":
             spans[-1][1] = end
@@ -704,7 +660,7 @@ def read_reply(turn: str) -> Reply:
                  tuple((w, read[0]) for w, (read, sure) in slips.items() if sure and read[0].casefold() not in down),
                  frozenset(down), no, not gone and bool(re.fullmatch("[fgBAYJ]*", signs) and re.search("A|^f*Yf*(?:B|$)", signs)),
                  clear and not (unsure and not kept), tuple(n for w in unsure for n in slips[w][0]),
-                 bool(gone - stays) and not either, any(signs[k] in "WCN" for k in over),
+                 bool(gone - stays) and not either, any(signs[k] in "WC" for k in over),
                  re.sub(r"^(?:[\s,，。.;；、!！啦喔啊吧]|是(?!否|不是)|我們?(?=\s*[,，])|\b(?:it'?s|but)\b)+|[\s,，、]+$", "",
                         "".join(text[spans[k][0]:ends[k]] for k in over), flags=re.I))
 
@@ -719,13 +675,9 @@ def _without(question: str, typed: str) -> str:
     return re.sub(r"^[\s的]+", "", _LEAD.sub("", left) if later else left)
 
 
-def _other_item(text: str, pending: str) -> bool:
-    """Whether the reply asks for an item of a product that the waiting question does not have: EV 的重量, the weight of the EV."""
-    name, item = f"(?:{_models().pattern})", f"(?P<item>{_ITEM.pattern})"
-    end = r"\s*(?:是|為)?\s*[呢啊吧嗎吗謝谢\s]*(?=[，,。.;；?？!！]|$)"
-    return any(m["item"].casefold() not in pending.casefold() for rx in (
-        rf"{name}\s*(?:系列)?\s*(?:的\s*[^，,。;；?？!！那這有帶含附]{{0,8}}?)?{item}{end}", rf"{name}(?:'s)?\s+(?:[a-z]+\s+)?{item}{end}",
-        rf"{item}\s+(?:of|for)\s+(?:the\s+|an?\s+)?{name}{end}") for m in re.finditer(rx, text, re.I))
+_QUESTION = re.compile(r"[?？幾几哪何嗎吗]|多少|多[大久長高快重遠]|怎|什[麼么]|是否|能否|有沒有|可不可以|\b(?:what|how|which|where|when|why|who|does|can|could|should|list|show|describe|explain|compare)\b", re.I)
+_AGREE = re.compile(r"^\s*(?:沒錯|没错|嗯|好的?|是的?|對的?|对的?|正確|正确|(?:yes|yep|yeah|correct|right|ok(?:ay)?|y)\b)(?=[\s,，。.!！]|$)", re.I)
+_CONDITION = re.compile(r"(?:^|[,，;；]|\s)\s*(?:不用|不需|不要|沒有|有接|帶|使用|without\b|using\b)|\d+\s*(?:[vaw]|伏|安培|瓦)(?![a-z])", re.I)
 
 
 def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | None:
@@ -743,15 +695,25 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
     typed, mine = got.typed[0], {n.casefold() for n in offered}
     named = {n.casefold() for n in said.names}
     core = _COURTESY.sub(" ", said.rest)
-    if said.more and (new_question(core, pending) or _other_item(core, pending)):
+    agree = len(offered) == 1 and not (said.down or said.no) and (said.yes or _AGREE.match(turn))
+    condition = _CONDITION.search(core)
+    disputed = not said.clear and (len(named) > 1 and re.search(r"不是|並非|\bnot\b", core, re.I) or re.match(r"^(?:不用|不要|without\b)", core, re.I))
+    item = named and not condition and not re.search(r"有.+的|\bwith\b", core, re.I) and _ITEM.search(core)
+    if said.more and not disputed and (_QUESTION.search(core) or item):
+        if agree and not named and not said.near and not _models().search(turn):
+            return f"{offered[0]} {turn}"
         return said.rest if said.cut else turn
-    if said.clear and said.names and not (said.no and mine <= named):
+    if not named and agree and not said.near and said.clear:
+        said = said._replace(names=offered)
+    if said.names and said.clear and not (said.no and mine <= named):
         if out := _name_put(pending, typed, said):
+            if said.more and (condition or agree and not named):
+                extra = _models().sub("", _AGREE.sub("", said.rest)).strip(" ,，")
+                if extra:
+                    return f"{out} {extra}"
             return out
-    elif said.clear and not said.names and (said.no or said.down & mine):
+    elif not said.names and (said.no or said.down & mine) and not (set(said.near) - set(offered)):
         return _left_out(pending, typed, said.rest if said.more else "", mine | said.down)
-    elif said.yes and len(offered) == 1:
-        return _name_put(pending, typed, said._replace(names=offered))
     refused = said.down | (mine - named if said.no else set())
     options = {n.casefold(): n for n in (*offered, *said.names, *said.near) if n.casefold() not in refused}
     if again or not options:

@@ -94,6 +94,8 @@ def resolve_followup_question(question: str, state, engine) -> str:
         return now if isinstance(now, str) else state["pending"]
     got = asked.spelling(question)
     if got is None:
+        if isinstance(last := state.get("last"), str) and (old := asked.spelling(last)) and old.ask and asked._models().search(question):
+            state = dict(state, last=asked._put(last, old.typed[0], "").strip())
         return _with_language(_resolve(question, state, engine), question, state)
     if not got.ask:
         beside = f"{question} {state['pending']}" if isinstance(state.get("pending"), str) else question
@@ -102,6 +104,12 @@ def resolve_followup_question(question: str, state, engine) -> str:
     pending = state.get("pending")
     alone = isinstance(pending, str) and _product_only_turn(question.replace(got.typed[0], ""), [], reason)
     merged = f"{question} {pending}" if alone else _resolve(question, state, engine)
+    if isinstance(last := state.get("last"), str) and not pending and asked.about(last) and asked.about(merged):
+        # Keep the immediate subject until the model is confirmed.
+        merged = f"{question}（上一題：{last}）" if mvp4.lang(question) == "zh" else f"{question} (previous question: {last})"
+        if len(merged) > asked.LONGEST:
+            merged = question
+    merged = _with_language(merged, question, state)
     # asked back, never answered for the product of the question before it
     return merged if (again := asked.spelling(merged)) and again.ask else question
 
