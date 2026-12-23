@@ -7,3 +7,4 @@
 - 不改 `corpus_v3`、回答提示詞、核對規則、過關門檻；不為特定題目寫特例；不換算不推測手冊數值。
 - 程式與註解英文，畫面文字繁中（現有英文介面保留英文）。改動越小越好，先刪再加；不新增執行緒、鎖、佇列，除非單子寫明。
 - 結果只寫實際跑出的；沒在真主機跑過的要明寫。
+- `git stash` is shared by all worktrees: never use it. On 2026-12-24 two agents stashed at the same moment and each got the other's change back. For a red-before check copy the file away, `git show HEAD:path > path`, test, and copy it back.
