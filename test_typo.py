@@ -316,6 +316,43 @@ class Conversation(unittest.TestCase):
                     self.assertTrue(desk.front(turn) is None or desk.front(turn) == "thanks" and desk.accepts(turn, state))
                     self.assertEqual(turn_of(turn, state), (want, None))
 
+    def test_of_course_and_a_yes_said_three_times(self):
+        state = {"pending": "dve 額定電流", "candidates": ["DEV"]}
+        for turn in ("當然", "當然是啊", "当然", "當然可以", "是是是", "是是", "哈哈對啦打錯", "哈哈，對", "當然囉，謝謝"):
+            with self.subTest(turn):
+                self.assertTrue(desk.accepts(turn, state))
+                self.assertEqual(turn_of(turn, state), ("DEV 額定電流", None))
+        for turn, want in (("當然不是", "額定電流"), ("當然不是，是 EV", "EV 額定電流"), ("當然是 EV", "EV 額定電流"), ("是不是 EV？", "EV 額定電流")):
+            with self.subTest(turn):
+                self.assertFalse(desk.accepts(turn, state))
+                self.assertEqual(turn_of(turn, state), (want, None))
+
+    def test_a_language_asked_for_asks_back_and_answers_in_it(self):
+        for q, name, want, turns in (("DVE 過壓報警是幾伏", "DEV 過壓報警是幾伏", "en", ("English please", "in English please", "用英文", "請用英文回答", "可以用英文嗎？")),
+                                     ("DVE overvoltage alarm?", "DEV overvoltage alarm?", "zh", ("中文", "請用中文", "可以說中文嗎"))):
+            for turn in turns:
+                for names in (["DEV"], ["DEV", asked.NONE_OF["zh" if want == "en" else "en"]]):
+                    with self.subTest(turn, names=names):
+                        waits, offer = turn_of(turn, {"pending": q, "candidates": names})
+                        self.assertIsNone(offer)
+                        got = asked.spelling(waits)
+                        self.assertEqual((got.ask, got.names, asked.plain(waits), mvp4.lang(waits)), (True, ("DEV",), q, want))
+                        then, _ = turn_of("DEV", {"pending": waits, "candidates": ["DEV"]})
+                        self.assertEqual((asked.plain(then), mvp4.lang(then)), (name, want))
+        q, state = "DVE 過壓報警是幾伏", {"pending": "DVE 過壓報警是幾伏（請改用英文回答）", "candidates": ["DEV"]}  # asked in English already: never a third time
+        for turn, want, lang in (("中文", "過壓報警是幾伏", "zh"), ("English please", "過壓報警是幾伏", "en"), ("不確定", "過壓報警是幾伏", "en"), ("對", "DEV 過壓報警是幾伏", "en")):
+            with self.subTest(turn):
+                then, offer = turn_of(turn, state)
+                self.assertEqual((asked.plain(then), mvp4.lang(then), asked.spelling(then), offer), (want, lang, None, None))
+        self.assertIsNotNone(turn_of("不確定", {"pending": q + "（請用英文回答）", "candidates": ["DEV"]})[1])  # the customer's own words: the first time
+        for turn, want in (("EV and OMS2", "What is the weight of the EV and OMS2?"), ("neither", "What is the weight?")):  # the words between the names stay English
+            waits, _ = turn_of("中文", {"pending": "What is the weight of the DVE?", "candidates": ["DEV"]})
+            with self.subTest(turn):
+                then, _ = turn_of(turn, {"pending": waits, "candidates": ["DEV"]})
+                self.assertEqual((asked.plain(then), mvp4.lang(then)), (want, "zh"))
+        for turn in ("英文手冊第幾頁", "過壓的英文怎麼說"):  # no request
+            self.assertNotIn("回答）", turn_of(turn, {"pending": "DVE 過壓報警是幾伏", "candidates": ["DEV"]})[0])
+
     def test_a_reply_that_only_puts_a_name_forward_picks_it(self):
         for q, want, forms in (("DEVX 的額定電流", "{} 的額定電流", ("那 {} 呢？", "那麼 {} 呢", "會不會是 {}？", "可能是 {}？", "也許是 {}", "換成 {} 呢？", "改成 {}", "如果是 {} 呢？", "是不是 {}？", "還是 {}？", "是 {} 嗎？", "{} 吧？", "要不要改查 {}？", "有沒有可能是 {}？", "{} 也行嗎？", "是 {} 對不對？", "{} 怎麼樣？", "我記錯了，應該是 {} 吧？", "不然 {} 呢？")),
                                ("What is the rated current of the DEVX?", "What is the rated current of the {}?", ("How about {}?", "What about the {}?", "Maybe {}?", "Could it be {}?", "Is it the {}?", "Perhaps the {}?", "Did you mean {}?", "Can you check the {}?", "Hmm, might be the {}?", "What if it's {}?", "Should be the {}, shouldn't it?"))):

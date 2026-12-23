@@ -85,6 +85,12 @@ def language(question: str) -> tuple[str | None, str]:
     return None, question
 
 
+def language_alone(turn: str) -> str | None:
+    """The language a turn asks for that asks nothing else: English please, 可以用英文嗎, 用英文再說一次."""
+    wanted, rest = language(re.sub(rf"^\s*{_POLITE}\s*[說说講讲]?|再?[說说講讲]一[次遍]|[嗎吗?？]", "", turn))
+    return None if re.search(r"[^\W_]", rest) else wanted
+
+
 _GREETING = frozenset("hi hey hello help ok okay yes no thx thanks bye please stop".split())
 
 
@@ -288,14 +294,16 @@ _TWO_READINGS = (
       Reading("bus speed", _rx(_WIRE + r"|通訊|通讯|通信|匯流排|总线|\b(?:bus|communication)\b"),
               _rx(r"鮑率|鲍率|波特率|(?:通訊|通讯|通信|傳輸|传输)速|\bbaud|\bbit ?rate|[kM]?bps"), "通訊速率 鮑率 baud rate BaudRate bps"))),
     (_rx(_how_much(_VOLTAGE) + r"|幾\s*伏|多少\s*伏|(?:幾|多少)\s*V(?![A-Za-z])"),
-     _rx(r"保護|保护|警報|警报|報警|低電壓|過電壓|過壓|欠壓|高於|低於|超過|輸出|输出|類比|模擬|虛擬|回報|單位|模式|參數|参数|腳|針|端子|編碼器|霍爾|煞車|剎車|"
-         r"\b(?:alarm|fault|protect\w*|over|under|outputs?|analog|virtual|unit|mode|parameter|pins?|terminals?|encoder|hall|brake|PWM|duty|STO\d?|CN\d+)\b|A\dX?(?![A-Za-z0-9])"),
+     _rx(r"保護|保护|警報|警报|報警|低電壓|過電壓|過壓|欠壓|高於|低於|超過|輸出|输出|類比|模擬|虛擬|回報|單位|模式|參數|参数|腳|針|端子|編碼器|霍爾|煞車|剎車|絕緣|绝缘|耐壓|耐压|"
+         r"\b(?:alarm|fault|protect\w*|over|under|outputs?|analog|virtual|unit|mode|parameter|pins?|terminals?|encoder|hall|brake|PWM|duty|STO\d?|CN\d+|insulation|withstand|dielectric)\b|A\dX?(?![A-Za-z0-9])"),
      (Reading("supply voltage", None, _rx(r"電源|电源|供電|供电|主電|電池|母線|額定|\b(?:supply|power|battery|bus|DC[- ]?link|rated)\b"), "電源電壓 supply voltage"),
       Reading("signal voltage", _rx(r"(?<![A-Za-z])(?:I/?O|D[IO]|GPIO|[XY]H?\d+|TTL)(?![A-Za-z])|數位|数字|輸入點|接點|\bdigital\b|" + _WIRE),
               _rx(r"訊號|信號|信号|邏輯|\b(?:signal|logic|level)\b"), "輸入訊號電壓 數位輸入 signal voltage digital input"))),
     (_rx(_how_much(_CURRENT)),
      _rx(r"保護|保护|警報|警报|報警|燈|灯|閃|過電流|過載|限制|保險|煞車|剎車|抱閘|參數|参数|設定|設多少|單位|模式|回生|校正|消耗|待機|訊號|範圍|腳|針|常數|斜率|實際|輸入|"
-         r"\b(?:alarm|fault|LED|blink\w*|protect\w*|over\w*|limits?|fuse|brake|parameter|set(?:ting)?|unit|mode|regenerat\w+|calibrat\w+|standby|consum\w+|pins?|CN\d+|constant|actual|inputs?|IO)\b"),
+         r"漏電|漏电|無載|无载|空載|空载|突入|湧[浪入]|涌[浪入]|螺絲|螺丝|螺栓|鎖附|锁附|鎖緊|锁紧|頻寬|带宽|"
+         r"\b(?:alarm|fault|LED|blink\w*|protect\w*|over\w*|limits?|fuse|brake|parameter|set(?:ting)?|unit|mode|regenerat\w+|calibrat\w+|standby|consum\w+|pins?|CN\d+|constant|actual|inputs?|IO|"
+         r"leakage|no[- ]load|inrush|screws?|bolts?|tighten\w*|bandwidth)\b"),
      (Reading("rated", _rx(r"長時間|一直|持續|整天|連續運轉|\b(?:continuously|all day|long time)\b"), _rx(r"額定|额定|連續(?!運轉)|\b(?:rated|nominal|continuous)\b"),
               "額定 連續 rated continuous"),
       Reading("peak", _rx(r"瞬間|短時間|幾秒|起動|啟動|加速|\b(?:burst|momentar\w+|short time|start-?up|accelerat\w+)\b"),
@@ -359,6 +367,27 @@ def _long_names(q: str) -> str:
         if spaced.search(q):
             q = spaced.sub("／".join(_named_elsewhere(q, spaced, long, short) or (long, short)), q)
     return q
+
+
+# --- a model written into the next word: DEVCN3, EVDRK045CQ ---
+@functools.cache
+def _joined_names() -> tuple[re.Pattern, dict[str, str]]:
+    """(a product name with a connector right behind it, the whole model codes without their hyphens -> as printed)."""
+    codes: dict[str, set] = {}
+    for a in _offerable():
+        if "-" in a:
+            codes.setdefault(a.replace("-", "").upper(), set()).add(a)
+    names_ = "|".join(sorted(map(re.escape, _model_names()), key=len, reverse=True))
+    return (re.compile(rf"(?<![A-Za-z0-9])({names_})(?=CN\d{{1,2}}(?![A-Za-z0-9]))", re.I), {k: next(iter(v)) for k, v in codes.items() if len(v) == 1})
+
+
+def _parted(q: str) -> str:
+    before_connector, codes = _joined_names()
+    q = re.sub(r"(?<![A-Za-z0-9\-])[A-Za-z0-9]{7,}(?![A-Za-z0-9\-])", lambda m: codes.get(m[0].upper(), m[0]), q)
+    return before_connector.sub(r"\1 ", q)
+
+
+NAMES.append(_parted)
 
 
 # --- a product name mistyped: DVE, DEVV, 0MS2, LCl; BV, DEVX ---
@@ -579,7 +608,7 @@ def read_as(got: Spelling, lang: str) -> str:
 
 # --- the reply to 您是指 DEV 嗎 ---
 # A reply is read as a row of signs, one for each part of it. What is no sign of the list is W, a word that decides nothing.
-_YES = (r"沒錯|没错|沒問題|没问题|嗯|好[的滴]?|是[的滴]|[對对][的滴]?|正確|正确|"
+_YES = (r"沒錯|没错|沒問題|没问题|(?<!理所)[當当]然(?!不|沒|没)|嗯|好[的滴]?|是[的滴]|是{2,}(?![不否])|[對对][的滴]?|正確|正确|"
         r"(?<![A-Za-z])(?:yes|yep|yup|yeah|yea|sure(?: thing)?|fine|correct|right|exactly|absolutely|definitely|indeed|of course|sounds good|no problem|i did|o?k|okay|y)(?![A-Za-z])")
 _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("H", r"^(?:什[麼么](?:意思)?|what|pardon)\s*[?？]*$|不(?:太?確定|太?确定|知道|清楚|[曉晓]得)|要不是|\b(?:not|isn'?t|never) (?:so |very |really )?sure\b|\bunsure\b|\bno idea\b|\bdon'?t know\b"),  # says nothing for certain
@@ -603,7 +632,7 @@ _SIGNS = re.compile("|".join(f"(?P<{k}>{v})" for k, v in (
     ("L", r"還是|还是|跟|和|與|与|及|或(?![許许])者?|、|/|&|\b(?:or|nor|and)\b"),
     ("B", r"[，,。.;；!！~\n]|\bbut\b"),
     ("g", r"(?:可以|能否)(?:幫我|帮我)|[的指用問问說说講讲查]|要問|想問|在問|要问|那[台個款]|這[台個款]|这[台个款]|\b(?:the|an?|that|this|my)\b"),  # may stand between a denial and its name
-    ("f", r"[而啦喔哦啊呀吧呢嗯耶了齁欸嘛囉嘿它]|也(?![許许])|都(?:要|可以|行|查|好)?(?=\s*[嗎吗]?\s*(?:[,，。.!！?？]|$))|所以|順便|顺便|我[猜想]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|幫忙|一下|再|您|你|那[麼么]?|[換换改][成為为用]?|可能|也[許许]|或[許许]|大概|"
+    ("f", r"[當当]然(?=[不沒没])|[而啦喔哦啊呀吧呢嗯耶了齁欸嘛囉嘿它哈咧只]|也(?![許许])|都(?:要|可以|行|查|好)?(?=\s*[嗎吗]?\s*(?:[,，。.!！?？]|$))|所以|順便|顺便|我[猜想]|我們?|我们|應該|应该|確定|确定|這|这|才|其實|其实|系列|驅動器|驱动器|型號|型号|請|请|謝謝|谢谢|感謝|麻煩您?了?|拜託|抱歉|幫我|帮我|幫忙|一下|再|您|你|那[麼么]?|[換换改][成為为用]?|可能|也[許许]|或[許许]|大概|"
            r"[兩两][個个]|[要先看]|"
            r"\b(?:i (?:think|guess|believe)|(?:my )?guess|(?:i'?m |i was )asking|let'?s|want|need|have|either|it|i|we|mean(?:t)?|sorry|please|thank(?: you|s)?(?: (?:very|so) much| a lot)?|series|(?:servo )?drive|model|ones?|should|be|maybe|perhaps|possibly|probably|(?:most )?likely|then|so|well|actually|instead|just|try(?:ing)?|h+m+|u[mh]+|[oa]h+|oops|"
            r"check|look (?:it )?up|find|show me|tell me|help(?: me)?|me|for|about)\b"),
@@ -726,7 +755,7 @@ def _dropped(question: str, name: str) -> str:
     """The question without a product name (a pattern), and without what the name would leave behind. Chinese: 在 .. 上, 對.
     English: its article and preposition; `it` where the sentence needs a noun (Does it support CANopen?)."""
     name = rf"(?<![A-Za-z0-9])(?:{name})(?![A-Za-z0-9])"
-    if _written(question) != "en":
+    if _written(plain(question)) != "en":
         beside = rf"(?:關於|关于|針對|针对|在|(?<!不)[對对][於于]?|[於于]|(?<![\u3400-\u9fff])[用把將将拿])\s*{name}(?:\s*(?:[上裡里中]面?(?![電电文限])|來說|来说|而言))?\s*"
         return re.sub(name + r"\s*", "", re.sub(beside, "", question, flags=re.I), flags=re.I)
 
@@ -775,6 +804,12 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
     pending = got.text
     again = bool(candidates) and candidates[-1] in NONE_OF.values()
     offered = tuple(candidates[:-1]) if again else got.names
+    repeated = pending.endswith(tuple(f"（請改用{x}回答）" for x in _IN.values()))  # only written here
+    if wanted := language_alone(half(turn)):  # English please: the same ask-back in that language, once, and the answer after it
+        pending = f"{plain(pending)}（請改用{_IN[wanted]}回答）"
+        if not repeated:
+            return pending
+    again |= repeated
     typed, mine = got.typed[0], {n.casefold() for n in offered}
     bare = lambda x: re.sub(r"[\W_]", "", half(x)).casefold()  # noqa: E731
     if pick := next((n for n in (*offered, *candidates[-1:]) if bare(n) == bare(turn)), None):  # an option, as the page sends it
@@ -812,7 +847,7 @@ def chosen(turn: str, pending: str, candidates=()) -> str | tuple[str, ...] | No
 def _name_put(pending: str, typed: str, chosen_names: tuple[str, ...], again: tuple[tuple[str, str], ...] = ()) -> str | None:
     """The question with the names of the reply in the place of the mistyped word. A name the reply mistypes again stays as
     typed, so that the answer says how it was read; None where it cannot."""
-    out = _put(pending, typed, (" and " if _written(pending) == "en" else " 跟 ").join(chosen_names))
+    out = _put(pending, typed, (" and " if _written(plain(pending)) == "en" else " 跟 ").join(chosen_names))
     want = language(pending)[0]
     if later := about(out):
         out = follow_up(*later) or out
@@ -832,7 +867,7 @@ def _left_out(pending: str, typed: str, rest: str, refused: set[str]) -> str:
     while (got := spelling(out)) and {n.casefold() for n in got.names} & refused:
         for w in got.typed:
             out = _put(out, w, "").strip()
-    return out.strip() or ("不是" if _written(pending) != "en" else "no")
+    return out.strip() or ("不是" if _written(plain(pending)) != "en" else "no")
 
 
 def ask_again(pending: str, options: tuple[str, ...], lang: str) -> str:
@@ -1087,7 +1122,7 @@ def follow_up(turn: str, last: str) -> str | None:
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
-    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), x) for x in (turn, last))
+    turn, last = (re.sub("[０-９Ａ-Ｚａ-ｚ－]+", lambda m: unicodedata.normalize("NFKC", m[0]), _parted(x)) for x in (turn, last))
     turn = _THANKING.sub("", turn)
     lead, tail = _LEAD.match(turn), _TAIL.search(turn)
     body = _TAIL.sub("", _CHANGE.sub("", turn[lead.end():] if lead else turn)).strip(" ,，?？。.!！")
@@ -1110,7 +1145,7 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
         if len(was) < 2:
             swapped = _models().sub(model[0], last) if old else f"{model[0]} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
-                if rest.casefold() in filler.sub("", last).casefold():
+                if rest.casefold() in filler.sub("", (about(last) or [last])[0]).casefold():  # the last question itself, never one further back
                     return swapped
                 last = swapped
     if mine and not mine & (theirs := set(keys(last))) and len(theirs) == 1:  # another number: the old one's rows stay out

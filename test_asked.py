@@ -190,6 +190,20 @@ class Item5LongerName(unittest.TestCase):
                 self.assertEqual(RULE.route(x), want)
 
 
+# --- a model written into the next word ---
+class JoinedName(unittest.TestCase):
+    def test_a_connector_behind_a_name_and_a_code_without_its_hyphen(self):
+        for x, want, route in (("devcn3腳位", "dev cn3腳位", ["dev"]), ("DEVCN3", "DEV CN3", ["dev"]), ("M1CN4", "M1 CN4", ["m1"]),
+                               ("EVDRK045CQ 電流", "EVDR-K045CQ 電流", ["ev"]), ("OMS2CN015RE", "OMS2C-N015RE", ["oms2"])):
+            with self.subTest(x):
+                self.assertEqual((asked.names(x), RULE.route(x)), (want, route))
+
+    def test_other_words_stay(self):
+        for x in ("dev-cn3", "dev cn3", "oms2c-n015re重量", "m1的cn4", "EVDR-K045CQ 電流", "DEVCN", "DEVCN301", "EVDRK999CQ", "devices", "XDEVCN3", "SEVCN3"):
+            with self.subTest(x):
+                self.assertEqual(asked.names(x), x)
+
+
 # --- item 16 ---
 class Item16NewQuestion(unittest.TestCase):
     def test_a_whole_new_question_drops_the_pending_one(self):

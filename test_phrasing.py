@@ -100,12 +100,14 @@ class Meaning(unittest.TestCase):
            ("BVP 瞬間可以給多少電流", "peak"), ("EV 長時間運轉電流可以到多少", "rated")]
     BOTH = [("DEV 最高能跑多快", {"motor speed", "bus speed"}), ("BVP 速度最高多少", {"motor speed", "bus speed"}), ("How fast can the EV go?", {"motor speed", "bus speed"}),
             ("DEV 電壓範圍多少", {"supply voltage", "signal voltage"}), ("EV 可以接幾伏？", {"supply voltage", "signal voltage"}),
-            ("LC1 電流多少", {"rated", "peak"}), ("What is the torque of the OMS1?", {"rated", "peak"})]
+            ("LC1 電流多少", {"rated", "peak"}), ("OMS2 扭力多少", {"rated", "peak"}), ("What is the torque of the OMS1?", {"rated", "peak"})]
     BOTH += [(q, {"motor speed", "bus speed"}) for q in (
         "EV 用 RS485 控制，最高可以多快", "DEV 透過 CAN 下速度命令，最快多少", "BVP 用 CAN 最快可以多快", "M1 以 Modbus 設定速度，最高速度多少",
         "LC1 經由 RS485 操作最快多快", "How fast can the DEV go when controlled over CAN?", "What is the top speed of the EV with RS-485 commands?",
         "M1 走 CANopen 時速度最高多少", "DEV 走 CANopen 速度最高多少")]
-    NONE = ["M1 走 CANopen 鮑率最高多少", "DEV 用 CAN 控制時馬達最高轉速多少", "DEV 的 CAN 鮑率最高多少", "DEV 要用 CAN 讓馬達 1 做速度控制，參數怎麼設", "BVP 電源電壓範圍是多少？", "EV 的額定電流是多少",
+    NONE = ["DEV 漏電流多少", "OMS2 安裝螺絲的扭力是多少", "OMS2 無載電流多少", "DEV 突入電流多少", "EV 電流環頻寬多少", "DEV 絕緣電壓多少", "DEV 耐壓多少伏",
+            "how much torque for the mounting screws of OMS2", "What is the inrush current of the DEV?", "How much leakage current does the DEV have?",
+            "What is the insulation voltage of the EV?", "M1 走 CANopen 鮑率最高多少", "DEV 用 CAN 控制時馬達最高轉速多少", "DEV 的 CAN 鮑率最高多少", "DEV 要用 CAN 讓馬達 1 做速度控制，參數怎麼設", "BVP 電源電壓範圍是多少？", "EV 的額定電流是多少",
             "LC1 的峰值電流規格是多少？", "OMS1 低電壓保護是幾V", "04-01 的電壓預設值是多少", "DEV 的 CN7 第 13 腳是幾伏輸出？", "BVP 過電流警報要怎麼排除",
             "How fast can the AFS XH1 pulse input run?", "RS485 送指令後多快會回應", "DEV 用 CAN 時速度模式的加速度單位", "Can I run the DEV motor at top speed?",
             "6077h 扭矩實際值的單位是什麼", "BVP 的轉矩限制設多少", "EV 有什麼特色",
@@ -252,6 +254,25 @@ class FollowUp(unittest.TestCase):
                "console.log(JSON.stringify(o))")
         got = json.loads(subprocess.run(["node", "-e", run], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(got, [{"last": "Q1"}, {"last": "t"}, {"last": "Q1"}, None, None])
+
+
+# --- three turns: the third names a model and an item of its own (finding 50) ---
+class ThreeTurns(unittest.TestCase):
+    def test_the_item_of_this_turn_and_never_one_further_back(self):
+        for turns, want in (
+                ("EV CN3 腳位|CN4 呢|那 DEV 的 CN3 呢", "那 DEV 的 CN3 呢（上一題：DEV CN3 腳位）"),
+                ("EV CN3 腳位|CN4 呢|DEV CN3 呢？", "DEV CN3 呢？（上一題：DEV CN3 腳位）"),
+                ("EV 過壓報警是幾伏|欠壓呢|那 DEV 的過壓呢", "那 DEV 的過壓呢（上一題：DEV 過壓報警是幾伏）"),
+                ("EV 過壓報警是幾伏|保固呢|那 M1 過壓報警是幾伏", "那 M1 過壓報警是幾伏（上一題：M1 過壓報警是幾伏）"),
+                ("What is the overvoltage alarm of the EV?|what about the weight?|what about the overvoltage alarm of the DEV?",
+                 "what about the overvoltage alarm of the DEV? (previous question: What is the overvoltage alarm of the DEV?)"),
+                ("EV CN3 腳位|CN4 呢|那 DEV 呢", "CN4 呢（上一題：DEV CN3 腳位）"),  # no item of its own: the last one's
+                ("devcn3腳位|cn4呢|那 evcn3 呢", "那 ev cn3 呢（上一題：ev cn3腳位）")):  # a name written into the next word
+            with self.subTest(turns):
+                last = None
+                for turn in turns.split("|"):
+                    last = server.resolve_followup_question(turn, {"last": last} if last else {}, ENGINE)
+                self.assertEqual(last, want)
 
 
 # --- a list asked for whole ---
