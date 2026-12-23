@@ -973,6 +973,15 @@ def without_names(text: str, quote: str, *printed: str) -> str:
 
 
 def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+    """_checked, then option_check.fix: a setting code never keeps the name of another code (M1 X2, 2026-12-21)."""
+    result = _checked(claim, chunks, question, route=route)
+    if isinstance(result, str):
+        return result
+    import option_check
+    return option_check.fix(claim, chunks[claim["passage"] - 1]) or result
+
+
+def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
