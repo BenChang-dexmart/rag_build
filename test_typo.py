@@ -377,6 +377,40 @@ class Conversation(unittest.TestCase):
             with self.subTest(turn):
                 self.assertEqual(turn_of(turn, {"pending": "DEVX 的額定電流", "candidates": ["DEV"]}), (want, None))
 
+    def test_the_one_name_beside_a_denial_of_something_else_is_picked_the_second_time(self):
+        zh, en = "DEVX 的額定電流", "What is the rated current of the DEVX?"
+        for pending, turn, want in ((zh, "是 EV，不是那個舊款", "EV 的額定電流 不是那個舊款"), (zh, "EV，不是額定是峰值", "EV 的額定電流 不是額定是峰值"), (zh, "不是新款，是 EV", "EV 的額定電流 不是新款"),
+                                    (en, "EV, not rated but peak", "What is the rated current of the EV? not rated but peak"), (en, "not the old one, it's the EV", "What is the rated current of the EV? not the old one")):
+            with self.subTest(turn):
+                _, again = turn_of(turn, {"pending": pending, "candidates": ["DEV"]})
+                self.assertEqual(turn_of(turn, again["state"]), (want, None))
+        for turn in ("不只 EV", "EV 以外的", "沒有 EV", "不知道是不是 EV", "EV 或 BVP，不是那個舊款", "EV 不是舊款", "anything but EV"):  # the denial is about the name, or two are named
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": zh, "candidates": ["DEV", "EV", "都不是"]}), ("額定電流", None))
+
+    def test_a_name_said_to_be_a_typing_error_is_not_put_in_beside_another(self):
+        zh, en = "DEVX 的額定電流", "What is the rated current of the DEVX?"
+        for pending, turn, want in ((zh, "EV，DEV 那個打錯了", "EV 的額定電流"), (zh, "DEV 打錯了，是 EV", "EV 的額定電流"), (zh, "EV，DEV 是我打錯的", "EV 的額定電流"), (zh, "DEV 寫錯了，EV 的重量", "EV 的重量"),
+                                    (en, "EV, DEV was a typo", "What is the rated current of the EV?"), (en, "the DEV is a typo, EV", "What is the rated current of the EV?"), (en, "EV, the DEV was mistyped", "What is the rated current of the EV?"),
+                                    # the customer mistyped, no name is said to be the error, or the only one is
+                                    (zh, "EV，我打錯了", "EV 的額定電流"), (zh, "DEV 打錯了", "DEV 的額定電流"), (zh, "DEV，剛剛 DEV 打錯了", "DEV 的額定電流 剛剛 打錯了"), (en, "sorry, typo, EV", "What is the rated current of the EV?")):
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": pending, "candidates": ["DEV"]}), (want, None))
+        for turn in ("我把 EV 打錯成 DEV", "EV，DEV 沒打錯", "EV 跟 DEV 都打錯了"):  # not that, or not one of them
+            with self.subTest(turn):
+                got, again = turn_of(turn, {"pending": zh, "candidates": ["DEV"]})
+                self.assertTrue(again or {"ev", "dev"} <= set(RULE.route(got)), got)
+
+    def test_a_bare_question_word_beside_the_name_asks_the_waiting_question(self):
+        zh, en = "DVE 的額定電流多少", "What is the rated current of the DVE?"
+        for pending, turn, want in ((zh, "EV 是多少？", "EV 的額定電流多少"), (zh, "那 EV 多少", "EV 的額定電流多少"), (zh, "EV 是幾？", "EV 的額定電流多少"), (zh, "不是 DEV，EV 是多少？", "EV 的額定電流多少"), (zh, "對，是多少？", "DEV 的額定電流多少"),
+                                    (en, "How much is the EV?", "What is the rated current of the EV?"), (en, "What is it for the EV?", "What is the rated current of the EV?")):
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": pending, "candidates": ["DEV"]}), (want, None))
+        for turn in ("EV 多少錢？", "EV 是幾伏？", "EV 的重量是多少？", "EV 有幾軸？", "How much does the EV cost?", "How many poles does the EV have?", "EV 是什麼？"):  # its own question
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": zh, "candidates": ["DEV"]}), (turn, None))
+
     def test_the_word_left_out_takes_its_article_and_preposition_along(self):
         for q, want in (("What is the rated current of the DEVX?", "What is the rated current?"), ("How do I connect a PLC to the DEVX drive?", "How do I connect a PLC?"), ("Does the DEVX support CANopen?", "Does it support CANopen?"),
                         ("What is the DEVX rated current?", "What is the rated current?"), ("How do I wire the DEVX?", "How do I wire it?"), ("DEVX rated current", "rated current"),
