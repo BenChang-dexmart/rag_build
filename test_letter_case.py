@@ -94,6 +94,18 @@ class LetterCase(unittest.TestCase):
         for x in ("cia402 can I change the mode", "how can the drive start", "can bits be read"):
             self.assertFalse(asked.can_bus(x), x)
 
+    def test_7_canopen_is_the_bus_in_any_case(self):
+        for q in ("DEV {} 最高能跑多快", "How fast is {} on the DEV?", "{} 最快多少"):
+            want = asked.searched(q.format("CANopen"))
+            self.assertEqual([r.key for r in asked.meant(q.format("CANopen"))], ["bus speed"])
+            for x in ("canopen", "CANOPEN", "Canopen", "CanOpen", "ｃａｎｏｐｅｎ"):
+                with self.subTest(q.format(x)):
+                    self.assertTrue(asked.can_bus(q.format(x)))
+                    self.assertEqual(asked.meant(q.format(x)), asked.meant(q.format("CANopen")))
+                    self.assertEqual(asked.names(asked.searched(q.format(x))).upper(), asked.names(want).upper())
+        for x in ("which valve can open first", "WHICH VALVE CAN IT OPEN", "Can Opener"):  # the verb
+            self.assertFalse(asked.can_bus(x), x)
+
     def test_7_can_the_verb_in_a_sentence_in_capitals(self):
         for x in ("HOW FAST CAN THE EV GO?", "WHICH CONTROLWORD BITS CAN I SET WITH CIA 402?", "CAN YOU SET 09-22?", "WHAT SPEED CAN WE USE", "CAN IT RUN AT 48V?",
                   "CAN THEY SHARE A SUPPLY", "HOW MANY AXES CAN A DRIVE RUN", "CAN AN ENCODER BE USED", "CAN THIS BE READ", "HOW FAST CAN THAT GO",

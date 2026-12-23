@@ -55,7 +55,7 @@ def test_off_the_request_is_the_present_one(chunks):
     _, on = ask(chunks, Q, [LED], out)
     assert on[0][1] is mvp4.CASES_SCHEMA and on[0][0][1] == off[0][0][1] and on[0][0][0] != off[0][0][0]
     assert list(mvp4.CASES_SCHEMA["properties"]) == ["cases", "status", "claims", "answer_type"]
-    assert mvp4.CASES_SCHEMA["properties"]["claims"]["maxItems"] == mvp4.SCHEMA["properties"]["claims"]["maxItems"] == 4
+    assert mvp4.CASES_SCHEMA["properties"]["claims"]["maxItems"] == mvp4.SCHEMA["properties"]["claims"]["maxItems"] == 8
 
 
 @pytest.mark.parametrize("kw", [dict(gate="protocol", searched=["bvp"]), dict(gate="one_series")])

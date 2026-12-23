@@ -35,10 +35,11 @@ REQ, OUT = m3.JOB / "mvp4_requests.jsonl", m3.JOB / "mvp4_out"
 KS = (6, 10)  # decision 23.3: measured on dev, the lower error rate wins
 MODELS = ("gemma4-26b-moe", "qwen3-14b", "qwen3.6-27b",  # the LLM1 candidates (llm1_host.MODELS)
           "qwen3.6-27b-int4", "qwen3.6-35b-a3b-awq", "qwen3-14b-awq", "qwen3-8b-awq")  # HW-1 4-bit candidates
-MAX_TOKENS = 2000
+MAX_TOKENS = 3500  # eight long claims fit (a reply cut here reads as no answer); with the longest prompt still under deploy.config.MAX_MODEL_LEN
+CLAIMS_ASKED = 4  # the most claims the system prompts ask for; SCHEMA stops a reply that writes on
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "answer_type"],
           "properties": {"status": {"type": "string", "enum": ["answer", "insufficient"]},
-                         "claims": {"type": "array", "maxItems": 4, "items": {
+                         "claims": {"type": "array", "maxItems": 8, "items": {
                              "type": "object", "additionalProperties": False, "required": ["text", "passage", "quote"],
                              "properties": {"text": {"type": "string"}, "passage": {"type": "integer"},
                                             "quote": {"type": "string"}}}},
@@ -57,7 +58,7 @@ def fact_schema() -> dict:
     return SCHEMA | {"properties": SCHEMA["properties"] | {"claims": {
         "type": "array", "maxItems": claims["maxItems"], "items": {"anyOf": [ROW_CLAIM, claims["items"]]}}}}
 # DEXRAG_CASES (docs/briefs/2026-12-22/fable-redesign.md section 3, A2): the model lists the printed cases first, then
-# concludes. Guided decoding writes the keys in this order. `claims` keeps its limit of four, which rest_of_list reads.
+# concludes. Guided decoding writes the keys in this order. `claims` keeps SCHEMA's limit.
 CASES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["cases", "status", "claims", "answer_type"],
                 "properties": {"cases": {"type": "array", "maxItems": 8, "items": {
                                    "type": "object", "additionalProperties": False, "required": ["condition", "text", "passage", "quote"],
@@ -78,10 +79,9 @@ CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV�
 # the last line of an answer that lost a sentence to check(); the sentence itself is never shown
 LEFT_OUT = {"zh": "另有內容未通過核對，沒有列出；請看出處的手冊原頁。",
             "en": "Further content did not pass the check and is not listed; please see the cited manual page."}
-# after it, when the model wrote as many claims as it may: a further one would be lost without a word
-CAPPED = {lg: said.format(n=SCHEMA["properties"]["claims"]["maxItems"]) for lg, said in {
-    "zh": "最多列出 {n} 項，可能還有其他內容；請看出處的手冊原頁。",
-    "en": "At most {n} items are listed; there may be more. Please see the cited manual pages."}.items()}
+# after it, when the model wrote as many claims as it was asked for or as it may: a further one would be lost without a word
+CAPPED = {"zh": "可能還有其他內容未列出；請看出處的手冊原頁。",
+          "en": "There may be more than is listed here. Please see the cited manual pages."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
            "en": "The manuals do not answer this question; please ask our engineering team to confirm."}
 UNITS = r"(?:kHz|Hz|mA|A|kW|W|mV|V|VDC|VAC|ms|us|µs|s|rpm|r/min|mm|N·m|Nm|kΩ|Ω|°C|%|bits?|bps|pulses?|counts?)"
@@ -1164,6 +1164,7 @@ WHOLE_TABLE = re.compile(
     r"series|drive|driver|product|manual|model|codes?|fields?|(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?:fields|pins|items)|items?|table|connector|terminals?|"
     r"pins?|pinout|names?|functions?|features?|alarms?|parameters?|causes?|IO|CN\d+|J\d+|TB\d+)\b|I/O", re.I)
 LIST_MAX = 24  # items of one list or table
+LIST_FROM = 4  # rows of one list the model gives before the program adds the others (rest_of_list)
 COUNTED = re.compile(r"(\d+)\s*個")  # 18 個 pin 腳: the whole table only when it has 18 rows (rest_of_list)
 
 
@@ -1215,12 +1216,12 @@ def whole_table(question: str, title: str) -> bool:
 
 
 def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
-    """The model gives at most four claims (SCHEMA), so a longer list ends at the fourth item. When the question asks for a
-    whole list (whole_table) and all four claims quote items of one list, its other items are added as the manual prints them, each
-    through check() like any claim. The four must be the list's first four (four picked from it are an answer of their
+    """The model may end a list before its last item, by itself or at SCHEMA's limit. When the question asks for a whole
+    list (whole_table) and the claims, LIST_FROM or more, all quote items of one list, its other items are added as the manual prints
+    them, each through check() like any claim. The claims must be the list's first items (items picked from it are an answer of their
     own), or the question must ask for the features and the section be the features. A list printed in another language than
     the reply's is left as the model gave it."""
-    if len(claims) < SCHEMA["properties"]["claims"]["maxItems"] or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
+    if len(claims) < LIST_FROM or len(kept) != len(claims) or len({cl["passage"] for cl in kept}) != 1 \
             or not whole_table(question, chunks[kept[0]["passage"] - 1].get("section_title") or ""):
         return kept
     n = kept[0]["passage"]
@@ -1419,7 +1420,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
             continue
         (dropped if isinstance(r, str) else kept).append(cl | {"reason": r} if isinstance(r, str) else cl | {"cite": list(r)})
     left = len(dropped)
-    capped = route == "fact" and not by_case and len(claims) >= SCHEMA["properties"]["claims"]["maxItems"]
+    capped = route == "fact" and not by_case and len(claims) in (CLAIMS_ASKED, SCHEMA["properties"]["claims"]["maxItems"])
     if route == "fact" and not by_case and not split:
         listed = rest_of_list(q["question"], claims, kept, chunks)
         capped = capped and listed is kept  # else the program printed the list

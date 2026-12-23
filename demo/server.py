@@ -585,7 +585,7 @@ class DemoEngine:
             "messages": messages,
             "temperature": 0,
             "seed": 0,
-            "max_tokens": max_tokens or 2000,
+            "max_tokens": max_tokens or mvp4.MAX_TOKENS,
             "response_format": {"type": "json_schema", "json_schema": {"name": "claims", "schema": schema or mvp4.SCHEMA}},
             "chat_template_kwargs": template_kwargs,
         }

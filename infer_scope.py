@@ -153,7 +153,7 @@ def lead(scope: str, gate: str, lang: str) -> str:
 S1_GATES = ("product_off", "multi_product", "weak_evidence")
 S1_K = 2  # passages per group (spec 2(a): the developer's choice; eval/s1_gate/c3_coverage.out)
 S1_MAX_CHARS = 30000  # the passage blocks sent to the model, in characters (C6: under vLLM --max-model-len 24576)
-S1_MAX_TOKENS = 4000  # the reply budget on this path: one claim per group needs more than the fact route's 2000
+S1_MAX_TOKENS = 4000  # the reply budget on this path: one claim per group needs more than the fact route's
 S1_PROMPT = mvp4.PROMPTS / "s1_groups.txt"  # the one added sentence (spec 2(b))
 GENERAL = frozenset()
 

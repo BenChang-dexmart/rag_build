@@ -248,7 +248,7 @@ def _protocols(q: str) -> str:
 
 
 # --- item 17: can, the bus ---
-_CAN = re.compile(r"(?<![A-Za-z])CAN(?:open)?(?![A-Za-z])")  # in capitals it is the bus
+_CAN = re.compile(r"(?<![A-Za-z])(?:CAN|(?i:canopen))(?![A-Za-z])")  # in capitals it is the bus; CANopen is, in any case
 # but not where only the verb can stand, in a sentence in capitals (HOW FAST CAN THE EV GO); CAN A/B and "using CAN I get" are the bus
 _CAN_VERB = re.compile(r"(?<![A-Za-z])CAN\s+(?:I|YOU|WE|IT|THEY|THE|AN?|THIS|THAT|MY|BE)(?![\w/]|\s+[a-z])")
 _CAN_BUS = re.compile(r"(?<![A-Za-z])can\s*(?:bus\b|fd\b|baud|bit\s?rate|heartbeat|network|communication|interface|protocol|匯流排|总线|總線|通訊|通讯|網路|介面)"
