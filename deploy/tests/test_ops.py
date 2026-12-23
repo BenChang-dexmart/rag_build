@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import shutil
+import ssl
 import time
 import unittest
 
@@ -53,6 +55,29 @@ class Ops(unittest.TestCase):
             ops.restore(tar, self.d / "restored2")
         H.report("35_restore", {"files": res["files"], "chain_ok": v["ok"], "anchors": v["n_anchors"], "tamper_refused": True,
                                 "off_machine_copy": "operator item O5 (backups share this machine's failure domain)"})
+
+    @unittest.skipUnless(shutil.which("openssl"), "no openssl")
+    def test_9_a_strict_client_accepts_the_certificate(self):
+        crt = ops.tls(self.cfg, "localhost", "127.0.0.1")
+        client, server = ssl.create_default_context(cafile=crt["ca"]), ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        client.verify_flags |= ssl.VERIFY_X509_STRICT  # the default from Python 3.13 on
+        server.load_cert_chain(crt["cert"], crt["key"])
+        for name, ok in (("localhost", True), ("127.0.0.1", True), ("example.com", False)):
+            up, down = ssl.MemoryBIO(), ssl.MemoryBIO()
+            ends = [client.wrap_bio(down, up, server_hostname=name), server.wrap_bio(up, down, server_side=True)]
+
+            def shake():
+                for _ in range(4):
+                    for end in ends:
+                        try:
+                            end.do_handshake()
+                        except ssl.SSLWantReadError:
+                            pass
+            if ok:
+                shake()
+                self.assertTrue(ends[0].getpeercert(), name)
+            else:
+                self.assertRaises(ssl.SSLCertVerificationError, shake)
 
     def test_27_backup_retention_35_days(self):
         ops.backup(self.cfg, self.clock())

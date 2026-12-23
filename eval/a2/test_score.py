@@ -1,10 +1,12 @@
-"""The scorer's lines at their limits, and replies the model did not finish."""
+"""The scorer's lines at their limits, and replies the model did not finish. The rows are made up; no stored run is read."""
 import json
+import os
+from pathlib import Path
 
 import pytest
 
 from eval.a2 import run, score
-from eval.a2.run import ON, sample, stored_rows
+from eval.a2.run import ON, sample
 from eval.a2.sample import changed_by_the_switch
 
 S = sample()
@@ -63,18 +65,41 @@ def test_the_sample():
 
 
 def test_the_whole_table_line_can_fail():
-    """Every question of its group asks for a whole table by the test score.py applies, and the switch changes its request."""
-    rows = {x["id"]: x for x in stored_rows()}
+    """Every question of its group (all of the development set) asks for a whole table by the test score.py applies."""
+    questions = {q["id"]: q for q in run.read("eval/rowq/dev_list.jsonl")}
     with score.r.assemble.other_index(score.r.INDEX) as chunks:
-        whole = [i for i, x in rows.items() if any(score.r.mvp4.whole_table(x["question"], (chunks.get(c.split("+")[0]) or {}).get("section_title") or "")
-                                                   for c in x["fact"]["trace"].get("chunk_ids") or [])]
-    assert sorted(whole) == sorted(S["whole_table"]) and len(whole) == 7
-    assert all(changed_by_the_switch(rows[i]["fact"]["trace"]) and rows[i]["groups"] == ["whole_table"] for i in whole)
+        titles = {}
+        for c in chunks.values():
+            titles.setdefault(c["doc_id"], []).append(c.get("section_title") or "")
+    whole = lambda q: any(score.r.mvp4.whole_table(q["question"], t) for g in q["gold"] for t in titles[g["doc_id"]])  # noqa: E731
+    assert len(S["whole_table"]) == 7 and all(whole(questions[i]) for i in S["whole_table"])
+    assert [i for i, x in ROWS.items() if changed_by_the_switch(x["fact"]["trace"])] == [TABLE]
 
 
-ROWS = {x["id"]: x for x in stored_rows()}
-TABLE = "ls-010"
-STORED = json.loads(ROWS[TABLE]["fact"]["trace"]["llm_raw"])  # the first four of nine rows; the program adds the rest
+def test_a_sealed_file_cannot_be_opened():
+    """conftest.py's guard is on, so every test of this folder that passes opened none. The path does not exist."""
+    path = "/data/no-such-sealed/facts.jsonl"
+    for read in (open, lambda p: os.open(p, os.O_RDONLY), lambda p: Path(p).read_text("utf-8"), lambda p: Path(p).read_bytes(), run.read):
+        with pytest.raises(PermissionError, match="sealed path"):
+            read(path)
+
+
+IO = "omj1e-ss:OMJ1E-rev1.1-20260414:s008:c000"
+TABLE, UNCHANGED, S1 = S["whole_table"][3], "made-up-protocol", "made-up-s1"
+STORED = {"status": "answer", "claims": [{"text": f"Pin {n} is {name}.", "passage": 1, "quote": f"| {n} | {name} |"}
+                                         for n, name in enumerate(("Y0 (DOUT)", "GND", "GND", "Reserved"), 1)],
+          "answer_type": "detailed"}  # the first four of nine rows; the program adds the rest
+
+
+def made_up(ident, question, group, **trace):
+    trace = {"route": ["omj1e"], "gate": None, "searched": None, "chunk_ids": [IO], "status": "answer", "dropped": [], "llm_raw": json.dumps(STORED)} | trace
+    return {"id": ident, "groups": [group], "question": question, "expected": "made up", "gold": None, "prompt_sha256": None, "ctl": None,
+            "fact": {"status": "answer", "model": "made up", "trace": trace}}
+
+
+ROWS = {x["id"]: x for x in (made_up(TABLE, "List every pin of the OMJ1E IO connector.", "whole_table"),
+                             made_up(UNCHANGED, "What is pin 1 of the OMJ1E IO connector?", "plain", gate="protocol", searched=[IO]),
+                             made_up(S1, "What is pin 1 of the IO connector?", "clarify", route=[], gate="s1_differ", searched=[IO], s1={"searched_groups": ["OMJ1E"]}))}
 
 
 def job(folder, ident, endpoint, control=()):
@@ -115,10 +140,6 @@ def refuse(error):
     return endpoint
 
 
-UNCHANGED = next(i for i, x in ROWS.items() if x["fact"]["trace"].get("llm_raw") and not changed_by_the_switch(x["fact"]["trace"]))
-S1 = next((i for i, x in ROWS.items() if "s1" in x["fact"]["trace"]), None)
-
-
 @pytest.mark.parametrize("endpoint", [refuse(run.r.CompletionError("truncated")), refuse(run.r.ContextLimit("too long")), lambda **_: '{"status": "answer", "claims": [{"te', lambda **_: None])
 def test_a_reply_cut_off_or_unreadable_is_no_answer_and_listed(tmp_path, endpoint):
     off, on = job(tmp_path, TABLE, endpoint)
@@ -127,7 +148,7 @@ def test_a_reply_cut_off_or_unreadable_is_no_answer_and_listed(tmp_path, endpoin
     assert list(listed["on"]) == [TABLE] and listed["off"] == {}
 
 
-@pytest.mark.parametrize("ident", [UNCHANGED, S1] if S1 else [UNCHANGED])
+@pytest.mark.parametrize("ident", [UNCHANGED, S1])
 def test_the_on_arm_shares_a_no_answer_of_the_same_request(tmp_path, ident):
     off, on = job(tmp_path, ident, refuse(run.r.CompletionError("truncated")), control=[ident])
     assert off["reply"]["reply"] == on["reply"]["reply"] and off["reply"]["status"] != "answer" and not on["live"]
