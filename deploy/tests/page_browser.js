@@ -25,7 +25,7 @@ class Front {  // one port that can go down and come up again
 
 function fakeService() {
   const S = { asked: [], ask: () => ({ body: OK }), session: () => ({ body: { username: "demo", csrf: "c", desk: true } }),
-    ready: () => ({ body: { ready: true } }), conv: () => ({ code: 404, body: { error: "not found" } }), list: () => ({ body: { items: [], next: null } }) };
+    ready: () => ({ body: { ready: true } }), conv: () => ({ code: 404, body: { error: "not found" } }), list: () => ({ body: { items: [], next: null } }), more: {} };
   S.make = () => http.createServer((q, r) => {
     let sent = "";
     q.on("data", (d) => { sent += d; });
@@ -38,7 +38,7 @@ function fakeService() {
       else if (u === "/api/conversations") a = S.list();
       else if (u.startsWith("/api/conversations/")) a = S.conv(u.split("/").pop());
       else if (u === "/api/ask") { S.asked.push(JSON.parse(sent)); a = await S.ask(JSON.parse(sent), S.asked.length); }
-      else a = { code: 404, body: { error: "not found" } };
+      else a = S.more[u] ? S.more[u](sent ? JSON.parse(sent) : null) : { code: 404, body: { error: "not found" } };
       if (a.cut) { r.writeHead(200, { "Content-Type": "application/json", "Content-Length": "5000" }); r.write('{"reply":'); return setTimeout(() => q.socket.destroy(), 100); }
       r.writeHead(a.code || 200, { "Content-Type": a.html ? "text/html; charset=utf-8" : "application/json" });
       r.end(a.html || a.raw || JSON.stringify(a.body));
@@ -294,7 +294,7 @@ const FAKE = {
     const row = "| " + Array(8).fill("一格內容").join(" | ") + " |";
     S.ask = () => ({ body: Object.assign({}, OK, { sections: { answer: [], notes: [{ item: null, text: "表\n" + row + "\n" + row }], sources: [], next: [] } }) });
     await p.setViewportSize({ width: 390, height: 844 });
-    await send(p, "表格");
+    await send(p, "表格"); await sleep(200);
     const cue = () => p.evaluate(() => { const t = document.querySelector(".table"); return [t.classList.contains("before"), t.classList.contains("after"), document.documentElement.scrollWidth <= innerWidth]; });
     assert.deepStrictEqual(await cue(), [false, true, true]);
     await p.evaluate(() => { document.querySelector(".table-scroll").scrollLeft = 9999; }); await sleep(200);
@@ -317,6 +317,153 @@ const FAKE = {
     assert.deepStrictEqual(await weights(), [bold, plain]);
     await p.locator("button.ref").nth(1).click();
     assert.deepStrictEqual(await weights(), [plain, bold]);
+  },
+  async the_cited_sentence_is_in_sight({ p, S }) {  // beside the panel; in the panel when that covers the answer
+    const n = 6, says = (i) => "第 " + i + " 個型號的指令碼與它的條件，這一句長到旁邊開著手冊原文時一定要折成兩行以上才放得下。";
+    S.ask = () => ({ body: Object.assign({}, OK, { claims: Array.from({ length: n }, (_, i) => ({ text: says(i + 1), title: "手冊", pages: [i + 1, i + 1], quote: "原文" + (i + 1) })),
+      sections: { notes: [], next: [], answer: Array.from({ length: n }, (_, i) => ({ text: says(i + 1), refs: [i + 1] })), sources: Array.from({ length: n }, (_, i) => ({ n: i + 1, title: "手冊", page: "第 " + (i + 1) + " 頁" })) } }) });
+    await send(p, "指令碼");
+    const bad = [];
+    for (const [w, h] of [[1366, 768], [1366, 900], [1400, 900], [1500, 900], [1536, 864], [1920, 1080], [1280, 720], [390, 844], [360, 740]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.locator("button.ref").last().click(); await sleep(150);
+      const v = await p.evaluate(() => {
+        const box = document.querySelector("#scroller").getBoundingClientRect(), line = [...document.querySelectorAll(".line")].pop().getBoundingClientRect();
+        const claim = document.querySelector(".ev-item.active .ev-claim"), panel = document.querySelector("#evidence").getBoundingClientRect();
+        return { line: line.top >= box.top - 1 && line.bottom <= box.bottom + 1, covered: line.right > panel.left + 1, told: !!claim && claim.checkVisibility() };
+      });
+      if (!v.line || v.covered !== v.told) bad.push([w, h, v]);
+      await p.click("#ev-close");
+      await p.evaluate(() => { const s = document.querySelector("#scroller"); s.scrollTop = s.scrollHeight; });
+    }
+    assert.deepStrictEqual(bad, []);
+  },
+  async rows_quoted_on_one_line({ p, S }) {  // many rows the model wrote as one: text that wraps; a table that is that wide stays one
+    const run = Array.from({ length: 12 }, (_, i) => i + " | OUT-" + i + " | What output " + i + " does.").join(" | ");
+    const bits = "| Bit | " + Array.from({ length: 16 }, (_, i) => 15 - i).join(" | ") + " |";
+    const claim = (n, quote) => ({ text: "句" + n, title: "手冊", pages: [n, n], quote });
+    S.ask = () => ({ body: Object.assign({}, OK, { claims: [claim(1, run), claim(2, bits + "\n" + bits.replace("Bit", "Use"))], sections: { notes: [], next: [],
+      answer: [{ text: "句1", refs: [1] }, { text: "句2", refs: [2] }], sources: [1, 2].map((n) => ({ n, title: "手冊", page: "第 " + n + " 頁" })) } }) });
+    await p.setViewportSize({ width: 360, height: 740 });
+    await send(p, "功能表");
+    await p.locator("button.ref").first().click();
+    const v = await p.evaluate(() => [...document.querySelectorAll(".ev-quote")].map((q) => ({ tables: q.querySelectorAll("table").length, rows: q.querySelectorAll("tr").length, wide: q.scrollWidth > q.clientWidth, text: q.innerText })));
+    assert.deepStrictEqual([v[0].tables, v[0].wide, v[1].tables, v[1].rows], [0, false, 1, 2]);
+    assert(v[0].text.includes("11 | OUT-11 | What output 11 does."), v[0].text);
+  },
+  async a_rating_keeps_the_open_form({ p, S }) {
+    S.ask = () => ({ body: Object.assign({}, OK, { request_id: "r1" }) });
+    S.more["/api/feedback"] = () => ({ body: { ok: true } });
+    await send(p, "第一題");
+    await p.getByRole("button", { name: "轉人工" }).click();
+    await p.fill(".trial-box textarea", "馬達會異音");
+    await p.getByRole("button", { name: "有幫助" }).click();
+    await p.waitForFunction(() => document.querySelector(".trial-msg").textContent.includes("已收到回饋"));
+    assert.strictEqual(await p.locator(".trial-box textarea").inputValue(), "馬達會異音");
+    await p.getByRole("button", { name: "沒幫助" }).click();
+    await p.locator(".trial-box").getByRole("button", { name: "送出" }).click();
+    await p.waitForFunction(() => !document.querySelector(".trial-box"));  // its own form closes
+  },
+  async a_low_window({ p, S }) {  // a phone on its side: the conversations can be reached, and 送出 with the keyboard open
+    S.list = () => ({ body: { items: Array.from({ length: 4 }, (_, i) => ({ id: "c" + i, title: "舊對話 " + i, date: "2026-12-21", group: "yesterday" })), next: null } });
+    await p.setViewportSize({ width: 740, height: 360 });
+    await p.reload(); await sleep(300);
+    await p.click("#side-toggle");
+    const seen = await p.evaluate(() => {
+      const last = [...document.querySelectorAll(".side-item")].pop(); last.scrollIntoView({ block: "end", behavior: "instant" });
+      return [...document.querySelectorAll(".side-item")].filter((e) => { const r = e.getBoundingClientRect(); return [r.top + 2, r.bottom - 2].every((y) => y >= 0 && y <= innerHeight && e.contains(document.elementFromPoint(r.left + 20, y))); }).length;
+    });
+    assert(seen >= 3, "conversations in sight: " + seen);
+    await p.click("#side-close");
+    const bad = [];
+    for (const [w, h] of [[740, 180], [844, 200], [360, 400]]) for (const n of [1, 120, 500]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.fill("#question-input", "字".repeat(n));
+      const low = await p.evaluate(() => document.querySelector("#submit-btn").getBoundingClientRect().bottom - innerHeight);
+      if (low > 0) bad.push([w, h, n, low]);
+      if (SPEC.shots && n === 120) await p.screenshot({ path: path.join(SPEC.shots, "8-low-window-" + w + ".png") });
+    }
+    assert.deepStrictEqual(bad, []);
+  },
+  async too_long_is_said({ p, S }) {  // the whole text reaches the service's own check, and comes back whole
+    const text = "參數表 ".repeat(200) + "以上，請問 04-02 的範圍是多少？";
+    S.ask = (b) => b.question.length > 500 ? { code: 413, body: { status: "rejected_input", message: "問題超過 500 字。" } } : { body: OK };
+    await p.evaluate((t) => { const i = document.querySelector("#question-input"); i.focus(); document.execCommand("insertText", false, t); }, text);
+    assert.strictEqual(await p.locator("#char-count").innerText(), text.length + " / 500");
+    await p.click("#submit-btn"); await sleep(50); await settled(p);
+    const v = await view(p);
+    assert.deepStrictEqual([v.replies[0].tag, v.replies[0].text.includes("超過 500 字"), v.input], ["請重新輸入", true, text]);
+    await shot(p, "5-too-long");
+  },
+  async typed_text_stays_when_another_conversation_is_opened({ p, S }) {
+    S.list = () => ({ body: { items: ["c1", "c2"].map((id) => ({ id, title: "舊對話 " + id, date: "2026-12-21", group: "yesterday" })), next: null } });
+    S.conv = (id) => ({ body: { id, title: id, turns: [{ question: "Q " + id, state: null, code: 200, reply: OK, ticket: null, rating: null }] } });
+    await p.reload(); await sleep(300);
+    await p.fill("#question-input", "打到一半的下一題");
+    await p.locator(".side-open").first().click(); await settled(p); await sleep(200);
+    const v = await view(p);
+    assert.deepStrictEqual([v.users, v.input], [["Q c1"], "打到一半的下一題"]);
+    await p.click("#new-chat");
+    assert.strictEqual((await view(p)).input, "");
+    // 取消 in the list gives the keyboard back where it was
+    await p.locator(".side-remove").nth(1).focus(); await p.keyboard.press("Enter"); await p.keyboard.press("Enter");
+    assert.strictEqual(await p.evaluate(() => document.activeElement.getAttribute("aria-label")), "從清單移除：舊對話 c2");
+  },
+  async waiting_and_a_dead_connection({ p, S, url }) {  // nothing arrives and nothing breaks off: after the service's own limit it is a lost connection
+    await p.clock.install(); await p.goto(url); await sleep(300);
+    let go; const gate = new Promise((r) => { go = r; });
+    S.ask = async () => { await gate; return { body: OK }; };
+    await p.fill("#question-input", "慢的題"); await p.click("#submit-btn"); await sleep(300);
+    const says = () => p.locator(".typing-indicator").innerText();
+    await p.clock.runFor(5000);
+    assert(!/人較多/.test(await says()), await says());
+    await p.clock.runFor(20000);
+    assert(/正在查閱手冊，已等待 2\d 秒.*人較多/.test(await says()), await says());
+    await shot(p, "6-long-wait");
+    await p.clock.runFor(220000);
+    assert(/已等待 24\d 秒/.test(await says()), "given up before the service: " + await says());
+    await p.clock.runFor(20000); await sleep(300);
+    const v = await view(p);
+    assert.deepStrictEqual([v.replies.map((x) => x.tag), v.input, await p.locator("#submit-btn").innerText()], [[DOWN], "慢的題", "送出"]);
+    go();
+  },
+  async an_answer_that_came_while_another_was_waited_for({ p, S }) {  // both are in the conversation the page shows
+    const turn = (question) => ({ question, state: null, code: 200, reply: OK, ticket: null, rating: null }), turns = [];
+    S.list = () => ({ body: { items: turns.length ? [{ id: "c1", title: "起頭", date: "2026-12-21", group: "today" }] : [], next: null } });
+    S.conv = () => ({ body: { id: "c1", title: "起頭", turns } });
+    S.ask = async (b) => { await sleep(b.question === "慢題" ? 1500 : b.question === "快題" ? 1800 : 0); turns.push(turn(b.question)); return { body: Object.assign({}, OK, { conversation_id: "c1" }) }; };
+    await send(p, "起頭"); await sleep(200);
+    await p.fill("#question-input", "慢題"); await p.click("#submit-btn"); await sleep(100);
+    await p.click("#new-chat");
+    await p.locator(".side-open").first().click(); await settled(p); await sleep(100);
+    await p.fill("#question-input", "快題"); await p.click("#submit-btn"); await sleep(2600);
+    assert.deepStrictEqual((await view(p)).users, ["起頭", "慢題", "快題"]);
+  },
+  async mail_form({ p, S }) {  // the page with the hand-off by mail
+    S.ask = () => ({ body: Object.assign({}, OK, { request_id: "r1", ticket_offer: "engineering" }) });
+    S.more["/api/tickets/draft"] = () => ({ body: { contact_name: "展示", case_details: { model: "BVP", alarm: "" } } });
+    S.more["/api/tickets/preview"] = () => ({ body: { subject: "[技術] BVP", reply_to: "a@example.com", text: "內文一行\n".repeat(60), preview: "x" } });
+    S.more["/api/tickets"] = (b) => ({ body: b ? { ticket: "ABCD1234", mail: "sent" } : { items: [] } });
+    const has = (sel) => p.evaluate((q) => !!document.activeElement.closest(q), sel), bad = [];
+    for (const [w, h] of [[360, 740], [360, 640], [390, 664], [740, 360], [1366, 768], [1280, 720]]) {
+      await p.setViewportSize({ width: w, height: h });
+      await p.reload(); await sleep(200);
+      await send(p, "重量");
+      await p.getByRole("button", { name: "寄給真人處理" }).click(); await sleep(400);
+      await p.fill(".mail-form input[type=email]", "a@example.com");
+      await p.locator(".mail-form .primary").focus(); await p.keyboard.press("Enter");
+      await p.waitForFunction(() => document.querySelector(".mail-text")); await sleep(900);
+      const top = await p.evaluate(() => { const r = document.querySelector(".mail-note").getBoundingClientRect(), s = document.querySelector("#scroller").getBoundingClientRect(); return r.top >= s.top - 1 && r.bottom <= s.bottom; });
+      if (!top) bad.push([w, h, "the preview does not start at its top"]);
+      if (!await has(".mail-sheet") || await has("button")) bad.push([w, h, "focus after the preview"]);  // not on the button: a second Enter would send unread
+      await p.locator(".mail-sheet").getByRole("button", { name: "返回修改" }).focus(); await p.keyboard.press("Enter");
+      if (!await has(".mail-form")) bad.push([w, h, "focus after going back"]);
+      await p.locator(".mail-form .primary").focus(); await p.keyboard.press("Enter"); await sleep(300);
+      await p.locator(".mail-sheet .primary").focus(); await p.keyboard.press("Enter");
+      await p.waitForFunction(() => document.querySelector(".trial-msg").textContent.includes("已寄出")); await sleep(100);
+      if (!await has(".trial-msg")) bad.push([w, h, "focus after sending"]);
+    }
+    assert.deepStrictEqual(bad, []);
   },
   async long_answer({ p, S }) {
     S.ask = async () => { await sleep(SPEC.wait_s * 1000); return { body: OK }; };
@@ -348,6 +495,27 @@ const REAL = {
     assert.deepStrictEqual([v.users, v.input, v.replies.length], [["SLEEP 第一題"], "", 1]);
     assert.strictEqual(v.replies[0].tag, "");
     assert.strictEqual(calls().filter((c) => c.includes("第一題")).length, 1);
+    assert.deepStrictEqual(await p.locator(".side-title").allInnerTexts(), ["SLEEP 第一題"]);
+  },
+  async reload_while_waiting({ p, url }) {  // the service finishes the question; 送出 looks for its answer first
+    await login(p, url);
+    for (const talk of ["new", "the same"]) {  // the second time the same words were already answered in it
+      const n = calls().length;
+      await p.fill("#question-input", "SLEEP 第四題"); await p.click("#submit-btn"); await sleep(250);
+      await p.reload();
+      await noteSays(p, "再按「送出」");
+      assert.strictEqual((await view(p)).input, "SLEEP 第四題", talk);
+      await shot(p, "7-reloaded-while-waiting");
+      await sleep(1200);
+      await p.click("#submit-btn"); await sleep(50); await settled(p); await sleep(500);
+      const v = await view(p);
+      assert.deepStrictEqual([v.users.length, v.replies.length, v.input, v.note, calls().length], [talk === "new" ? 1 : 2, talk === "new" ? 1 : 2, "", "", n + 1], talk);
+    }
+    const n = calls().length;
+    await p.fill("#question-input", "SLEEP 第四題"); await p.click("#submit-btn"); await sleep(250);
+    await p.goto(url + "/login"); await sleep(1200); await p.goto(url + "/"); await sleep(1000);  // finished before the page is back
+    const v = await view(p);
+    assert.deepStrictEqual([v.users.length, v.input, v.note, calls().length], [3, "", "", n + 1]);
   },
   async lost_answer_by_retry({ p, front, url }) {  // the same question was answered before in the conversation: only a new answer counts
     await login(p, url);

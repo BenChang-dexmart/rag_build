@@ -203,6 +203,7 @@
     body.panel-open.side-docked .app { grid-template-columns: 18rem minmax(0, 1fr) 27rem; }
     body.panel-open .evidence { position: static; width: auto; }
     body.panel-open:not(.side-docked) .bar { grid-column: 1 / -1; }
+    .ev-claim.beside { display: none; }
   }
   @media (min-width: 1501px) { body:not(.panel-open) .line:has(.ref) { grid-template-columns: minmax(0, 1fr) 19.5rem; } }
   @media (max-width: 1500px) { .panel-open .line { grid-template-columns: minmax(0, 1fr); gap: .3rem; } }
@@ -221,6 +222,8 @@
     .fine span { display: inline; margin-right: 0; }
     .table .cell { max-width: 14rem; }
   }
+  @media (max-height: 480px) { .rail { overflow-y: auto; } .rail .side-list { flex: none; overflow: visible; } }  /* a phone on its side: the rail scrolls as one */
+  @media (max-height: 300px) { .fine { display: none; } .composer textarea { max-height: 4rem; } }  /* and with its keyboard open */
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -250,7 +253,7 @@
     <div class="dock"><div class="col">
       <div class="service-note hidden" id="service-note" role="status"></div>
       <form class="composer" id="ask-form">
-        <textarea id="question-input" maxlength="500" rows="1" required placeholder="請輸入您的問題" aria-label="問題" autofocus></textarea>
+        <textarea id="question-input" rows="1" required placeholder="請輸入您的問題" aria-label="問題" autofocus></textarea>
         <span class="hint" id="char-count"></span>
         <button type="submit" class="primary" id="submit-btn">送出</button>
       </form>
@@ -297,8 +300,9 @@
   let withList = false;  // the service keeps this account's conversations (the desk is on)
   let currentId = null;  // the conversation on the page; null until its first question is answered
   let replaying = false;
-  let failed = null;     // the last question on this page that got no answer: { question, state, conversation, listed, lost, user, error }
+  let failed = null;     // the last question on this page that got no answer: { question, state, conversation, listed, lost, user, error; seen after a reload }
   let unopened = null;   // the conversation that could not be opened
+  let behind = false;    // an answer came into the conversation on the page while the next question was waited for
   function updateCount() {
     countEl.textContent = input.value.length >= 400 ? input.value.length + " / 500" : "";  // only near the limit
     submitBtn.disabled = busy || !input.value.trim();
@@ -371,14 +375,14 @@
   const isRule = function (cells) { return cells.every(function (c) { return /^:?-{2,}:?$/.test(c); }); };
   function quoteText(target, text) {  // the manual's words; its table rows ("a | b") as cells
     let table = null;
-    String(text).replace(/<!--[\s\S]*?-->/g, "").replace(/\|\s+\|(?=\s*\S)/g, "|\n|").split("\n").forEach(function (line) {
-      if (!line.trim()) return;
-      const cells = cellsOf(line);
-      if (isRule(cells)) return;
-      const filled = cells.filter(Boolean);
-      if (filled.length < 2) {
+    const rows = String(text).replace(/<!--[\s\S]*?-->/g, "").replace(/\|\s+\|(?=\s*\S)/g, "|\n|").split("\n").filter(function (line) { return line.trim(); })
+      .map(cellsOf).filter(function (cells) { return !isRule(cells); }).map(function (cells) { return cells.filter(Boolean); });
+    rows.forEach(function (filled) {
+      // a very long row that no other row matches is many rows written as one: it reads as text, not as a table
+      const run = filled.length > 12 && rows.filter(function (r) { return r.length === filled.length; }).length === 1;
+      if (filled.length < 2 || run) {
         table = null;
-        if (filled.length) target.appendChild(node("div", "quote-text", filled[0]));
+        if (filled.length) target.appendChild(node("div", "quote-text", filled.join(" | ")));
         return;
       }
       if (!table) table = manualTable(target);
@@ -406,7 +410,8 @@
       const item = node("li", "ev-item");
       const doc = item.appendChild(node("div", "ev-doc", (answer.numbered ? "[" + ev.label + "] " : "") + ev.title));
       if (ev.page) doc.appendChild(node("span", "ev-page", ev.page));
-      if (ev.text && (ev.extra || !ev.quote)) item.appendChild(node("p", "ev-claim", ev.text));  // else it stands beside the panel
+      // a sentence that stands beside the panel is not repeated in it; a panel over the answer shows it
+      if (ev.text) item.appendChild(node("p", ev.extra || !ev.quote ? "ev-claim" : "ev-claim beside", ev.text));
       if (ev.quote) {
         const quote = item.appendChild(node("div", "ev-quote"));
         quote.appendChild(node("div", "ev-quote-label", "手冊原文"));
@@ -421,6 +426,7 @@
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
     document.body.classList.add("panel-open");
+    if (trigger) (trigger.closest(".line") || trigger).scrollIntoView({ behavior: "instant", block: "nearest" });  // the lines have moved
     scrim.classList.toggle("hidden", panelDocks());
     panelTitle.textContent = "手冊依據（" + answer.evidence.length + "）";
     if (active) panelList.scrollTop = active.offsetTop - 8;
@@ -731,7 +737,7 @@
     const timer = window.setInterval(function () {
       if (!document.body.contains(view.article)) { window.clearInterval(timer); return; }
       const s = Math.floor((Date.now() - started) / 1000);
-      text.nodeValue = label + "，已等待 " + s + " 秒";
+      text.nodeValue = label + "，已等待 " + s + " 秒" + (s < 20 ? "" : "。使用的人較多時會久一點，請稍候");
     }, 1000);
     scrollNewest(view.article);
     return view.article;
@@ -935,7 +941,7 @@
       const r = await postJSON("/api/feedback", { request_id: rid, rating: rating, category: category || null,
                                                   correction_text: text || null });
       msg.textContent = r.status === 200 ? "已收到回饋，謝謝。" : (r.status === 413 ? "意見太長（上限 2000 字）。" : "回饋未送出，請稍後再試。");
-      if (r.status === 200) { up.classList.toggle("picked", rating === "up"); down.classList.toggle("picked", rating === "down"); close(); }
+      if (r.status === 200) { up.classList.toggle("picked", rating === "up"); down.classList.toggle("picked", rating === "down"); if (box && box.dataset.kind === "feedback") close(); }
     }
     function ticketBox(source) {
       if (!open("ticket")) return;
@@ -1044,7 +1050,10 @@
   const DRAFT = "dexrag-draft";
   function plain(text) { return String(text || "").normalize("NFKC").replace(/\s+/g, " ").trim(); }
   function same(a, b) { return plain(a) === plain(b); }
-  function holdDraft(question, state) { keep(DRAFT, JSON.stringify({ user: account, question: question, state: state || null })); }
+  function holdDraft(question, state, sent) {  // sent: the ask it belongs to, when the service may be working on it
+    keep(DRAFT, JSON.stringify({ user: account, question: question, state: state || null,
+      sent: sent ? { conversation: sent.conversation, listed: sent.listed && Array.from(sent.listed), seen: Array.from(shownReplies) } : null }));
+  }
   function goToLogin() {
     if (input.value.trim()) holdDraft(input.value, pendingState);
     window.location.href = "/login";
@@ -1055,13 +1064,24 @@
     fitInput();
     return true;
   }
+  let sentBefore = null;  // the held question was sent before the reload
   sessionReady.then(function () {  // after a new login or a reload
     let held = null;
     try { held = JSON.parse(recall(DRAFT)); } catch (e) { /* none */ }
     if (!held) return;
     if (held.user !== account || typeof held.question !== "string") { keep(DRAFT, null); return; }
-    if (!busy && !input.value.trim() && putBack(held.question) && !recall("dexrag-conversation")) setPending(held.state);
+    if (busy || input.value.trim() || !putBack(held.question)) return;
+    if (!recall("dexrag-conversation")) setPending(held.state);
+    if (held.sent) sentBefore = { question: held.question, state: held.state, conversation: held.sent.conversation, lost: true,
+      listed: held.sent.listed && new Set(held.sent.listed), seen: new Set(held.sent.seen) };
   });
+  async function lookAgain(ask) {  // the service finishes a question by itself; 送出 looks for its answer first (retry)
+    failed = ask;
+    const found = await findAnswer(ask).catch(function () { return null; });
+    if (busy || failed !== ask) return;
+    if (found) showFound(ask, found);
+    else showNote("剛才送出的問題可能還在查閱中。請過一分鐘再按「送出」，已完成的回答會直接顯示。");
+  }
   const FAILED = {
     down: ["服務暫時無法使用", "目前連不到服務，這一題還沒有得到回答。如果其他網站也打不開，請先檢查您的網路。"],
     unreadable: ["回答無法顯示", "收到的回覆不完整，無法顯示。請按「重試」再問一次。"],
@@ -1075,13 +1095,14 @@
     const mine = Object.assign(ask, { lost: why === "down", user: user });
     mine.error = appendError(FAILED[why][0], lines, "重試", function () { retry(mine); });
     failed = mine;
-    holdDraft(ask.question, ask.state);
+    holdDraft(ask.question, ask.state, why === "down" ? ask : null);
     if (here) setPending(ask.state);
     if (why === "down") watchService();
   }
   function refused(ask, data, user) {  // the service answered: no answer to this one
     if (!display(false, data, ask.question, ask.state)) { fail(ask, "unreadable", user); return; }
     putBack(ask.question);
+    holdDraft(ask.question, ask.state);
     setPending(ask.state);
     const mine = Object.assign(ask, { lost: false, gone: data.status === "not_found", user: user, error: messages.lastElementChild });
     mine.conversation = data.conversation_id || ask.conversation;
@@ -1110,13 +1131,14 @@
     }
     for (const id of ids) {
       const got = await get("/api/conversations/" + encodeURIComponent(id));
-      if (got && got.turns.some(function (t) { return t.code < 400 && same(t.question, ask.question) && !shownReplies.has(t.reply.request_id); })) return id;
+      if (got && got.turns.some(function (t) { return t.code < 400 && same(t.question, ask.question) && !(ask.seen || shownReplies).has(t.reply.request_id); })) return id;
     }
     return null;
   }
   function showFound(ask, id) {
     if (same(input.value, ask.question)) { input.value = ""; fitInput(); }
     keep(DRAFT, null);
+    loadList();
     return openConversation(id, true);
   }
   async function retry(ask) {
@@ -1130,7 +1152,7 @@
       if (found) { stopWatch(); showFound(ask, found); return; }
     }
     const here = document.body.contains(ask.user);  // then it goes into the conversation on the page, whatever was asked since
-    [ask.user, ask.error].forEach(function (el) { el.remove(); });
+    [ask.user, ask.error].forEach(function (el) { if (el) el.remove(); });
     if (withList && (ask.gone || !here && ask.conversation !== currentId)) {
       if (ask.gone || !ask.conversation) { clearPage(true); setCurrent(null); }
       else {
@@ -1155,7 +1177,7 @@
     }
     serviceNote.classList.toggle("ok", !!ok);
     serviceNote.classList.remove("hidden");
-    if (failed && failed.error.isConnected) failed.error.scrollIntoView({ behavior: "smooth", block: "nearest" });  // the note took its place
+    if (failed && failed.error && failed.error.isConnected) failed.error.scrollIntoView({ behavior: "smooth", block: "nearest" });  // the note took its place
   }
   async function probe() {  // /readyz waits up to 5 s for the engine; demo/server.py has none and answers 404
     try {
@@ -1195,7 +1217,6 @@
     const fromInput = preparedQuestion === undefined;
     const turn = String(fromInput ? input.value : preparedQuestion).trim();
     if (!turn || busy) return;
-    if (turn.length > 500) return;
     if (fromInput && failed && same(turn, failed.question)) { retry(failed); return; }  // the question put back into the box
     const requestState = fromInput ? pendingState : preparedState || null;
     const requestId = conversationId, askedIn = currentId;
@@ -1211,18 +1232,21 @@
     input.focus({ preventScroll: true });
     const ask = { question: turn, state: requestState, conversation: askedIn, listed: listLoaded ? new Set(listed.map(function (x) { return x.id; })) : null };
     const mine = controller = new AbortController();
-    let response = null, why = null;
+    let response = null, why = null, late = false, limit = 0;
     try {
       await openSession();
-      holdDraft(turn, requestState);
+      holdDraft(turn, requestState, ask);
+      // the service gives up after 250 s (deploy/config.py budget_s, and 10 s): silence after that is a dead connection
+      if (csrfToken) limit = window.setTimeout(function () { late = true; mine.abort(); }, 260000);
       const body = { question: turn, state: requestState };
       if (withList) body.conversation_id = askedIn;
       response = served === "login" ? { ok: false, data: {}, login: true } : await askService(body, mine.signal);
     } catch (error) {
-      if (error && error.name === "AbortError") return;
-      if (!(error && error.unreachable)) console.error(error);
-      why = error && error.unreachable ? "down" : "page";
+      if (error && error.name === "AbortError" && !late) return;
+      if (!late && !(error && error.unreachable)) console.error(error);
+      why = late || error && error.unreachable ? "down" : "page";
     }
+    window.clearTimeout(limit);
     const moved = requestId !== conversationId;
     if (!moved) {
       typing.remove();
@@ -1235,7 +1259,7 @@
       if (response.ok) keep(DRAFT, null);
       if (response.login) putBack(turn);
       if (withList) loadList();
-      if (data.conversation_id && data.conversation_id === currentId && !busy) openConversation(currentId, true);
+      if (data.conversation_id && data.conversation_id === currentId) { if (busy) behind = true; else openConversation(currentId, true); }
       return;
     }
     if (response.login) {  // the session expired or changed: log in again; the question waits in the box
@@ -1246,7 +1270,7 @@
     }
     if (withList && data.conversation_id) setCurrent(data.conversation_id);
     if (!response.ok) refused(ask, data, user);
-    else if (display(true, data, turn, requestState)) keep(DRAFT, null);
+    else if (display(true, data, turn, requestState)) { keep(DRAFT, null); if (behind) openConversation(currentId, true); }
     else fail(Object.assign(ask, { conversation: data.conversation_id || askedIn }), "unreadable", user);
     if (withList) loadList();
   }
@@ -1260,7 +1284,9 @@
     closePanel();
     messages.innerHTML = "";
     const unanswered = failed && same(input.value, failed.question);  // stays in the box
+    if (failed && failed.seen) stopWatch();  // its note is about the box
     failed = unopened = null;
+    behind = false;
     if (!keepDraft && !unanswered) { input.value = ""; input.style.height = ""; keep(DRAFT, null); }
     updateWelcome();
     updateCount();
@@ -1362,7 +1388,11 @@
       buttons.appendChild(yes); buttons.appendChild(no);
       box.appendChild(buttons);
       row.replaceChildren(box);
-      no.addEventListener("click", function () { drawList(); });
+      no.addEventListener("click", function () {
+        drawList();
+        const back = Array.prototype.find.call(sideList.querySelectorAll(".side-item"), function (el) { return el.dataset.id === x.id; });
+        if (back) back.querySelector(".side-remove").focus();
+      });
       yes.addEventListener("click", async function () {
         yes.disabled = true;
         const r = await postJSON("/api/conversations/" + x.id + "/remove", {});
@@ -1408,13 +1438,15 @@
     drawList();
   }
   async function openConversation(id, keepDraft) {
+    const typed = input.value;
     clearPage(keepDraft);
+    putBack(typed);  // only 新對話 empties the box
     const run = conversationId;
     setCurrent(id);
     setBusy(true);  // no question into a conversation that is not on the page yet
     let response = null, got = null, down = false;
     try {
-      response = await reach(fetch("/api/conversations/" + encodeURIComponent(id)));
+      response = await reach(fetch("/api/conversations/" + encodeURIComponent(id), { signal: AbortSignal.timeout(20000) }));
       got = response.ok ? await reach(response.json()) : null;
       down = response.status >= 502 && response.status <= 504;
     } catch (error) { down = !!error.unreachable; }
@@ -1445,13 +1477,14 @@
     if (messages.lastElementChild) messages.lastElementChild.scrollIntoView({ behavior: "instant", block: "start" });
     input.focus({ preventScroll: true });
   }
-  sessionReady.then(function () {
+  sessionReady.then(async function () {
     if (!withList) return;
     $("side-head").classList.remove("hidden");
     placeSide();
     loadList();
     const last = recall("dexrag-conversation");
-    if (last && !busy && !messages.childElementCount) openConversation(last, true);
+    if (last && !busy && !messages.childElementCount) await openConversation(last, true);
+    if (sentBefore && !busy && !failed && !unopened && same(input.value, sentBefore.question)) lookAgain(sentBefore);
   });
   document.addEventListener("visibilitychange", function () { if (withList && !document.hidden) loadList(); });  // another tab may have asked
   placeSide();

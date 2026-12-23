@@ -27,6 +27,8 @@
       const form = box.appendChild(node("div", "mail-form")), sheet = box.appendChild(node("div", "mail-sheet hidden"));
       const say = box.appendChild(node("div", "mail-say"));
       say.setAttribute("role", "status");
+      form.tabIndex = sheet.tabIndex = msg.tabIndex = -1;  // what replaces the pressed button takes the focus, never a button that sends
+      const focusOn = function (el) { el.focus({ preventScroll: true }); };
       const cat = selectOf(TICKET_CATEGORIES, data.ticket_offer || "engineering");
       field(form, "類別", cat);
       const known = { model: line("型號（可略過）"), alarm: line("警報碼或燈號（可略過）"), symptom: document.createElement("textarea") };
@@ -47,7 +49,7 @@
         if (r.status === 401) { goToLogin(); return; }
         tell(typeof r.data.message === "string" ? r.data.message : "目前無法處理，請稍後再試。");
       };
-      const back = function () { sheet.classList.add("hidden"); form.classList.remove("hidden"); };
+      const back = function () { sheet.classList.add("hidden"); form.classList.remove("hidden"); focusOn(form); };
       toSheet.addEventListener("click", async function () {
         say.textContent = "";
         if (!mail.value.trim() || !mail.checkValidity()) { mail.focus(); tell("請填寫正確的 Email，公司人員才能回信給您。"); return; }
@@ -64,13 +66,14 @@
           send.disabled = edit.disabled = true;
           const s = await postJSON("/api/tickets", Object.assign(wanted, { preview: r.data.preview }));
           send.disabled = edit.disabled = false;
-          if (s.status === 200 || s.status === 409 && s.data.error === "exists") { mailState(s.data.mail, s.data.ticket); close(); return; }
+          if (s.status === 200 || s.status === 409 && s.data.error === "exists") { mailState(s.data.mail, s.data.ticket); close(); focusOn(msg); return; }
           if (s.data.error === "changed") back();
           refused(s);
         });
         form.classList.add("hidden");
         sheet.classList.remove("hidden");
-        sheet.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        focusOn(sheet);
+        sheet.scrollIntoView({ behavior: "smooth", block: "start" });  // read from its first line
       });
       show();
       const draft = await fetch("/api/tickets/draft?request_id=" + encodeURIComponent(rid)).then(function (r) { return r.ok ? r.json() : null; })
