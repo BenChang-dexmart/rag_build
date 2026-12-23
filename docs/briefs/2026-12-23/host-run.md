@@ -23,7 +23,7 @@
 | 20:25 | 21:07 | 21:04 | 30 | 18m |
 | 20:42 | 21:23 | 不做第 4、5 步 | | |
 
-第 4 步開始得比表上晚，就改用下一列；晚於 21:04 就不做。第 4 步的上限到 21:22；第 5 步自己在 21:22 停止。**21:23 不管跑完沒有，都做第 6 步，有什麼取回什麼。**
+**第 4 步會停掉服務：一定要等第 2 步的 `accept.py` 印出結束訊息、指令返回後才開始**（最後一題可能比 `UNTIL` 早 1 分鐘內才回來）。第 4 步開始得比表上晚，就改用下一列；晚於 21:04 就不做。第 4 步的上限到 21:22；第 5 步自己在 21:22 停止。**21:23 不管跑完沒有，都做第 6 步，有什麼取回什麼。**
 
 ## 帳號與上限（查過程式，沒有擋住的地方）
 
@@ -54,7 +54,7 @@ PY=/data/Dexmart/rag/.venv/Scripts/python.exe
 "$PY" eval/sys1/suite_pack.py "$COMMIT" --to C:/data/tmp/dx/sys1/suite/suite.tgz
 
 (cd /data/tmp/dx/sys1/suite && scp -P 2223 -i ~/.ssh/isaac_gpu -o BatchMode=yes suite.tgz suite.tgz.sha256 ubuntu@127.0.0.1:)
-"${H[@]}" 'set -e; sha256sum -c suite.tgz.sha256; rm -rf suite; mkdir suite; tar xzf suite.tgz -C suite; rm suite.tgz suite.tgz.sha256; cat suite/COMMIT'
+"${H[@]}" 'set -e; sha256sum -c suite.tgz.sha256; [ ! -e suite ] || [ -f suite/COMMIT ] || { echo "~/suite is not ours; stop"; exit 1; }; rm -rf suite; mkdir suite; tar xzf suite.tgz -C suite; rm suite.tgz suite.tgz.sha256; cat suite/COMMIT'
 ```
 
 ## 2. 問題（約 24 分）
