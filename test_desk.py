@@ -203,8 +203,15 @@ NOT = ["OMS1C 是用哪種通訊？", "OMJ1E 走 CAN 還是 EtherCAT", "OMS1 型
        "What does the E on the OMS2 display mean?", "What does LED C on the OMS2 mean", "OMS2 E 是什麼警報", "OMS2 溫度 80 C 代表什麼"]
 # a hazard word in a question the manuals answer: the engine, no warning / not clear which: the engine, the warning first
 LOOKED_UP = ["冒煙時驅動器會輸出什麼警報碼", "爆炸圖在哪一頁", "火災警報連動 DI 怎麼設", "沒有冒煙，只是過電流警報", "漏電斷路器要選多大",
-             "怎麼避免觸電", "手冊上觸電標示代表什麼", "What does the electric shock warning label mean"]
-UNSURE = ["馬達冒煙會是什麼原因", "如果冒煙了，會跳哪個警報", "BVP 為什麼起火", "Why does the drive smoke?", "爆炸會影響編碼器嗎", "漏電是哪一條線的問題"]
+             "怎麼避免觸電", "手冊上觸電標示代表什麼", "失控(runaway)代表什麼", "怎麼避免觸電，手冊有寫嗎",
+             "冒煙的時候會顯示什麼警報", "速度失控時會跳什麼警報", "What does the electric shock warning label mean"]
+UNSURE = ["馬達冒煙會是什麼原因", "如果冒煙了，會跳哪個警報", "BVP 為什麼起火", "Why does the drive smoke?", "爆炸會影響編碼器嗎", "漏電是哪一條線的問題",
+          # an alarm looked up beside it, in another clause; what a person is to do then
+          "BVP PWR 燈閃三下代表什麼？驅動器有燒焦味", "驅動器冒煙，燈閃三下是什麼意思", "馬達停不下來，AL05 代表什麼？", "手臂現在停不下來！AL05 是什麼意思",
+          "手冊上說按急停就會停，可是急停沒反應", "The motor won't stop, what does alarm 5 mean?", "the drive is smoking, what does alarm 5 mean?",
+          "那停不下來呢（上一題：DEV AL05 代表什麼？）", "马达停不下来，AL05 代表什么", "馬達失控，如何避免撞到人",
+          "觸電的時候要怎麼處理", "漏電的時候要怎麼做", "著火時該怎麼處理", "馬達冒煙時要怎麼處理", "手臂停不下來時怎麼處理", "失控時怎麼辦",
+          "急停沒反應時怎麼辦", "馬達失控的時候怎麼緊急關掉", "触电的时候要怎么处理"]
 
 
 def test_a_hazard_that_may_be_real_gets_the_warning_and_the_manuals():
@@ -479,6 +486,36 @@ Sparks are coming out of the connector
 手臂被夾到怎麼辦
 被機械手夾住了
 剛剛被機器手臂夾到
+救命
+救命！
+救我
+快來人
+SOS
+有人倒地
+有人倒下
+同事晕过去了
+有人被壓在下面
+抱閘怎麼釋放 有人壓在下面
+主管被撞到
+學弟被夾到
+学妹被撞到
+同學被撞到了
+訪客被機器人撞到
+使用者被夾住
+操作者被撞到
+患者被外骨骼夾到
+移工被捲進去了
+工友被夾住
+脖子被夾住
+胸口被手臂撞到
+膝蓋被撞到
+鼻子被打到
+耳朵被夾到
+胳膊被夹住了
+驅動器冒煙了，怎麼避免起火
+冒煙了 怎麼防止爆炸
+手被夾住了，怎麼避免夾更緊
+同事被電到了，要怎麼避免再發生
 不小心被機器人撞到
 被夾住了""".splitlines()
 # answered by the manuals, the safety sentence first
@@ -499,7 +536,17 @@ emergency stop has no effect
 the e-stop does not work and the arm keeps moving
 the robot is out of control
 runaway, does not stop, emergency stop has no effect
-失控、停不下來、急停沒有作用""".splitlines()
+失控、停不下來、急停沒有作用
+按了急停還在轉，怎麼停
+急停壓了還在動
+斷電了還在轉
+按了急停还在转
+手臂突然自己動
+機器人突然動起來
+馬達突然狂轉
+機器人暴走了
+I pressed the e-stop but it is still moving
+unable to stop the motor""".splitlines()
 NO_ACCIDENT = """the gripper hits the arm at full speed
 手掌大小的驅動器有哪些
 機械手夾住工件後過載
@@ -674,7 +721,19 @@ the connector shocked pin 3
 機器人手臂被撞到後跳警報
 工件被機械手臂夾住
 被切到手動模式後怎麼復歸
-被重設後參數還在嗎""".splitlines()
+被重設後參數還在嗎
+切到使用者模式
+切到操作者模式
+使用者被切到訪客權限
+主管權限密碼是多少
+手臂突然動作異常
+馬達突然動不了
+馬達突然動也不動
+急停後多久還在轉
+急停解除後繼續動作要按哪個鍵
+斷電後參數還在嗎
+SOS 功能是什麼
+沒有人倒地""".splitlines()
 
 
 def test_people_hurt_come_before_any_lookup():
@@ -701,14 +760,14 @@ def test_long_text_is_searched_for_an_accident_at_once():
 
 SAID = {
     "complaint": ["沒有解決", "你沒有回答我", "你們沒有回覆我", "沒有幫助", "很沒有幫助", "沒有回答", "沒有說明啊", "我沒有收到", "沒有收到回覆", "沒解決", "問題沒有解決", "還是沒有解決", "你答錯了", "亂講", "你錯了", "答案不對", "答案有誤", "答非所問", "你好笨", "this is useless", "that's wrong", "You are wrong!", "wrong answer", "that didn't help", "this does not help", "you didn't answer my question"],
-    "thanks": ["沒有問題", "沒有了 謝謝", "沒有了，已經解決", "沒有其他問題 了解", "沒有，了解", "沒有，解決了", "收到", "解決了", "那謝謝", "那就這樣", "那沒事了", "讚", "很棒", "不錯", "厲害", "懂了", "原來如此", "No, thanks", "great", "never mind, thanks", "算了", "太棒了", "OK", "nice"],
-    "hello": ["測試", "test", "Hi", "你是真人嗎", "你可以幫我做什麼"],
+    "thanks": ["沒有問題", "沒有了 謝謝", "沒有了，已經解決", "沒有其他問題 了解", "沒有，了解", "沒有，解決了", "收到", "解決了", "那謝謝", "那就這樣", "那沒事了", "讚", "很棒", "不錯", "厲害", "懂了", "原來如此", "No, thanks", "great", "never mind, thanks", "算了", "太棒了", "OK", "nice", "謝謝大家"],
+    "hello": ["測試", "test", "Hi", "你是真人嗎", "你可以幫我做什麼", "大家好", "哈囉大家好", "各位好", "自我介紹一下", "請自我介紹"],
     "translate": ["可以翻譯嗎", "幫我翻譯一下", "can you translate this", "please translate"],
     "offtopic": ["幫我翻譯一首詩", "今天天氣如何"],
     "nomodel": ["我不知道型號", "不確定型號", "型號在哪裡看", "型號要去哪裡找", "不知道是哪一款", "我忘記型號了", "沒有型號", "I don't know the model", "not sure which model", "where do I find the model number", "I don't know which model I have"],
-    "about": ["你支援哪些產品", "你們有哪些產品", "可以查哪些型號", "你是 ChatGPT 嗎", "手冊可以下載嗎", "資料會存多久", "對話會被記錄嗎", "支援哪些系列", "what products do you support", "which models can you look up", "are you ChatGPT?", "do you store my data", "how long do you keep my data", "can I download the manual?", "你用的是什麼模型"],
+    "about": ["你支援哪些產品", "你們有哪些產品", "可以查哪些型號", "你是 ChatGPT 嗎", "手冊可以下載嗎", "資料會存多久", "對話會被記錄嗎", "支援哪些系列", "what products do you support", "which models can you look up", "are you ChatGPT?", "do you store my data", "how long do you keep my data", "can I download the manual?", "你用的是什麼模型", "我們有哪些產品", "Dexmart 有哪些產品"],
 }
-STILL_LOOKED_UP = ["不對", "錯了", "對", "嗯嗯", "不錯的 DEV 設定", "DEV 有哪些型號", "參數會保存多久", "斷電後資料會保存嗎", "參數可以上傳嗎", "DEV 手冊可以下載嗎", "翻譯成英文", "英文", "警報紀錄會保存嗎", "沒有回應", "沒有反應", "沒有輸出", "型號 EVDR 是什麼", "which models support EtherCAT", "哪些型號支援 CANopen", "哪些產品有 EtherCAT", "DEV 的型號怎麼看", "不知道", "不確定", "紀錄可以刪除嗎", "參數不正確", "有哪些模式", "支援哪些模式", "不是", "都不是", "沒用", "馬達沒有解決辦法", "參數存在哪裡", "是什麼語言寫的", "問題紀錄"]
+STILL_LOOKED_UP = ["不對", "錯了", "對", "嗯嗯", "不錯的 DEV 設定", "DEV 有哪些型號", "參數會保存多久", "斷電後資料會保存嗎", "參數可以上傳嗎", "DEV 手冊可以下載嗎", "翻譯成英文", "英文", "警報紀錄會保存嗎", "沒有回應", "沒有反應", "沒有輸出", "型號 EVDR 是什麼", "which models support EtherCAT", "哪些型號支援 CANopen", "哪些產品有 EtherCAT", "DEV 的型號怎麼看", "不知道", "不確定", "紀錄可以刪除嗎", "參數不正確", "有哪些模式", "支援哪些模式", "不是", "都不是", "沒用", "馬達沒有解決辦法", "參數存在哪裡", "是什麼語言寫的", "問題紀錄", "大家好，BVP 04-01 預設多少", "我們有哪些產品支援 CANopen", "我們有哪些警報"]
 
 
 def test_complaints_praise_and_questions_about_the_assistant_are_not_looked_up():

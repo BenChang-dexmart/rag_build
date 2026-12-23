@@ -230,6 +230,15 @@ class TestPage(Base):
         for q in ("你好", "？？？", "hello"):
             self.assertNotRegex(self.svc.ask({"question": q})[1]["text"], "例如|for example")
 
+    def test_the_page_itself_says_what_to_do_in_an_emergency(self):
+        """No list of words holds every cry for help. Below the question box, hidden until the session says the desk is on."""
+        page = self.svc.c.get("/").text
+        line = '<p class="safety hidden" id="safety">有人受傷，或設備冒煙、失控：請先斷電並遠離設備，緊急時撥 119。</p>'
+        self.assertEqual(page.count(line), 1)
+        self.assertLess(page.index('id="ask-form"'), page.index(line))
+        self.assertLess(page.index(line), page.index("</main>"))
+        self.assertIn('safety.classList.toggle("hidden", !withList);', page)
+        self.assertIn("Someone hurt, or a drive smoking or out of control: cut the power, keep clear, and call 119 in an emergency.", page)
 
     def test_the_own_records_page_reads_like_the_other_pages(self):
         self.svc.ask({"question": "CLAIMS <b>電壓</b>"})

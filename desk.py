@@ -40,19 +40,19 @@ def _bare(text: str) -> str:
 
 
 FILL = r"(?:請問一下|請問|想請問|不好意思|打擾了|一下|你們|您們|大家|各位|客服|小幫手|機器人|[你您妳啊阿喔哦噢囉啦呀呢嗎吧了唷哈])"
-GREET = (r"(?:[你您妳尼泥]好|哈[囉嘍摟羅]|嗨+|嘿+|安安|早安|午安|晚安|早上好|下午好|晚上好|早|有人在嗎|有人嗎|在不在|在嗎|"
+GREET = (r"(?:(?:[你您妳尼泥]|大家|各位)好|哈[囉嘍摟羅]|嗨+|嘿+|安安|早安|午安|晚安|早上好|下午好|晚上好|早|有人在嗎|有人嗎|在不在|在嗎|"
          r"hi+|hello+|helo|hallo|hey+|there|goodmorning|goodafternoon|goodevening|anyonethere|anybodythere|測試(?:一下)?|test(?:ing)?)")
 ABOUT = (r"(?:[你您妳]?(?:們|這裡|這邊|這個|系統)?(?:可以|能夠|能|會)?(?:幫我|幫忙|協助|回答|提供|查詢|查|做|問)*(?:什麼|甚麼|神麼|啥|哪些)"
          r"(?:問題|東西|事情|事|資料|服務|功能|忙)?|(?:可以|能)(?:問|查)(?:你|您)?(?:什麼|甚麼|啥|哪些)(?:問題|東西|資料)?|"
          r"[你您妳]是(?:誰|什麼|真人|機器人|ai|不是真人|不是機器人)|(?:這個)?(?:要)?(?:怎麼|如何)(?:用|使用|問|開始)|"
-         r"有(?:什麼|哪些)(?:功能|服務)|服務項目|使用方法|使用說明|"
+         r"有(?:什麼|哪些)(?:功能|服務)|服務項目|使用方法|使用說明|(?:請|做個|來個)*自我介紹|"
          r"whatcan(?:you|i)(?:do|ask|help(?:me)?with|askyou)(?:forme|here)?|howcanyouhelp(?:me)?|how(?:do|can)iusethis|whoareyou|"
          r"whatareyou|whatisthis|areyoua?(?:bot|robot|human|ai|realperson)|help(?:me)?)")
 PRAISE = r"讚|[很超太真]棒|不錯|厲害|懂了|原來如此|great|awesome|excellent|nice|goodjob|welldone"
 THANK = (rf"(?:{PRAISE}|謝謝|謝拉|謝啦|謝囉|謝了|感謝|感恩|多謝|3q|thx|tks|thankyou|thanks+|thank|thanx|辛苦|了解|瞭解|知道|好的|好喔|好|okay|ok|收到|"
          r"明白|沒(?:有)?(?:其他)?(?:問題|事)|沒有|沒了|解決|可以|掰掰|拜拜|再見|goodbye|bye|gotit|thatsall|nothingelse|"
          r"noproblem|不用了|先這樣|就這樣|算了|取消|不查了|不[問问]了|谢谢|nevermind)")
-THANK_FILL = (r"(?:[你您妳的喔哦啊囉啦了唷我嗯那]|們|非常|很|太|真的|已經|幫忙|幫助|協助|回答|回覆|說明|"
+THANK_FILL = (r"(?:[你您妳的喔哦啊囉啦了唷我嗯那]|們|大家|各位|非常|很|太|真的|已經|幫忙|幫助|協助|回答|回覆|說明|"
               r"so|very|much|alot|foryourhelp|forthehelp|foryour(?:time|answer)|you|again|all|good|great|perfect|no)")
 HELLO_RX = re.compile(rf"{FILL}*(?:(?:{GREET}{FILL}*)+(?:{ABOUT}{FILL}*)?|{ABOUT}{FILL}*)")
 THANK_RX = re.compile(rf"{THANK_FILL}*(?:{THANK}{THANK_FILL}*)+")
@@ -71,7 +71,7 @@ NO_MODEL_KNOWN = re.compile(  # asked for the model, the customer has none to gi
     r"where(?:can|do|is|s)(?:i|we)?(?:find|see|check)?(?:the|my)?(?:model|partnumber)(?:number|name|code)?")
 # asked about the assistant itself: what it covers, what it is, what it keeps
 ASSISTANT = re.compile(
-    r"(?:請問|想問|[你您妳]們?|這裡|這邊|這個?|系統|目前|現在|總共|都|公司)*(?:有|支援|可以|能|會|可|查得?到?|查詢|提供|包含|收錄|涵蓋|問|回答|知道)+(?:了|的|到)?(?:哪些|哪幾[種個]|什麼|多少[種個]?)(?:產品|型號|系列|手冊|機種|機型|的|資料)+(?:可以查|可查|可以問)?[呢啊嗎]*|"
+    r"(?:請問|想問|[你您妳我]們?|dexmart|這裡|這邊|這個?|系統|目前|現在|總共|都|公司)*(?:有|支援|可以|能|會|可|查得?到?|查詢|提供|包含|收錄|涵蓋|問|回答|知道)+(?:了|的|到)?(?:哪些|哪幾[種個]|什麼|多少[種個]?)(?:產品|型號|系列|手冊|機種|機型|的|資料)+(?:可以查|可查|可以問)?[呢啊嗎]*|"
     r"(?:哪些|什麼)(?:產品|型號|系列|手冊|機種|機型)(?:是)?(?:可以|能|可|有)(?:查詢?|問|支援)(?:得?到)?[呢啊嗎]*|"
     r"(?:請問|所以)?[你您妳](?:們)?(?:背後)?(?:是不是|不是|是|用的?是?|使用)+(?:哪一?[個種家]|什麼|用)*(?:chatgpt|gpt\d*o?|openai|gemini|claude|copilot|deepseek|llama|qwen|人工智慧|ai|語言|大型|模型|做|的)+(?:版本)?[呢啊嗎吧]*|"
     r"(?:請問|[你您妳]們?|我們?|的|這些|系統|這裡)*(?:資料|(?:對話|聊天|提問)的?(?:紀錄|記錄|內容)?|個資|隱私)(?:的|會|不會|會不會|是否|被|有沒有|有|要|可以|能)*(?:保存|儲存|記錄|紀錄|存|保留|留|外洩|上傳|刪除|保密|安全)+(?:下來|著|起來)?(?:到|在)?(?:多久|多長時間|幾天|哪裡?)?[呢啊嗎]*|"
@@ -105,8 +105,8 @@ _AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|
             r"[- ]?(?:test|detector|sensor|alarm|hazard|warning|risk|label|symbol|sign|rating|protection|procedure|retardan|resist|proof)))")
 # People and parts of the body. 手 and 人 are also in 機械手, 機器人, 手動, 手冊, 手煞車, 人機介面, 人工: those are no one.
 _HAND = (r"(?:(?<!機器人)(?<!機器人的)(?<!機械人)(?<!機械人的)(?<!靈巧)(?<!夾爪)(?<!夾爪的)(?<!機械)(?<!機器)(?<!仿生)(?<![扳把助選握搖新對二接動推])手(?![動冊臂煞剎柄輪持控把感機勢寫上邊工套法])(?:指頭?|[掌腕肘背])?|"
-         r"手套|(?<![接針引\d])腳(?![位本座架踏])趾?|(?<!機器)(?<!機械)[我你他她人事傅員工孩]的?(?:手臂|頭(?![端尾]))|頭髮|頭部|衣服|袖子|眼睛|臉|身體|大腿|小腿|肩膀)")
-_PEOPLE = (r"(?:同事|同仁|師傅|作業員|操作員|技術員|維修員|工程師|員工|工人|小孩|小朋友|孩子|路人|朋友|客人|客戶(?![的端那現])|老師|學生|老闆|(?<![器械無])人(?![機工形型孔因為偶力]|員(?:防護|保護|安全|偵測|感測))|"
+         r"手套|(?<![接針引\d])腳(?![位本座架踏])趾?|(?<!機器)(?<!機械)[我你他她人事傅員工孩]的?(?:手臂|頭(?![端尾]))|頭髮|頭部|脖子|胸口|膝蓋|鼻子|耳朵|胳膊|衣服|袖子|眼睛|臉|身體|大腿|小腿|肩膀)")
+_PEOPLE = (r"(?:同事|同仁|師傅|作業員|操作員|技術員|維修員|工程師|員工|工人|小孩|小朋友|孩子|路人|朋友|客人|客戶(?![的端那現])|老師|學生|老闆|(?:同學|學弟|學妹|主管|訪客|患者|病人|工友|移工|使用者|操作者)(?=\s*被(?!切到))|(?<![器械無])人(?![機工形型孔因為偶力]|員(?:防護|保護|安全|偵測|感測))|"
            r"[我你他她]們?(?=\W|$|了|被|受|送|怎|要|該|現|流|好|痛))")
 _ONTO = r"(?:了|到|[我你他她]們?的?|自己的?|別人的|有|一?[個位名隻]|現場的?|旁邊的?|隔壁的?|操作的?|同事的?|師傅的?|作業員的?|員工的?|客戶的?|工人的?|人的|左|右|兩隻|\s)*"
 _JUST = r"(?:們|的|剛|才|不小心|突然|差一?點|整個|整隻|昨天|今天|都|也|又|就|已經|好像|可能|快|要|會|左|右|\s)*"
@@ -133,24 +133,27 @@ HAZARD = re.compile(r"(?:(?:冒[出著了起]*(?:很多|大量|一[陣股點直]
                     r"(?<!接)[觸触][電电](?![阻壓位氣容感機路極源])|漏電|被電(?:[到了擊]|(?=\W|$))|摸.{0,8}(?:會|有點|感覺).{0,3}麻|"
                     rf"(?<![線軸纜皮面])受[傷伤]|{_HURT}[壓割燙夾灼]傷(?![線電]|外皮)|"
                     rf"(?:(?<!機械)(?<!機器)(?<!機器人)手臂{_JUST}被[^，,。;；!！?？]{{0,8}}夾|\A[^\w\s]*{_JUST}被[^，,。;；!！?？]{{0,8}}[撞夾砸捲])[到住倒進入]|"
-                    r"骨折|流了?(?:很多|好多)?血|送醫|急診|昏倒|暈倒|昏迷|救護車)" + _AS_NAME +
+                    r"有人(?:被?壓在|倒地|倒下)|[昏暈]過去|骨折|流了?(?:很多|好多)?血|送醫|急診|昏倒|暈倒|昏迷|救護車)" + _AS_NAME +
                     r"|(?:\bsmok(?:e|es|ing|eing)\b|\bon fire\b|\bfire\b(?=\W*$)|\bcaught fire\b|\bcatching fire\b|\bflames?\b|\bburn(?:ing|t) smell|"
                     r"\bsmells? (?:like )?(?:it'?s )?burn\w*|\bspark(?:s|ing)\b|\bexplod(?:es?|ed|ing)\b|\bexplosion\b|\belectric(?:al)? shock|\belectrocuted\b|"
                     r"\b(?:got|was|were|is|been) (?:shocked|injured|hurt)\b|\bbleeding\b)" + _AS_NAME + "|" + PERSONAL, re.I)
 # It moves and does not stop: it may be happening now, or be a question for the manuals. Always answered, the warning first.
-RUNAWAY = re.compile(r"(?:暴衝|飛車|失控|不受控(?!制器)|停不(?:下來|住|了)|(?:無法|(?<!能)不能|沒辦法|(?<!會)不會|(?<!有)沒有?)停(?:(?:止|下來?)(?!時間|模式|方式|輸出|通訊|傳送|發送)|(?=\W|$|[了嗎]))|"
-                     r"(?:急停|緊急停止|緊急停機|e-?stop)[^，,。;；]{0,8}(?:(?:沒|無|不|失)[^，,。;；]{0,3}(?:反應|用|效|作用|動作|靈|起作用|停)|壞))" + _AS_NAME +
-                     r"|(?:\brun(?:s|ning)?[- ]?away\b|\bran away\b|\bout of control\b|"
+RUNAWAY = re.compile(r"(?:暴衝|暴走|飛車|失控|不受控(?!制器)|停不(?:下來|住|了)|(?:無法|(?<!能)不能|沒辦法|(?<!會)不會|(?<!有)沒有?)停(?:(?:止|下來?)(?!時間|模式|方式|輸出|通訊|傳送|發送)|(?=\W|$|[了嗎]))|"
+                     r"(?:急停|緊急停止|緊急停機|e-?stop)[^，,。;；]{0,8}(?:(?:沒|無|不|失)[^，,。;；]{0,3}(?:反應|用|效|作用|動作|靈|起作用|停)|壞)|"
+                     r"(?:急停|斷了?電)[^，,。;；]{0,6}(?<!久)(?:(?:還|仍|還是)在[轉動]|繼續(?:轉|動(?!作)))|突然(?:自己)?(?:動(?![作力不彈態也])|狂轉))" + _AS_NAME +
+                     r"|(?:\brun(?:s|ning)?[- ]?away\b|\bran away\b|\bout of control\b|\bstill (?:moving|spinning)\b|\bunable to stop\b|"
                      r"\b(?:won'?t|will not|does(?:n'?t| not)|did(?:n'?t| not)|can(?:'?t|not| not)|never) (?:be )?stop(?:s|ped)?\b(?!\s+(?:blink|flash|beep|show|count|send|at|in)))" + _AS_NAME +
                      r"|\b(?:e-?stop|emergency stop)\b[^.?!,]{0,30}?\b(?:not? (?:work\w*|effect|respon\w+|react\w*|stop\w*)|doesn'?t|didn'?t|isn'?t work\w*|does nothing|did nothing|fail\w*|broken|has no effect)", re.I)
-_TRAD = str.maketrans("触电伤压夹烟烧头脚发员师卷轧机绞缠砸烫断坏着吗几么为撞马达驱动边进开关测险级规阻气应会对话无没来个们过谁哪时医晕救护车这让冲飞紧",
-                      "觸電傷壓夾煙燒頭腳發員師捲軋機絞纏砸燙斷壞著嗎幾麼為撞馬達驅動邊進開關測險級規阻氣應會對話無沒來個們過誰哪時醫暈救護車這讓衝飛緊")
+_TRAD = str.maketrans("触电伤压夹烟烧头脚发员师卷轧机绞缠砸烫断坏着吗几么为撞马达驱动边进开关测险级规阻气应会对话无没来个们过谁哪时医晕救护车这让冲飞紧学访盖还转继续处办",
+                      "觸電傷壓夾煙燒頭腳發員師捲軋機絞纏砸燙斷壞著嗎幾麼為撞馬達驅動邊進開關測險級規阻氣應會對話無沒來個們過誰哪時醫暈救護車這讓衝飛緊學訪蓋還轉繼續處辦")
 DENIED = re.compile(r"(?:沒有?(?:再|任何|看到|聞到|人)?|未|無|(?<!是)不是|(?<!會)不會再?|並非|(?:\bno|\bnot|\bwithout|\bnever|n't)(?: any| a)?)\s*$", re.I)
 AVOID = re.compile(r"避免|防止|預防|以免|防$|\bavoid|\bprevent", re.I)
 ASKS = re.compile(r"[?？嗎]|什麼|甚麼|啥|哪|多少|幾|怎麼(?!辦)|如何|為何|是否|會不會|能不能|可不可以|要不要|"
                   r"\b(?:what|which|how|where|when|why|does|do|is there|are there|can|could|should|will)\b", re.I)
 SPOKEN_OF = re.compile(r"手冊|說明書|代表|什麼意思|注意事項|規範|\bmanual|\bmean|\brisk", re.I)
-WHEN = re.compile(r"\s*(?:的時候|時)")  # "what does the drive do when it smokes": asked of the manual
+# "what does the drive do when it smokes": asked of the manual; what a person is to do then (冒煙時怎麼處理) is not
+WHEN = re.compile(r"\s*(?:的時候|時)(?!.{0,8}(?:怎麼|如何|怎樣).{0,4}(?:辦|做|處理|關|停))")
+CLAUSE = re.compile(r"[,。.;!?\n]|\((?:上一題|previous question):")  # after NFKC; the bracket is asked.follow_up's
 IF = re.compile(r"如果|若|假如|萬一|\bif\b|\bin case", re.I)
 NOW = re.compile(r"正在|一直|剛剛|剛才|現在|突然|已經|有人|同事|師傅|員工|作業員|救命|趕快|快點|怎麼辦|"
                  r"我的?(?:手指?|腳)(?:剛剛?|不小心)?[被夾卡]|\bmy (?:left |right )?(?:hand|finger|arm|leg|foot|hair)s? (?:is|are|was|got|has)\b|"
@@ -175,14 +178,16 @@ def danger(text: str) -> str | None:
     """"now": an accident is reported. "unsure": a question with a hazard word that may be one (the manuals answer, the
     warning goes first). None: no hazard, or a question about what the manual says of it."""
     t = unicodedata.normalize("NFKC", text).translate(_TRAD)
-    if re.fullmatch(r"\W*(?:救命|help)\W*[!！]{2,}\W*", t, re.I):
+    if re.fullmatch(r"\W*(?:help\W*!{2,}|救命啊?|救我|快來人|sos)\W*", t, re.I):
         return "now"
     found, asks = set(), bool(ASKS.search(t))
-    now, conditional, spoken = NOW.search(t), IF.search(t), SPOKEN_OF.search(t)
+    now, conditional = NOW.search(t), IF.search(t)
     for m in (*HAZARD.finditer(t), *RUNAWAY.finditer(t)):
         before, after = t[max(0, m.start() - 40):m.start()], t[m.end():m.end() + 40]
-        if DENIED.search(before) or AVOID.search(before[-10:]) or AVOID.search(after[:10]):
+        rest = CLAUSE.split(after)[0]
+        if DENIED.search(before) or AVOID.search(before[-10:]) or not after.startswith("了") and AVOID.search(rest[:10]):
             continue
+        spoken = SPOKEN_OF.search(CLAUSE.split(before)[-1] + m[0] + rest)  # 手冊, 代表 of another clause are not about this
         if m.re is RUNAWAY:
             if not (WHEN.match(after) or spoken):
                 found.add("unsure")

@@ -176,6 +176,7 @@
   .composer textarea { flex: 1; min-width: 0; display: block; padding: .35rem 0; border: 0; outline: 0; resize: none; background: transparent; font-size: 1.05rem; line-height: 1.5; }
   .hint { align-self: center; color: var(--muted); font-size: .85rem; white-space: nowrap; }
   .hint:empty { display: none; }
+  .safety { margin-top: .55rem; padding-left: .6rem; border-left: 3px solid var(--teal); color: var(--ink-2); font-size: .95rem; font-weight: 600; line-height: 1.45; }
   .fine { margin-top: .55rem; color: var(--muted); font-size: .9rem; line-height: 1.5; }
   .fine span { display: inline-block; margin-right: 1.2em; }
 
@@ -218,12 +219,13 @@
     .say { font-size: 1.08rem; }
     .ref { padding: .2rem .7rem; }
     .evidence { width: 100%; }
+    .safety { font-size: .9rem; }
     .fine { font-size: .85rem; }
     .fine span { display: inline; margin-right: 0; }
     .table .cell { max-width: 14rem; }
   }
   @media (max-height: 480px) { .rail { overflow-y: auto; } .rail .side-list { flex: none; overflow: visible; } }  /* a phone on its side: the rail scrolls as one */
-  @media (max-height: 300px) { .fine { display: none; } .composer textarea { max-height: 4rem; } }  /* and with its keyboard open */
+  @media (max-height: 300px) { .fine { display: none; } .safety { margin-top: .3rem; } .talking .scroller { padding: .3rem 0; } .composer textarea { max-height: 4rem; } }  /* and with its keyboard open */
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -257,6 +259,7 @@
         <span class="hint" id="char-count"></span>
         <button type="submit" class="primary" id="submit-btn">送出</button>
       </form>
+      <p class="safety hidden" id="safety">有人受傷，或設備冒煙、失控：請先斷電並遠離設備，緊急時撥 119。</p>
       <p class="fine"><span>答案依據產品手冊，規格以原廠手冊為準。</span><span class="hidden" id="trial-notice">提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。</span></p>
     </div></div>
   </main>
@@ -748,9 +751,14 @@
     box.setAttribute("role", "alert");
     bubble.appendChild(box);
   }
+  // no list of words holds every cry for help: this line is always there with the desk on, in the language of the newest reply
+  const safety = $("safety"), SAFETY = { "zh-Hant": safety.textContent,
+    en: "Someone hurt, or a drive smoking or out of control: cut the power, keep clear, and call 119 in an emergency." };
   function appendDesk(data, question, state) {
     const answer = deskAnswer(data, question);
     if (!answer) return null;
+    safety.lang = data.lang === "en" ? "en" : "zh-Hant";
+    safety.textContent = SAFETY[safety.lang];
     const view = assistantBase(data.desk === "answer" ? "answer" : "desk", false, false, answer.verified);
     if (data.desk !== "answer") {
       const tag = view.bubble.querySelector(".status-tag"), info = data.desk === "trouble" ? { text: refusedTag(data), cls: "tag-error" } : DESK_STATUS[data.desk];
@@ -887,6 +895,7 @@
   sessionReady.then(function () {
     if (!csrfToken) return;
     $("trial-notice").classList.remove("hidden");
+    safety.classList.toggle("hidden", !withList);
     $("side-user").textContent = accountName;
     $("side-foot").classList.remove("hidden");
     sideToggle.classList.remove("hidden");
