@@ -6,7 +6,8 @@ main()         the sender, a process of its own: `python -m deploy.mail --config
 The web process never talks to a mail server. It puts <outbox>/<request_id>.json there (deploy/tickets.py); the sender mails
 it, renames the outcome into <outbox>/results/<request_id>.json ({state, attempts, ts}, no customer text), then deletes the
 waiting file. One process, one loop. An attempt is counted on disk (results/<request_id>.tries) before the server is called,
-so a crash or a restart never leads to more than TRIES sends. A crash after the server took the mail and before the outcome is
+so a crash or a restart never leads to more than TRIES sends. A refused login is not an attempt: the account is wrong, not
+the letter, so every case waits until it is put right. A crash after the server took the mail and before the outcome is
 written sends it once more under the same Message-ID (accepted, PM 2026-12-23).
 
 FILE: {"mail": {host, port, security (starttls | ssl | none; none: 127.0.0.1 only), sender, username, secret_file,
@@ -33,8 +34,12 @@ from deploy.config import Config, iso, utcnow, write_private
 
 CATEGORY = {"engineering": "技術", "sales": "業務"}
 DETAILS = (("model", "型號"), ("alarm", "警報碼或燈號"), ("symptom", "現象"), ("wiring", "接線或供電"))
+FEEDBACK = {"wrong_fact": "內容有誤", "wrong_product": "產品不對", "missing_info": "缺少資訊", "not_in_docs": "手冊沒有", "outdated_doc": "資料過舊",
+            "bad_citation": "引用不對", "unclear": "看不懂", "other": "其他"}  # as index.html names them
 TRIES, WAIT_S = 4, (60, 5 * 60, 15 * 60)  # the wait after the 1st, 2nd, 3rd attempt
+LOGIN_WAIT_S = 15 * 60  # after a refused login: more often could lock the account
 TIMEOUT_S, POLL_S = 30, 2
+TAKE_S = 10 * 60  # for the server to take the mail (RFC 5321, 4.5.3.2.6): giving up earlier would send it again
 SHARED = 0o640  # the web process and the sender read each other's files through their common group
 ADDRESS = re.compile(r"[A-Za-z0-9_%+'-]+(?:\.[A-Za-z0-9_%+'-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,63}")
 
@@ -51,7 +56,8 @@ def one_line(text: str) -> str:
 
 
 def _lines(text: str) -> str:
-    return "\n".join("".join(c for c in x if unicodedata.category(c) not in ("Cc", "Cf", "Cs", "Zl", "Zp")) for x in text.split("\n")).strip()
+    return "\n".join("".join(c for c in x if unicodedata.category(c) not in ("Cc", "Cf", "Cs", "Zl", "Zp"))
+                     for x in text.replace("\t", " ").split("\n")).strip()
 
 
 def subject(case: dict) -> str:
@@ -65,9 +71,11 @@ def sections(case: dict) -> list[tuple[str, list[tuple[str, str]]]]:
     head = [("案件編號", case["request_id"][:8]), ("類別", CATEGORY[case["category"]])] + ([("緊急", "是")] if case["urgent"] else [])
     cited = dict.fromkeys(f"{s['title']}，{s['page']}" if s["page"] else s["title"] for t in case["turns"] for s in t["sources"])
     talk = [x for i, t in enumerate(case["turns"], 1) for x in ((f"客人 {i}", t["question"]), (f"AI {i}", t["reply"]))]
+    said = case.get("feedback")
     out = [("案件", head + [("姓名", case["name"]), ("Email", case["email"])]),
            ("客人補充的資料", [(label, case["details"].get(k) or "") for k, label in DETAILS]),
            ("要處理的問題", [("", case["question"])]),
+           *([("客人對答案的意見", [("評價", "沒幫助"), ("問題類別", FEEDBACK.get(said["category"]) or ""), ("意見", said["text"] or "")])] if said else []),
            ("AI 引用的手冊", [("", x) for x in cited] or [("", "沒有引用")]),
            ("完整對話", talk)]
     return [(h, [(label, _lines(text) or "未填") for label, text in rows]) for h, rows in out]
@@ -153,6 +161,7 @@ def send(msg: EmailMessage, conf: dict, password: str | None) -> None:
             s.starttls(context=ssl.create_default_context())
         if password is not None:
             s.login(conf["username"], password)
+        s.sock.settimeout(TAKE_S)
         s.send_message(msg, from_addr=conf["sender"], to_addrs=[str(msg["To"])])
         with contextlib.suppress(smtplib.SMTPException, OSError):
             s.quit()  # already accepted: a bad goodbye changes nothing
@@ -170,8 +179,8 @@ def write_shared(p: Path, obj: dict) -> None:
     write_private(p, json.dumps(obj, ensure_ascii=False).encode(), SHARED)
 
 
-def step(conf: dict, password: str | None, outbox: Path, now=time.time) -> None:
-    """One pass over the waiting cases."""
+def step(conf: dict, password: str | None, outbox: Path, now=time.time) -> bool:
+    """One pass over the waiting cases. True: the login was refused, and the pass ended there."""
     results = outbox / "results"
     for p in sorted(outbox.glob("*.json")):
         done, count = results / p.name, results / f"{p.stem}.tries"
@@ -188,15 +197,19 @@ def step(conf: dict, password: str | None, outbox: Path, now=time.time) -> None:
                 n += 1
                 write_shared(count, {"attempts": n, "next": now() + (*WAIT_S, 0)[n - 1]})
                 state = attempt(conf, password, p, n)
+                if state == "login":
+                    write_shared(count, {"attempts": n - 1, "next": 0})
+                    return True
                 if state is None:
                     continue
             write_shared(done, {"state": state, "attempts": n, "ts": iso(utcnow())})
         p.unlink(missing_ok=True)
         count.unlink(missing_ok=True)
+    return False
 
 
 def attempt(conf: dict, password: str | None, p: Path, n: int) -> str | None:
-    """"sent", "failed", or None: another attempt follows."""
+    """"sent", "failed", "login" (refused: no case can go out), or None: another attempt follows."""
     why = ""
     try:
         try:
@@ -209,6 +222,10 @@ def attempt(conf: dict, password: str | None, p: Path, n: int) -> str | None:
             state = "sent"
         else:
             state, why = "failed", "recipient not allowed"
+    except smtplib.SMTPAuthenticationError as e:
+        print(f"mail: the mail server refused the login ({type(e).__name__} {e.smtp_code}); the cases keep waiting. Put username and "
+              f"secret_file right and restart the sender; next try in {LOGIN_WAIT_S // 60} minutes", flush=True)
+        return "login"
     except Exception as e:  # noqa: BLE001 - one case must not stop the others; the class only, a server's words may hold an address
         state, why = "failed" if is_final(e) or n >= TRIES else None, type(e).__name__
     print(f"mail: case {p.stem[:8]} attempt {n}: {state or 'will retry'}{' (' + why + ')' if why else ''}", flush=True)
@@ -227,10 +244,12 @@ def main() -> int:
         print("mail config ok")
         return 0
     outbox = a.outbox or Config.from_env().outbox
+    if not (outbox / "results").is_dir():
+        raise SystemExit(f"mail: {outbox / 'results'} is not a folder this process can see; refusing to start")
     with contextlib.suppress(KeyboardInterrupt):
         while True:
-            step(conf, password, outbox)
-            time.sleep(POLL_S)
+            refused = step(conf, password, outbox)
+            time.sleep(LOGIN_WAIT_S if refused else POLL_S)
     return 0
 
 

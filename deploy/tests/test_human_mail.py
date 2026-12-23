@@ -242,6 +242,70 @@ class TestFlow(Base):
         self.assertEqual(self.s.c.post("/api/tickets", json=asked(a)).status_code, 409)
         self.assertEqual((self.left(), self.s.records("ticket_created")), ([], []))
 
+    def text_of(self, i=-1) -> str:
+        return fake_smtp.parsed(self.box.mails[i]).get_body(("plain",)).get_content().replace("\r\n", "\n")
+
+    def test_63_the_mail_names_the_question_the_system_looked_up(self):
+        first = self.s.ask("查無 顏色是什麼")
+        self.s.clock.advance(seconds=1)
+        body = self.s.c.post("/api/ask", json={"question": "BVP", "conversation_id": first["conversation_id"],
+                                               "state": {"pending": "查無 顏色是什麼", "candidates": []}}).json()
+        whole = self.s.records("request")[-1]["question_asked"]
+        self.assertTrue("BVP" in whole and "顏色是什麼" in whole, whole)
+        self.assertEqual(self.send(asked(body, category="engineering")).status_code, 200)
+        self.step()
+        text = self.text_of()
+        self.assertEqual((text, str(fake_smtp.parsed(self.box.mails[0])["Subject"])), (self.seen["text"], self.seen["subject"]))
+        self.assertTrue(self.seen["subject"].endswith("[BVP] " + whole), self.seen["subject"])
+        self.assertIn("【要處理的問題】\n" + whole + "\n", text)
+        self.assertIn("客人 2：BVP\n", text)  # the conversation: as typed
+
+    def test_64_what_the_customer_said_is_wrong_is_in_the_mail(self):
+        body = self.s.ask("有引用 電壓多少")
+        case = asked(body, category="engineering", source="feedback")
+        self.assertNotIn("客人對答案的意見", self.s.c.post("/api/tickets/preview", json=case).json()["text"])
+        rate = lambda **k: self.assertEqual(self.s.c.post("/api/feedback", json={"request_id": body["request_id"]} | k).status_code, 200)  # noqa: E731
+        rate(rating="down", category="unclear", correction_text="先寫的")
+        rate(rating="down", category="wrong_fact", correction_text="實際銘牌寫四十八伏")
+        with mock.patch.object(mail, "write_shared", side_effect=OSError):
+            self.assertEqual(self.send(case).status_code, 200)
+        self.s.clock.advance(seconds=1)
+        rate(rating="up")  # after the case was sent: the mail stays as it was previewed
+        self.s.start()
+        self.step()
+        self.assertEqual(self.text_of(), self.seen["text"])
+        self.assertIn("【客人對答案的意見】\n評價：沒幫助\n問題類別：內容有誤\n意見：實際銘牌寫四十八伏\n", self.seen["text"])
+        self.assertNotIn("先寫的", self.seen["text"])
+        self.assertNotIn("客人對答案的意見", self.s.c.post("/api/tickets/preview", json=case).json()["text"])  # now rated helpful
+
+    def test_64_the_names_of_the_feedback_are_those_of_the_page(self):
+        page = (REPO / "demo" / "static" / "index.html").read_text("utf-8")
+        listed = page.split("const FEEDBACK_CATEGORIES = ")[1].split(";")[0]
+        self.assertEqual(mail.FEEDBACK, dict(json.loads(listed)))
+
+    def test_14_a_question_shown_with_the_safety_warning_is_urgent(self):
+        for q, urgent in (("馬達冒煙要怎麼處理", True), ("查無 顏色是什麼", False)):
+            body = self.s.ask(q)
+            self.assertEqual("warning" in body, urgent)
+            seen = self.s.c.post("/api/tickets/preview", json=asked(body, category="engineering")).json()
+            self.assertEqual(("[緊急]" in seen["subject"], "緊急：是" in seen["text"]), (urgent, urgent), q)
+
+    def test_16_the_alarm_of_another_product_is_not_filled_in(self):
+        for before, now, want in (("DEV 警報 21 查無", "BVP 查無 額定電壓", ("BVP", "")), ("DEV 警報 21 查無", "查無 怎麼重置", ("DEV", "警報 21")),
+                                  ("警報 21 查無", "BVP 查無", ("BVP", "警報 21")), ("DEV 警報 21 查無", "BVP 警報 14 查無", ("BVP", "警報 14")),
+                                  ("OMS2C-N015RE 警報 21 查無", "oms2c 查無 額定", ("OMS2C", "警報 21"))):
+            body = self.s.ask(now, self.s.ask(before)["conversation_id"])
+            got = self.s.c.get("/api/tickets/draft", params={"request_id": body["request_id"]}).json()["case_details"]
+            self.assertEqual((got["model"], got["alarm"]), want, (before, now))
+
+    def test_18_a_tab_between_two_numbers_keeps_them_apart(self):
+        with mock.patch.dict(CITED, {"reply": "欄1\t欄2\n12\t34（合成手冊，第 3–4 頁）", "claims": [CITED["claims"][0] | {"text": "欄1\t欄2\n12\t34"}]}):
+            body = self.s.ask("有引用 表格")
+        self.assertEqual(self.send(asked(body, category="engineering")).status_code, 200)
+        self.step()
+        self.assertEqual(self.text_of(), self.seen["text"])
+        self.assertIn("欄1 欄2\n12 34", self.seen["text"])
+
 
 class TestDelivery(Base):
     def setUp(self):
@@ -291,6 +355,75 @@ class TestDelivery(Base):
         self.assertEqual(self.state(), ["pending"])
         self.step(61)
         self.assertEqual(self.state(), ["sent"])
+
+    def test_62_a_refused_login_loses_no_case(self):
+        """The account of the installation is refused: no letter is, so none is given up, however long it takes."""
+        self.assertEqual(self.send(asked(self.s.ask("查無 第二件"))).status_code, 200)
+
+        class Refusing(fake_smtp.Session):
+            def say(self, *lines):
+                super().say(*("535 5.7.8 bad credentials for desk@example.com" if x == "235 ok" else x for x in lines))
+        f = self.s.d / "secret"
+        f.write_text("hunter2")
+        conf = self.s.conf(self.box.port, username="desk-login", secret_file=str(f))
+        self.box.RequestHandlerClass = Refusing
+        for i in range(1, 7):
+            self.now += 9999
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertTrue(mail.step(conf, "hunter2", self.s.cfg.outbox, lambda: self.now))  # main() waits before the next pass
+            self.assertEqual(self.box.connections, i)  # the others would be refused too: the account is not locked by one try per case
+            self.assertIn("SMTPAuthenticationError", out.getvalue())
+            for private in ("hunter2", "desk-login", "@", "bad credentials"):
+                self.assertNotIn(private, out.getvalue())
+        self.assertEqual((self.state(), self.box.mails), (["pending", "pending"], []))
+        self.box.RequestHandlerClass = fake_smtp.Session
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(mail.step(conf, "hunter2", self.s.cfg.outbox, lambda: self.now))  # the sender started again: at once
+        self.assertEqual((self.state(), len(self.box.mails)), (["sent", "sent"], 2))
+        self.assertEqual([x["attempts"] for x in self.s.records("ticket_mailed")], [1, 1])
+
+    def test_60_an_outbox_that_takes_nothing_stops_no_page(self):
+        other = self.s.client("u1")
+        theirs = self.s.ask("查無 別人的", client=other)
+        (self.s.cfg.outbox / f"{self.body['request_id']}.json").unlink()
+        with mock.patch.object(mail, "write_shared", side_effect=OSError(28, "No space left on device")), contextlib.redirect_stdout(io.StringIO()) as out:
+            for url in ("/api/tickets", "/tickets", "/api/conversations/" + theirs["conversation_id"]):
+                self.assertEqual(other.get(url).status_code, 200, url)
+            self.assertEqual(self.send(asked(theirs), other).status_code, 200)
+            self.s.start()
+            self.assertEqual(self.state(), ["pending"])
+        self.assertIn(f"case {self.body['request_id'][:8]} not in the outbox (OSError)", out.getvalue())
+        self.assertNotIn(ADDRESS, out.getvalue())
+        shutil.rmtree(self.s.cfg.outbox)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.state(), ["pending"])
+        self.s.start()  # both are put back
+        self.step()
+        self.assertEqual((self.state(), len(self.box.mails)), (["sent"], 2))
+
+    def test_61_a_server_slow_to_take_the_mail_gets_it_once(self):
+        class Slow(fake_smtp.Session):
+            def say(self, *lines):
+                if lines == ("250 taken",):
+                    time.sleep(1)
+                super().say(*lines)
+        self.box.RequestHandlerClass = Slow
+        with mock.patch.object(mail, "TIMEOUT_S", 0.3):
+            self.step()
+        self.assertEqual((self.state(), len(self.box.mails)), (["sent"], 1))
+
+    def test_19_the_sender_refuses_a_folder_that_is_not_there(self):
+        r = subprocess.run([sys.executable, "-m", "deploy.mail", "--config", str(self.s.cfg.mail_config), "--outbox", str(self.s.d / "nowhere")],
+                           cwd=REPO, capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("nowhere", r.stderr)
+
+    def test_19_the_engineers_list_says_whether_the_mail_went_out(self):
+        adm = self.s.client("adm")
+        self.assertIn("信件待寄出", adm.get("/rd/tickets").text)
+        self.box.plan = [550]
+        self.step()
+        self.assertIn("信件寄送失敗", adm.get("/rd/tickets").text)
 
     def test_2_a_line_that_drops_after_the_mail_was_taken_is_sent(self):
         self.box.plan = ["cut"]
@@ -393,6 +526,7 @@ class TestLimit(Base):
         r = self.send(asked(self.s.ask("查無 3")))
         self.assertEqual((r.status_code, r.json()["error"]), (429, "daily"))
         self.assertIn("每日上限", r.json()["message"])
+        self.assertNotIn("已寄出", r.json()["message"])  # 17: given to the sender is not yet sent
         other = self.s.client("u1")
         self.assertEqual(self.send(asked(self.s.ask("查無", client=other)), other).status_code, 200)
         self.s.clock.set(dt.datetime(2026, 10, 30, 0, 5, tzinfo=TZ))
