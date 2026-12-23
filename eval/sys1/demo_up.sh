@@ -10,14 +10,14 @@
 # restart by itself, it shows the command that reopens it.
 # Records (service journals and the request log since the host's boot): gpu_job/sys1/demo/records-<time>/. Only --down fetches
 # them; after a stop at --until they are still on the host's disk.
-# Login: /data/Dexmart/rag/gpu_job/sys1/demo/login.txt. Times are Taiwan times.
+# Logins, one per person (demo, demo1 to demo6): /data/Dexmart/rag/gpu_job/sys1/demo/login.txt. Times are Taiwan times.
 # Stopping: the host carries its own `shutdown -h` for --until from the first minute, so it also stops without this laptop.
 # A failure before the service is ready stops a host this run started. Once it is ready, only --down or --until stops it.
 # --host-up: the host is already running and yours (a failure then leaves it on, with the --until shutdown set).
 # If the host stops during a show: python3 eval/sys1/fallback.py RECORDS (plays recorded questions on this laptop, http://127.0.0.1:8813).
 # --set DEXRAG_DESK=1 --set DEXRAG_HUMAN_MAIL=1: a case handed to a person is mailed to a server on the host that delivers nothing;
 #   its page (這封信會長這樣) is http://127.0.0.1:8812. Port 8812 is used only then. $OUT/mail-page is this laptop's note that the
-#   running demo has it: written before the tunnel opens, removed by a start without it and by a --redeploy without it that is ready; --tunnel reads it.
+#   running demo has it: written before the tunnel opens, removed by a start without it and by a --redeploy without it once that has ended the mail, ready or failed; --tunnel reads it.
 # --set is not remembered: give it again with --redeploy.  DEMO_INDEX: the folder with index/ and index_mvp3/ (default: this repository).
 set -euo pipefail
 umask 077
@@ -125,7 +125,7 @@ if ! tunnel_alive "$UNIT"; then
     if listening "$p"; then echo "demo refused: local port $p is in use"; exit 1; fi
   done
 elif [ -n "$MAIL" ] && [ ! -e "$OUT/mail-page" ] && listening "$MAILPORT"; then
-  echo "demo refused: local port $MAILPORT is in use"; exit 1
+  echo "demo refused: local port $MAILPORT is in use (if by the $UNIT window: demo_up.sh --tunnel, then again)"; exit 1
 fi
 if git grep -lE '^(<<<<<<<|>>>>>>>) ' "$COMMIT" -- '*.py' '*.html' '*.json' '*.sh'; then echo 'demo refused: conflict markers in the commit'; exit 1; fi
 INDEX=$(readlink -f "${DEMO_INDEX:-/data/Dexmart/rag}")
@@ -213,6 +213,8 @@ while [ -z "$r" ]; do
     r=$(grep -E '^(ok|failed)' <<<"$log" || true)
   fi
 done
+# a --redeploy without the mail, ready or failed: demo_host.py ends the mail of the earlier start just before its install
+if [ -z "$MAIL" ] && grep -q ' install: start' <<<"$log"; then rm -f "$OUT/mail-page"; fi
 if [ "$r" != ok ]; then
   on_host "tail -n 40 $HOST/driver.out; cat $HOST/work/public/start/evidence.txt" >"$OUT/failed.txt" 2>/dev/null || true
   echo "demo: $r (details: $OUT/failed.txt)"
@@ -225,9 +227,10 @@ trap 'rm -rf "$T"' EXIT
 trap - INT TERM HUP
 set +e
 on_host "cat /proc/sys/kernel/random/boot_id >$HOST/READY"
-pw=$(on_host "python3 -c 'import json; print(json.load(open(\"$HOST/work/private/creds.json\"))[\"demo\"])'")
-printf '網址: http://127.0.0.1:%s\n帳號: demo\n密碼: %s\n' "$PORT" "$pw" >"$OUT/login.txt"
-if [ -n "$MAIL" ]; then printf '信件: http://127.0.0.1:%s\n' "$MAILPORT" >>"$OUT/login.txt"; else rm -f "$OUT/mail-page"; fi
+creds=$(on_host "python3 -c 'import json; [print(u, p) for u, p in json.load(open(\"$HOST/work/private/creds.json\")).items() if u[:4] == \"demo\" and u != \"democheck\"]'")
+printf '網址: http://127.0.0.1:%s\n' "$PORT" >"$OUT/login.txt"
+while read -r u pw; do printf '帳號: %s\n密碼: %s\n' "$u" "$pw"; done <<<"$creds" >>"$OUT/login.txt"
+if [ -n "$MAIL" ]; then printf '信件: http://127.0.0.1:%s\n' "$MAILPORT" >>"$OUT/login.txt"; fi
 chmod 600 "$OUT/login.txt"
 for i in $(seq 1 12); do
   python3 "$T/engine/eval/sys1/demo_bridge.py" check "http://127.0.0.1:$PORT" "$OUT/login.txt" && break

@@ -204,11 +204,19 @@ class Accept(unittest.TestCase):
             accept.stop_time("2130")
 
     def test_logs_in_again_once_when_the_session_ended(self):
+        gone, both = threading.Event(), threading.Event()
+
+        def wait_for_both(srv, *_):
+            if sum(srv.logins.values()) == 4:
+                both.set()
+            both.wait(10)
+
         def ended(srv, user, d):
-            srv.act.pop(QS["q1"])
+            srv.act[QS["q1"]] = wait_for_both  # holds the account of q1, so that a question is left for the other one
             srv.sessions.clear()
+            gone.set()
             return 401, {"error": "login"}
-        self.srv.act[QS["q1"]] = ended
+        self.srv.act = {QS["q1"]: ended, QS["q2"]: lambda *_: gone.wait(10) and None, QS["q3"]: wait_for_both, QS["q4"]: wait_for_both}
         self.assertEqual(self.go(), 0)
         self.assertEqual([r["http"] for r in self.lines()], [200] * 4)
         self.assertEqual(sum(self.srv.logins.values()), 4)

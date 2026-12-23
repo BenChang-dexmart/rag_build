@@ -10,6 +10,7 @@ import ctypes.wintypes as W
 import datetime as dt
 import os
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -23,7 +24,7 @@ import psutil
 
 REPO = Path(__file__).resolve().parents[2]
 BASH = Path.home() / "AppData/Local/Programs/Git/usr/bin/bash.exe"
-PY = REPO / ".venv/Scripts/python.exe"
+PY = Path(sys.executable)  # a worktree has no .venv of its own
 GPU_UP, DEMO_UP = REPO / "gpu_up.sh", REPO / "eval/sys1/demo_up.sh"
 TUNNELS = {"dexmart-ssh22": (2222,), "dexmart-demo-tunnel": (2223, 8810, 8812)}
 EXCLUDED = {"index/blocks.jsonl", "index/chunks.jsonl", "index/lookup.jsonl", "index/lookup.meta.json", "index/report.json"}
@@ -66,8 +67,10 @@ p=22 L=
 while [ $# -gt 0 ]; do case "$1" in -p) p=$2; shift ;; -L) l=${2#127.0.0.1:}; L=$L${L:+,}${l%%:*}; shift ;; esac; shift; done
 if [ -n "$L" ]; then exec "$FAKE_PY" "$FAKE/forward.py" "$L" "$p"; fi
 [ -e "$FAKE/ssh_dead" ] && exit 255
+if [ "$FAKE_MODE" = install_fails ]; then printf '12:00:00 install: start\nfailed (install)\n'; exit 0; fi
+if [ "$FAKE_MODE" = refused ]; then printf '12:00:00 preflight: complete\nfailed (Refused)\n'; exit 0; fi
 exec "$FAKE_PY" -c "import socket,sys; socket.create_connection(('127.0.0.1', $p), 2)" 2>/dev/null''',
-    "scp": 'echo "FAKE-SCP $*" >>"$FAKE/calls"; exit 1',
+    "scp": 'echo "FAKE-SCP $*" >>"$FAKE/calls"; case "$FAKE_MODE" in install_fails|refused) exit 0 ;; esac; exit 1',
     # keeps a copy of what demo_up.sh packs (its trap removes the pack directory)
     "sha256sum": 'mkdir -p "$FAKE/keep"; cp -- *.tgz "$FAKE/keep/" 2>/dev/null; exec /usr/bin/sha256sum "$@"',
 }
@@ -225,6 +228,17 @@ class Laptop(unittest.TestCase):
         psutil.Process(holder(8810)).kill()
         self.assert_down("dexmart-demo-tunnel", (2223, 8810, 8812))
         self.open_demo(mail=True)
+
+    def test_a_redeploy_without_the_mail_that_fails_ends_the_note_of_it(self):
+        """The host ends the mail before its install; refused before that, the earlier demo still runs with its mail."""
+        folder = tempfile.TemporaryDirectory(prefix="demoup.", dir=REPO / "eval")  # as deep as the script's own folder: it finds the commit
+        self.addCleanup(folder.cleanup)
+        script, note = self.launcher_copy(DEMO_UP, folder=Path(folder.name)), self.d / "demo/mail-page"
+        note.parent.mkdir()
+        for mode, stays in (("refused", True), ("install_fails", False)):
+            note.write_text("")
+            rc, out = self.sh(script, "--redeploy", "HEAD", "--set", "DEXRAG_DESK=1", mode=mode)
+            self.assertEqual((rc, "demo: failed (" in out, note.exists()), (1, True, stays), out)
 
     def test_port_8812_matters_only_with_the_mail(self):
         p = subprocess.Popen([str(PY), str(self.d / "plugin.py"), "8812"])
