@@ -470,11 +470,12 @@ def models(text: str) -> list[str]:
 
 
 # A product our manuals do not have, only where it is certain: a name written as ours are and in no registry (PJI78, OMS3, OMS1E;
-# not OMS 3台, PJI100Ah), or another maker's name with a type behind it. PJI names are not read as OMS or OMJ: not confirmed.
-_AS_OURS = re.compile(rf"(?<![A-Za-z0-9])(?:PJI(?:-?[1-9]\d{{1,2}}| (?:57|78|106))|(?:OMS|OMJ|RMS)[1-9])(?!\d|[0-9A-F]*h(?![A-Za-z])){asked._QUANTITY}"
+# not OMS 3台, PJI100Ah, PJI24.5V), or another maker's name with a type behind it. PJI names are not read as OMS or OMJ: not confirmed.
+# RMS is an effective value too (電流 RMS2.5A, RMS5): only RMS1 with an ending we do not know.
+_AS_OURS = re.compile(rf"(?<![A-Za-z0-9])(?:PJI(?:-?[1-9]\d{{1,2}}| (?:57|78|106))|(?:OMS|OMJ)[1-9]|RMS1)(?!\d|[.,~/±到至-]\d|(?:[0-9A-F]*h|kg|[AV]rms)(?![A-Za-z])){asked._QUANTITY}"
                       r"(?:[A-Za-z](?![A-Za-z0-9])(?:-[A-Za-z0-9]+)*)?", re.I)
-_RIVAL = re.compile(rf"(?:{asked._MAKER.pattern})\s*(?:的|牌)?\s*(?P<type>(?=[A-Z0-9-]*\d)[A-Z]{{2,}}[A-Z0-9]*(?:-[A-Z0-9]+)*)(?![A-Za-z0-9])", re.I)
-_TYPE_NOT = re.compile(r"(?:AL|ALM|ER|ERR|PN|PR|FN|CN|DI|DO|AI|AO|CH|CAT|AWG|PT|NTC|BIT|PIN|NODE|ISO|IEC|UL|EN|UN|NEMA|CISPR)-?\d", re.I)  # its alarm, parameter, terminal; a standard
+_RIVAL = re.compile(rf"(?:{asked._MAKER.pattern})\s*(?:的|牌)?\s*(?P<type>(?=[A-Z0-9-]*\d)[A-Z]{{2,}}[A-Z0-9]*(?:-[A-Z0-9]+)*)(?![A-Za-z0-9]|[.,]\d)", re.I)
+_TYPE_NOT = re.compile(r"(?:AL|ALM|ER|ERR|PN|PR|FN|CN|DI|DO|AI|AO|CH|CAT|AWG|PT|NTC|BIT|PIN|NODE|ISO|IEC|UL|EN|UN|NEMA|CISPR|AC|DC|RMS)-?\d", re.I)  # its alarm, parameter, terminal; a standard; an amount
 # the other maker's part beside ours (可以接台達 DVP-14SS2 嗎): asked of our products, so for the engine
 _BESIDE = re.compile(r"你們|您們|貴公司|搭|配合|相容|兼容|取代|替代|替換|換成|改成|對應|比較|差[別異在]|[跟和與及]|接(?![線地頭腳])|連[接到線]|驅動(?!器)|(?:可以|能不能|能否|能)用|控制器|主站|上位|編碼器|減速機|電源|"
                      r"\b(?:your?|dexmart|with|to|and|or|vs|replac\w*|instead|compatib\w*|equivalent|connect\w*|controller|master|encoder|plc|hmi)\b|PLC|HMI", re.I)

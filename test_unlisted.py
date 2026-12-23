@@ -26,7 +26,10 @@ NOT = ["X2 第 3 腳是什麼", "CN3 怎麼接", "09-22 的預設值", "RS485 �
        "讀 100Ah 會看到什麼版本", "FC 67h 是什麼", "2nd encoder 是什麼", "E1 警報", "AL009 是什麼", "6040h bit7", "DS402 狀態機", "J1939 支援嗎", "BM08B-GHS-TBT 是哪個接頭", "DRV8301 晶片過溫", "M12 接頭", "SIL2 PL d", "OMS 的減速比", "PJI 的重量",
        "PJI 48V 可以嗎", "PJI100Ah 讀到什麼", "OMS 3台多重", "OMS3台多重", "OMS1CAN 站號", "OMS2MIT模式", "電流rms5A 是峰值嗎", "OMS1008h 讀到什麼", "DVE 過壓報警是幾伏", "0MS3 額定電流", "OMS1 過壓報警是幾伏", "OMSX 的 1008h", "M0X 的 1008h",
        "OMS2 跟 PJI78 差在哪", "PJI78 可以換成 DEV 嗎", "M1A 是哪一相", "M1S 過壓報警是幾伏", "DEV1 跟 DEV2 站號", "DLV 過壓報警是幾伏", "台達 RS485 通訊", "台達 AL009 是什麼", "台達的過壓報警", "安川 Pn100 是什麼", "Beckhoff EL6751 怎麼設定",
-       "可以接台達 DVP-14SS2 嗎", "你們的驅動器能帶安川 SGM7J 馬達嗎", "可以取代三菱 MR-J4 嗎", "Can your drive replace the Delta ASDA-B3?", "西門子 PT100 溫度", "Panasonic CAT-5E 線", "台達 DEV 過壓"]
+       "可以接台達 DVP-14SS2 嗎", "你們的驅動器能帶安川 SGM7J 馬達嗎", "可以取代三菱 MR-J4 嗎", "Can your drive replace the Delta ASDA-B3?", "西門子 PT100 溫度", "Panasonic CAT-5E 線", "台達 DEV 過壓",
+       # an effective value, a number that goes on, an amount: never the model of its first digits
+       "額定電流 RMS2.5A 是多少", "相電流 rms3.2A 正常嗎", "輸出電壓 RMS4.2V", "電流RMS2.8A 會過熱嗎", "電流 RMS5 正常嗎", "電流RMS3左右", "相電流 RMS2~3A", "額定電流 RMS1.5A", "PJI24.5V 可以嗎", "PJI24-48V 可以嗎", "PJI24~48V 可以嗎", "PJI24到48V 可以嗎", "OMS3.2A 正常嗎",
+       "OMS5kg 可以嗎", "OMJ3Arms 正常嗎", "台達 RMS2.5A 正常嗎", "台達 DC24.5V 過壓", "台達 DC5A 過載", "台達 AC200-240V 過壓"]
 
 
 def ask(question, choice="finish", on="1", reply=None):
@@ -83,6 +86,7 @@ class Unlisted(unittest.TestCase):
         self.assertEqual(ask(turn("那 PJI78 呢", {"last": "OMS2 " + q}))[1], [])
         self.assertEqual(ask(turn("那欠壓呢", {"last": "PJI78 " + q}))[1], [])
         self.assertTrue(ask(turn("那 OMS2 呢", {"last": "PJI78 " + q}))[1])
+        self.assertIn("RMS2.5A", turn("那 OMS2 呢", {"last": "額定電流 RMS2.5A 是多少"}))
 
     def test_a_question_that_holds_a_type_is_not_told_it_holds_none(self):
         lead = "您未寫明型號；以下依系列列出，請依您的型號對照。"
@@ -94,7 +98,8 @@ class Unlisted(unittest.TestCase):
             self.assertEqual(ask(q, reply=lead)[0]["reply"], lead, q)
         # not certain enough to say the manuals lack it, but a type all the same
         typed = {"DRV8301 晶片過溫", "OMS3台多重", "OMS1CAN 站號", "OMS2MIT模式", "OMS2 跟 PJI78 差在哪", "PJI78 可以換成 DEV 嗎", "M1S 過壓報警是幾伏", "DEV1 跟 DEV2 站號", "DLV 過壓報警是幾伏",
-                 "可以接台達 DVP-14SS2 嗎", "你們的驅動器能帶安川 SGM7J 馬達嗎", "Can your drive replace the Delta ASDA-B3?"}
+                 "可以接台達 DVP-14SS2 嗎", "你們的驅動器能帶安川 SGM7J 馬達嗎", "Can your drive replace the Delta ASDA-B3?",
+                 "PJI24.5V 可以嗎", "PJI24-48V 可以嗎", "PJI24~48V 可以嗎", "PJI24到48V 可以嗎", "OMS3.2A 正常嗎"}
         self.assertEqual({q for q in NOT if desk.a_type_written(q)}, typed)
 
 
