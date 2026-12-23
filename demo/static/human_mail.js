@@ -42,14 +42,15 @@
         Object.keys(known).forEach(function (k) { details[k] = known[k].value; });
         return { request_id: rid, category: cat.value, source: source, contact_name: name.value, contact_email: mail.value, case_details: details };
       };
+      const tell = function (text) { say.textContent = text; say.scrollIntoView({ block: "nearest" }); };
       const refused = function (r) {
         if (r.status === 401) { goToLogin(); return; }
-        say.textContent = typeof r.data.message === "string" ? r.data.message : "目前無法處理，請稍後再試。";
+        tell(typeof r.data.message === "string" ? r.data.message : "目前無法處理，請稍後再試。");
       };
       const back = function () { sheet.classList.add("hidden"); form.classList.remove("hidden"); };
       toSheet.addEventListener("click", async function () {
         say.textContent = "";
-        if (!mail.value.trim() || !mail.checkValidity()) { say.textContent = "請填寫正確的 Email，公司人員才能回信給您。"; mail.focus(); return; }
+        if (!mail.value.trim() || !mail.checkValidity()) { mail.focus(); tell("請填寫正確的 Email，公司人員才能回信給您。"); return; }
         toSheet.disabled = true;
         const wanted = body(), r = await postJSON("/api/tickets/preview", wanted);
         toSheet.disabled = false;

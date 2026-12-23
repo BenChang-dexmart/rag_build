@@ -128,7 +128,11 @@ def viewer(box: Mailbox, port: int = 0) -> http.server.ThreadingHTTPServer:
 
         def log_message(self, *a):
             pass
-    return http.server.ThreadingHTTPServer((HOST, port), Handler)
+
+    class Server(http.server.ThreadingHTTPServer):
+        def handle_error(self, request, client_address):  # a browser that hung up
+            pass
+    return Server((HOST, port), Handler)
 
 
 def main() -> int:

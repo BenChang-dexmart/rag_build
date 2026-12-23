@@ -33,6 +33,7 @@ from deploy.tests.test_t48 import fake_resolve
 
 sys.path.insert(0, str(REPO / "eval" / "sys1"))
 import fake_smtp  # noqa: E402
+import human_demo  # noqa: E402
 
 ON = {"env": {"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"}}
 NAME, ADDRESS, SYMPTOM = "王合成", "customer@example.com", "合成現象子丑寅卯"
@@ -562,6 +563,34 @@ class TestPage(Base):
         self.assertGreater(len(said), 20)
         for out in map(desk.mailed, said):
             self.assertNotRegex(json.dumps(out, ensure_ascii=False), "工單|轉人工|ticket")
+
+
+class TestDemo(Base):
+    def test_7_the_show_plays_what_was_recorded_and_the_rest_is_the_product(self):
+        said = self.s.ask("BVP 有引用 電壓多少")
+        self.s.ask("你好")
+        self.s.store.close()
+        plays = human_demo.recorded(self.s.cfg.logs)
+        self.assertEqual([p[0] for p in plays.values()], ["BVP 有引用 電壓多少"])  # the greeting needs no recording
+        d = self.s.d / "show"
+        with mock.patch.object(A.worker, "ask"):
+            app, pw, cfg = human_demo.build(d, plays, ["BVP 有引用 電壓多少"], self.box.port, "http://127.0.0.1:1/")
+            self.addCleanup(app.state.store.close)
+            c = TestClient(app, base_url="https://testserver")
+            c.headers["x-csrf-token"] = H.login(c, "customer", pw["customer"])
+            page = c.get("/").text
+            self.assertIn("展示模式：錄製的 AI 回覆", page)
+            self.assertIn("這封信會長這樣", page)
+            self.assertEqual(c.get("/questions").json(), [{"question": "BVP 有引用 電壓多少"}])
+            again = c.post("/api/ask", json={"question": "BVP 有引用電壓多少？"}).json()
+            self.assertEqual((again["sections"], again["desk"]), (said["sections"], said["desk"]))
+            other = c.post("/api/ask", json={"question": "BVP 沒有錄過的"}).json()
+            self.assertEqual(other["ticket_offer"], "engineering")
+            self.assertIn("沒有錄製", other["text"])
+            self.assertEqual(self.send(asked(other), c).status_code, 200)
+            self.step(conf=mail.load_conf(cfg.mail_config))  # the show's own outbox is another one
+            self.assertEqual(len(list(cfg.outbox.glob("*.json"))), 1)
+        self.assertNotIn(pw["customer"], "".join(p.read_text("utf-8") for p in d.rglob("*.json*")))
 
 
 class TestOff(Base):

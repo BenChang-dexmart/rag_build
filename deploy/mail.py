@@ -227,9 +227,11 @@ def main() -> int:
         print("mail config ok")
         return 0
     outbox = a.outbox or Config.from_env().outbox
-    while True:
-        step(conf, password, outbox)
-        time.sleep(POLL_S)
+    with contextlib.suppress(KeyboardInterrupt):
+        while True:
+            step(conf, password, outbox)
+            time.sleep(POLL_S)
+    return 0
 
 
 if __name__ == "__main__":
