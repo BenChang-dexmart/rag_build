@@ -11,6 +11,9 @@
 # --enable-at-boot (CT-3, either backend): `systemctl enable` the services and timers so that they come back after a reboot
 # (default on t48: started, not enabled; the search backend enables its units either way). cloudtrial/install_all.sh passes it.
 #
+# Cases by mail (t48, DEXRAG_HUMAN_MAIL): when /etc/dexmart-rag/mail.json is there, the sender is installed too, with an account
+# of its own (dexrag-mail). Its secret_file is /etc/dexmart-rag/mail.secret. Without the file nothing of it is installed.
+#
 set -euo pipefail
 
 SRC=/data/Dexmart/rag
@@ -30,6 +33,9 @@ while [[ $# -gt 0 ]]; do
     *) echo "unknown argument $1" >&2; exit 2;;
   esac
 done
+
+MAIL_CONFIG=/etc/dexmart-rag/mail.json; MAIL_SECRET=/etc/dexmart-rag/mail.secret; OUTBOX=/var/lib/dexmart-rag-outbox
+MAIL=0; if [[ "$BACKEND" == t48 && -e "$MAIL_CONFIG" ]]; then MAIL=1; fi
 
 step() { echo; echo "== $*"; }
 die() { echo "REFUSED: $*" >&2; exit 1; }
@@ -58,6 +64,9 @@ dry run, backend t48, source $SRC (nothing is changed)
  9. warm load of the engine as dexrag (writes index_mvp3/demo_m3_chunks.pt), then release build --backend t48 + switch
 10. units: web, vLLM, t48 worker, uptime, anchor / backup / daily / docgap timers; started; $([[ $BOOT -eq 1 ]] && echo "enabled at boot (--enable-at-boot)" || echo "not enabled at boot (pass --enable-at-boot)")
 PLAN
+    if [[ $MAIL -eq 1 ]]; then
+      echo "11. $MAIL_CONFIG is there: user dexrag-mail, $OUTBOX, outbound rule for the mail server only, dexmart-rag-mail.service"
+    fi
   else
     echo "dry run, backend search, source $SRC: steps 1-10 as written below (nothing is changed)"
   fi
@@ -112,6 +121,16 @@ if id "$OPERATOR" >/dev/null 2>&1; then
   done
 fi
 
+# mail-user begin
+if [[ $MAIL -eq 1 ]]; then
+  getent group dexrag-mail >/dev/null || groupadd --system dexrag-mail
+  id dexrag-mail >/dev/null 2>&1 || useradd --system --gid dexrag-mail --home-dir "$OUTBOX" --no-create-home --shell /usr/sbin/nologin dexrag-mail
+  usermod -aG dexrag-mail dexrag  # the web process puts the cases there and reads what became of them
+  if id -nG dexrag-mail | tr ' ' '\n' | grep -qxE 'dexrag|dexrag-anchor|dialout|can|sudo|plugdev|adm'; then die "dexrag-mail must be in no other group"; fi
+  if id "$OPERATOR" >/dev/null 2>&1 && id -nG "$OPERATOR" | tr ' ' '\n' | grep -qx dexrag-mail; then die "$OPERATOR must not be in group dexrag-mail"; fi
+fi
+# mail-user end
+
 step "2. directories and modes"
 install -d -o dexrag -g dexrag -m 0700 "$STATE" "$STATE/hf-cache" "$BACKUP"
 install -d -o dexrag -g dexrag-anchor -m 2750 "$HANDOFF"
@@ -123,6 +142,15 @@ install -d -o dexrag -g dexrag -m 0755 "$EXPORT"   # item 21b: the only log-deri
 install -d -o root -g root -m 0755 "$OPT"
 install -d -o dexrag -g dexrag -m 0755 "$RELEASES" # dexrag builds releases; each release dir is made read-only (0555/0444)
 if [[ "$BACKEND" == t48 ]]; then install -d -o dexrag -g dexrag -m 0700 /var/lib/dexmart-rag/vllm /var/lib/dexmart-rag/vllm/cache; fi
+# mail-files begin
+if [[ $MAIL -eq 1 ]]; then
+  install -d -o dexrag -g dexrag-mail -m 2770 "$OUTBOX" "$OUTBOX/results"
+  if [[ -d "$STATE/outbox" && ! -L "$STATE/outbox" ]]; then rmdir "$STATE/outbox/results" "$STATE/outbox" || die "$STATE/outbox holds cases; move them to $OUTBOX"; fi
+  ln -sfn "$OUTBOX" "$STATE/outbox"
+  chmod 0755 "$(dirname "$MAIL_CONFIG")"; chown root:dexrag-mail "$MAIL_CONFIG"; chmod 0640 "$MAIL_CONFIG"
+  if [[ -e "$MAIL_SECRET" ]]; then chown dexrag-mail:dexrag-mail "$MAIL_SECRET"; chmod 0600 "$MAIL_SECRET"; fi
+fi
+# mail-files end
 
 step "3. code copy at $APP (sealed sets, reviews, PDFs, git history excluded)"
 rsync -a --delete \
@@ -251,7 +279,23 @@ table inet dexmart_rag {
   }
 }
 EOF
-nft -f /etc/nftables.d/dexmart-rag.nft
+# mail-nft begin
+if [[ $MAIL -eq 1 ]]; then  # the sender: this machine, and the port of the mail server unless that is this machine
+  read -r MAIL_HOST MAIL_PORT < <(python3 -c 'import json, sys; m = json.load(open(sys.argv[1]))["mail"]; print(m["host"], int(m["port"]))' "$MAIL_CONFIG")
+  [[ -n "${MAIL_PORT:-}" ]] || die "cannot read host and port from $MAIL_CONFIG"
+  {
+    sed '/^  }$/,$d' /etc/nftables.d/dexmart-rag.nft
+    echo '    meta skuid "dexrag-mail" oifname "lo" accept'
+    if [[ "$MAIL_HOST" != 127.0.0.1 ]]; then echo "    meta skuid \"dexrag-mail\" tcp dport $MAIL_PORT accept"; fi
+    printf '    meta skuid "dexrag-mail" counter drop\n  }\n}\n'
+  } > /etc/nftables.d/dexmart-rag.nft.new
+  mv /etc/nftables.d/dexmart-rag.nft.new /etc/nftables.d/dexmart-rag.nft
+  # the whole table in one step: the rules of an earlier configuration must not stay in front of these
+  { echo 'add table inet dexmart_rag'; echo 'delete table inet dexmart_rag'; cat /etc/nftables.d/dexmart-rag.nft; } | nft -f -
+else
+  nft -f /etc/nftables.d/dexmart-rag.nft
+fi
+# mail-nft end
 grep -q dexmart-rag.nft /etc/nftables.conf 2>/dev/null || echo 'include "/etc/nftables.d/dexmart-rag.nft"' >> /etc/nftables.conf
 # the rule is loaded at boot by dexmart-rag-nft.service (step 10, --enable-at-boot): enabling the host's nftables.service
 # instead would run its `flush ruleset` in no fixed order against ufw's rules
@@ -296,6 +340,15 @@ if [[ "$BACKEND" == t48 ]]; then
   else
     systemctl start "${T48_UNITS[@]}"
   fi
+  # mail-unit begin
+  if [[ $MAIL -eq 1 ]]; then
+    (cd "$APP" && runuser -u dexrag-mail -- env PYTHONDONTWRITEBYTECODE=1 "$PY" -m deploy.mail --config "$MAIL_CONFIG" --check) || die "the mail sender does not accept $MAIL_CONFIG"
+    install -m 0644 "$APP/deploy/install/mail/dexmart-rag-mail.service" /etc/systemd/system/
+    systemctl daemon-reload
+    if [[ $BOOT -eq 1 ]]; then systemctl enable dexmart-rag-mail.service; fi
+    systemctl restart dexmart-rag-mail.service
+  fi
+  # mail-unit end
   step "done (t48)"
   exit 0
 fi

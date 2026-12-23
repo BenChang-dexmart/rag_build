@@ -11,6 +11,7 @@ import io
 import json
 import os
 import re
+import shutil
 import ssl
 import stat
 import subprocess
@@ -32,6 +33,7 @@ from deploy.tests import helpers as H
 from deploy.tests.test_t48 import fake_resolve
 
 sys.path.insert(0, str(REPO / "eval" / "sys1"))
+import demo_host  # noqa: E402
 import fake_smtp  # noqa: E402
 import human_demo  # noqa: E402
 
@@ -60,7 +62,7 @@ class Engine:
 class Site:
     """The web process without its worker's socket; start() again on the same state is a restart."""
 
-    def __init__(self, t48=ON, daily=10, port=9):
+    def __init__(self, t48=ON, daily=10, port=9, accounts=(("u0", "staff", "L3"), ("u1", "staff", "L3"), ("adm", "admin", "L4"))):
         self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
         self.cfg.mail_config = self.d / "mail.json"
         self.conf(port, per_user_daily=daily)
@@ -68,7 +70,7 @@ class Site:
         self.release = H.stub_release(self.cfg) | {"backend": "t48", "t48": t48}
         self.pipe = worker.T48Pipeline(Engine(), resolve=fake_resolve, hr=hr_on(t48_conf(self.release)))
         self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
-        self.pw = H.users(self.auth, (("u0", "staff", "L3"), ("u1", "staff", "L3"), ("adm", "admin", "L4")))
+        self.pw = H.users(self.auth, accounts)
         self.store = None
         self.start()
 
@@ -83,7 +85,7 @@ class Site:
             self.store.close()
         self.store = H.store(self.cfg, self.clock)
         self.app = A.create_app(self.cfg, self.release, clock=self.clock, store=self.store, auth=self.auth)
-        self.c = self.client("u0")
+        self.c = self.client(next(iter(self.pw)))
 
     def client(self, user):
         c = TestClient(self.app, base_url="https://testserver")
@@ -591,6 +593,154 @@ class TestDemo(Base):
             self.step(conf=mail.load_conf(cfg.mail_config))  # the show's own outbox is another one
             self.assertEqual(len(list(cfg.outbox.glob("*.json"))), 1)
         self.assertNotIn(pw["customer"], "".join(p.read_text("utf-8") for p in d.rglob("*.json*")))
+
+
+INSTALL = REPO / "deploy" / "install"
+
+
+def block(name: str) -> str:
+    """install.sh's own lines between two of its markers."""
+    text = (INSTALL / "install.sh").read_text("utf-8")
+    return text.split(f"# {name} begin\n")[1].split(f"# {name} end\n")[0]
+
+
+@unittest.skipUnless(shutil.which("bash"), "no bash")
+class TestInstall(unittest.TestCase):
+    """The commands of install.sh: its own lines run with stand-ins for the programs that change a host."""
+
+    def setUp(self):
+        self.d = H.tmp_cfg()[1]
+        self.addCleanup(H.cleanup, self.d)
+
+    def sh(self, name, conf=None, mail_on=1, pre="") -> str:
+        """stdout: one line per stand-in called, and what nft got on its standard input."""
+        root = self.d.as_posix()
+        (self.d / "mail.json").write_text(json.dumps({"mail": conf or {"host": "127.0.0.1", "port": 2525}}), "utf-8")
+        stubs = "".join(f'{p}() {{ echo "{p} $*"; }}\n' for p in ("groupadd", "useradd", "usermod", "install", "chown", "chmod", "ln", "systemctl", "runuser"))
+        text = (f'set -euo pipefail\ndie() {{ echo "REFUSED: $*" >&2; exit 1; }}\n{stubs}'
+                'nft() { echo "nft $*"; if [[ "${2:-}" == - ]]; then cat; fi; }\ngetent() { return 2; }\n'
+                'id() { if [[ "$1" == -nG ]]; then echo "${GROUPS_OF:-dexrag-mail}"; else return 1; fi; }\n'
+                f'python3() {{ "{Path(sys.executable).as_posix()}" "$@" | tr -d "\\r"; }}\n'
+                f'MAIL={mail_on} BOOT=0 OPERATOR=ben STATE=/state OUTBOX=/outbox APP="{root}" PY=py MAIL_CONFIG="{root}/mail.json" MAIL_SECRET="{root}/mail.secret"\n'
+                + pre + block(name).replace("/etc/nftables.d", root))
+        r = subprocess.run(["bash", "-c", text], capture_output=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def rules(self, **kw) -> tuple[str, str]:
+        text = (INSTALL / "install.sh").read_text("utf-8")
+        table = text.split("dexmart-rag.nft <<'EOF'\n")[1].split("EOF\n")[0]
+        (self.d / "dexmart-rag.nft").write_bytes(table.encode())
+        out = self.sh("mail-nft", **kw)
+        return table, out
+
+    def test_8_the_sender_reaches_this_machine_only_or_the_port_of_the_mail_server(self):
+        table, out = self.rules()
+        got = (self.d / "dexmart-rag.nft").read_text("utf-8")
+        mine = [x.strip() for x in got.splitlines() if "dexrag-mail" in x]
+        self.assertEqual(mine, ['meta skuid "dexrag-mail" oifname "lo" accept', 'meta skuid "dexrag-mail" counter drop'])
+        self.assertEqual([x for x in got.splitlines() if "dexrag-mail" not in x], table.splitlines())  # the rules of dexrag are as before
+        self.assertEqual(out, "nft -f -\nadd table inet dexmart_rag\ndelete table inet dexmart_rag\n" + got)
+        got = self.rules(conf={"host": "smtp.example.com", "port": 587})[1]
+        self.assertIn('meta skuid "dexrag-mail" oifname "lo" accept\n    meta skuid "dexrag-mail" tcp dport 587 accept\n    meta skuid "dexrag-mail" counter drop\n  }\n}\n', got)
+
+    def test_8_without_the_file_nothing_changes(self):
+        table, out = self.rules(mail_on=0)
+        self.assertEqual((out.strip(), (self.d / "dexmart-rag.nft").read_text("utf-8")), (f"nft -f {self.d.as_posix()}/dexmart-rag.nft", table))
+        for name in ("mail-user", "mail-files", "mail-unit"):
+            self.assertEqual(self.sh(name, mail_on=0), "")
+
+    def test_8_the_account_the_folder_and_the_unit(self):
+        out = self.sh("mail-user")
+        self.assertIn("useradd --system --gid dexrag-mail --home-dir /outbox --no-create-home --shell /usr/sbin/nologin dexrag-mail", out)
+        self.assertIn("usermod -aG dexrag-mail dexrag\n", out)
+        with self.assertRaises(AssertionError):
+            self.sh("mail-user", pre='GROUPS_OF="dexrag-mail sudo"\n')
+        (self.d / "mail.secret").write_text("pw")
+        out = self.sh("mail-files")
+        for line in ("install -d -o dexrag -g dexrag-mail -m 2770 /outbox /outbox/results", "ln -sfn /outbox /state/outbox",
+                     f"chmod 0640 {self.d.as_posix()}/mail.json", f"chown dexrag-mail:dexrag-mail {self.d.as_posix()}/mail.secret",
+                     f"chmod 0600 {self.d.as_posix()}/mail.secret"):
+            self.assertIn(line + "\n", out)
+        out = self.sh("mail-unit").splitlines()
+        self.assertTrue(out[0].startswith("runuser -u dexrag-mail") and out[0].endswith("--check"), out)  # refused before it starts
+        self.assertEqual(out[-1], "systemctl restart dexmart-rag-mail.service")
+
+    def test_8_the_unit(self):
+        unit = (INSTALL / "mail" / "dexmart-rag-mail.service").read_text("utf-8")
+        for line in ("User=dexrag-mail", "ProtectSystem=strict", "ReadWritePaths=/var/lib/dexmart-rag-outbox", "Requires=dexmart-rag-nft.service", "CapabilityBoundingSet="):
+            self.assertIn(line + "\n", unit)
+        self.assertRegex(unit, "InaccessiblePaths=/var/lib/dexmart-rag ")
+        self.assertIn("-/var/lib/dexmart-rag-outbox", (INSTALL / "dexmart-rag-web.service").read_text("utf-8"))
+
+
+class TestHost(Base):
+    """demo_host.py with DEXRAG_HUMAN_MAIL=1 against a stand-in host: HTTP goes to the app, commands are recorded."""
+
+    def up(self, sender=True):
+        self.s.close()
+        self.s = Site(port=self.box.port, accounts=[(u, "staff", "L3") for u in demo_host.ACCOUNTS])
+        test, now = self, [0.0]
+
+        class Host:
+            cmds: list = []
+
+            def now(self):
+                return now[0]
+
+            def sleep(self, s):
+                now[0] += s
+                if sender:
+                    test.step(s)
+
+            def sudo(self, *cmd, **kw):
+                self.cmds.append(" ".join(cmd))
+
+        class Demo(demo_host.Demo):
+            def p_preflight(self):
+                self.conf_path.write_text('{"web_port": 8800, "llm_model": "m", "vllm_args": {}}')
+                return {}
+
+            def p_install(self):
+                self.h.cmds.append("INSTALL")
+                return {}
+            p_start = p_questions = lambda self: {}
+
+            def guard(self):
+                pass
+
+            def client(self, user):
+                return test.s.client(user)
+        d = self.s.d
+        host = Host()
+        host.cmds = []
+        demo = Demo(d / "work", host, time.time() + 600, d, d, d)
+        try:
+            demo.up({"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"}, False)
+        finally:
+            self.cmds = [c.replace(d.as_posix(), "D").replace(str(d), "D").replace("\\", "/") for c in host.cmds]
+        return demo
+
+    def test_8_the_demo_host_starts_the_sender_and_the_mail_server(self):
+        demo = self.up()
+        put = "install -D -m 0640 D/work/mail.json /etc/dexmart-rag/mail.json"
+        self.assertLess(self.cmds.index(put), self.cmds.index("INSTALL"))  # install.sh finds it
+        run = next(c for c in self.cmds if c.startswith("systemd-run") and "fake_smtp" in c)
+        self.assertTrue(run.endswith("/usr/bin/python3 D/work/fake_smtp.py --smtp-port 2525 --web-port 8802"), run)
+        self.assertEqual(self.cmds[-1], "systemctl restart dexrag-demo-mailbox.service")
+        self.assertEqual(len(self.box.mails), 1)  # the check case went the whole way
+        conf = mail.load_conf(demo.work / "mail.json")
+        self.assertEqual((conf["host"], conf["port"], conf["security"]), ("127.0.0.1", 2525, "none"))
+        self.assertTrue(all(x.endswith("@example.com") for x in conf["allow"]))
+
+    def test_8_a_sender_that_does_not_work_is_a_failure(self):
+        with self.assertRaises(demo_host.G.HostError):
+            self.up(sender=False)
+
+    def test_8_the_tunnel_brings_the_page_of_the_mails(self):
+        sh = (REPO / "eval" / "sys1" / "demo_up.sh").read_text("utf-8")
+        self.assertIn('-L "127.0.0.1:$MAILPORT:127.0.0.1:8802"', sh)
+        self.assertEqual(demo_host.settings(["DEXRAG_DESK=1", "DEXRAG_HUMAN_MAIL=1"]), {"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"})
 
 
 class TestOff(Base):
