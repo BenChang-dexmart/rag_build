@@ -9,10 +9,10 @@
   swap.py draft    --work W                     src of the changed manuals with whole moved pages renumbered, for the cleaning
   swap.py rebuild  --work W                     corpus, index, lookup, spec, graphs, high-risk table; old and new chunks
   swap.py pin      --work W                     the new index into run_tests.py, which refuses any other
-  swap.py verify   --work W                     every check on one page, against the snapshot
+  swap.py verify   --work W                     every check on one page, against the snapshot, and what the lists left undone
 
 W holds what the steps hand to each other. A step refuses to run when what it needs is missing or no longer fits, and can
-be run again. diff and impact change nothing outside W; register, gates, rebuild and pin write into this checkout.
+be run again. diff, impact and draft change nothing outside W; the others write into this checkout and refuse the main one.
 Run with .venv/bin/python (pypdfium2, numpy, PIL).
 """
 import argparse
@@ -33,6 +33,8 @@ from pathlib import Path
 os.environ["DEXRAG_MVP"] = "3"
 HERE = Path(__file__).resolve().parent
 RAG = HERE.parent
+MAIN = Path("/data/Dexmart/rag")
+WRITES = ("snapshot", "register", "gates", "rebuild", "pin", "verify")  # verify.py rewrites the built corpus files
 VENV = Path("/data/Dexmart/rag/.venv/bin/python")
 ERRATA = Path("/data/Dexmart/rag/docs/engineering-confirm-v5/rows.json")
 RUN2 = "/data/Dexmart/rag/gpu_job/run2/out"  # stored replies of the CPU replay
@@ -199,43 +201,61 @@ def picture_diff(x, y, to: list, crop: list) -> float:
     return float(d.reshape(d.shape[0] // n, n, d.shape[1] // n, n).mean(axis=(1, 3)).max())
 
 
-LOOK = 0.03  # calibrated on the 2026-11-22 update, docs/briefs/2026-12-22/swap-rehearsal.md
+LOOK = 0.03  # only for pages without a picture; calibrated on the 2026-11-22 update, docs/briefs/2026-12-22/swap-rehearsal.md
+
+
+def bitmaps(page) -> list[str]:
+    """The embedded bitmaps of a page, by their stored bytes."""
+    import pypdfium2.raw as raw
+    return [hashlib.sha256(bytes(o.get_data())).hexdigest() for o in page.get_objects(filter=(raw.FPDF_PAGEOBJ_IMAGE,))]
 
 
 def pictures(doc) -> set[int]:
-    """The pages with a picture of their own: at least 1.5 % of the page, and not a logo every page repeats."""
-    import pypdfium2.raw as raw
+    """The pages with a picture of their own, of any size: not a logo that half the pages repeat."""
     at = collections.defaultdict(set)
     for i in range(len(doc)):
-        w, h = doc[i].get_size()
-        for o in doc[i].get_objects(filter=(raw.FPDF_PAGEOBJ_IMAGE,)):
-            x0, y0, x1, y1 = o.get_bounds()
-            if (x1 - x0) * (y1 - y0) >= 0.015 * w * h:
-                at[round((x1 - x0) / 5), round((y1 - y0) / 5)].add(i + 1)
+        for x in bitmaps(doc[i]):
+            at[x].add(i + 1)
     return {p for ps in at.values() if len(ps) < max(3, len(doc) / 2) for p in ps}
 
 
+def same_picture(x, y, crop: list) -> bool:
+    """Nothing to see: the same bitmaps byte for byte, and the body drawn the same dot for dot (lines, masks, overlays)."""
+    s = 200 / 72
+    if bitmaps(x) != bitmaps(y) or x.get_size() != y.get_size():
+        return False
+    a, b = (p.render(scale=s).to_pil() for p in (x, y))
+    box = (0, int(crop[0] * s), a.width, int(crop[1] * s))
+    return a.crop(box).tobytes() == b.crop(box).tobytes()
+
+
 def look(old_pdf: Path, new_pdf: Path, gates: Path, new_pages: dict) -> None:
-    """Marks the new pages whose words did not change but whose picture may have: a drawing has no text layer to compare.
-    A page with a figure is marked when it differs or cannot be laid over its old page; one without, only when it stands
-    out in its manual (a re-exported manual differs a little on every page)."""
+    """Marks the new pages a person has to look at: a drawing has no text layer to compare. A page with a figure is marked
+    unless its picture is identical, for no threshold tells one pin number (0.0018) from a new export (0.05 to 0.09). One
+    without, only when its words are the same and it stands out in its manual or cannot be laid over its old page."""
     import statistics
     import pypdfium2 as pdfium
     import verify
     crop = load(gates / "layout.json")["crop"]
     figs = {int(p) for p, g in load(gates / "figures.json")["pages"].items() if g["figures"]}
     a, b = pdfium.PdfDocument(str(old_pdf)), pdfium.PdfDocument(str(new_pdf))
-    images = pictures(b)
+    images, was, same = pictures(b), pictures(a), set()
     for p, e in new_pages.items():
         q = e["from"] or [int(p)]
-        if e["state"] != "changed" and len(q) == 1 and q[0] <= len(a):
+        if len(q) == 1 and q[0] <= len(a) and same_picture(a[q[0] - 1], b[int(p) - 1], crop):
+            same.add(p)
+            e["picture"] = 0.0
+        elif e["state"] != "changed" and len(q) == 1 and q[0] <= len(a):
             if to := fit(verify.bbox_words(old_pdf, q[0]), verify.bbox_words(new_pdf, int(p))):
                 e["picture"] = round(picture_diff(a[q[0] - 1], b[int(p) - 1], to, crop), 4)
     usual = statistics.median([e["picture"] for e in new_pages.values() if "picture" in e] or [0])
+    limit = max(LOOK, 3 * usual) if usual else 0  # most pages identical: not a new export, any difference is an edit
     for p, e in new_pages.items():
-        if e["state"] != "changed":
-            d, figure = e.get("picture"), int(p) in images or bool(figs & set(e["from"] or [int(p)]))
-            e["look"] = d is None or d > LOOK if figure else d is not None and d > max(LOOK, 3 * usual)
+        figure = int(p) in images or bool((figs | was) & set(e["from"] or [int(p)]))
+        if figure or e["state"] != "changed":
+            e["look"] = p not in same and (figure or e.get("picture") is None or e["picture"] >= limit)
+    a.close()
+    b.close()
 
 
 def compare(old_pdf: Path, new_pdf: Path, gates: Path) -> dict:
@@ -328,8 +348,6 @@ def errata(items: dict, names: dict, compared: dict) -> list[dict]:
                     e["new"] = "\n".join(x for b in got for x in nearest([old[m][1] for m in b["old"] if m in hit], [new[n][1] for n in b["new"]]))
                     e["new_pages"] = sorted({new[n][0] for n in now})
                     e["state"] = errata_state(e["old"], e["new"], q["check"], r.get("fix"), "\n".join(new[n][1] for n in now))
-                elif page["state"] == "same" and not page.get("look"):
-                    e["state"], e["why"] = SAME, "整頁文字與影像都沒變"
                 else:
                     e["state"], e["why"], e["new_pages"] = READ, "文字層找不到這一處，要看頁面影像", page["to"]
             places.append(e)
@@ -343,8 +361,9 @@ def errata(items: dict, names: dict, compared: dict) -> list[dict]:
 def returned(path: Path, items: dict) -> None:
     """The errata workbook as engineering sent it back: its 正確內容 replaces ours, item by item."""
     import openpyxl
-    ws = openpyxl.load_workbook(path, read_only=True)["勘誤表"]
-    table = [list(r) for r in ws.iter_rows(min_row=4, values_only=True)]
+    wb = openpyxl.load_workbook(path, read_only=True)
+    table = [list(r) for r in wb["勘誤表"].iter_rows(min_row=4, values_only=True)]
+    wb.close()
     col = {h: i for i, h in enumerate(table[0])}
     names = collections.defaultdict(list)
     for k, r in items.items():
@@ -374,13 +393,32 @@ def find_new(doc: str, e: dict, files: dict, pairs: dict) -> Path | None:
     return hit[0] if len(hit) == 1 else None
 
 
+def new_pdfs(folder: Path) -> dict[str, Path]:
+    """{file name: path}. Stops on what would be passed over: another file of the same name, or the ending .PDF."""
+    out = {}
+    for p in sorted(x for x in folder.rglob("*") if x.suffix.lower() == ".pdf" and x.is_file()):
+        if p.suffix != ".pdf":
+            stop(f"{p} 的副檔名不是小寫 .pdf，改名後重跑")
+        if sha(out.setdefault(p.name, p)) != sha(p):
+            stop(f"兩份同名但內容不同的 PDF，只留要用的一份：{out[p.name]}、{p}")
+    return out
+
+
+def pairs_of(given: list[str], known) -> dict[str, Path]:
+    """--pair doc_id=PDF. The path stays as given: docs.json must hold the link in this checkout, not where it points."""
+    out = {k: Path(os.path.abspath(v)) for k, v in (x.split("=", 1) for x in given)}
+    if bad := [f"{k}={p}" for k, p in out.items() if k not in known or not p.is_file()]:
+        stop(f"--pair 的手冊代號或檔案不存在：{bad}")
+    return out
+
+
 def step_diff(a) -> None:
     old = need(a.work, "old/state.json", "snapshot")
     reg = load(a.work / "old/docs.json")["docs"]
-    files = {p.name: p for p in sorted(a.new.rglob("*.pdf"))}
+    files = new_pdfs(a.new)
     if not files:
         stop(f"{a.new} 裡沒有 PDF")
-    pairs = {k: Path(v).resolve() for k, v in (x.split("=", 1) for x in a.pair)}
+    pairs = pairs_of(a.pair, reg)
     got, out, used = {}, {}, set()
     for d, e in reg.items():
         if a.docs and d not in a.docs:
@@ -414,7 +452,7 @@ def step_diff(a) -> None:
 def diff_page(out: dict, e: list, extra: list) -> str:
     num = lambda c, s: ", ".join(p for p, x in c["new_pages"].items() if x["state"] == s) or "－"
     md = ["# 新舊手冊比對", "", "頁碼是新版 PDF 頁碼。文字與影像都由程式比對，沒有人看過。", "",
-          "| 手冊 | 結果 | 頁數 | 改變 | 重排（字相同、行或順序不同） | 搬頁 | 文字沒變但影像不同，要看圖 |", "|---|---|---|---|---|---|---|"]
+          "| 手冊 | 結果 | 頁數 | 改變 | 重排（字相同、行或順序不同） | 搬頁 | 有圖或影像不同，要看圖 |", "|---|---|---|---|---|---|---|"]
     for d, c in out.items():
         if c["status"] != "有新版":
             continue
@@ -503,7 +541,7 @@ def touched(states: dict, doc: str, pages: list[int]) -> list[str]:
         elif e["to"] and e["to"] != [p]:
             out.append(f"p{p} 搬到 p{'、'.join(map(str, e['to']))}")
         if e and e.get("look"):
-            out.append(f"p{p} 影像不同")
+            out.append(f"p{p} 有圖或影像不同，要看圖")
     return out
 
 
@@ -680,9 +718,10 @@ def table_prints() -> list[dict]:
     return out
 
 
-def carry(entries: list, old: list, new: list, answers: list) -> tuple[list, list, list]:
-    """hr_list entries on the new corpus: (carried, entries whose table is gone or changed, new tables nobody judged).
-    Only a table with the same title, header and rows keeps its class; the rest are for people (answers)."""
+def carry(entries: list, old: list, new: list, answers: list) -> tuple[list, list, list, list]:
+    """hr_list entries on the new corpus: (carried, entries whose table is gone or changed and nobody confirmed, new tables
+    nobody judged, answers that cannot be used). Only a table with the same title, header and rows keeps its class; the
+    rest are for people. An answer names its table and rows by their text too: numbers move with every edit of src."""
     mark = lambda t: (t["doc_id"], t["title"], t["header"], tuple(x for _, x in t["rows"]))
     places = collections.defaultdict(list)
     for t in new:
@@ -691,7 +730,6 @@ def carry(entries: list, old: list, new: list, answers: list) -> tuple[list, lis
     for t in old:
         if places[mark(t)]:
             to[t["doc_id"], t["table"]] = (t, places[mark(t)].pop(0))
-    said = {(x["doc_id"], x["table"]): x for x in answers}
     kept, lost = [], []
     for x in entries:
         k = x["doc_id"], x["table"]
@@ -701,22 +739,64 @@ def carry(entries: list, old: list, new: list, answers: list) -> tuple[list, lis
         a, b = to[k]
         line = {i: j for (i, _), (j, _) in zip(a["rows"], b["rows"])}
         kept.append({**x, "table": b["table"], "dip": x["dip"] if x["dip"] == "all" else [{**r, "line": line[r["line"]]} for r in x["dip"]]})
-    fresh = [t for ts in places.values() for t in ts]
-    for t in fresh:
-        x = said.get((t["doc_id"], t["table"]))
-        if x and not x.get("none"):
-            text = dict(t["rows"])
-            kept.append({"doc_id": t["doc_id"], "table": t["table"], "title": t["title"], "header": t["header"], "pdo": bool(x.get("pdo")),
-                         "note": bool(x.get("note")), "note_at": x.get("note_at", []), "by": "swap", "why": x["why"],
-                         "dip": "all" if x.get("dip") == "all" else [{"line": i, "text": text[i]} for i in x.get("dip", [])]})
-    todo = [t for t in fresh if (t["doc_id"], t["table"]) not in said]
-    return sorted(kept, key=lambda x: (x["doc_id"], x["table"])), lost, todo
+    said, gone, wrong = collections.defaultdict(list), [], []
+    for x in answers:
+        k, dip = (x["doc_id"], x.get("title"), x.get("header"), tuple(x.get("rows", []))), x.get("dip") or []
+        if not x.get("why"):
+            wrong.append({"answer": x, "why": "沒有寫理由"})
+        elif x.get("gone"):  # by its number before the swap, which no edit moves
+            hit = [e for e in lost if (e["doc_id"], e["table"], e["title"]) == (x["doc_id"], x.get("table"), x.get("title"))]
+            gone += hit
+            wrong += [] if hit else [{"answer": x, "why": "舊登記裡沒有這張消失的表"}]
+        elif not places.get(k):
+            wrong.append({"answer": x, "why": "沒有標題、表頭、各列文字都相同的待判讀表格"})
+        elif bool(x.get("none")) == bool(dip or x.get("pdo") or x.get("note")):
+            wrong.append({"answer": x, "why": "要寫 none，或 dip、pdo、note 其中之一"})
+        elif dip != "all" and not set(dip) <= set(k[3]):
+            wrong.append({"answer": x, "why": "dip 要照抄這張表的列文字"})
+        else:
+            said[k].append(x)
+    for k, xs in list(said.items()):
+        if len(xs) != len(places[k]):
+            wrong += [{"answer": x, "why": f"內容相同的表格有 {len(places[k])} 張，要依序各寫一筆"} for x in said.pop(k)]
+    todo = []
+    for k, ts in places.items():
+        todo += [] if k in said else ts
+        for t, x in zip(ts, said.get(k, [])):
+            if not x.get("none"):
+                dip = x.get("dip") or []
+                kept.append({"doc_id": t["doc_id"], "table": t["table"], "title": t["title"], "header": t["header"], "pdo": bool(x.get("pdo")),
+                             "note": bool(x.get("note")), "note_at": x.get("note_at", []), "by": "swap", "why": x["why"],
+                             "dip": "all" if dip == "all" else [{"line": i, "text": r} for i, r in t["rows"] if r in dip]})
+    return sorted(kept, key=lambda x: (x["doc_id"], x["table"])), [x for x in lost if x not in gone], todo, wrong
+
+
+def inputs(work: Path) -> dict[str, str]:
+    """The fingerprints of the hand-kept files rebuild reads."""
+    fs = [*(HERE / "src").glob("*.md"), *(HERE / f for f in ("corpus.json", "docs.json", "product_registry.json")), work / "hr_answers.json",
+          RAG / "eval/reason1/sheet_dev.jsonl",
+          *(f for d in ("eval/reason1/spec_parts", "eval/graph1/parts", "eval/graph1/parts_r2") for f in (RAG / d).glob("*.jsonl"))]
+    return {f.relative_to(RAG).as_posix() if f.is_relative_to(RAG) else f.name: sha(f) for f in sorted(fs) if f.exists()}
+
+
+def rebuilt(work: Path) -> dict:
+    """rebuild.json, when neither the index nor what it was built from changed since."""
+    built = need(work, "rebuild.json", "rebuild")
+    if stale := [f for f in INDEXES if sha(RAG / f) != built["sha256"][f]]:
+        stop(f"索引在 rebuild 之後變了：{stale}")
+    now, was = inputs(work), built.get("inputs", {})
+    if stale := sorted(f for f in now.keys() | was.keys() if now.get(f) != was.get(f)):
+        stop(f"這些檔案在 rebuild 之後改過，索引是舊的，重跑 swap.py rebuild：{stale}")
+    return built
 
 
 def step_snapshot(a) -> None:
     old = a.work / "old"
     if (old / "state.json").exists():
         stop(f"{old} 已有換版前的狀態；要重來就換一個 --work")
+    git = subprocess.run(["git", "status", "--porcelain", "-uno", "--", "corpus_v3", "hr_list.json", "hr_registry.json"], cwd=RAG, capture_output=True, text=True)
+    if git.returncode or git.stdout.strip():
+        stop(f"換版前的語料有還沒提交的修改，或這裡不是 git checkout：{git.stdout.strip() or git.stderr.strip()}")
     if missing := [f for f in INDEXES if not (RAG / f).exists()]:
         stop(f"索引不完整：{missing}")
     pdf = {d: str((HERE / e["source_pdf"]).resolve()) for d, e in docs().items()}
@@ -744,7 +824,9 @@ def step_register(a) -> None:
         n = Path(c["new_pdf"])
         if sha(n) != c["new_sha256"]:
             stop(f"{n} 在比對之後變了，重跑 diff")
-        path = os.path.relpath(n, HERE)
+        if os.path.relpath(n, RAG).startswith(".."):
+            stop(f"{n} 不在這個 checkout 裡，合併後路徑會失效；照準備第 3 步建連結，用連結的路徑重跑 diff")
+        path = Path(os.path.relpath(n, HERE)).as_posix()
         book["docs"][d].update(source_pdf=path, pdf_sha256=c["new_sha256"], pages=c["pages"][1])
         e = next(x for x in man["documents"] if x["doc_id"] == d)
         e.update(source_pdf=path, pdf_sha256=c["new_sha256"])
@@ -782,22 +864,57 @@ def draft(text: str, new_pages: dict) -> tuple[str, dict]:
         out.append(f"<!-- page {p} -->\n" + re.sub(rf"(<!-- fig doc_id=\S+ page=){q} id=p{q}-", rf"\g<1>{p} id=p{p}-", body))
         why = {"changed": "內容改變，照新版重寫", "reflow": "字相同但行或順序不同，對照頁面"}.get(e["state"], "")
         why += "；內容來自舊 p" + "、".join(map(str, e["from"])) if len(e["from"]) > 1 else ""
-        why += "；影像不同，看圖" if e.get("look") else ""
+        why += "；看圖：影像不是逐點相同，圖裡的字不在文字層" if e.get("look") else ""
         if why:
             todo[p] = why.strip("；")
     return "".join(out), todo
+
+
+def to_do(work: Path, d: str, c: dict) -> tuple[str, dict]:
+    """draft() of one manual, with the running lines."""
+    text, todo = draft((work / f"old/src/{d}.md").read_text("utf-8"), c["new_pages"])
+    if c["running"]["added"]:
+        todo["1"] = "；".join(filter(None, [todo.get("1"), "頁首頁尾變了，改 src 開頭的版次與日期"]))
+    return text, todo
 
 
 def step_draft(a) -> None:
     diff = need(a.work, "diff.json", "diff")
     todo = {}
     for d in a.docs or changed_docs(a.work):
-        text, todo[d] = draft((a.work / f"old/src/{d}.md").read_text("utf-8"), diff["docs"][d]["new_pages"])
-        if diff["docs"][d]["running"]["added"]:
-            todo[d]["1"] = "；".join(filter(None, [todo[d].get("1"), "頁首頁尾變了，改 src 開頭的版次與日期"]))
+        text, todo[d] = to_do(a.work, d, diff["docs"][d])
         save(a.work / f"draft/{d}.md", text)
         print(f"{d} → {a.work / f'draft/{d}.md'}；要處理 {len(todo[d])} 頁：", todo[d])
     save(a.work / "draft/todo.json", todo)
+
+
+def unfinished(work: Path) -> dict:
+    """What diff and draft left to a person and src shows no trace of: a page that still reads as the draft (a page to look
+    at: whose figure blocks do), and every errata item no program can judge. A line names the PDF, so that a look at one
+    edition does not answer for the next. pages_seen.json settles a line with a reason."""
+    now, was = docs(), load(work / "old/docs.json")["docs"]
+    diff = load(work / "diff.json") if (work / "diff.json").exists() else {"docs": {}, "errata": []}
+    new = {d: c for d, c in diff["docs"].items() if c["status"] == "有新版"}
+    tag = lambda d: f"{d}@{new[d]['new_sha256'][:8]}" if d in new else str(d)
+    bad = [f"{d}: PDF 換了，但 diff.json 沒有這本的比對" for d, e in now.items() if d not in new and e["pdf_sha256"] != was.get(d, {}).get("pdf_sha256")]
+    flat = lambda t: "".join(t.split())
+    figs = lambda t: [flat(x) for x in re.findall(r"<!-- fig .*?<!-- /fig -->", t, re.S)]
+    for d, c in new.items():
+        if now[d]["pdf_sha256"] != c["new_sha256"]:
+            bad.append(f"{tag(d)}: 登記的 PDF 不是比對的這一份")
+            continue
+        text, todo = to_do(work, d, c)
+        x, y = src_pages(text), src_pages((HERE / f"src/{d}.md").read_text("utf-8"))
+        for p, why in todo.items():
+            old, src = x[int(p)], y.get(int(p), "")
+            if flat(old) == flat(src) or c["new_pages"][p].get("look") and figs(old) == figs(src):
+                bad.append(f"{tag(d)} p{p}: {why}")
+    for x in diff["errata"]:
+        if x["state"] == READ:
+            at = "、".join(f"{tag(q['doc_id'])} p{q['page']}" for q in x["places"] if q.get("state", READ) == READ)
+            bad.append(f"勘誤 {x['key']}（{at}）{x['item']}: 需人判讀")
+    save(work / "pages_todo.json", [{"line": b, "why": ""} for b in bad])
+    return {"exit": 0, "bad": bad, "said": f"列出要人看、src 沒有動過的 {len(bad)} 處", "seconds": 0}
 
 
 def env() -> dict:
@@ -842,7 +959,7 @@ def step_rebuild(a) -> None:
             stop(f"{d} 的版面檔是舊 PDF 的，先跑 swap.py gates")
         if len(src_pages((HERE / f"src/{d}.md").read_text("utf-8"))) != e["pages"]:
             stop(f"{d} 的 src 頁數不是 {e['pages']}，清理還沒做完")
-    done = {}
+    done, given = {}, inputs(a.work)
     for name, args in (("build", ["corpus_v3/build.py"]), ("ingest", ["ingest.py", "--manifest", "corpus_v3/corpus.json", "--out", "index_mvp3"]),
                        ("lookup", ["lookup_v3.py", "--build"]), ("spec", ["spec_v3.py", "--build"]), ("graph1", ["graph1.py", "--build"]),
                        ("graph_r", ["graph_r.py", "--build"]), ("graph_r2", ["graph_r2.py", "--build"]), ("cases", ["cases.py", "--build"])):
@@ -857,13 +974,13 @@ def step_rebuild(a) -> None:
     same_src = all(sha(p) == sha(HERE / "src" / p.name) for p in (old / "src").glob("*.md"))
     chunks = chunk_changes(rows(old / INDEXES[0]), rows(RAG / INDEXES[0]))
     answers = load(a.work / "hr_answers.json") if (a.work / "hr_answers.json").exists() else []
-    fresh = table_prints()
+    tables = table_prints()
     before = load(old / "tables.json")
     data = load(old / "hr_list.json")
-    data["entries"], lost, todo = carry(data["entries"], before, fresh, answers)
+    data["entries"], lost, todo, wrong = carry(data["entries"], before, tables, answers)
     layout = [k for k in layout_keys() if k[0] in changed_docs(a.work)] if (a.work / "diff.json").exists() else []
-    save(a.work / "hr_todo.json", {"lost": lost, "new_tables": todo, "layout": layout})
-    if not todo:
+    save(a.work / "hr_todo.json", {"wrong_answers": wrong, "lost": lost, "new_tables": [{**t, "rows": [x for _, x in t["rows"]]} for t in todo], "layout": layout})
+    if not (todo or lost or wrong):
         data.update(chunks_sha256=sha(RAG / INDEXES[0]), src_sha256={p.stem: sha(p) for p in sorted((HERE / "src").glob("*.md"))},
                     pdf_sha256={d: x["pdf_sha256"] for d, x in sorted(docs().items())})
         (RAG / "hr_list.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", "utf-8")
@@ -872,32 +989,31 @@ def step_rebuild(a) -> None:
     out = {"src_unchanged": same_src, "chunks": chunks, "rows": {f: [size(old, f), size(RAG, f)] for f in INDEXES},
            "dropped_spec": len(rows(RAG / "index/spec_v3.dropped.jsonl")),
            "dropped_graph1": (re.findall(r"dropped (\d+)", done["graph1"]["out"]) or ["?"])[-1],
-           "sha256": {f: sha(RAG / f) for f in INDEXES}, "old_sha256": load(old / "state.json")["index_sha256"],
-           "hr": {"ok": "hr" in done and not done["hr"]["exit"], "carried": len(data["entries"]), "lost": len(lost), "to_judge": len(todo), "layout": layout},
+           "sha256": {f: sha(RAG / f) for f in INDEXES}, "inputs": given, "old_sha256": load(old / "state.json")["index_sha256"],
+           "hr": {"ok": "hr" in done and not done["hr"]["exit"], "carried": len(data["entries"]), "lost": len(lost), "to_judge": len(todo), "wrong_answers": len(wrong), "layout": layout},
            "seconds": {**{k: v["seconds"] for k, v in done.items()}, "compare": round(time.time() - t, 1)}}
     save(a.work / "rebuild.json", out)
     md = ["# 重建結果", "", "| 檔案 | 舊筆數 | 新筆數 | sha256 |", "|---|---|---|---|",
           *(f"| {f} | {x} | {y} | {out['sha256'][f][:12]}{'（與換版前相同）' if out['sha256'][f] == out['old_sha256'][f] else ''} |" for f, (x, y) in out["rows"].items()),
           "", "錯字表 typo.json：" + ("已重建" if "typo" in done else "這個 checkout 沒有，略過"),
           "", f"丟棄（引文對不上新語料）：規格 {out['dropped_spec']}、圖譜 {out['dropped_graph1']}。",
-          f"高風險附表：沿用 {len(data['entries'])} 筆，表格改變或消失 {len(lost)} 筆，等人判讀的新表 {len(todo)} 張"
-          + (f"（`{a.work / 'hr_todo.json'}`，答案寫進 `hr_answers.json` 再跑一次 rebuild；在那之前 hr_registry.json 是舊的，服務會拒絕啟動）" if todo else "，已重建") + "。",
+          f"高風險附表：沿用 {len(data['entries'])} 筆，原表改變或消失、等人確認 {len(lost)} 筆，等人判讀的新表 {len(todo)} 張，不能用的答案 {len(wrong)} 筆"
+          + (f"（`{a.work / 'hr_todo.json'}`，答案寫進 `hr_answers.json` 再跑一次 rebuild；在那之前 hr_registry.json 是舊的，服務會拒絕啟動）" if todo or lost or wrong else "，已重建") + "。",
+          *(f"- 不能用的答案：{w['answer'].get('doc_id')} {w['answer'].get('title')}：{w['why']}" for w in wrong),
           *([f"hr.py 的 LAYOUT 寫死了改版手冊的表號與行號，人工核對：{layout}"] if layout else []),
           "", f"要重新編碼的段落：{len(chunks['encode'])}（全部 {chunks['total'][1]}）", "",
           *(x for k, zh in (("added", "新增"), ("removed", "刪除"), ("changed", "內容改變"), ("other_fields", "只有頁碼等欄位改變"))
             for x in [f"## {zh}（{len(chunks[k])}）", "", *(f"- {c}" for c in chunks[k]), ""])]
     save(a.work / "rebuild.md", "\n".join(md) + "\n")
     print("\n".join(md).split("\n## ")[0], "\n秒：", out["seconds"], f"\n→ {a.work / 'rebuild.md'}")
-    if todo or not out["hr"]["ok"]:
+    if not out["hr"]["ok"]:
         sys.exit(2)
 
 
 def step_pin(a) -> None:
     """What rebuild made, written where the test runner names its index. The GPU launcher's proof is written after the
     commit, by eval/flow1/data1_index_check.py --write."""
-    built = need(a.work, "rebuild.json", "rebuild")
-    if stale := [f for f in INDEXES if sha(RAG / f) != built["sha256"][f]]:
-        stop(f"索引在 rebuild 之後變了：{stale}")
+    built = rebuilt(a.work)
     if not built["hr"]["ok"]:
         stop("高風險附表還沒重建，先填 hr_answers.json 再跑 rebuild")
     text = (RAG / "run_tests.py").read_text("utf-8")
@@ -1022,15 +1138,16 @@ def tests(log: Path, lock: Path | None = None) -> dict:
 
 
 def step_verify(a) -> None:
-    built = need(a.work, "rebuild.json", "rebuild")
-    if stale := [f for f in INDEXES if sha(RAG / f) != built["sha256"][f]]:
-        stop(f"索引在 rebuild 之後變了：{stale}")
+    built = rebuilt(a.work)
     before = load(a.work / "old/checks.json")
     now = checks(a.work / "logs/after", skip=a.skip)
     now["tests"] = tests(a.work / "logs/after", a.lock) if "tests" not in a.skip else {"exit": None, "said": "未執行（--skip）", "bad": [], "seconds": 0}
-    seen = {x["line"] for x in load(a.work / "numbers_seen.json") if x.get("why")} if (a.work / "numbers_seen.json").exists() else set()
-    now["numbers"]["seen"] = [b for b in now["numbers"]["bad"] if b in seen]
-    now["numbers"]["bad"] = [b for b in now["numbers"]["bad"] if b not in seen]
+    now["pages"] = unfinished(a.work)
+    for k in ("numbers", "pages"):
+        f = a.work / f"{k}_seen.json"
+        seen = {x["line"] for x in load(f) if x.get("why")} if f.exists() else set()
+        now[k]["seen"] = [b for b in now[k]["bad"] if b in seen]
+        now[k]["bad"] = [b for b in now[k]["bad"] if b not in seen]
     page, code = verdict(before, now, built["hr"]["ok"])
     save(a.work / "verify.json", now)
     save(a.work / "verify.md", page)
@@ -1047,7 +1164,7 @@ def verdict(before: dict, now: dict, hr_ok: bool) -> tuple[str, int]:
         if x["exit"] and k in before and was["exit"] == 0 and not fresh:
             fresh = [f"換版前 exit 0，現在 exit {x['exit']}"]
         red = red or bool(fresh)
-        x["said"] += f"，人看過 {len(x['seen'])} 頁" if x.get("seen") else ""
+        x["said"] += f"，人看過 {len(x['seen'])} 處" if x.get("seen") else ""
         md.append(f"| {k} | {x['said'].replace('|', '/')} | {len(set(x['bad']) & set(was.get('bad', [])))} | {len(fresh) if x['exit'] is not None else '未執行'} | {x['seconds']} |")
         more += [f"\n## {k}：新增的問題", "", *(f"- {b}" for b in fresh)] if fresh else []
     out = [k for k, x in now.items() if x["exit"] is None]
@@ -1069,6 +1186,8 @@ def main() -> None:
     p.add_argument("--lock", type=Path, help="verify: flock file for the test files that load a model, on a machine with other work")
     a = p.parse_args()
     a.work = a.work.resolve()
+    if a.step in WRITES and RAG.resolve() == MAIN.resolve():
+        stop(f"{RAG} 是正式目錄，{a.step} 會改寫語料與索引；照 docs/MANUAL-SWAP.md 開 worktree 做")
     if a.step == "diff" and not a.new:
         p.error("diff needs --new")
     t = time.time()

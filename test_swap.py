@@ -90,7 +90,9 @@ class Errata(unittest.TestCase):
         for fix in (None, "改為 0402h，並補上單位", "0402h／0403h"):
             self.assertEqual(self.one(item("04-02 DEC Time 0401h", fix), new), swap.READ, fix)
         self.assertEqual(self.one(item(None, "9"), new), swap.READ)
-        self.assertEqual(self.one(item(None, "9", page=3), new), swap.SAME)
+
+    def test_what_the_text_layer_does_not_hold_is_never_called_unchanged(self):
+        self.assertEqual(self.one(item(None, "9", page=3), book(A, B, C)), swap.READ)
 
     def test_the_workbook_engineering_sends_back(self):
         import openpyxl
@@ -109,6 +111,59 @@ class Errata(unittest.TestCase):
 
     def test_a_manual_that_did_not_come_back_is_unchanged(self):
         self.assertEqual(swap.errata({"k": item("x", "y")}, {"a.pdf": "a"}, {})[0]["state"], swap.SAME)
+
+
+def wiring(path, *pins, box=(300, 300), page_two="pump", rule=None):
+    """A two-page PDF as the wiring pages are: each page one bitmap whose digits have no text layer. rule: a drawn line."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    from PIL import Image, ImageDraw
+    doc = pdfium.PdfDocument.new()
+    for texts in (pins, [page_two]):
+        im = Image.new("RGB", (1000, 1000), "white")
+        for i, t in enumerate(texts):
+            ImageDraw.Draw(im).text((100, 100 + 60 * i), t, fill="black", font_size=22)
+        page, o = doc.new_page(600, 800), pdfium.PdfImage.new(doc)
+        o.set_bitmap(pdfium.PdfBitmap.from_pil(im))
+        o.set_matrix(pdfium.PdfMatrix().scale(*box).translate(100, 300))
+        page.insert_obj(o)
+        if rule and texts is pins:
+            line = raw.FPDFPageObj_CreateNewRect(*rule)
+            raw.FPDFPath_SetDrawMode(line, raw.FPDF_FILLMODE_WINDING, False)
+            raw.FPDFPage_InsertObject(page.raw, line)
+        page.gen_content()
+    doc.save(str(path))
+    doc.close()
+
+
+class Pictures(unittest.TestCase):
+    """No word changes in any of these: only the picture tells."""
+
+    def look(self, old, new, figures=("1", "2"), box=(300, 300), rule=None):
+        import verify
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            root = Path(d)
+            wiring(root / "a.pdf", *old, box=box)
+            wiring(root / "b.pdf", *new, box=box, rule=rule)
+            swap.save(root / "g/layout.json", {"crop": [40, 780]})
+            swap.save(root / "g/figures.json", {"pages": {p: {"figures": [{"id": f"p{p}-f1"}]} for p in figures}})
+            pages = {p: {"state": "same", "from": [int(p)]} for p in "12"}
+            with mock.patch.object(verify, "bbox_words", return_value=()), mock.patch.object(swap, "fit", return_value=[1, 0, 1, 0]):
+                swap.look(root / "a.pdf", root / "b.pdf", root / "g", pages)
+        return pages
+
+    def test_one_pin_digit_in_a_bitmap_is_listed(self):
+        got = self.look(["CN4 pin 7", "CN4 pin 8"], ["CN4 pin 7", "CN4 pin 9"])
+        self.assertLess(got["1"]["picture"], swap.LOOK)  # far below what a threshold can see
+        self.assertEqual((got["1"]["look"], got["2"]["look"]), (True, False))
+
+    def test_a_small_picture_counts_too_and_without_a_figure_in_the_gates(self):
+        got = self.look(["pin 8"], ["pin 9"], figures=(), box=(60, 60))
+        self.assertTrue(got["1"]["look"])
+
+    def test_a_mark_drawn_over_an_unchanged_bitmap_is_listed(self):
+        got = self.look(["pin 8"], ["pin 8"], rule=(150, 400, 4, 2))
+        self.assertEqual((got["1"]["look"], got["2"]["look"]), (True, False))
 
 
 PAGE = {"same": {"state": "same", "to": [1]}, "changed": {"state": "changed", "to": [2]}, "moved": {"state": "moved", "to": [4]}, "look": {"state": "same", "to": [4], "look": True}}
@@ -172,16 +227,50 @@ class HighRisk(unittest.TestCase):
         old = [table(1, "T", "| x |", "| y |"), table(2, "U", "| z |")]
         entries = [{"doc_id": "a", "table": 1, "dip": [{"line": 11, "text": "| y |"}], "pdo": False}, {"doc_id": "a", "table": 2, "dip": "all", "pdo": False}]
         new = [table(1, "New", "| n |"), table(2, "T", "| x |", "| y |", first=20), table(3, "U", "| other |")]
-        kept, lost, todo = swap.carry(entries, old, new, [])
+        kept, lost, todo, _ = swap.carry(entries, old, new, [])
         self.assertEqual([(x["table"], x["dip"]) for x in kept], [(2, [{"line": 21, "text": "| y |"}])])
         self.assertEqual([x["table"] for x in lost], [2])
         self.assertEqual([x["table"] for x in todo], [1, 3])
 
+    def answer(self, t, **said):
+        return {**{k: t[k] for k in ("doc_id", "title", "header")}, "rows": [x for _, x in t["rows"]], "why": "w", **said}
+
     def test_answers_settle_the_new_tables(self):
         new = [table(1, "New", "| n |", "| m |"), table(2, "Plain", "| p |")]
-        kept, _, todo = swap.carry([], [], new, [{"doc_id": "a", "table": 1, "dip": [11], "why": "w"}, {"doc_id": "a", "table": 2, "none": True}])
-        self.assertEqual(todo, [])
+        kept, _, todo, wrong = swap.carry([], [], new, [self.answer(new[0], dip=["| m |"]), self.answer(new[1], none=True)])
+        self.assertEqual((todo, wrong), ([], []))
         self.assertEqual([(x["table"], x["dip"]) for x in kept], [(1, [{"line": 11, "text": "| m |"}])])
+
+    def test_an_answer_follows_its_row_when_the_lines_shift(self):
+        sw = ("| SW1 | terminal |", "| SW2 | node id |", "| PWR LED | green |")
+        first, then = table(4, "Parts", *sw, first=146), table(4, "Parts", *sw, first=145)
+        kept, _, todo, wrong = swap.carry([], [], [then], [self.answer(first, dip=list(sw[:2]))])
+        self.assertEqual((todo, wrong), ([], []))
+        self.assertEqual(kept[0]["dip"], [{"line": 145, "text": sw[0]}, {"line": 146, "text": sw[1]}])
+
+    def test_an_answer_follows_its_table_when_the_numbers_shift(self):
+        led, dip = ("LED", "| LED | on |"), ("SW1", "| SW1-1 | ON |")
+        answers = [self.answer(table(12, *led), none=True), self.answer(table(13, *dip), dip="all")]
+        kept, _, todo, wrong = swap.carry([], [], [table(11, *led), table(12, *dip)], answers)
+        self.assertEqual(([(x["table"], x["title"], x["dip"]) for x in kept], todo, wrong), ([(12, "SW1", "all")], [], []))
+
+    def test_an_answer_that_fits_no_table_is_handed_back(self):
+        t = table(1, "T", "| x |")
+        for bad in (self.answer(table(1, "T", "| y |"), dip="all"), self.answer(t, dip=["| y |"]), self.answer(t, dip="all", why=""), self.answer(t),
+                    {"doc_id": "a", "table": 1, "none": True, "why": "the old form, by number"}, {"doc_id": "a", "table": 1, "title": "T", "gone": True, "why": "w"}):
+            kept, _, todo, wrong = swap.carry([], [], [t], [bad])
+            self.assertEqual((kept, len(todo), [w["answer"] for w in wrong]), ([], 1, [bad]), bad)
+
+    def test_equal_tables_need_an_answer_each(self):
+        ts = [table(1, "T", "| x |"), table(2, "T", "| x |", first=30)]
+        one, two = self.answer(ts[0], none=True), self.answer(ts[0], dip="all")
+        self.assertEqual([len(x) for x in swap.carry([], [], ts, [two])], [0, 0, 2, 1])
+        self.assertEqual([x["table"] for x in swap.carry([], [], ts, [one, two])[0]], [2])
+
+    def test_a_registration_that_lost_its_table_waits_for_a_person(self):
+        old, entry = table(4, "Switch", "| SW1 |"), {"doc_id": "a", "table": 4, "title": "Switch", "dip": "all", "pdo": False}
+        self.assertEqual(swap.carry([entry], [old], [], [])[1], [entry])
+        self.assertEqual(swap.carry([entry], [old], [], [{**entry, "gone": True, "why": "the page is gone"}])[1:], ([], [], []))
 
 
 class Numbers(unittest.TestCase):
@@ -234,11 +323,60 @@ class Steps(unittest.TestCase):
                 (root / f).parent.mkdir(exist_ok=True)
                 (root / f).write_text(f)
             (root / "run_tests.py").write_text(f'INDEX_SHA = {{"index_mvp3/chunks.jsonl": "{h}",\n "index/lookup_v3.jsonl": "{h}"}}\nOTHER = "{h}"\n')
-            swap.save(root / "w/rebuild.json", {"sha256": {f: swap.sha(root / f) for f in swap.INDEXES}, "hr": {"ok": True}})
-            with mock.patch.object(swap, "RAG", root):
+            swap.save(root / "w/rebuild.json", {"sha256": {f: swap.sha(root / f) for f in swap.INDEXES}, "inputs": {}, "hr": {"ok": True}})
+            with mock.patch.object(swap, "RAG", root), mock.patch.object(swap, "HERE", root / "corpus_v3"):
                 swap.step_pin(mock.Mock(work=root / "w"))
             text = (root / "run_tests.py").read_text()
             self.assertEqual((text.count(h), text.count(swap.sha(root / "index/lookup_v3.jsonl"))), (1, 1))
+
+    def test_nothing_is_written_in_the_main_checkout(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(swap, "RAG", Path(d)), mock.patch.object(swap, "MAIN", Path(d)):
+            for step in ("snapshot", "register", "gates", "rebuild", "pin", "verify"):
+                with self.subTest(step), mock.patch.object(sys, "argv", ["swap.py", step, "--work", d]), self.assertRaisesRegex(SystemExit, "正式目錄"):
+                    swap.main()
+
+    def test_a_snapshot_of_an_edited_corpus_is_refused(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(swap.subprocess, "run", return_value=mock.Mock(stdout=" M corpus_v3/src/a.md\n", returncode=0)):
+            with self.assertRaisesRegex(SystemExit, "還沒提交"):
+                swap.step_snapshot(mock.Mock(work=Path(d), skip=[]))
+
+    def test_pdf_names_that_hide_a_file_stop_the_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for f, text in (("a/m.pdf", "1"), ("b/m.pdf", "1")):
+                swap.save(root / f, text)
+            self.assertEqual(list(swap.new_pdfs(root)), ["m.pdf"])
+            swap.save(root / "b/m.pdf", "2")
+            with self.assertRaisesRegex(SystemExit, "同名"):
+                swap.new_pdfs(root)
+            swap.save(root / "b/m.pdf", "1")
+            swap.save(root / "c/S0595.PDF", "3")
+            with self.assertRaisesRegex(SystemExit, "S0595.PDF"):
+                swap.new_pdfs(root)
+
+    def test_register_keeps_the_path_it_was_given_and_only_inside_the_checkout(self):
+        with tempfile.TemporaryDirectory() as d:
+            root, w = Path(d).resolve() / "rag", Path(d).resolve() / "w"
+            for f in (root / "new/x.pdf", w / "out.pdf"):
+                swap.save(f, "pdf")
+            swap.save(root / "corpus_v3/docs.json", {"docs": {"a": {"source_pdf": "../old/a.pdf"}}})
+            swap.save(root / "corpus_v3/corpus.json", {"documents": [{"doc_id": "a", "version": "1"}]})
+            with mock.patch.object(swap, "RAG", root), mock.patch.object(swap, "HERE", root / "corpus_v3"):
+                for f, ok in ((w / "out.pdf", False), (root / "new/x.pdf", True)):
+                    swap.save(w / "diff.json", {"docs": {"a": {"status": "有新版", "new_pdf": str(f), "new_sha256": swap.sha(f), "pages": [1, 1], "running": {"added": []}}}})
+                    with contextlib.nullcontext() if ok else self.assertRaisesRegex(SystemExit, "不在這個 checkout"):
+                        swap.step_register(mock.Mock(work=w))
+                    self.assertEqual(swap.docs()["a"]["source_pdf"], "../new/x.pdf" if ok else "../old/a.pdf")
+
+    def test_pairs_are_not_followed_to_where_a_link_points(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.pdf"
+            swap.save(f, "pdf")
+            with mock.patch.object(Path, "resolve", side_effect=AssertionError("followed")):
+                self.assertEqual(swap.pairs_of([f"a={f}"], {"a"}), {"a": f})
+            for bad in ("b=" + str(f), f"a={d}/none.pdf"):
+                with self.assertRaisesRegex(SystemExit, "--pair"):
+                    swap.pairs_of([bad], {"a"})
 
     def test_the_verdict(self):
         c = lambda e, *bad: {"exit": e, "bad": list(bad), "said": "", "seconds": 0}
@@ -250,6 +388,86 @@ class Steps(unittest.TestCase):
     def test_the_test_runner_that_did_not_run_is_not_a_pass(self):
         with mock.patch.object(swap, "run", return_value={"exit": 2, "seconds": 1, "out": "", "err": ""}):
             self.assertIsNone(swap.tests(Path("/nowhere"))["exit"])
+
+
+FIG = "<!-- fig doc_id=a page=1 id=p1-f1 kind=wiring -->\n[圖] pin {}\n<!-- /fig -->\n"
+OLD = f"<!-- page 1 -->\nWiring\n{FIG.format(8)}<!-- page 2 -->\nCurrent 95 Arms\n"
+
+
+class LeftUndone(unittest.TestCase):
+    """verify on a small checkout whose every other check is clean."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "rag"
+        self.w, self.here = Path(tmp.name) / "w", self.root / "corpus_v3"
+        for p in (mock.patch.object(swap, "RAG", self.root), mock.patch.object(swap, "HERE", self.here), mock.patch.object(swap, "tests", side_effect=lambda *a: dict(self.CLEAN)),
+                  mock.patch.object(swap, "checks", side_effect=lambda *a, **k: {"numbers": dict(self.CLEAN)}), contextlib.redirect_stdout(io.StringIO())):
+            p.__enter__()
+            self.addCleanup(p.__exit__, None, None, None)
+        swap.save(self.w / "old/docs.json", {"docs": {"a": {"pdf_sha256": "old"}, "b": {"pdf_sha256": "b"}}})
+        swap.save(self.w / "old/src/a.md", OLD)
+        swap.save(self.w / "old/checks.json", {"numbers": self.CLEAN})
+        swap.save(self.here / "docs.json", {"docs": {"a": {"pdf_sha256": "f" * 64}, "b": {"pdf_sha256": "b"}}})
+        for f in swap.INDEXES:
+            swap.save(self.root / f, "x")
+        self.diff({"1": {"state": "same", "from": [1], "look": True}, "2": {"state": "changed", "from": [2]}})
+
+    CLEAN = {"exit": 0, "seconds": 0, "said": "", "bad": []}
+
+    def diff(self, pages, errata=()):
+        swap.save(self.w / "diff.json", {"docs": {"a": {"status": "有新版", "new_sha256": "f" * 64, "new_pages": pages, "running": {"added": []}}}, "errata": list(errata)})
+
+    def verify(self, src):
+        """The exit code of verify, and what it lists."""
+        swap.save(self.here / "src/a.md", src)
+        swap.save(self.w / "rebuild.json", {"sha256": {f: swap.sha(self.root / f) for f in swap.INDEXES}, "inputs": swap.inputs(self.w), "hr": {"ok": True}})
+        with self.assertRaises(SystemExit) as end:
+            swap.step_verify(mock.Mock(work=self.w, skip=[], lock=None))
+        return end.exception.code, swap.load(self.w / "verify.json")["pages"]["bad"]
+
+    def test_a_page_nobody_touched_fails(self):
+        code, bad = self.verify(OLD + "\n")
+        self.assertEqual((code, [x.split(":")[0] for x in bad]), (1, ["a@ffffffff p1", "a@ffffffff p2"]))
+
+    def test_a_page_that_was_done_passes_and_blank_lines_are_not_work(self):
+        done = OLD.replace("95", "85").replace("pin 8", "pin 9")
+        self.assertEqual(self.verify(done), (0, []))
+        self.assertEqual(self.verify(OLD.replace("95", "85").replace("Wiring", "\nWiring"))[0], 1)
+
+    def test_text_work_does_not_answer_for_the_picture(self):
+        self.diff({"1": {"state": "changed", "from": [1], "look": True}})
+        self.assertEqual(self.verify(OLD.replace("Wiring", "New wiring"))[0], 1)
+        self.assertEqual(self.verify(OLD.replace("pin 8", "pin 9"))[0], 0)
+
+    def test_a_page_a_person_looked_at_passes_only_with_a_reason_and_for_that_pdf(self):
+        _, bad = self.verify(OLD)
+        for why, want in (("", 1), ("looked at the picture, no change", 0)):
+            swap.save(self.w / "pages_seen.json", [{"line": x, "why": why} for x in bad])
+            self.assertEqual(self.verify(OLD)[0], want)
+        swap.save(self.w / "pages_seen.json", [{"line": x.replace("ffffffff", "00000000"), "why": "an earlier PDF"} for x in bad])
+        self.assertEqual(self.verify(OLD)[0], 1)
+
+    def test_an_errata_item_left_to_a_person_is_listed(self):
+        self.diff({}, [{"key": "k", "item": "pin 8", "state": swap.READ, "places": [{"doc_id": "a", "page": 1}]}, {"key": "l", "item": "x", "state": swap.FIXED, "places": []}])
+        code, bad = self.verify(OLD)
+        self.assertEqual((code, len(bad)), (1, 1))
+        self.assertIn("pin 8", bad[0])
+
+    def test_a_new_pdf_the_comparison_does_not_hold_fails(self):
+        self.diff({})
+        swap.save(self.here / "docs.json", {"docs": {"a": {"pdf_sha256": "f" * 64}, "b": {"pdf_sha256": "new"}}})
+        self.assertEqual(self.verify(OLD)[0], 1)
+
+    def test_an_input_that_changed_after_the_rebuild_stops_verify_and_pin(self):
+        self.verify(OLD)
+        for f in (self.here / "corpus.json", self.root / "eval/reason1/spec_parts/bvp.jsonl", self.w / "hr_answers.json"):
+            swap.save(f, "{}")
+            for step in (swap.step_verify, swap.step_pin):
+                with self.subTest(f.name), self.assertRaisesRegex(SystemExit, f.name):
+                    step(mock.Mock(work=self.w, skip=[], lock=None))
+            f.unlink()
 
 
 if __name__ == "__main__":
