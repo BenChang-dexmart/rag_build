@@ -1567,9 +1567,19 @@ UNIT_RX = re.compile(r"[(\[（［][^)\]）］]*[)\]）］]")  # (1=0.1 s), [0.1%
 DEFAULT_RX = re.compile(r"預設|初始|出廠|default|initial|factory", re.I)
 
 
+def default_by_name(entry: dict, v: dict, raw: str, said: str) -> bool:
+    """The sentence gives the row's default by the name the row's own list prints for that code: 預設為 ALM-RST (8: ALM-RST)."""
+    import lookup_v3
+    import option_check
+    if entry["field"] != "預設值" or not v["value"].isdigit() or not DEFAULT_RX.search(said):
+        return False
+    names = option_check._names(next((o for c in lookup_v3.cells(raw) if (o := option_check.options(c))), {}))
+    return any(int(v["value"]) in codes for *_, codes in option_check._find(said.translate(option_check.SAME_WIDTH), names))
+
+
 def conflict_notes(lg: str, claim: dict) -> list[str]:
     """One line for a claim that quotes a row a listed entry stands in and states that row's value (the entry's `about`
-    is in the claim, or a number of the value): the other places, in this manual or another one of the series, that print
+    is in the claim, or a number of the value, or the name of a default's code): the other places, in this manual or another one of the series, that print
     another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space. An entry
     with `notice` has its own sentence; with `keep` it says which value to use, so the cap never leaves it out."""
     import lookup_v3
@@ -1596,8 +1606,9 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
         for v in e["values"]:
             d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v)
             by_place.setdefault((d, v["page"]), set()).add(val)
-            if d == doc and ("about" in e or related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], printed(v)), said)) and any(
-                    p == v["page"] and (e["parameter"] in keys if is_parameter(e) else stands_in(e, v, raw)) for p, raw, keys in rows):
+            number = "about" in e or related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], printed(v)), said)
+            if d == doc and any(p == v["page"] and (e["parameter"] in keys if is_parameter(e) else stands_in(e, v, raw))
+                                and (number or default_by_name(e, v, raw, said)) for p, raw, keys in rows):
                 own.add(val)
         if e["field"] == "預設值" and not DEFAULT_RX.search(said) and not any(len(n) > 1 for v in e["values"] for n in NUM_RX.findall(v["value"])):
             continue  # a lone digit in the sentence may be a setting, not the default
@@ -1807,8 +1818,9 @@ def newer_flagged(doc: str, newer: str, pages: str, tag: str) -> bool:
 
 
 def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: int | None = None) -> list[str]:
-    """Notices for the annotations on the source line that holds the claim's quote, that the quote leaves out, and that
-    concern what the claim states (adviser review 2026-11-02: a row's note may be about another column).
+    """Notices for the annotations on the source line that holds the claim's quote and that concern what the claim states
+    (adviser review 2026-11-02: a row's note may be about another column). A quote that copies the annotation gets the
+    notice too: the page shows a quote without our remarks.
     Decision 25 notice templates follow the question's lg; values stay as printed (PM 2026-11-07).
     """
     q = mvp_index.ws(claim["quote"].replace("\\n", " "))
@@ -1827,8 +1839,6 @@ def notes(lg: str, claim: dict, pair_keys: dict | None = None, *, source_index: 
                     for x in lines for m in TAG_RX.finditer(x))
     out = []
     for m in TAG_RX.finditer(line):
-        if not claim.get("row") and m[0] in claim["quote"] and m[1] != "中英版不一致":
-            continue
         p = PAIR_RX.match(m.group(2)) if m.group(1) == "中英版不一致" else None
         if m[1] == "中英版不一致" and no_conflict(doc, page, m, line):
             continue
@@ -2045,7 +2055,7 @@ class Notices:
 
 
 def render(lg: str, kept: list[dict], kind: str = "detailed", notices: Notices | None = None) -> str:
-    """Every claim with its page and the notices for annotations its quote leaves out (each once). PH-10 layout only:
+    """Every claim with its page and the notices for the annotations of its row (each once). PH-10 layout only:
     concise puts the claims in one paragraph and the notices under it; detailed numbers the claims, one per line,
     each followed by its notices. The claims and notices are the same either way. A caller that adds more claims passes
     its own `notices` and prints their last()."""
