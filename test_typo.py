@@ -245,16 +245,22 @@ class Conversation(unittest.TestCase):
 
     def test_the_question_is_kept_whatever_else_the_reply_says(self):
         zh, en = "DEVX 的額定電流", "What is the rated current of the DEVX?"
-        for form in ("不是，是 {}，謝謝", "不是，是 {} 模組", "不是，是 {}，麻煩您了", "不是，是 {}，非常感謝", "不是 DEV，是 {} 那台", "不是 DEV，標籤上寫 {}", "不是 DEV，我們公司買的是 {}", "不是 DEV，是 {} 無刷驅動器", "不是 DEV，看錯了，是 {}",
-                     "不是 DEV，是小台的 {}", "不是 DEV，客戶用的是 {}", "是 {}，剛剛打太快了", "{}，謝謝", "標籤上寫 {}", "不是 DEV，倉庫裡那批藍色外殼的 {} 才對", "是有編碼器的 {}", "{} 有煞車的那款", "不是，可以幫我查 {} 嗎？"):
+        for form, beside in (("不是，是 {}，謝謝", ""), ("不是，是 {} 模組", "模組"), ("不是，是 {}，麻煩您了", ""), ("不是，是 {}，非常感謝", ""), ("不是 DEV，是 {} 那台", ""), ("不是 DEV，標籤上寫 {}", "標籤上寫"),
+                             ("不是 DEV，我們公司買的是 {}", "我們公司買的是"), ("不是 DEV，是 {} 無刷驅動器", ""), ("不是 DEV，看錯了，是 {}", ""), ("不是 DEV，是小台的 {}", "小台的"), ("不是 DEV，客戶用的是 {}", "客戶用的是"),
+                             ("是 {}，剛剛打太快了", "剛剛打太快了"), ("{}，謝謝", ""), ("標籤上寫 {}", "標籤上寫"), ("不是 DEV，倉庫裡那批藍色外殼的 {} 才對", "倉庫裡那批藍色外殼的 才對"), ("是有編碼器的 {}", "有編碼器的"),
+                             ("{} 有煞車的那款", "有煞車的那款"), ("不是，可以幫我查 {} 嗎？", ""), ("{} 的手冊", "手冊"), ("{}，要 EtherCAT 版", None)):  # what else it says stands beside the question
             for name in ("EV", "BVP", "OMS1"):
                 turn = form.format(name)
                 with self.subTest(turn):
-                    self.assertEqual(turn_of(turn, {"pending": zh, "candidates": ["DEV"]}), (f"{name} 的額定電流", None))
-        for form in ("no, the {}, but thanks", "no, it's the {}", "not the DEV but the {}", "not DEV, my mistake, {}", "not the DEV, the {} please", "not DEV, it should be {}", "it's the {} from last year's order", "the {} with the encoder",
-                     "not the DEV, we bought the blue {}", "DEV is wrong, {}", "{} instead of DEV", "DEV? no, {}"):
+                    if beside is None:
+                        self.assertIn("EtherCAT", turn_of(turn, {"pending": zh, "candidates": ["DEV"]})[0])
+                    else:
+                        self.assertEqual(turn_of(turn, {"pending": zh, "candidates": ["DEV"]}), (f"{name} 的額定電流 {beside}".strip(), None))
+        for form, beside in (("no, the {}, but thanks", ""), ("no, it's the {}", ""), ("not the DEV but the {}", ""), ("not DEV, my mistake, {}", " my mistake"), ("not the DEV, the {} please", ""), ("not DEV, it should be {}", ""),
+                             ("it's the {} from last year's order", " from last year's order"), ("the {} with the encoder", " with the encoder"), ("not the DEV, we bought the blue {}", " we bought the blue"), ("DEV is wrong, {}", ""),
+                             ("{} instead of DEV", ""), ("DEV? no, {}", "")):
             with self.subTest(form):
-                self.assertEqual(turn_of(form.format("EV"), {"pending": en, "candidates": ["DEV"]}), ("What is the rated current of the EV?", None))
+                self.assertEqual(turn_of(form.format("EV"), {"pending": en, "candidates": ["DEV"]}), ("What is the rated current of the EV?" + beside, None))
         for turn in ("不是 OMS1 就是 RMS1", "不是 OMS1，就是 RMS1", "不是 OMS1 就 RMS1", "OMS1 或 RMS1 都可以"):  # one of the two: both
             with self.subTest(turn):
                 self.assertEqual(turn_of(turn, {"pending": "MS1 減速比", "candidates": ["OMS1", "RMS1"]}), ("OMS1 跟 RMS1 減速比", None))
@@ -320,6 +326,40 @@ class Conversation(unittest.TestCase):
         self.assertEqual(turn_of("那 OSM2 呢？", {"pending": "DEVX 的額定電流", "candidates": ["DEV"]})[1]["state"]["candidates"], ["DEV", "OMS2", "都不是"])
         for turn in ("OMS3 呢？", "難道不是 DEV 嗎？"):  # no name of ours; a denial inside a question
             self.assertEqual(turn_of(turn, {"pending": "DEVX 的額定電流", "candidates": ["DEV"]})[1]["state"]["candidates"], ["DEV", "都不是"])
+
+    def test_every_name_an_ask_back_can_offer_is_read_in_the_reply(self):
+        def slips(name):
+            for i in range(len(name)):
+                yield from (name[:i] + name[i + 1:], name[:i + 1] + name[i:], name[:i] + name[i + 1:i + 2] + name[i] + name[i + 2:])
+                yield from (name[:i] + c + name[i + 1:] for c in "0O1lI")
+
+        for form, lang in (("{} 的 PDO 怎麼設", "zh"), ("What is the PDO mapping of the {}?", "en")):
+            offered = {}  # a name -> (the question that is asked back, the names it offers)
+            for name in asked._offerable():
+                for word in slips(name):
+                    if (got := asked.spelling(form.format(word))) and got.ask:
+                        for n in got.names:
+                            offered.setdefault(n, (got.text, got.names))
+            self.assertEqual(set(offered), set(asked._offerable()))  # nothing is offered from outside the table, and all of it can be
+            for name, (question, names) in offered.items():
+                want = form.format(name)
+                for state in (ask(question)[0]["state"], {"pending": question, "candidates": [*names, asked.NONE_OF[lang]]}):
+                    for turn in (name, f"「{name.lower()}」。", *(("是 " + name, f"那 {name} 呢？") if lang == "zh" else (f"it's the {name}", f"How about {name}?"))):
+                        with self.subTest(turn, question=question):
+                            got, again = turn_of(turn, state)
+                            self.assertEqual((again, asked.names(got).casefold()), (None, asked.names(want).casefold()))
+                            self.assertEqual(ask(got)[0]["status"], "answer")
+                got, again = turn_of(asked.NONE_OF[lang], {"pending": question, "candidates": [*names, asked.NONE_OF[lang]]})
+                self.assertEqual((again, asked.spelling(got)), (None, None))
+                self.assertNotIn(name.casefold(), got.casefold())
+        back, _ = ask(said("那 OXM 呢", last="EV 的 PDO 怎麼設"))
+        self.assertIn("OMX", turn_of("OMX", back["state"])[0])
+
+    def test_the_same_question_about_another_product(self):
+        for turn in ("EV 也一樣嗎？", "EV 也有嗎？", "EV 也是嗎", "EV too?", "Is it the same for EV?"):
+            with self.subTest(turn):
+                self.assertEqual(turn_of(turn, {"pending": "DEVX 有 CANopen 嗎", "candidates": ["DEV"]}), ("EV 有 CANopen 嗎", None))
+        self.assertEqual(turn_of("EV 跟 DEV 一樣嗎？", {"pending": "DEVX 有 CANopen 嗎", "candidates": ["DEV"]}), ("EV 跟 DEV 一樣嗎？", None))
 
     def test_the_question_stays_the_same_over_several_turns(self):
         for first, second, third, want in (("OMS1 的額定電流多少", "那 OSM2 呢", "那 EV 呢？", "EV 的額定電流多少"), ("OMS1 的額定電流多少", "那 OSM2 呢", "會不會是 BVP？", "BVP 的額定電流多少"),
