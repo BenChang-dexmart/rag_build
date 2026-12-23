@@ -109,8 +109,8 @@ class TestT48Shell(T48Base):
                  ({"question": "M1", "state": {"last": 1}}, 400, "invalid"),
                  ({"question": "M1", "state": {"pending": "a", "extra": 1}}, 400, "invalid"),
                  ({"question": "M1", "state": {"pending": "長" * 700}}, 400, "invalid"),  # 2.1 KB of UTF-8
-                 # merged in the worker: 2 + 1 + 499 > 500 (demo/server.py:464 checks the merged question too)
-                 ({"question": "M1", "state": {"pending": "問" * 499}}, 413, "rejected_input")]
+                 # merged in the worker: 2 + 1 + 540 > 500 + worker.ASKED_FOR
+                 ({"question": "M1", "state": {"pending": "問" * 540}}, 413, "rejected_input")]
         for payload, code, msg in cases:
             with self.subTest(payload=str(payload)[:60]):
                 c, body, _ = self.svc.ask(payload)

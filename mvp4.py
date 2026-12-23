@@ -75,6 +75,9 @@ CASES_SAID = {"zh": {"lead": "答案要看是哪一種情況，手冊印的各�
 CASES_MAX = CASES_SCHEMA["properties"]["cases"]["maxItems"]
 CLARIFY = {"zh": "請問您使用的是哪一個產品型號（例如 BVP、DEV、EV、M1、OMS、PJI）？確認型號後我再查對應手冊。",
            "en": "Which product model are you using (for example BVP, DEV, EV, M1, OMS, PJI)? I will check its manual once I know."}
+# the last line of an answer that lost a sentence to check(); the sentence itself is never shown
+LEFT_OUT = {"zh": "另有內容未通過核對，沒有列出；請看出處的手冊原頁。",
+            "en": "Further content did not pass the check and is not listed; please see the cited manual page."}
 ABSTAIN = {"zh": "手冊裡沒有找到這個問題的答案，建議轉給工程部確認。",
            "en": "The manuals do not answer this question; please ask our engineering team to confirm."}
 UNITS = r"(?:kHz|Hz|mA|A|kW|W|mV|V|VDC|VAC|ms|us|µs|s|rpm|r/min|mm|N·m|Nm|kΩ|Ω|°C|%|bits?|bps|pulses?|counts?)"
@@ -1410,7 +1413,8 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
-    return {"status": "answer", "reply": render(lg, kept, kind), "claims": kept, "dropped": dropped,
+    reply = render(lg, kept, kind) + ("\n" + LEFT_OUT[lg] if left else "")  # cases_reply counts its own
+    return {"status": "answer", "reply": reply, "claims": kept, "dropped": dropped,
             "answer_type": (o or {}).get("answer_type"), "layout": kind,
             **(cases_reply(q["question"], lg, kept, left, given, len(o["cases"]) >= CASES_MAX) if by_case else {})}
 

@@ -142,6 +142,9 @@ def _instrument(engine) -> None:
         mvp4.answer = answer
 
 
+ASKED_FOR = 40  # characters the reply to an ask-back (a model) may add to a question that already has the full length
+
+
 class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
@@ -182,7 +185,7 @@ class T48Pipeline:
                     if h is not None:
                         return {"reply": h, "question": req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
-                    if len(q) > self.max_chars:
+                    if len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
                     reply = self.engine.ask(q, None if m == "auto" else m)

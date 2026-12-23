@@ -3,11 +3,16 @@ which ticket it can open, and nothing at all with the switch off. FakeEngine, sy
 from __future__ import annotations
 
 import json
+import re
+import threading
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 import desk
 from deploy import app as A
+from deploy import auth as AU
 from deploy.config import t48_conf
 from deploy.tests import helpers as H
 from deploy.tests.test_t48 import ERROR_KEYS, HANDOFF, FakeEngine, fake_resolve
@@ -100,6 +105,67 @@ class TestDesk(Base):
         self.assertEqual((code, body["status"], body["desk"]), (503, "WorkerUnavailable", "trouble"))
         self.assertEqual(self.svc.ask({"question": "失火了"})[1]["desk"], "danger")  # needs no worker
 
+    def test_the_safety_sentence_does_not_need_the_engine(self):
+        """A question that may report an accident: the sentence goes first in a failure and in a refusal too."""
+        ask = "馬達冒煙要怎麼處理"
+
+        def first(payload, code, want=desk.SAFETY["zh"]):
+            got, body, _ = self.svc.ask(payload)
+            self.assertEqual((got, body.get("warning")), (code, want or None))
+            self.assertEqual(body["text"].startswith((want or "【") + ("\n\n" if want else "")), True)
+            self.assertEqual(self.svc.records()[-1]["view"]["body"].get("warning"), want or None)
+            return body
+        first({"question": "CLAIMS " + ask}, 200)
+        for word, code in (("HTTP500 ", 503), ("REFUSED ", 503), ("BROKEN ", 500)):
+            first({"question": word + ask}, code)
+        first({"question": ask + " " + "很長" * 400}, 413)
+        first({"question": ask, "mode": "fast"}, 400)
+        first({"question": "HTTP500 How do I handle a smoking motor?"}, 503, desk.SAFETY["en"])
+        first({"question": "BVP", "state": {"pending": "HTTP500 " + ask, "inferred": False}}, 503)  # the open question
+        for q, code in (("HTTP500 過壓報警是幾伏", 503), ("電壓" * 300, 413)):
+            first({"question": q}, code, "")
+        with mock.patch.object(A.RateLimiter, "allow", return_value=False):
+            first({"question": ask}, 429)
+        self.svc.w.stop()
+        first({"question": ask}, 503)
+
+    def test_the_rules_read_a_long_input_only_to_the_limit(self):
+        """The accident rule alone reads all of it: a report at the end of a long text is answered."""
+        seen = []
+        spy = lambda f: lambda text, *a: (seen.append(len(text)), f(text, *a))[1]  # noqa: E731
+        with mock.patch.object(desk, "lang", spy(desk.lang)), mock.patch.object(A.inputs, "pii_flag", spy(A.inputs.pii_flag)):
+            self.assertEqual(self.svc.ask({"question": "x" + " " * 15900 + "x"})[0], 413)
+        self.assertLessEqual(max(seen), 500)
+        self.assertEqual(self.svc.ask({"question": "很長" * 1000 + "，馬達冒煙了"})[1]["desk"], "danger")
+
+    def test_the_model_we_ask_for_fits_a_question_of_full_length(self):
+        for n in (496, 497, 500):
+            q = "壓" * n
+            self.assertEqual(self.svc.ask({"question": "DEV", "state": {"pending": q, "inferred": False}})[0], 200, n)
+            self.assertIn(q, self.eng.calls[-1][0])
+        self.assertEqual(self.svc.ask({"question": "壓" * 501})[0], 413)
+        self.assertEqual(self.svc.ask({"question": "壓" * 300, "state": {"pending": "壓" * 300, "inferred": False}})[0], 413)
+
+    def test_one_login_cannot_take_every_place(self):
+        """Pages reloaded and asked again leave their questions behind; half of the places stay for the others."""
+        again = self.svc.client("u0")  # another person, here on the same account
+        with ThreadPoolExecutor(8) as pool:
+            mine = [pool.submit(self.svc.ask, {"question": f"SLOW {i}"}) for i in range(5)]
+            end = time.time() + 10
+            while sum(f.done() for f in mine) < 3 and time.time() < end:
+                time.sleep(0.02)
+            self.assertEqual(sorted(f.result()[1]["status"] for f in mine if f.done()), ["rejected_busy"] * 3)
+            self.assertEqual({f.result()[0] for f in mine if f.done()}, {503})
+            theirs = pool.submit(self.svc.ask, {"question": "電壓多少"}, again)
+            time.sleep(0.3)
+            self.assertFalse(theirs.done())  # waits for its turn, not refused
+            self.eng.gate.set()
+            self.assertEqual(theirs.result()[0], 200)
+            self.assertEqual(sorted(f.result()[0] for f in mine), [200, 200, 503, 503, 503])
+        for q in ("HTTP500", "BROKEN", "HTTP500", "電壓"):  # a place is given back whatever the outcome
+            code = self.svc.ask({"question": q})[0]
+        self.assertEqual(code, 200)
+
     def test_blank_and_long_input_say_what_to_type(self):
         for q, code in (("  ", 400), ("電壓" * 300, 413), ("\ud800", 400)):
             r = self.svc.c.post("/api/ask", content=json.dumps({"question": q, "state": {"pending": "\ud800"} if code == 400 else None}))
@@ -144,6 +210,120 @@ class TestPage(Base):
             self.assertNotIn(gone, r.text)
         for q in ("你好", "？？？", "hello"):
             self.assertNotRegex(self.svc.ask({"question": q})[1]["text"], "例如|for example")
+
+
+    def test_the_own_records_page_reads_like_the_other_pages(self):
+        self.svc.ask({"question": "CLAIMS <b>電壓</b>"})
+        self.svc.ask({"question": "HTTP500"})
+        rid = self.svc.records()[0]["request_id"]
+        self.svc.c.post("/api/feedback", json={"request_id": rid, "rating": "up"})
+        t = self.svc.c.get("/history").text
+        for want in ("2026/10/29 10:00", "已回覆", "系統錯誤", "有幫助", "--teal", "CLAIMS &lt;b&gt;電壓", "Display U0", 'href="/tickets"'):
+            self.assertIn(want, t)
+        seen = re.sub(r"<style.*?</style>|<[^>]+>", " ", t, flags=re.S)
+        self.assertNotRegex(seen, r"staff|\bok\b|\berror\b|\bup\b|T\d\d:\d\d")
+
+
+class TestAccess(Base):
+    def test_a_password_is_worked_out_without_holding_the_others_up(self):
+        real, waited, cookie = AU.check_password, [], self.svc.c.cookies.get(A.COOKIE)
+
+        def slow(pw, rec):
+            t = threading.Thread(target=self.svc.auth.session, args=(cookie,))
+            t.start()
+            t.join(3)
+            waited.append(t.is_alive())
+            return real(pw, rec)
+        with mock.patch.object(AU, "check_password", slow):
+            for name in ("u0", "nobody"):
+                with self.assertRaises(A.AuthError):
+                    self.svc.auth.login(name, "wrong")
+            self.svc.auth.login("u0", self.svc.pw["u0"])
+        self.assertEqual(waited, [False] * 3)
+
+    def test_guesses_at_the_same_time_are_locked_out_as_one_after_the_other(self):
+        n = 12
+        real, together, out = AU.check_password, threading.Barrier(n), []
+
+        def at_once(pw, rec):
+            together.wait(20)
+            return real(pw, rec)
+
+        def guess(pw):
+            try:
+                self.svc.auth.login("u0", pw)
+                out.append("in")
+            except A.AuthError as e:
+                out.append(str(e))
+        with mock.patch.object(AU, "check_password", at_once):
+            th = [threading.Thread(target=guess, args=(f"wrong {i}",)) for i in range(n)]
+            for t in th:
+                t.start()
+            for t in th:
+                t.join(60)
+        self.assertEqual(sorted(out), ["locked"] * (n - 4) + ["login failed"] * 4)
+        with self.assertRaisesRegex(A.AuthError, "locked"):  # the right password too
+            self.svc.auth.login("u0", self.svc.pw["u0"])
+        self.svc.clock.advance(minutes=16)
+        self.svc.auth.login("u0", self.svc.pw["u0"])
+
+    def test_the_right_password_of_a_lock_or_a_reset_meanwhile_does_not_count(self):
+        real, new = AU.check_password, "pw-new-correct-horse"
+        for change, pw, enters in ((lambda: self.svc.auth.set_password("u0", new, "t"), self.svc.pw["u0"], False),
+                                   (lambda: self.svc.auth.set_password("u0", self.svc.pw["u0"], "t"), self.svc.pw["u0"], True)):
+            todo = [change]
+
+            def check(p, rec):
+                got = real(p, rec)
+                if todo:
+                    todo.pop()()  # an admin resets the password while this one is worked out
+                return got
+            with mock.patch.object(AU, "check_password", check):
+                if enters:
+                    self.svc.auth.login("u0", pw)
+                else:
+                    with self.assertRaises(A.AuthError):
+                        self.svc.auth.login("u0", pw)
+
+    def test_every_refused_login_does_the_same_work(self):
+        work = []
+        real = AU.hashlib.scrypt
+        with mock.patch.object(AU.hashlib, "scrypt", lambda *a, **k: (work.append(1), real(*a, **k))[1]):
+            for name in ["nobody"] + ["u0"] * 6:  # unknown, wrong, locked
+                n = len(work)
+                with self.assertRaises(A.AuthError):
+                    self.svc.auth.login(name, "wrong")
+                self.assertEqual(len(work) - n, 1)
+
+    def test_a_cookie_that_is_no_ascii_is_no_session(self):
+        c = self.svc.client("u0")
+        c.cookies.clear()
+        for path, code in (("/login", 200), ("/", 303), ("/api/session", 401)):
+            r = c.get(path, headers={"cookie": A.COOKIE.encode() + b"=\xe9.\xe9"}, follow_redirects=False)
+            self.assertEqual(r.status_code, code)
+
+    def test_malformed_feedback_is_a_bad_request(self):
+        rid = self.svc.ask({"question": "CLAIMS 電壓"})[1]["request_id"]
+        ok = {"request_id": rid, "rating": "down"}
+        for bad in ("[]", "5", "null", "[" * 8000 + "]" * 8000, '{"request_id": [1], "rating": "up"}', '{"request_id": {}, "rating": "up"}',
+                    json.dumps(ok | {"correction_text": 5}), json.dumps(ok | {"correction_text": "\ud800"}),
+                    json.dumps(ok | {"category": []}), json.dumps(ok | {"rating": ["up"]})):
+            r = self.svc.c.post("/api/feedback", content=bad)
+            self.assertEqual((r.status_code, "content-security-policy" in r.headers), (400, True), bad[:60])
+        for good in (ok, ok | {"correction_text": None, "category": None, "cited_wrong": None}, ok | {"correction_text": "更正", "category": "wrong_fact"}):
+            self.assertEqual(self.svc.c.post("/api/feedback", json=good).status_code, 200)
+
+    def test_the_last_rating_of_a_reply_is_the_one_that_counts(self):
+        a, b = (self.svc.ask({"question": f"CLAIMS {i}"})[1]["request_id"] for i in range(2))
+        rate = lambda rid, r: self.svc.c.post("/api/feedback", json={"request_id": rid, "rating": r})  # noqa: E731
+        down = lambda: A.metrics(self.svc.cfg, self.svc.store, {}, self.svc.clock, True)["down_rate"]  # noqa: E731
+        self.assertIsNone(down())
+        rate(a, "up")
+        for _ in range(9):
+            rate(b, "down")
+        self.assertEqual(down(), 0.5)
+        rate(b, "up")
+        self.assertEqual(down(), 0)
 
 
 class TestDeskOff(Base):

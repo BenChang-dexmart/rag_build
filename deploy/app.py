@@ -65,6 +65,8 @@ REQUEST_FIELDS = ("request_id", "user", "user_level", "role", "client_ip", "ts_s
                   "route", "candidates", "identifiers", "hits", "hit_terms", "gate_nonfrozen", "package_id", "schema_version",
                   "decision", "answer", "answer_products", "citations", "answer_check", "warnings", "models", "latency_ms",
                   "status", "error_class", "record_level", "question_truncated")
+HISTORY_SAID = {"ok": "已回覆", "error": "系統錯誤", "rejected_busy": "系統忙碌", "rejected_rate": "提問過於頻繁", "rejected_input": "輸入未受理",
+                "outside_hours": "服務時間外", "refused_guard": "服務暫停", "refused_level": "權限不足"}  # a record's status on the asker's page
 MINIMAL_FIELDS = ("request_id", "user", "ts", "status")  # outside_hours (item 2)
 
 TEMPLATES = {
@@ -127,8 +129,16 @@ p.form.addEventListener('submit',function(){show(false);});})();</script></body>
 <textarea name="correction_text" maxlength="2000"></textarea><button name="rating" value="down">送出更正</button></div></form>
 <script nonce="{{ nonce }}">document.getElementById('down').addEventListener('click',function(e){var c=document.getElementById('corr');if(c.className){e.preventDefault();c.className='';}});</script>
 {% endif %}{% endif %}{% endblock %}""",
-    "history.html": """{% extends "base.html" %}{% block body %}<h1>我的紀錄</h1><table>{% for h in items %}<tr><td>{{ h.ts }}</td><td>{{ h.question }}</td>
-<td>{{ h.status }}</td><td>{{ h.rating or '' }}</td></tr>{% endfor %}</table>{% endblock %}""",
+    "history.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的紀錄｜技術支援助理</title><link rel="icon" href="data:,"><style nonce="{{ nonce }}">{% include "brand.css" %}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem;background:var(--fade);border-bottom:1px solid var(--teal);padding:.9rem 1.5rem}.top .logo{height:1.8rem;margin-right:auto}
+.top a{color:var(--ink)}.top button{border:0;background:transparent;padding:0;text-decoration:underline}
+main{width:min(100% - 2rem,62rem);margin:0 auto;padding:2rem 0 3rem}h1{font-size:1.9rem}.list{margin-top:1.2rem;border-top:2px solid var(--teal)}
+.list div{padding:.8rem 0;border-bottom:1px solid var(--line)}.meta{color:var(--mute);font-size:.95rem}</style></head><body>
+<form class="top" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}">{% include "logo.svg" %}<a href="/">回到對話</a>
+<a href="/tickets">{{ '我的案件' if mail else '我的工單' }}</a><span>{{ user.display_name }}</span><button>登出</button></form>
+<main><h1>我的紀錄</h1><section class="list">{% for h in items %}<div><p class="meta">{{ h.ts|local }}　{{ said.get(h.status, '未回覆') }}{% if h.rating %}　{{ '有幫助' if h.rating == 'up' else '沒幫助' }}{% endif %}</p>
+<p>{{ h.question or '' }}</p></div>{% else %}<div>目前沒有紀錄。</div>{% endfor %}</section></main></body></html>""",
     "admin.html": """{% extends "base.html" %}{% block body %}<h1>管理</h1><pre>{{ metrics }}</pre>{% endblock %}""",
     "rd.html": """{% extends "base.html" %}{% block body %}<h1>文件缺口（{{ level }}）</h1>{% for name, body in views %}<h2>{{ name }}</h2><pre>{{ body }}</pre>{% endfor %}{% endblock %}""",
 }
@@ -159,7 +169,21 @@ class RateLimiter:
     def __init__(self, per_min: int, per_day: int, clock=time.time):
         self.per_min, self.per_day, self.clock = per_min, per_day, clock
         self.hits: dict[str, collections.deque] = collections.defaultdict(collections.deque)
+        self.open: collections.Counter = collections.Counter()  # login -> its questions not answered yet
         self.lock = threading.Lock()
+
+    def enter(self, login: str, most: int) -> bool:
+        """A place for one more question of this login, given back with leave(); False: it already has `most`."""
+        with self.lock:
+            if self.open[login] >= most:
+                return False
+            self.open[login] += 1
+            return True
+
+    def leave(self, login: str) -> None:
+        with self.lock:
+            self.open[login] -= 1
+            self.open += collections.Counter()  # drops the logins at zero
 
     def allow(self, user: str) -> bool:
         now = self.clock()
@@ -481,7 +505,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
             "question": q, "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])}
 
-    def handle_t48(u: dict, data, client_ip: str) -> tuple[int, dict, dict]:
+    def handle_t48(u: dict, data, client_ip: str, login: str) -> tuple[int, dict, dict]:
         """Prod-1 items 2-6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
         the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
         rid = str(uuid.uuid4())
@@ -508,7 +532,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         why = ("encoding" if not enc_ok else "empty" if inputs.is_empty(n)
                else "chars" if max(len(n), len(raw_text.strip())) > mx
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
-        ask_lang = " ".join([n, st["pending"]]) if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else n
+        opened = st["pending"] if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else ""  # an ask-back's question
+        ask_lang = f"{n[:mx]} {opened}" if opened else n[:mx]
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
         if taken == "thanks" and desk.accepts(q, st):  # 好 after 您是指 DEV 嗎
             taken = None
@@ -530,7 +555,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
                "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log,
                "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
-               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n),
+               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n[:mx]),
                "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
                "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
@@ -557,15 +582,21 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if talks is not None and not (ask_st or {}).get("pending"):
                 last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
                 ask_st = {"last": last} if last else None
+            # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places
+            seated = limiter.enter(login, max(1, (t48c["concurrency"] + t48c["queue_depth"]) // 2))
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
                 # once `deadline` has passed (review fix 1)
                 resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
                                                   "state": ask_st,
-                                                  "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10)
+                                                  "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10
+                                  ) if seated else {"status": "rejected_busy"}
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
             except (OSError, ValueError, KeyError):
                 resp = {"status": "error", "error_class": "WorkerUnavailable"}
+            finally:
+                if seated:
+                    limiter.leave(login)
             if resp.get("status") == "ok" and time.perf_counter() - pt0 > budget:
                 resp = {"status": "error", "error_class": "error_timeout"}  # answered, but over the budget
             s_ = resp.get("status", "error")
@@ -605,6 +636,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
             body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
+        if body.get("desk") in ("trouble", "rejected") and (desk.danger(q) or desk.danger(opened)):  # as desk.layout, without the engine
+            warning = desk.SAFETY[body["lang"]]
+            body |= {"warning": warning, "text": warning + "\n\n" + body["text"]}
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)
@@ -668,7 +702,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         except ValueError:
             return JSONResponse({"error": "bad json"}, status_code=400)
         if t48:
-            code, body, hdr = await run_in_threadpool(handle_t48, u, data, ip(request))
+            code, body, hdr = await run_in_threadpool(handle_t48, u, data, ip(request), s["key"])
             return JSONResponse(body, status_code=code, headers=hdr)
         code, body, hdr = await run_in_threadpool(handle_ask, u, str(data.get("question", "")), ip(request))
         return JSONResponse(body, status_code=code, headers=hdr)
@@ -726,6 +760,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             data = json.loads(await read_body(request))
         except ValueError:
             return JSONResponse({"error": "bad json"}, status_code=400)
+        text = [data.get(k) for k in ("request_id", "rating", "category", "correction_text")] if isinstance(data, dict) else [0]
+        if any(x is not None and not isinstance(x, str) for x in text) or not inputs.utf8_ok(text):
+            return JSONResponse({"error": "invalid"}, status_code=400)
         code, body = await run_in_threadpool(handle_feedback, u, data)
         return JSONResponse(body, status_code=code)
 
@@ -738,7 +775,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         u, s = current(request)
         if u is None:
             return RedirectResponse("/login", status_code=303)
-        return page(request, "history.html", user=u, csrf=s["csrf"], items=own(u))
+        return page(request, "history.html", user=u, csrf=s["csrf"], items=own(u), said=HISTORY_SAID, mail=bool(mail_conf))
 
     @app.get("/api/history")
     def history_api(request: Request):
@@ -795,7 +832,7 @@ def metrics(cfg: Config, store: logstore.LogStore, workers: dict, clock=utcnow, 
         for k, v in (x.get("latency_ms") or {}).items():
             if isinstance(v, (int, float)):
                 lat[k].append(v)
-    fb = [x for x in store.records_today() if x.get("kind") == "feedback"]
+    fb = list({x["request_id"]: x for x in store.records_today() if x.get("kind") == "feedback"}.values())  # the last one of each reply
     down = sum(1 for x in fb if x["rating"] == "down")
     reached = sum(st[s] for s in ("ok", "error", "refused_guard"))
     chain = logstore.verify(cfg)

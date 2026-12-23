@@ -28,6 +28,7 @@ from deploy.config import LEVELS, Config, iso, utcnow, write_private
 ROLES = ("staff", "curator", "rd", "admin")  # item 10 (+ `rd`, which item 21a names as a reader of the RD view)
 SCRYPT = {"n": 2 ** 15, "r": 8, "p": 1, "maxmem": 64 * 1024 * 1024, "dklen": 32}  # item 10 (maxmem 64 MiB)
 COOKIE, PRE_COOKIE = "dexrag_session", "dexrag_pre"
+NOBODY = {"salt": "00" * 16, "hash": "", "n": SCRYPT["n"], "r": SCRYPT["r"], "p": SCRYPT["p"]}  # no password matches it
 
 
 def hash_password(pw: str, salt: bytes | None = None) -> dict:
@@ -136,7 +137,7 @@ class Auth:
         if not v or "." not in v:
             return None
         s, _ = v.rsplit(".", 1)
-        return s if hmac.compare_digest(self._sign(s), v) else None
+        return s if hmac.compare_digest(self._sign(s).encode("utf-8"), v.encode("utf-8")) else None
 
     def pre_token(self) -> str:
         """Login CSRF (no session yet): a signed random token, sent as a cookie and as a form field."""
@@ -146,17 +147,23 @@ class Auth:
         return bool(cookie and form and hmac.compare_digest(cookie.encode("utf-8"), form.encode("utf-8")) and self._unsign(cookie))
 
     def login(self, username: str, password: str) -> tuple[str, str]:
-        """Returns (cookie value, csrf). A new session id every login (no fixation). Lock 15 min after 5 failures."""
+        """Returns (cookie value, csrf). A new session id every login (no fixation). Lock 15 min after 5 failures.
+        The password is worked out before the lock is taken (every request needs the lock), once for any account: unknown,
+        locked or not. It counts only under the lock, against the account as it is then: guesses sent together are still
+        counted one by one, and the right password does not open an account they locked."""
+        seen = self.users().get(username, {}).get("scrypt")
+        right = check_password(password, seen or NOBODY)
         with self._locked():
             u = self.users()
             rec = u.get(username)
             now = self.clock()
             if rec is None:
-                check_password(password, hash_password("x" * 12, b"\0" * 16))  # equal work for unknown users
                 raise AuthError("login failed")
             if rec["locked_until"] > now:
                 raise AuthError("locked")
-            if not check_password(password, rec["scrypt"]):
+            if rec["scrypt"] != seen:  # reset meanwhile
+                right = check_password(password, rec["scrypt"])
+            if not right:
                 rec["failed"] += 1
                 if rec["failed"] >= self.cfg.lock_after:
                     rec["locked_until"], rec["failed"] = now + self.cfg.lock_s, 0
