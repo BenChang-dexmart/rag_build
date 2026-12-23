@@ -36,16 +36,26 @@ NAME_CODE = re.compile(rf"(?:{_OPEN}|{_NUMBER})*(?:,\s*{_NUMBER}(?:{_OPEN}|{_NUM
 DENIED = re.compile(r"(?:不是|並非|而非|非|不為|\bnot|\binstead of|\brather than|\bthan|\bunlike)[\s\"(]*$", re.I)
 
 DEFAULT = re.compile(r"(?<!non-)(?<!非)預設|出廠|初始值|默認|(?<!non-)\bdefaults?\b|\bfactory\b", re.I)
-_BREAK = re.compile(r"[,;。\n]|(?<!\bno)\.\s|[改若可不非]|如果|\b(?:change[ds]?|if|when|unless|not|(?-i:can|may)|from)\b|"
-                    + CODE.pattern + r"(?:(?!\b(?:is|are)\b).)*\bto\b", re.I)  # the default 8 of X2 to FREE; not: default X2 is set to FREE
-# the default as an opening phrase, up to its comma: By default, ... / In the factory default state, ... / 預設情況下，... / 出廠時，...
-_OPENS = re.compile(r"(?:^|[.,;。\n])\s*(?:(?:by|as|in|at|with|under)\s+)?(?:the\s+)?(?:factory\s+)?$", re.I)
-_OPENING = re.compile(r"\s*(?:settings?|configuration|state|conditions?)?\s*,(?=\s*\S)", re.I)
-_OPENING_ZH = re.compile(r"(?:的|出廠|預設|設定|設置|狀態|狀況|情況|情形|值|之)*[下時]\s*,(?=\s*\S)")
+_BREAK = re.compile(r"[,;。\n]|(?<!\bno)\.\s|[改若可不非]|如果|切換[為成到至]|\b(?:change[ds]?|if|when|unless|not|(?-i:can|may)|from)\b|\d\D*\bto\b", re.I)
+_AWAY = re.compile(r"(?:從|\b(?:from|no longer|not)\b)[^,;.。]{0,30}$", re.I)  # from the default to FREE
 _LINK = re.compile(r"(?:^|值|功能|標示|設定|是|為|:|=|\d|\b(?:is|are|to|as|function|setting|value))[\s\"'(]*(?:the\s+)?"
                    + _GLOSS + "$", re.I)
 NAME_DEFAULT = re.compile(r"[\s\"]*\(?\s*(?:(?:是|為|\bis\b)[^,;。\n]{0,30}?|as|by)?\s*(?:the\s+)?(?:factory\s+)?(?:預設|出廠|defaults?\b)"
                           r"(?!\s*(?:值|功能|設定|value|setting|function)*\s*(?:為|是|is|of|:|=|\d))", re.I)
+# a simple sentence that opens with the default: By default, X2 is set to FREE / 預設情況下，X2 為 FREE (opening_default)
+PARAMETER = re.compile(r"(?<![A-Za-z0-9\-])(?:\d\d-\d\d|\d{4}h|[XY]H?\d+)(?![A-Za-z0-9\-])", re.I)
+INPUT = re.compile(r"\binput\s+(?=\d+\b)", re.I)  # input 2 is X2
+_UNSURE = re.compile(r"[改若可不非當後除只與和及或而]|如果|\b(?:change[ds]?|if|when|unless|not|no|can|may|from|after|before|until|once|"
+                     r"only|except|while|and|or|but)\b", re.I)
+_OPENS = [re.compile(
+    r"(?:^|[,;:。]|\.\s|\b(?:is|are)\s)\s*(?:(?:by|as|in|at|with|under)\s+)?(?:(?:the|an?)\s+)?(?:factory\s+)?defaults?\b"
+    r"(?:\s+(?:settings?|configuration|state|conditions?|function|value)\b)?\s*,?(?P<what>[^,;:.。]{0,60}?)[,\s]"
+    r"(?:is|are|(?:(?:is|are)\s+)?(?:set|configured|assigned|mapped|programmed)\s+(?:to|as))\s+(?:the\s+)?[\"'(]*$", re.I), re.compile(
+    r"(?:^|[,;:。])(?:[\w\s()\-](?<![一-鿿])|驅動器|系列|參數|的|在|於|依照?|按照?)*(?:預設|出廠|初始值|默認)"
+    r"(?:的|之|預設|設定|設置|配置|狀態|狀況|情況|情形|條件|值)*[下時中]?\s*,?(?P<what>[^,;:。]{0,40}?)"
+    r"(?:為|是|成|執行|:|=)[\s\"'(]*" + _GLOSS + "$")]
+_ENDS = re.compile(r"[\"')]*\s*(?:\([^()]*\))?\s*(?:function|功能)?[\s\"')]*(?:$|[,;。]|\.(?!\d))"
+                   r"(?!.*(?:[若當後除只]|如果|\b(?:if|when|unless|after|before|until|once|only|except|while)\b))", re.I | re.S)
 
 
 def _clean(cell: str) -> str:
@@ -89,6 +99,11 @@ def _find(text: str, names: dict[str, set[int]]) -> list[tuple[int, int, set[int
     return sorted(out, key=lambda x: x[:2])
 
 
+def _ids(text: str) -> set[str]:
+    """The parameters and inputs a text names: 06-03, 0602h, X2."""
+    return {x.upper() for x in PARAMETER.findall(text)}
+
+
 class Row:
     """One quoted row: its options, the code in its default column, and its first two cells."""
 
@@ -98,6 +113,7 @@ class Row:
         given = [_clean(x).strip() for h, x in zip(head, cells) if DEFAULT_HEAD.search(h)]
         self.default = int(given[0]) if len(given) == 1 and re.fullmatch(r"\d+", given[0]) else None
         self.label = [mvp4.row_cell(x) for i, x in enumerate(cells[:2]) if i != at]
+        self.ids = _ids(" ".join(x for i, x in enumerate(cells) if i != at and (i < 2 or re.fullmatch(r"\d{4}h", x.strip()))))
         cell = _clean(cells[at]) if at is not None else ""
         self.base = self.default  # the option the default stands for: 202 is option 2 where the cell prints '+ 200:'
         if self.default is not None and self.default not in self.options:
@@ -175,9 +191,8 @@ def defaults(text: str, names: dict[str, set[int]]) -> list[set[int]]:
     said, out, end = _find(text, names), [], None
     for a, b, codes in said:
         d = next((m for m in reversed(list(DEFAULT.finditer(text, 0, a)))), None)
-        opening = d and (_OPENING_ZH.match(text, d.end(), a) or _OPENS.search(text[:d.start()]) and _OPENING.match(text, d.end(), a))
-        between = text[opening.end() if opening else d.end():a] if d else ","
-        before = (not _BREAK.search(between) and len(between) <= 80 and _LINK.search(between)
+        between = text[d.end():a] if d else ","
+        before = (not _BREAK.search(between) and not _AWAY.search(text[:d.start()]) and len(between) <= 80 and _LINK.search(between)
                   and len(CODE.findall(between)) < 2 and not any(d.end() <= x < a for x, *_ in said))
         after = NAME_DEFAULT.match(text, b)
         listed = end is not None and re.fullmatch(r"\s*(?:[,、]|與|和|及|(?:,\s*)?and\b)\s*", text[end:a])  # X1 and X2 are CCW/CW and ALM-RST
@@ -187,13 +202,30 @@ def defaults(text: str, names: dict[str, set[int]]) -> list[set[int]]:
     return out
 
 
+def opening_default(text: str, names: dict[str, set[int]], row: Row) -> list[set[int]]:
+    """The codes of the name a simple sentence gives as the default of the row in words defaults() does not follow (a comma,
+    'X2 is set to'). Simple: one option name in the whole text, no number but parameter and input identifiers, all of them
+    the row's own, nothing conditional. Any other sentence says nothing here."""
+    said = _find(text, names)
+    if len(said) != 1:
+        return []
+    a, b, codes = said[0]
+    head, tail = text[:a], text[b:]
+    m = next((m for rx in _OPENS if (m := rx.search(head))), None)
+    if not m or _UNSURE.search(head) or not _ENDS.match(tail) or CODE.search(head) or CODE.search(tail):
+        return []
+    given = _ids(f"{head} {tail}")
+    what = re.sub(r"^\s*(?:(?:of|for|the)\s+|的)*", "", m["what"]).strip().casefold()
+    return [codes] if given <= row.ids and (given or what in [x.split("(")[0].strip().casefold() for x in row.label if x]) else []
+
+
 def fix(claim: dict, passage: dict) -> str | None:
     """Corrects claim['text'] when it puts a code or the default with another code's name (its quote becomes the whole row).
     A reason to drop the claim when the quote does not say which row it is from; None otherwise. A claim that takes its
     numbers from another line (quote_extra) and does not name the quoted row is left as it was."""
     if not isinstance(claim.get("quote"), str) or claim.get("row"):
         return None
-    text = claim["text"].translate(SAME_WIDTH)
+    text = INPUT.sub("X", claim["text"].translate(SAME_WIDTH))
     found, sure = quoted(passage, claim["quote"])
     if extra := claim.get("quote_extra"):  # a line with the claim's numbers: check the quoted row when it is that line, or the claim names it
         found, sure = [f for f in found if mvp_index.ws(" ".join(f[1])) == extra
@@ -208,8 +240,14 @@ def fix(claim: dict, passage: dict) -> str | None:
     for r in rows:
         names = _names(r.options)
         put, bad = pairs(text, names, set(r.options))
-        stated = defaults(text, names) if r.base is not None else []
+        stated = defaults(text, names) or opening_default(text, names, r) if r.base is not None else []
         wrong = bool(stated) and not any(r.base in codes for codes in stated)
+        if r.base is not None and (more := _ids(text) - r.ids):  # another parameter is named too: its default is not this row's to judge
+            own = any(r.base in codes for *_, codes in _find(text, names))
+            wrong = wrong and not own and str(r.default) not in CODE.findall(text)
+            if bad and own:  # nor is its setting, unless its own row, on the same page, prints another name as well
+                rest = [o for h, xs in _tables(passage["text"]) for x in xs if (o := Row(lookup_v3.cells(h), lookup_v3.cells(x))).options and o.ids & more]
+                bad = bad if rest and all(pairs(text, _names(o.options), set(o.options))[1] for o in rest) else []
         results.append((r, put, bool(bad) or wrong, wrong))
     if not all(bad for _, _, bad, _ in results):  # one of the quoted rows prints what the claim says
         return None
