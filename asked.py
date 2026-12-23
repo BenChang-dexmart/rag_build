@@ -1176,7 +1176,8 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             return f"{old[0]} {turn}" if len({x.casefold() for x in old}) == 1 else None
     if model:
         was = set(route(last)) - set(protocols)
-        if len(was) < 2 or len(_names_row().findall(last)) == 1 and not _COMPARED.search(last):
+        # two models or more before: they go only where this turn chooses from them or corrects one (只要 EV; 不是 EV，是 LC1)
+        if len(was) < 2 or was & set(route(turn)) and all(len(_names_row().findall(x)) < 2 for x in about(last) or (last,)) and not _COMPARED.search(last):
             named = (" and " if _written(last) == "en" else " 跟 ").join({m[0].casefold(): m[0] for m in _models().finditer(body)}.values())
             swapped = _names_row().sub(named, last) if old else f"{named} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
@@ -1192,6 +1193,7 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             if len(mine) == 1 and not re.sub(r"[\W_]", "", filler.sub("", reading(body).replace(*mine, ""))):
                 return last
     # A short question between the two is left out, except where the turn leans on it: 那最大呢 after 扭力呢, 腳位呢 after CN4 呢.
-    while (root := about(last)) and not (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0]))):
+    while (root := about(last)) and not (_numbered(root[0]) - _numbered(turn) or bare and not (tail and _bare(root[0]))
+                                        or not model and set(route(root[0])) - set(route(root[1])) - set(protocols)):  # 那 EV 呢, the others still beside it
         last = root[1]
     return f"{turn}（上一題：{last}）" if _written(turn + last) == "zh" else f"{turn} (previous question: {last})"

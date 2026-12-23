@@ -275,7 +275,7 @@ dve 重量|用英文|DEV|what about the EV? => EV 重量（請用英文回答）
 dve weight|中文|嗯，當然|它的尺寸 => 它的尺寸（上一題：DEV weight）
 What is the weight of M1?|I mean LC1|which page is that on?|and the fuse? => and the fuse? (previous question: What is the weight of LC1?)
 What is the peak current of the EV?|does it have a brake?|same for the DEV => does it have a brake? (previous question: What is the peak current of the DEV?)
-What is the peak current of the EV?|and DEV, BVP?|are you sure?|LC1? => What is the peak current of the LC1?
+What is the peak current of the EV?|and DEV, BVP?|are you sure?|LC1? => LC1? (previous question: What is the peak current of the DEV and BVP?)
 How do I set the station number of the EV?|explain it in more detail|what about the BVP? => How do I set the station number of the BVP?
 What is alarm 12 on the EV?|what about alarm 1?|is it dangerous?|what about alarm 12 on the DEV? => what about alarm 12 on the DEV? (previous question: What is alarm 12 on the DEV?)
 What does 6040h do on the DEV?|and 6041h?|what is the default?|what about the EV? => what is the default? (previous question: What does 6041h do on the EV?)
@@ -326,7 +326,7 @@ What is the weight of the EV?|does it have STO?|are you sure?|which page? => whi
 What is the weight of the EV?|sorry, I meant the DEV|what is the unit? => what is the unit? (previous question: What is the weight of the DEV?)
 What is the weight of the EV?|no, the BVP|and the LC1? => What is the weight of the LC1?
 What is the weight of the EV?|DEV and BVP|what about the rated current? => what about the rated current? (previous question: What is the weight of the DEV and BVP?)
-What is the weight of the EV?|OMS1/OMS2?|and M1? => What is the weight of the M1?
+What is the weight of the EV?|OMS1/OMS2?|and M1? => and M1? (previous question: What is the weight of the OMS1 and OMS2?)
 What is alarm 5 on the BVP?|and alarm 6?|what about alarm 5 on the LC1? => what about alarm 5 on the LC1? (previous question: What is alarm 5 on the LC1?)
 What is alarm 5 on the BVP?|why?|and alarm 15?|what about the EV? => and alarm 15? (previous question: What is alarm 5 on the EV?)
 What is the default of 04-01 on the BVP?|and 04-02?|what about 04-01 on the EV? => what about 04-01 on the EV?
@@ -345,6 +345,17 @@ DEV 額定電流多少|用中文再講一遍|那 EV 呢 => EV 額定電流多少
 DEV 額定電流多少|EV 跟 BVP 呢|單位是什麼|不是 EV，是 LC1 => 單位是什麼（上一題：LC1 額定電流多少）
 What is the pinout of CN3 on the EV?|what about CN4?|is it the same connector?|what about the DEV? => is it the same connector? (previous question: what about CN4? (previous question: What is the pinout of CN3 on the DEV?))
 過壓報警是幾伏|那 EV 呢|它的單位是什麼 => 它的單位是什麼（上一題：EV 過壓報警是幾伏）
+DEV 和 OMS2 的接線|那 EV 呢 => 那 EV 呢（上一題：DEV 和 OMS2 的接線）
+DEV 跟 OMS1 怎麼接線|EV 呢 => EV 呢（上一題：DEV 跟 OMS1 怎麼接線）
+DEV 和 OMS2 的組合重量|那 EV 呢 => 那 EV 呢（上一題：DEV 和 OMS2 的組合重量）
+How do I wire the DEV and OMS2?|what about the EV? => what about the EV? (previous question: How do I wire the DEV and OMS2?)
+DEV 和 OMS2 的接線|EV 跟 BVP 呢 => EV 跟 BVP 呢（上一題：DEV 和 OMS2 的接線）
+DEV 和 OMS2 的接線|EV 跟 OMS2 呢 => EV 跟 OMS2 的接線
+DEV 和 OMS2 的接線|只要 DEV => DEV 的接線
+DEV 和 OMS2 的接線|那 EV 呢|重量呢 => 重量呢（上一題：那 EV 呢（上一題：DEV 和 OMS2 的接線））
+DEV 和 OMS2 的接線|那 EV 呢|那 BVP 呢 => 那 BVP 呢（上一題：DEV 和 OMS2 的接線）
+DEV 和 OMS2 的接線|那 EV 呢|只要 EV => 那 EV 呢（上一題：EV 的接線）
+How do I wire the DEV and OMS2?|what about the EV?|and the weight? => and the weight? (previous question: what about the EV? (previous question: How do I wire the DEV and OMS2?))
 """
 
 
@@ -365,6 +376,13 @@ class Conversations(unittest.TestCase):
         for turns, want in rows:
             with self.subTest(turns):
                 self.assertEqual(talk(*turns.split("|")), want)
+
+    def test_a_model_named_before_goes_only_where_the_customer_chooses_from_the_row(self):
+        for turns, want in (("DEV 和 OMS2 的接線|那 EV 呢", ["dev", "ev", "oms2"]), ("How do I wire the DEV and OMS2?|what about the EV?", ["dev", "ev", "oms2"]),
+                            ("DEV 和 OMS2 的接線|那 EV 呢|重量呢", ["dev", "ev", "oms2"]), ("DEV 和 OMS2 的接線|EV 跟 BVP 呢", ["bvp", "dev", "ev", "oms2"]),
+                            ("DEV 和 OMS2 的接線|只要 DEV", ["dev"]), ("DEV 和 OMS2 的接線|那 EV 呢|只要 EV", ["ev"])):
+            with self.subTest(turns):
+                self.assertEqual(sorted(RULE.route(talk(*turns.split("|")))), want)
 
     def test_the_item_of_this_turn_never_one_further_back(self):  # finding 50
         for turns, own, not_own in (("EV CN3 腳位|CN4 呢|那 DEV 的 CN3 呢", "CN3", "CN4"), ("EV 過壓報警是幾伏|欠壓呢|那 DEV 的過壓呢", "過壓", "欠壓"),
