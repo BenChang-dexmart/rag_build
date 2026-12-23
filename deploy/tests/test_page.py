@@ -88,6 +88,26 @@ class TestFailures(Browser):
     def test_what_stands_out(self):
         self.drive(["one_filled_button", "wide_table_and_growing_input_on_a_phone", "the_selected_quote_is_bold"])
 
+    def test_the_manual_beside_the_answer(self):
+        self.drive(["the_cited_sentence_is_in_sight", "rows_quoted_on_one_line"])
+
+    def test_what_the_customer_typed_is_not_lost(self):
+        self.drive(["a_rating_keeps_the_open_form", "too_long_is_said", "typed_text_stays_when_another_conversation_is_opened"])
+
+    def test_a_low_window(self):
+        self.drive(["a_low_window"])
+
+    def test_waiting(self):
+        self.drive(["waiting_and_a_dead_connection", "an_answer_that_came_while_another_was_waited_for"])
+
+    def test_the_mail_form(self):
+        from deploy import tickets
+        d = H.TMP_BASE / f"page-mail-{os.getpid()}"
+        d.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(shutil.rmtree, d, True)
+        (d / "mail.html").write_text(tickets.mail_page(PAGE.read_text("utf-8")), "utf-8")
+        self.drive(["mail_form"], page=str(d / "mail.html"))
+
     def test_a_long_answer_is_waited_for(self):
         got = self.drive(["long_answer"], wait_s=95)
         self.assertGreaterEqual(got["long_answer"]["info"]["waited_s"], 95)
@@ -141,7 +161,7 @@ class TestWithTheService(Browser):
                 if server.started:
                     break
                 time.sleep(0.05)
-            self.drive(["lost_first_answer", "lost_answer_by_retry", "login_gone"],
+            self.drive(["lost_first_answer", "lost_answer_by_retry", "reload_while_waiting", "login_gone"],
                        service={"port": sock.getsockname()[1], "user": "u0", "password": svc.pw["u0"], "calls": str(log)})
         finally:
             server.should_exit = True
