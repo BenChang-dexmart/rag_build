@@ -1,0 +1,592 @@
+"""A question handed to a person goes out by mail (deploy/mail.py, deploy/tickets.py; docs/briefs/2026-12-23/2-human-mail.md):
+the web app with a fake engine, the sender and a local mail server that delivers nothing. No AF_UNIX: the engine is called in
+this process. Synthetic questions, example.com addresses."""
+from __future__ import annotations
+
+import concurrent.futures as cf
+import contextlib
+import datetime as dt
+import html
+import io
+import json
+import os
+import re
+import ssl
+import stat
+import subprocess
+import sys
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+import desk
+from deploy import app as A
+from deploy import logstore, mail, ops, redact, tickets, worker
+from deploy.auth import Auth
+from deploy.config import REPO, T48, TZ, hr_on, t48_conf
+from deploy.tests import helpers as H
+from deploy.tests.test_t48 import fake_resolve
+
+sys.path.insert(0, str(REPO / "eval" / "sys1"))
+import fake_smtp  # noqa: E402
+
+ON = {"env": {"DEXRAG_DESK": "1", "DEXRAG_HUMAN_MAIL": "1"}}
+NAME, ADDRESS, SYMPTOM = "王合成", "customer@example.com", "合成現象子丑寅卯"
+ENGINEERS, SALES = "support@example.com", "sales@example.com"
+CITED = {"status": "answer", "route": "fact", "model": "fake", "flow": {"next": "finish", "reason": "x"},
+         "reply": "合成答案為 24 V。（合成手冊，第 3–4 頁）",
+         "claims": [{"text": "合成答案為 24 V。", "doc_id": "syn", "title": "合成手冊", "pages": [3, 4], "quote": "24 V"}]}
+
+
+class Engine:
+    llm_model, llm_url = "fake", "http://127.0.0.1:9"
+
+    def retrieve_chunks(self, q):
+        return ["bvp"], ["c1"], []
+
+    def ask(self, q, mode=None):
+        if "有引用" in q:
+            return json.loads(json.dumps(CITED))
+        if "報價" in q:
+            return {"status": "answer", "route": "business", "reply": "合成業務", "claims": [], "flow": {"next": "business", "reason": "x"}}
+        return {"status": "abstain", "reply": desk.ABSTAIN["zh"], "claims": [], "flow": {"next": "finish", "reason": "x"}, "trace": {"route": ["bvp"]}}
+
+
+class Site:
+    """The web process without its worker's socket; start() again on the same state is a restart."""
+
+    def __init__(self, t48=ON, daily=10, port=9):
+        self.cfg, self.d = H.tmp_cfg(rate_per_min=10 ** 6, rate_per_day=10 ** 6)
+        self.cfg.mail_config = self.d / "mail.json"
+        self.conf(port, per_user_daily=daily)
+        self.clock = H.Clock()
+        self.release = H.stub_release(self.cfg) | {"backend": "t48", "t48": t48}
+        self.pipe = worker.T48Pipeline(Engine(), resolve=fake_resolve, hr=hr_on(t48_conf(self.release)))
+        self.auth = Auth(self.cfg, clock=lambda: self.clock().timestamp())
+        self.pw = H.users(self.auth, (("u0", "staff", "L3"), ("u1", "staff", "L3"), ("adm", "admin", "L4")))
+        self.store = None
+        self.start()
+
+    def conf(self, port_, **more) -> dict:
+        c = {"host": "127.0.0.1", "port": port_, "security": "none", "sender": "desk@example.com",
+             "to": {"engineering": ENGINEERS, "sales": SALES}, "allow": [ENGINEERS, SALES]} | more
+        self.cfg.mail_config.write_text(json.dumps({"mail": c}), "utf-8")
+        return c
+
+    def start(self) -> None:
+        if self.store:
+            self.store.close()
+        self.store = H.store(self.cfg, self.clock)
+        self.app = A.create_app(self.cfg, self.release, clock=self.clock, store=self.store, auth=self.auth)
+        self.c = self.client("u0")
+
+    def client(self, user):
+        c = TestClient(self.app, base_url="https://testserver")
+        c.headers["x-csrf-token"] = H.login(c, user, self.pw[user])
+        return c
+
+    def ask(self, q, cid=None, client=None) -> dict:
+        self.clock.advance(seconds=1)
+        return (client or self.c).post("/api/ask", json={"question": q, "conversation_id": cid}).json()
+
+    def records(self, kind=None) -> list[dict]:
+        out = [x for sg in logstore.segments(self.cfg.logs) for x in logstore.read_records(sg.path)[0]]
+        return [x for x in out if kind is None or x["kind"] == kind]
+
+    def close(self) -> None:
+        self.store.close()
+        H.cleanup(self.d)
+
+
+def asked(body, **more) -> dict:
+    return {"request_id": body["request_id"], "category": body["ticket_offer"], "contact_name": NAME, "contact_email": ADDRESS,
+            "case_details": {"model": "BVP", "alarm": "", "symptom": SYMPTOM, "wiring": ""}} | more
+
+
+class Base(unittest.TestCase):
+    t48 = ON
+
+    def setUp(self):
+        if os.name == "nt":  # a redaction there: the log would be written in text mode, and a read-only file cannot be deleted
+            real = os.open
+            for name, f in (("open", lambda p, flags, *a, **k: real(p, flags | os.O_BINARY, *a, **k)), ("chmod", lambda *a, **k: None)):
+                q = mock.patch.object(os, name, f)
+                q.start()
+                self.addCleanup(q.stop)
+        self.box = fake_smtp.Mailbox()
+        threading.Thread(target=self.box.serve_forever, daemon=True).start()
+        self.addCleanup(self.box.server_close)
+        self.addCleanup(self.box.shutdown)
+        self.s = Site(self.t48, port=self.box.port)
+        self.addCleanup(lambda: self.s.close())
+        p = mock.patch.object(A.worker, "ask", lambda sock, req, timeout=0: {"status": "ok"} | self.s.pipe.run_request(req))
+        p.start()
+        self.addCleanup(p.stop)
+        self.now = 1000.0
+
+    def send(self, data, client=None):
+        """Preview, then send, as the page does."""
+        c = client or self.s.c
+        p = c.post("/api/tickets/preview", json=data)
+        if p.status_code != 200:
+            return p
+        self.seen = p.json()
+        return c.post("/api/tickets", json=data | {"preview": self.seen["preview"]})
+
+    def step(self, after=0, conf=None):
+        self.now += after
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            mail.step(conf or mail.load_conf(self.s.cfg.mail_config), None, self.s.cfg.outbox, lambda: self.now)
+        self.printed = out.getvalue()
+        for private in (ADDRESS, NAME, ENGINEERS, SYMPTOM):
+            self.assertNotIn(private, self.printed)
+
+    def state(self, client=None):
+        return [x["mail"] for x in (client or self.s.c).get("/api/tickets").json()["items"]]
+
+    def left(self) -> list[str]:
+        return sorted(p.name for p in self.s.cfg.outbox.rglob("*") if p.is_file())
+
+
+class TestFlow(Base):
+    def test_1_the_whole_way(self):
+        first = self.s.ask("BVP 警報 21 有引用 電壓多少")
+        body = self.s.ask("查無 顏色是什麼", first["conversation_id"])
+        self.assertEqual((body["desk"], body["ticket_offer"]), ("notfound", "engineering"))
+        self.assertIn("寄給真人處理", body["text"])
+        rid = body["request_id"]
+        draft = self.s.c.get("/api/tickets/draft", params={"request_id": rid}).json()
+        self.assertEqual(draft, {"contact_name": "Display U0", "case_details": {"model": "BVP", "alarm": "警報 21"}})
+        n = len(self.s.records())
+        r = self.send(asked(body, case_details=draft["case_details"] | {"symptom": SYMPTOM}))
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "ticket": rid[:8], "mail": "pending"}))
+        self.assertEqual([x["kind"] for x in self.s.records()[n:]], ["ticket_created"])  # the preview wrote nothing
+        self.assertEqual((self.state(), len(self.box.mails)), (["pending"], 0))
+        self.assertIn("待寄出", self.s.c.get("/tickets").text)
+        env = os.environ | {"PYTHONUTF8": "1"}
+        p = subprocess.Popen([sys.executable, "-m", "deploy.mail", "--config", str(self.s.cfg.mail_config), "--outbox", str(self.s.cfg.outbox)],
+                             cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(200):
+                if self.state() == ["sent"]:
+                    break
+                time.sleep(0.1)
+        finally:
+            p.kill()
+            out = p.communicate()[0].decode()
+        self.assertEqual(self.state(), ["sent"], out)
+        self.assertNotIn("@", out)
+        self.assertEqual((len(self.box.mails), self.left()), (1, []))
+        got, m = self.box.mails[0], fake_smtp.parsed(self.box.mails[0])
+        self.assertEqual((got["from"], got["to"]), ("desk@example.com", [ENGINEERS]))
+        self.assertEqual((m["To"], m["Reply-To"], m["Message-ID"]), (ENGINEERS, ADDRESS, f"<case-{rid}@example.com>"))
+        self.assertEqual(m["Subject"], f"[案件 {rid[:8]}][技術][BVP] 查無 顏色是什麼")
+        text = m.get_body(("plain",)).get_content().replace("\r\n", "\n")
+        self.assertEqual((m["Subject"], text, m["Reply-To"]), (self.seen["subject"], self.seen["text"], self.seen["reply_to"]))
+        for part in (NAME, ADDRESS, SYMPTOM, "警報 21", "BVP 警報 21 有引用 電壓多少", "合成答案為 24 V。", "合成手冊，第 3–4 頁", "查無 顏色是什麼", "沒有找到這一題的答案"):
+            self.assertIn(part, text)
+        rich = html.unescape(re.sub(r"<[^>]+>", "", m.get_body(("html",)).get_content()))
+        bare = lambda t: re.sub(r"[\s【】]", "", t)  # noqa: E731
+        self.assertEqual(bare(rich), bare(text))
+        self.assertIn("已寄出", self.s.c.get("/tickets").text)
+        turn = self.s.c.get("/api/conversations/" + body["conversation_id"]).json()["turns"][1]
+        self.assertEqual((turn["ticket"], turn["mail"]), (rid[:8], "sent"))
+        rec, done = self.s.records("ticket_created")[0], self.s.records("ticket_mailed")
+        self.assertEqual((rec["contact_name"], rec["contact_email"], rec["case_details"]["symptom"], rec["ticket_note"]), (NAME, ADDRESS, SYMPTOM, None))
+        self.assertEqual([(x["request_id"], x["state"], x["attempts"], bool(x["ts"])) for x in done], [(rid, "sent", 1, True)])
+        self.assertEqual(self.s.store.seq, len(logstore.read_records(self.s.store.active)[0]))
+        self.s.start()
+        self.assertEqual(self.state(), ["sent"])
+        self.step(9999)
+        self.assertEqual(len(self.box.mails), 1)
+
+    def test_sales_and_an_accident(self):
+        self.assertEqual(self.send(asked(self.s.ask("報價 多少錢"), case_details={})).status_code, 200)
+        self.step()
+        body = self.s.ask("馬達冒煙了")
+        self.assertEqual(self.send(asked(body)).status_code, 200)
+        self.step()
+        self.assertEqual([m["to"] for m in self.box.mails], [[SALES], [ENGINEERS]])
+        subjects = [str(fake_smtp.parsed(m)["Subject"]) for m in self.box.mails]
+        self.assertIn("[業務] 報價", subjects[0])
+        self.assertTrue(subjects[1].endswith("[技術][BVP][緊急] 馬達冒煙了"), subjects)
+
+    def test_the_alarm_is_read_by_the_engines_rule(self):
+        rx = tickets.alarm_words()
+        for q, want in (("DEV 紅燈閃 7 下是什麼", "閃 7 下"), ("EMCY 錯誤碼 4200h", "錯誤碼 4200h"), ("出現 3 號警報", "3 號警報"),
+                        ("alarm 21", "alarm 21"), ("站號 3 號怎麼設", None), ("OMS1 多重", None)):
+            m = rx.search(q)
+            self.assertEqual(m and m[0].strip(), want)
+
+    def test_what_the_mail_shows_is_what_was_previewed(self):
+        a = self.s.ask("查無 一")
+        old = self.s.c.post("/api/tickets/preview", json=asked(a)).json()["preview"]
+        self.s.ask("有引用 後來又問的", a["conversation_id"])
+        r = self.s.c.post("/api/tickets", json=asked(a, preview=old))
+        self.assertEqual((r.status_code, r.json()["error"]), (409, "changed"))
+        self.assertEqual(self.s.c.post("/api/tickets", json=asked(a)).status_code, 409)
+        self.assertEqual((self.left(), self.s.records("ticket_created")), ([], []))
+
+
+class TestDelivery(Base):
+    def setUp(self):
+        super().setUp()
+        self.body = self.s.ask("查無 顏色")
+        self.assertEqual(self.send(asked(self.body)).status_code, 200)
+
+    def test_2_a_refusal_is_final_and_the_customer_may_send_again(self):
+        self.box.plan = [550]
+        self.step()
+        self.assertEqual((self.state(), self.left()), (["failed"], []))
+        self.assertIn("寄送失敗，請稍後再試", self.s.c.get("/tickets").text)
+        for _ in range(3):
+            self.step(9999)
+        self.assertEqual((self.box.connections, self.box.mails), (1, []))
+        self.assertEqual(self.send(asked(self.body)).status_code, 200)  # the same case, asked for by the customer
+        self.step()
+        self.assertEqual((self.state(), len(self.box.mails), len(self.s.records("ticket_mailed"))), (["sent"], 1, 2))
+        self.s.start()
+        self.assertEqual((self.state(), self.left()), (["sent"], []))
+
+    def test_2_a_timeout_and_a_4xx_are_tried_again(self):
+        self.box.plan = ["hang", 451]
+        with mock.patch.object(mail, "TIMEOUT_S", 0.3):
+            self.step()
+        self.assertEqual((self.state(), self.box.connections), (["pending"], 1))
+        self.step(30)
+        self.assertEqual(self.box.connections, 1)  # one minute first
+        self.step(31)
+        self.assertEqual((self.state(), self.box.connections), (["pending"], 2))
+        self.step(299)
+        self.assertEqual(self.box.connections, 2)  # then five
+        self.step(2)
+        self.assertEqual((self.state(), len(self.box.mails)), (["sent"], 1))
+        self.assertEqual(self.s.records("ticket_mailed")[0]["attempts"], 3)
+
+    def test_2_four_attempts_then_failed(self):
+        self.box.plan = [451] * 9
+        for wait in (0, 61, 301, 901, 9999, 9999):
+            self.step(wait)
+        self.assertEqual((self.box.connections, self.state(), self.left()), (4, ["failed"], []))
+
+    def test_2_no_server_at_all_is_tried_again(self):
+        conf = mail.load_conf(self.s.cfg.mail_config)
+        with mock.patch.object(mail.smtplib, "SMTP", side_effect=ConnectionRefusedError(ENGINEERS)):
+            self.step(conf=conf)
+        self.assertEqual(self.state(), ["pending"])
+        self.step(61)
+        self.assertEqual(self.state(), ["sent"])
+
+    def test_2_a_line_that_drops_after_the_mail_was_taken_is_sent(self):
+        self.box.plan = ["cut"]
+        self.step()
+        self.assertEqual((self.state(), len(self.box.mails)), (["sent"], 1))
+
+    def test_2_the_sender_stops_and_starts_again(self):
+        """Cut off in every place: the case is sent, never forgotten, and one Message-ID covers the accepted double."""
+        class Stop(BaseException):
+            pass
+        real = mail.write_shared
+
+        def stop_at(name):
+            def f(p, obj):
+                if p.name.endswith(name):
+                    raise Stop
+                real(p, obj)
+            return mock.patch.object(mail, "write_shared", f)
+        for name, mails in ((".tries", 0), (".json", 1)):
+            with stop_at(name), self.assertRaises(Stop):
+                self.step(9999)
+            self.assertEqual((self.state(), len(self.box.mails)), (["pending"], mails))
+        with mock.patch.object(Path, "unlink", side_effect=Stop), self.assertRaises(Stop):
+            self.step(9999)
+        self.assertEqual(len(self.box.mails), 2)
+        self.step(9999)  # an outcome is there: only the waiting file is left to delete
+        self.assertEqual((self.state(), len(self.box.mails), self.left()), (["sent"], 2, []))
+        self.assertEqual(len({fake_smtp.parsed(m)["Message-ID"] for m in self.box.mails}), 1)
+
+    def test_2_a_sender_that_dies_in_every_attempt_does_not_mail_for_ever(self):
+        class Stop(BaseException):
+            pass
+        with mock.patch.object(mail, "attempt", side_effect=Stop) as tried:
+            for _ in range(4):
+                with self.assertRaises(Stop):
+                    self.step(9999)
+            self.step(9999)
+            self.assertEqual(tried.call_count, 4)
+        self.assertEqual(self.state(), ["failed"])
+
+    def test_2_the_web_process_stops_between_the_record_and_the_file(self):
+        self.step()
+        body = self.s.ask("有引用 第二題")
+        with mock.patch.object(mail, "write_shared", side_effect=OSError):
+            self.assertEqual(self.send(asked(body, category="engineering")).status_code, 200)
+        self.assertEqual(self.left(), [])
+        (self.s.cfg.outbox / "x.json.tmp").write_text("cut off")
+        self.s.ask("有引用 後來的問題", body["conversation_id"])
+        self.s.start()
+        self.assertEqual(self.left(), [body["request_id"] + ".json"])
+        self.step()
+        self.assertEqual((sorted(self.state()), len(self.box.mails)), (["sent", "sent"], 2))
+        text = fake_smtp.parsed(self.box.mails[1]).get_body(("plain",)).get_content().replace("\r\n", "\n")
+        self.assertEqual(text, self.seen["text"])  # as it was previewed
+
+    def test_2_an_outcome_written_while_the_web_process_was_down_is_read_at_its_start(self):
+        self.s.store.close()
+        self.step()
+        self.s.store = None
+        self.s.start()
+        self.assertEqual((len(self.s.records("ticket_mailed")), self.left(), self.state()), (1, [], ["sent"]))
+
+    def test_2_an_unreadable_outcome_never_leads_to_a_second_mail(self):
+        self.step()
+        (self.s.cfg.outbox / "results" / (self.body["request_id"] + ".json")).write_text("{")
+        self.assertEqual((self.state(), self.left()), (["pending"], [f"{self.body['request_id']}.json"]))
+
+    def test_3_one_case_for_two_presses(self):
+        self.assertEqual(self.send(asked(self.body)).json(), {"error": "exists", "ticket": self.body["request_id"][:8], "mail": "pending"})
+        body = self.s.ask("查無 另一題")
+        data = asked(body)
+        data["preview"] = self.s.c.post("/api/tickets/preview", json=data).json()["preview"]
+        with cf.ThreadPoolExecutor(4) as ex:
+            codes = sorted(ex.map(lambda _: self.s.c.post("/api/tickets", json=data).status_code, range(4)))
+        self.assertEqual(codes, [200, 409, 409, 409])
+        self.step()
+        self.step(9999)
+        self.assertEqual((len(self.box.mails), len(self.s.records("ticket_created"))), (2, 2))
+
+    def test_3_a_recipient_outside_the_list_gets_nothing(self):
+        self.s.conf(self.box.port, allow=[SALES])
+        with self.assertRaises(SystemExit) as e:
+            mail.load_conf(self.s.cfg.mail_config)
+        self.assertNotIn(ENGINEERS, str(e.exception))
+        r = subprocess.run([sys.executable, "-m", "deploy.mail", "--config", str(self.s.cfg.mail_config), "--outbox", str(self.s.cfg.outbox)],
+                           cwd=REPO, capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r.returncode, 0)
+        conf = json.loads(self.s.cfg.mail_config.read_text("utf-8"))["mail"]  # past the start check: looked at again before each mail
+        self.step(conf=conf)
+        self.assertEqual((self.box.connections, self.state()), (0, ["failed"]))
+
+
+class TestLimit(Base):
+    def test_3_the_daily_limit(self):
+        self.s.close()
+        self.s = Site(daily=2, port=self.box.port)
+        for i in range(2):
+            self.assertEqual(self.send(asked(self.s.ask(f"查無 {i}"))).status_code, 200)
+        self.s.start()
+        r = self.send(asked(self.s.ask("查無 3")))
+        self.assertEqual((r.status_code, r.json()["error"]), (429, "daily"))
+        self.assertIn("每日上限", r.json()["message"])
+        other = self.s.client("u1")
+        self.assertEqual(self.send(asked(self.s.ask("查無", client=other)), other).status_code, 200)
+        self.s.clock.set(dt.datetime(2026, 10, 30, 0, 5, tzinfo=TZ))
+        self.s.start()  # the sign-in of yesterday is over
+        self.assertEqual(self.send(asked(self.s.ask("查無 4"))).status_code, 200)
+
+
+class TestText(Base):
+    BAD = "甲\r\nBcc: x@y.example\u2028\u0000乙"
+    TAG = "<script>alert(1)</script>"
+
+    def test_4_nothing_the_customer_writes_becomes_a_header_or_markup(self):
+        body = self.s.ask(self.TAG[:8] + "\r\nBcc: x@y.example 查無 " + self.TAG)
+        details = {k: self.BAD + self.TAG for k, _ in mail.DETAILS}
+        for bad in ("a@example.com\r\nBcc: x@y.example", "a@example.com, x@y.example", "a b@example.com", "a@example", "", None, 5, "甲@example.com",
+                    "<a@example.com>", "a@example.com\u2028x"):
+            r = self.send(asked(body, contact_email=bad))
+            self.assertEqual((r.status_code, r.json().get("error")), (400, "email"), bad)
+        r = self.send(asked(body, contact_name=self.BAD + self.TAG, case_details=details))
+        self.assertEqual(r.status_code, 200)
+        self.step()
+        raw, m = self.box.mails[0]["raw"], fake_smtp.parsed(self.box.mails[0])
+        self.assertEqual(sorted(m.keys()), sorted(["Subject", "From", "To", "Reply-To", "Date", "Message-ID", "MIME-Version", "Content-Type"]))
+        self.assertEqual((self.box.mails[0]["to"], m["Reply-To"]), ([ENGINEERS], ADDRESS))
+        self.assertNotRegex(raw.split(b"\r\n\r\n")[0].decode(), r"(?im)^bcc")
+        self.assertNotIn("<script", m.get_body(("html",)).get_content().lower())
+        self.assertIn("&lt;script&gt;", m.get_body(("html",)).get_content())
+        self.assertNotIn("<script>alert", self.s.c.get("/tickets").text)
+        shown = fake_smtp.page(self.box.mails)
+        self.assertNotIn("<script>alert", shown)
+
+    def test_4_wrong_shapes_are_refused(self):
+        body = self.s.ask("查無")
+        for more, code in (({"category": "x"}, 400), ({"contact_name": 5}, 400), ({"case_details": []}, 200), ({"case_details": {"x": "1"}}, 400),
+                           ({"case_details": {"model": 5}}, 400), ({"contact_name": "長" * 81}, 413), ({"case_details": {"model": "長" * 1001}}, 413)):
+            self.assertEqual(self.s.c.post("/api/tickets/preview", json=asked(body, **more)).status_code, code, more)
+        self.assertEqual(self.s.c.post("/api/tickets/preview", content=b"{").status_code, 400)
+
+    def test_4_the_page_writes_text_never_markup(self):
+        js = (REPO / "demo" / "static" / "human_mail.js").read_text("utf-8")
+        self.assertNotRegex(js, r"innerHTML|insertAdjacentHTML|outerHTML|document\.write")
+
+
+class TestPrivacy(Base):
+    def redact(self, rid):
+        """One question, as `python -m deploy.redact` does for all of a person's (the web process is stopped then)."""
+        store = H.store(self.s.cfg, self.s.clock)
+        try:
+            return logstore.redact(store, {rid}, redact.FIELDS, "r", "a", "b", lambda: H.anchor_now(self.s.cfg),
+                                   other_stores=redact.other_stores_for(self.s.cfg, "u0"))
+        finally:
+            store.close()
+
+    def test_5_another_account_sees_nothing(self):
+        body = self.s.ask("查無 顏色")
+        other = self.s.client("u1")
+        for who in (other, self.s.client("adm")):
+            for r in (who.post("/api/tickets/preview", json=asked(body)), who.post("/api/tickets", json=asked(body)),
+                      who.get("/api/tickets/draft", params={"request_id": body["request_id"]})):
+                self.assertEqual((r.status_code, r.json()), (404, {"error": "not found"}))
+        self.assertEqual(self.send(asked(body)).status_code, 200)
+        self.assertEqual((self.state(other), self.state()), ([], ["pending"]))
+        self.assertNotIn(body["request_id"][:8], other.get("/tickets").text)
+
+    def test_5_csrf_and_sign_in(self):
+        body = self.s.ask("查無 顏色")
+        bare = {"x-csrf-token": "wrong"}
+        for url in ("/api/tickets/preview", "/api/tickets"):
+            self.assertEqual(self.s.c.post(url, json=asked(body), headers=bare).status_code, 403)
+        out = TestClient(self.s.app, base_url="https://testserver")
+        self.assertEqual(out.get("/api/tickets/draft", params={"request_id": body["request_id"]}).status_code, 401)
+        self.assertEqual(out.post("/api/tickets/preview", json=asked(body)).status_code, 401)
+
+    def test_5_the_contact_never_reaches_the_reports_or_the_engineers_list(self):
+        self.send(asked(self.s.ask("查無 顏色")))
+        self.assertNotIn(ADDRESS, self.s.client("adm").get("/admin").text)
+        self.assertNotIn("contact_email", (REPO / "deploy" / "ops.py").read_text("utf-8") + (REPO / "deploy" / "docgap.py").read_text("utf-8"))
+
+    def test_5_a_redacted_question_leaves_nothing_behind_and_is_never_sent(self):
+        secret = "查無 要遮蔽的合成問題"
+        a = self.s.ask(secret)
+        b = self.s.ask("查無 同一對話的另一題", a["conversation_id"])
+        self.assertEqual(self.send(asked(a, contact_name="甲合成", contact_email="gone@example.com")).status_code, 200)
+        self.assertEqual(self.send(asked(b)).status_code, 200)
+        (self.s.cfg.outbox / f"{a['request_id']}.json.tmp").write_text(secret, "utf-8")
+        self.s.store.close()
+        self.redact(a["request_id"])
+        kept = "".join(p.read_text("utf-8") for p in self.s.d.rglob("*") if p.is_file() and p.suffix in (".json", ".jsonl", ".tmp", ".tries"))
+        for private in (secret, "甲合成", "gone@example.com"):
+            self.assertNotIn(private, kept)
+        self.assertEqual(self.left(), [b["request_id"] + ".json"])
+        self.s.store = None
+        self.s.start()
+        self.step()
+        self.assertEqual(self.left()[0], b["request_id"] + ".json")
+        self.assertEqual((sorted(self.state(), key=str), len(self.box.mails)), ([None, "sent"], 1))
+        self.assertNotIn(secret, fake_smtp.parsed(self.box.mails[0]).as_string())
+        self.assertEqual(self.left(), [])
+        self.s.store.close()
+        self.redact(b["request_id"])  # one that was sent
+        kept = "".join(p.read_text("utf-8") for p in self.s.cfg.logs.glob("*"))
+        for private in (NAME, ADDRESS, SYMPTOM):
+            self.assertNotIn(private, kept)
+
+
+class TestConfig(Base):
+    def load(self, **more):
+        self.s.conf(25, **more)
+        return mail.load_conf(self.s.cfg.mail_config)
+
+    def test_a_configuration_that_could_do_harm_is_refused(self):
+        self.assertEqual(self.load()["per_user_daily"], 10)
+        for bad in ({"host": "smtp.example.com"}, {"host": "localhost"}, {"security": "plain"}, {"port": "25"}, {"sender": "x"}, {"to": {"sales": SALES}},
+                    {"username": "u"}, {"secret_file": "f"}, {"per_user_daily": 0}, {"allow": "support@example.com"}):
+            with self.assertRaises(SystemExit, msg=str(bad)):
+                self.load(**bad)
+        self.assertEqual(self.load(host="smtp.example.com", security="starttls")["security"], "starttls")
+
+    @unittest.skipIf(os.name == "nt", "file modes")
+    def test_the_secret_is_for_its_owner_only(self):
+        f = self.s.d / "secret"
+        f.write_text("pw\n")
+        conf = self.load(username="u", secret_file=str(f))
+        for mode, ok in ((0o600, True), (0o400, True), (0o640, False), (0o604, False)):
+            f.chmod(mode)
+            if ok:
+                self.assertEqual(mail.secret(conf), "pw")
+            else:
+                self.assertRaises(SystemExit, mail.secret, conf)
+
+    @unittest.skipIf(os.name == "nt", "file modes")
+    def test_the_files_are_shared_with_the_group_only(self):
+        self.send(asked(self.s.ask("查無")))
+        p = next(self.s.cfg.outbox.glob("*.json"))
+        self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o640)
+
+    def test_the_web_process_refuses_to_start_without_a_configuration_or_the_desk(self):
+        self.s.cfg.mail_config.unlink()
+        self.assertRaises(SystemExit, self.s.start)
+        self.assertRaises(SystemExit, t48_conf, {"t48": {"env": {"DEXRAG_HUMAN_MAIL": "1"}}})
+
+    def test_starttls_and_a_password(self):
+        try:
+            crt = ops.tls(self.s.cfg, "localhost", "127.0.0.1")
+        except (OSError, subprocess.CalledProcessError) as e:
+            self.skipTest(f"no openssl ({type(e).__name__})")
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(crt["cert"], crt["key"])
+        self.box.tls = ctx
+        f = self.s.d / "secret"
+        f.write_text("pw")
+        f.chmod(0o600)
+        self.send(asked(self.s.ask("查無")))
+        conf = self.load(security="starttls", username="u", secret_file=str(f)) | {"port": self.box.port}
+        case = json.loads(next(self.s.cfg.outbox.glob("*.json")).read_text("utf-8"))
+        with self.assertRaises(ssl.SSLCertVerificationError):  # a server that cannot prove its name gets nothing
+            mail.send(mail.message(case, conf), conf, "pw")
+        self.assertEqual((self.box.logins, self.box.mails), ([], []))
+        trusted = ssl.create_default_context(cafile=crt["ca"])
+        trusted.verify_flags &= ~ssl.VERIFY_X509_STRICT  # ops.tls writes no authority key identifier
+        with mock.patch.object(mail.ssl, "create_default_context", lambda: trusted):
+            mail.send(mail.message(case, conf), conf, mail.secret(conf))
+        self.assertEqual((len(self.box.logins), len(self.box.mails)), (1, 1))
+
+
+class TestPage(Base):
+    def test_7_the_words_on_the_page(self):
+        page = self.s.c.get("/").text
+        for there in ("寄給真人處理", "以下內容會寄給公司人員", "待寄出", "已寄出", "寄送失敗，請稍後再試", "我的案件"):
+            self.assertIn(there, page)
+        self.assertNotRegex(page + self.s.c.get("/tickets").text, "工單|轉人工[」\"]")
+        self.assertRaises(SystemExit, tickets.mail_page, page)  # index.html changed: said at the start, not on the page
+
+    def test_7_no_sentence_names_a_button_that_is_not_there(self):
+        said = [desk.front_reply(k, q) for k in desk.FRONT for q in ("你好", "hello there")]
+        said += [desk.trouble(c, q) for c in desk.TROUBLE for q in ("你好", "hello there")]
+        said += [desk.packed("x", "zh", [], nxt=[x]) for x in re.findall(r'"([^"]*(?:轉人工|建立工單)[^"]*)"', (REPO / "desk.py").read_text("utf-8").split("# --- DEXRAG_HUMAN_MAIL")[0].split("FRONT = {")[1])]
+        self.assertGreater(len(said), 20)
+        for out in map(desk.mailed, said):
+            self.assertNotRegex(json.dumps(out, ensure_ascii=False), "工單|轉人工|ticket")
+
+
+class TestOff(Base):
+    t48 = {"env": {"DEXRAG_DESK": "1"}}
+
+    def test_6_as_before(self):
+        self.assertIsNone(T48["env"]["DEXRAG_HUMAN_MAIL"])
+        self.assertIsNone(t48_conf({})["env"]["DEXRAG_HUMAN_MAIL"])
+        page = re.sub(r' nonce="[^"]*"', "", self.s.c.get("/").text)
+        self.assertEqual(page, (REPO / "demo" / "static" / "index.html").read_text("utf-8"))
+        body = self.s.ask("查無 顏色")
+        self.assertIn("請按「轉人工」建立工單", body["text"])
+        for url in ("/api/tickets/preview",):
+            self.assertIn(self.s.c.post(url, json=asked(body)).status_code, (404, 405))
+        self.assertEqual(self.s.c.get("/api/tickets/draft", params={"request_id": body["request_id"]}).status_code, 404)
+        r = self.s.c.post("/api/tickets", json=asked(body, ticket_note="n"))
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "ticket": body["request_id"][:8]}))
+        rec = self.s.records("ticket_created")[0]
+        self.assertFalse({"contact_name", "contact_email", "case_details"} & set(rec))
+        self.assertEqual(set(self.s.c.get("/api/tickets").json()["items"][0]),
+                         {"ticket", "request_id", "ts", "category", "state", "ticket_note", "answer", "answered_ts", "question"})
+        self.assertNotIn("mail", self.s.c.get("/api/conversations/" + body["conversation_id"]).json()["turns"][0])
+        self.assertFalse(self.s.cfg.outbox.exists())
+        self.assertIn("<h1>我的工單</h1>", self.s.c.get("/tickets").text)
+
+
+if __name__ == "__main__":
+    unittest.main()
