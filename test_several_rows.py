@@ -68,6 +68,26 @@ def test_the_two_brake_terminals_are_printed_as_rows():
     assert said not in json.dumps(got, ensure_ascii=False) and "MB-" not in got["reply"]
 
 
+def test_a_reply_that_lost_a_sentence_says_so_once_and_as_a_note():
+    kept, lost = ("CN3 的第 1 腳位定義為 RXD。", row(LC1, "| 1 |")), ("第 5 與第 6 腳位為 GND。", row(LC1, "| 6 |"))
+    whole, part = ask(*PINS, kept), ask(*PINS, kept, lost, lost)
+    assert len(part["claims"]) == 1 and len(part["dropped"]) == 2
+    assert part["reply"] == whole["reply"] + "\n" + mvp4.LEFT_OUT["zh"] and mvp4.LEFT_OUT["zh"] not in whole["reply"]
+    reply = {"status": "answer", "reply": part["reply"], "flow": {"next": "finish"},
+             "claims": [{"text": c["text"], "doc_id": c["cite"][0], "title": mvp4.titles().get(c["cite"][0], c["cite"][0]), "pages": c["cite"][1:]}
+                        for c in part["claims"]]}
+    import desk
+    out = desk.layout(reply, PINS[0])
+    assert [a["text"] for a in out["sections"]["answer"]] == [kept[0]]
+    assert {"text": mvp4.LEFT_OUT["zh"], "item": None} in out["sections"]["notes"] and out["sections"]["sources"]
+    en = ask("What is pin 1 of LC1 CN3?", LC1, ("Pin 1 of CN3 is RXD.", kept[1]), ("Pins 5 and 6 are GND.", lost[1]))
+    assert en["reply"].endswith("\n" + mvp4.LEFT_OUT["en"])
+    none = ask(*PINS, lost)
+    assert none["reply"] == mvp4.ABSTAIN["zh"]
+    split = ask(*BRAKE, ("電磁剎車應連接至 CN2 的端子 1 (OUT1- / MB-) 和端子 3 (OUT1+ / MB+)。", BRAKE_ROWS))
+    assert len(split["claims"]) == 2 and mvp4.LEFT_OUT["zh"] not in split["reply"]  # printed as rows: nothing is missing
+
+
 def test_rows_without_their_outer_bars_and_beside_a_sentence_that_passes():  # ls-023
     got = ask("DEV 驅動器的主電源與馬達輸出端子台，有哪些端子？", DEV, ("主電源輸入端子為 B+，位於 TB1。", "B+|主電源輸入 (TB1)"),
               ("馬達 1 輸出端子為 U1、V1，位於 TB2 端子台。", "U1|馬達 1 輸出 U (TB2)\nV1|馬達 1 輸出 V (TB2)"),
