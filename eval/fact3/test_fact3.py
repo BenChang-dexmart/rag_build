@@ -139,7 +139,7 @@ class Evidence(unittest.TestCase):
         self.assertEqual([c['text'] for c in r['claims']], [claims[1]['text']])
         self.assertEqual(r['claims'][0]['cite'][0], 'dev-com-en')
         self.assertEqual(len(r['dropped']), 1)
-        self.assertIn('older (Chinese)', r['reply'])
+        self.assertIn('the Chinese edition gives', r['reply'])
         self.assertIn('32 registers', r['reply'])
 
     def test_revision_notice_deduplicates_value_across_wording_and_layout(self):
@@ -152,11 +152,11 @@ class Evidence(unittest.TestCase):
         result = self.response(chunks, claims)
         for layout in ('concise', 'detailed'):
             reply = M.render('en', result['claims'], layout)
-            self.assertEqual(reply.count('older ('), 1, reply)
+            self.assertEqual(reply.count('the Chinese edition gives'), 1, reply)
         historical = copy.deepcopy(result['claims'])
         for claim in historical:
             claim['revision_notices'] = [n['text'] for n in claim.get('revision_notices', [])]
-        self.assertEqual(M.render('en', historical).count('older ('), 1)
+        self.assertEqual(M.render('en', historical).count('the Chinese edition gives'), 1)
 
     def test_old_only_notices_deduplicate_but_keep_distinct_values_and_pairs(self):
         chunks, claims = self.pair()
@@ -172,7 +172,7 @@ class Evidence(unittest.TestCase):
         for layout in ('concise', 'detailed'):
             for language in ('en', 'zh'):
                 reply = M.render(language, [old, repeated, distinct, other], layout)
-                marker = 'Newer (' if language == 'en' else '以較新版為準。較新版'
+                marker = 'do not say which one applies' if language == 'en' else '手冊沒有說明以哪一版為準'
                 self.assertEqual(reply.count(marker), 3, reply)
 
     def test_only_old_side_is_kept_with_existing_notice(self):
@@ -180,13 +180,13 @@ class Evidence(unittest.TestCase):
         r = self.response(chunks, claims[:1])
         self.assertEqual(len(r['claims']), 1)
         self.assertEqual(r['dropped'], [])
-        self.assertIn('newer version applies', r['reply'])
+        self.assertIn('do not say which one applies', r['reply'])
 
     def test_copied_bilingual_note_does_not_bypass_revision_rule(self):
         chunks, claims = self.pair(copied=True)
         self.assertEqual(len(self.response(chunks, claims)['claims']), 1)
         older = claims[0] | {'cite': ['dev-com-zh', 1, 1]}
-        self.assertTrue(any('Newer (English)' in n for n in M.notes('en', older)))
+        self.assertTrue(any('do not say which one applies' in n for n in M.notes('en', older)))
 
     def test_flagged_newer_and_same_edition_pairs_keep_both(self):
         for pair, flagged in (('dev-com', '[手冊疑似錯誤：16 registers]'), ('dev-com', '[待確認：16 registers]'), ('bvp-ss', '')):

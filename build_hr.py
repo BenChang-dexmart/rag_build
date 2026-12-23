@@ -26,9 +26,7 @@ VERSION = 4
 LIST = ROOT/'hr_list.json'
 
 # Version 3
-SWITCH = re.compile(r'(?<![A-Za-z0-9])SW\s?\d+|撥碼|指撥|\bDIP\b', re.I)
-STATION_T = re.compile(r'(?<![A-Za-z-])(?:CAN|Slave|Node|RS-?485)\s+ID(?![A-Za-z])|站號|局號|通訊\s*ID', re.I)
-STATION_P = re.compile(r'(?:slave|node)\s*ID|站號|局號|通訊\s*ID', re.I)
+SWITCH, STATION_T, STATION_P = hr.SWITCH, hr.STATION_T, hr.STATION_P
 PARAM = re.compile(r'^\d{2}-\d{2}(?!\d)')
 PDO_V3 = re.compile(r'(?:PDO|Multi[- ]?CMD)\s*(?:Mapping|映射|對應)', re.I)
 PDO_CAP = re.compile(r'(?:PDO|DATA|Multi[- ]?CMD)\s*Mapping', re.I)

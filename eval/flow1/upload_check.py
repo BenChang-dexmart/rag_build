@@ -38,7 +38,8 @@ import sys
 import tarfile
 from pathlib import Path
 
-SEALED_DIR = re.compile(r"^/data/[^/]+-sealed(/|$)")
+SEALED_DIR = re.compile(
+    r"^/data/[^/]+-sealed(?:/|$)|^(?:[\\/]{2}\?[\\/])?(?:[a-z]:)?[\\/]data[\\/][^\\/]+-sealed(?:[\\/]|$)", re.I)
 NAME_RX = re.compile(r"gate2|gate3|gate4|gate5|sealed", re.I)
 GATE_RX = re.compile(r"gate2|gate3|gate4|gate5", re.I)
 MEMBER_RX = re.compile(r"holdout|sealed|gate2|gate3|gate4|gate5|benchmark_v|dev_v5|mvp_dev\.jsonl", re.I)

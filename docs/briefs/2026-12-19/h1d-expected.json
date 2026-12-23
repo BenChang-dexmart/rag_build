@@ -1,0 +1,1025 @@
+[
+{
+"doc_id": "afs-ss-en",
+"table": 25,
+"pages": [
+7,
+7
+],
+"title": "CN6 RS232Communication Connector",
+"pdo": false,
+"note": false,
+"dip": [
+566
+]
+},
+{
+"doc_id": "afs-ss-en",
+"table": 40,
+"pages": [
+14,
+14
+],
+"title": "Operation Data (Speed, ACC/DEC)",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "bvp-com-en",
+"table": 36,
+"pages": [
+26,
+28
+],
+"title": "3.4.7 Communication parameters",
+"pdo": false,
+"note": false,
+"dip": [
+744
+]
+},
+{
+"doc_id": "bvp-com-zh",
+"table": 35,
+"pages": [
+27,
+29
+],
+"title": "3.4.7 通訊參數",
+"pdo": false,
+"note": false,
+"dip": [
+701
+]
+},
+{
+"doc_id": "canopen-en",
+"table": 33,
+"pages": [
+25,
+25
+],
+"title": "5.4 3. PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 47,
+"pages": [
+40,
+42
+],
+"title": "9.2.2 PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 48,
+"pages": [
+42,
+43
+],
+"title": "9.2.2 PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 49,
+"pages": [
+43,
+44
+],
+"title": "9.2.2 PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 50,
+"pages": [
+44,
+46
+],
+"title": "9.2.2 PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 52,
+"pages": [
+48,
+48
+],
+"title": "9.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 69,
+"pages": [
+54,
+54
+],
+"title": "11 DEV CAN ID",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "canopen-en",
+"table": 73,
+"pages": [
+60,
+61
+],
+"title": "12.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 74,
+"pages": [
+62,
+63
+],
+"title": "13.1 General Communication Objects",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 76,
+"pages": [
+65,
+68
+],
+"title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 77,
+"pages": [
+68,
+71
+],
+"title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 78,
+"pages": [
+72,
+74
+],
+"title": "13.3 Modbus Register Mapping",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 79,
+"pages": [
+74,
+74
+],
+"title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 82,
+"pages": [
+78,
+81
+],
+"title": "14.2.2.1 When parameter 09-26 CANOpen PDO Mapping selection = 0, the PDO Mapping is as follows:",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 83,
+"pages": [
+81,
+83
+],
+"title": "14.2.2.2 When parameter 09-26 CANOpen PDO Mapping selection = 1, the PDO Mapping is as follows:",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 85,
+"pages": [
+86,
+86
+],
+"title": "14.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 86,
+"pages": [
+87,
+88
+],
+"title": "15.1 Multi-drive Commands",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 88,
+"pages": [
+91,
+91
+],
+"title": "16 Dexmart PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 89,
+"pages": [
+91,
+94
+],
+"title": "16.1 1. MultiCMD PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 90,
+"pages": [
+94,
+96
+],
+"title": "16.1 1. MultiCMD PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 91,
+"pages": [
+96,
+98
+],
+"title": "16.2 2. CiA 402 EtherCAT PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 92,
+"pages": [
+99,
+101
+],
+"title": "16.3 3. CiA 402 CAN PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 138,
+"pages": [
+168,
+168
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 139,
+"pages": [
+168,
+168
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-en",
+"table": 140,
+"pages": [
+168,
+168
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 34,
+"pages": [
+27,
+28
+],
+"title": "5.4 三、PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 48,
+"pages": [
+42,
+45
+],
+"title": "9.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 49,
+"pages": [
+45,
+48
+],
+"title": "9.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 51,
+"pages": [
+50,
+51
+],
+"title": "9.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 68,
+"pages": [
+57,
+57
+],
+"title": "11 DEV CAN ID",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "canopen-zh",
+"table": 72,
+"pages": [
+63,
+64
+],
+"title": "12.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 73,
+"pages": [
+65,
+66
+],
+"title": "13.1 General communication objects",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 75,
+"pages": [
+68,
+71
+],
+"title": "13.2.2.1 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 0",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 76,
+"pages": [
+71,
+74
+],
+"title": "13.2.2.2 The PDO Mapping list when parameter 09-26 CANOpen PDO Mapping = 1",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 77,
+"pages": [
+75,
+77
+],
+"title": "13.3 Modbus Register Mapping",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 78,
+"pages": [
+77,
+77
+],
+"title": "13.4 Multi-CMD Mapping (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 81,
+"pages": [
+81,
+84
+],
+"title": "14.2.2.1 當參數 09-26 CANOpen PDO Mapping 選擇 = 0 時, PDO Mapping 如下",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 82,
+"pages": [
+84,
+86
+],
+"title": "14.2.2.2 當參數 09-26 CANOpen PDO Mapping 選擇 = 1 時, PDO Mapping 如下",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 84,
+"pages": [
+89,
+89
+],
+"title": "14.4 Multi-CMD 對應 (Multi-drive / Multi-drive Lite)",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 85,
+"pages": [
+90,
+91
+],
+"title": "15.1 Multidrive 指令",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 87,
+"pages": [
+93,
+93
+],
+"title": "16 Dexmart PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 88,
+"pages": [
+93,
+96
+],
+"title": "16.1 1. MultiCMD PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 89,
+"pages": [
+96,
+98
+],
+"title": "16.1 1. MultiCMD PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 90,
+"pages": [
+98,
+101
+],
+"title": "16.2 2. CIA402 ECat PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 91,
+"pages": [
+101,
+103
+],
+"title": "16.3 3. CIA402 CAN PDO Mapping",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 132,
+"pages": [
+172,
+172
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 133,
+"pages": [
+172,
+172
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "canopen-zh",
+"table": 134,
+"pages": [
+172,
+172
+],
+"title": "17.12.4 4. PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "cia402",
+"table": 40,
+"pages": [
+54,
+54
+],
+"title": "11.4 PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "cia402",
+"table": 41,
+"pages": [
+55,
+55
+],
+"title": "11.4 PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "cia402",
+"table": 42,
+"pages": [
+55,
+55
+],
+"title": "11.4 PDO",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "dev-com-en",
+"table": 35,
+"pages": [
+28,
+30
+],
+"title": "3.4.7 Communication parameters",
+"pdo": false,
+"note": false,
+"dip": [
+860
+]
+},
+{
+"doc_id": "dev-com-zh",
+"table": 35,
+"pages": [
+28,
+29
+],
+"title": "3.4.7 通訊參數",
+"pdo": false,
+"note": false,
+"dip": [
+769
+]
+},
+{
+"doc_id": "dev-ss",
+"table": 12,
+"pages": [
+4,
+4
+],
+"title": "SW1 通訊終端電阻設定",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "dev-ss",
+"table": 13,
+"pages": [
+4,
+4
+],
+"title": "SW2 通訊 ID 設定 (D 版以後)",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "dev-ss",
+"table": 14,
+"pages": [
+4,
+4
+],
+"title": "SW2 通訊 ID 設定 (C 版以前)",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "dev-um-en",
+"table": 5,
+"pages": [
+5,
+5
+],
+"title": "2.4 Names and functions of parts",
+"pdo": false,
+"note": false,
+"dip": [
+128,
+129
+]
+},
+{
+"doc_id": "dev-um-zh",
+"table": 4,
+"pages": [
+5,
+6
+],
+"title": "2.4. 驅動器各部名稱與說明",
+"pdo": false,
+"note": false,
+"dip": [
+146,
+147
+]
+},
+{
+"doc_id": "ev-com-en",
+"table": 0,
+"pages": [
+2,
+2
+],
+"title": "1 Overview",
+"pdo": false,
+"note": false,
+"dip": [
+18,
+19,
+20,
+21
+]
+},
+{
+"doc_id": "ev-ss-en",
+"table": 5,
+"pages": [
+2,
+3
+],
+"title": "Common Specifications",
+"pdo": false,
+"note": false,
+"dip": [
+131
+]
+},
+{
+"doc_id": "ev-ss-en",
+"table": 13,
+"pages": [
+6,
+6
+],
+"title": "SW1 RS-485 Slave ID Setup",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "ev-ss-en",
+"table": 14,
+"pages": [
+6,
+6
+],
+"title": "SW2 IO and Communication Set Switch",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "ev-ss-en",
+"table": 30,
+"pages": [
+10,
+10
+],
+"title": "5. Connection Diagram",
+"pdo": false,
+"note": false,
+"dip": [
+540
+]
+},
+{
+"doc_id": "ev-ss-en",
+"table": 31,
+"pages": [
+11,
+11
+],
+"title": "5. Connection Diagram",
+"pdo": false,
+"note": false,
+"dip": [
+606
+]
+},
+{
+"doc_id": "ev-ss-zh",
+"table": 5,
+"pages": [
+3,
+3
+],
+"title": "共通規格",
+"pdo": false,
+"note": false,
+"dip": [
+142
+]
+},
+{
+"doc_id": "ev-ss-zh",
+"table": 10,
+"pages": [
+5,
+5
+],
+"title": "連接器與各部功能",
+"pdo": false,
+"note": false,
+"dip": [
+257,
+258,
+259,
+260,
+261,
+262
+]
+},
+{
+"doc_id": "ev-ss-zh",
+"table": 19,
+"pages": [
+6,
+6
+],
+"title": "輸入內部 5V SINK 連接(低電平作動)",
+"pdo": false,
+"note": false,
+"dip": [
+441
+]
+},
+{
+"doc_id": "ev-ss-zh",
+"table": 20,
+"pages": [
+7,
+7
+],
+"title": "輸入外部電源 SOURCE 連接",
+"pdo": false,
+"note": false,
+"dip": [
+512
+]
+},
+{
+"doc_id": "ev-ss-zh",
+"table": 21,
+"pages": [
+8,
+9
+],
+"title": "可變更分配的輸入/輸出信號功能",
+"pdo": false,
+"note": false,
+"dip": [
+612
+]
+},
+{
+"doc_id": "ev-um",
+"table": 5,
+"pages": [
+4,
+4
+],
+"title": "機種標示說明",
+"pdo": false,
+"note": true,
+"dip": []
+},
+{
+"doc_id": "ev-um",
+"table": 6,
+"pages": [
+5,
+5
+],
+"title": "2.5. 驅動器各部名稱與說明",
+"pdo": false,
+"note": false,
+"dip": [
+189,
+190,
+191,
+192,
+193,
+194
+]
+},
+{
+"doc_id": "ev-um",
+"table": 21,
+"pages": [
+9,
+9
+],
+"title": "3.3.1. 數位輸入信號回路",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "ev-um",
+"table": 100,
+"pages": [
+39,
+39
+],
+"title": "9.1. RS-485 通訊控制概要",
+"pdo": false,
+"note": false,
+"dip": "all"
+},
+{
+"doc_id": "lc1-com",
+"table": 36,
+"pages": [
+20,
+21
+],
+"title": "3.4.7 通訊參數",
+"pdo": false,
+"note": false,
+"dip": [
+662
+]
+},
+{
+"doc_id": "lc1-com",
+"table": 52,
+"pages": [
+28,
+29
+],
+"title": "5.3 Multi-drive 2.0 讀取信息格式",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "lc1-com",
+"table": 56,
+"pages": [
+30,
+31
+],
+"title": "5.4 Multi-drive 2.0 寫入信息格式",
+"pdo": true,
+"note": false,
+"dip": []
+},
+{
+"doc_id": "lc1-com",
+"table": 57,
+"pages": [
+31,
+31
+],
+"title": "5.4 Multi-drive 2.0 寫入信息格式",
+"pdo": true,
+"note": false,
+"dip": []
+}
+]

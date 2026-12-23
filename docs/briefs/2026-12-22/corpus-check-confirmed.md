@@ -1,0 +1,16 @@
+# 語料抄錄錯誤：複查成立的項目（2026-12-22）
+
+依據：`/data/Dexmart/rag/驅動器手冊2/驅動器手冊/` 的現行 PDF（四份的 sha256 與 `corpus_v3/docs.json` 相同），逐頁看頁面影像。
+六項都成立。語料內沒有說明這些差異的括號註記；`corpus_v3/ai_rulings.json`、`page_conflicts.json`、`waivers/`、`docs/manual-fixes*.json`、`docs/engineering-confirm-v5` 都沒有核准這些寫法的條目（waivers 相關頁的條目只豁免檢查程式的字元比對或 4601h 修正）。
+第 1、2 項的成因記在 `corpus_v3/jobs/afs-ss-en/notes.md` 第 32 行：一個圖框涵蓋多個接頭，圖標題取最近的一個。這個說明沒有寫進語料，回答系統看不到。這兩項數字沒抄錯，是歸屬錯。
+第 4、6 項違反清理規則 `corpus_v3/BRIEF.md` R6(a)（合併格的值要填進它跨的每一列）；第 3 項違反同檔 wiring 規則（只列畫在該腳線上的零件與額定值）。
+「影響」是依索引內容推斷，沒有實際跑問答。產品用索引 `/data/tmp/dx/cand3/index_mvp3/chunks.jsonl` 與主目錄 `index_mvp3/chunks.jsonl` 相同（sha `3c1f3c6e4ac6…`）。
+
+| # | 手冊 | 頁 | 我們的語料 | 手冊印的 | 產品 | 影響 |
+|---|---|---|---|---|---|---|
+| 1 | afs-ss-en（SS-01-S0340） | 7（圖 p7-f2） | 圖標題「CN5 RS485 Communication Connector」底下接 8 腳表：1 SS_5V、2 SS_5V、3 NC、4 RXD_MCU、5 TXD_MCU、6 NC、7 GND_SS、8 GND_SS | 這 8 腳印在 CN6 RS232（8-pin Mini Din）的接頭圖。CN5 只有 3 腳：1 TR+、2 TR-、3 GND；CN5 接頭圖只印 1、3 | AFS | chunk `afs-ss-en:SS-01-S0340-rev2.1:s024:c000` 全段沒有 CN6 字樣，同時有正確的 TR+／TR-／GND 與這 8 腳，可能把 SS_5V 答成 CN5 第 1、2 腳，屬接線風險。正文 CN5、CN6 表正確 |
+| 2 | afs-ss-en（SS-01-S0340） | 7（圖 p7-f3） | 圖標題「CN1 AC Power Source Connector」底下接兩張沒標接頭名的表：1 W、2 NC、3 U、4 V；1 Earth、2 U、3 W、4 V | 兩張都是 CN3 Motor Power Connector 的接頭圖：4.20mm pitch 為 1 W、2 NC、3 U、4 V；5.70mm pitch 為 1 Earth、2 U、3 W、4 V。CN1 是 L1、L2、L3、E；CN2 是 RG1、RG2 | AFS | chunk `afs-ss-en:SS-01-S0340-rev2.1:s021:c000` 章節是 CN2、圖標題是 CN1，全段沒有 CN3，兩張表還併成一張（腳 1～4 各出現兩次），可能把馬達線腳位答成 CN1 或 CN2，屬接線風險。正文 CN1、CN2、CN3 表正確 |
+| 3 | ev-ss-en（SS-01-S0265） | 10（圖 p10-f1，src 第 569 行）；11（圖 p11-f1，src 第 637 行）同錯，本次已對 PDF | CN5 第 11 腳 VH：+5VDC; 20.0kΩ B Type ¼W; External 0 - 10 VDC; Speed adjustment | External 0 - 10 VDC 接在 A1（12 腳）或 A2（13 腳）與 GND（7 腳）之間，該接法的 11 腳沒有接線。VH 只接內部 +5VDC 與 20.0kΩ B Type ¼W 電位器，調速、轉矩限制兩個電位器電路都用到 | EV | chunk `ev-ss-en:SS-01-S0265-rev5.3:s032:c001`（第 10 頁）、`s032:c003`（第 11 頁）可能答成 VH 可接外部 0 - 10 VDC，屬接線風險。同手冊第 8 頁腳位表寫 VH 是「+5V control power (For analog input potentiometer use only)」，是對的 |
+| 4 | ev-um（UM-01-S0271） | 31（7.9，src 第 2415、2416 行） | SVON（6／106）、SVOFF（7／107）的「作動條件」空白，只有 FREE 列有 | 「02-14 設定為 1 或 2 時」是跨 FREE、SVON、SVOFF 三列的合併格，三個指令都適用 | EV | chunk `ev-um:UM-01-S0271-rev8.2:s096:c000` 可能答成沒有條件，或以為只有 FREE 需要。指令代碼正確。另外，英文通訊手冊 ev-com-en 第 27 頁的 FREE、SVON、SVOFF 都印「Any operation.」，兩本手冊的條件本來就不同 |
+| 5 | ev-um（UM-01-S0271） | 22（5.6.2 初始設定，src 第 1740 行） | 轉矩限制 =(設定電壓 –0.1VDC ) * 190(ID:03-05) / 4.7(ID:03-06) +10.0 % (ID:03-06) (ID:02-06) (ID:03-05) (ID:03-06) | 轉矩限制 = (設定電壓 – 0.1VDC ) * 190 / 4.7 + 10.0 %，這行沒有任何 ID。ID 印在上方通式：上限 03-05、下限 03-06、OFFSET 02-06 | EV | chunk `ev-um:UM-01-S0271-rev8.2:s071:c000` 可能答成 4.7 是參數 03-06、190 是參數 03-05。依通式，190 是上限減下限，4.7 是類比最大電壓值減 OFFSET。190、4.7、10.0 正確，影響較小 |
+| 6 | ev-com-en（UM-01-S0547） | 14（3.3.3，src 第 437、438 行） | 4603h 的 Range 只有「Positive for CW operation, negative for CCW operation.」；4604h 只有「-32767 ~ +32768 r/min」與「0 = stop」 | 兩列共用一個合併的 Range 格，整格都適用：Positive for CW operation, negative for CCW operation. / -32767 ~ +32768 r/min / 0 = stop | EV | chunk `ev-com-en:UM-01-S0547-rev1.1:s016:c000` 與查表索引 `cand3/index/lookup_v3.jsonl` 的 L04449、L04450 都是拆開的內容，可能答不出 4603h 的範圍，或漏掉 4604h 的正負方向。數字正確。中文使用手冊 ev-um 第 47 頁兩列完整。語料的「手冊疑似錯誤」註記只談 +32768 這個值，不解釋拆格 |

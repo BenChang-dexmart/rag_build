@@ -191,8 +191,9 @@ def main():
     args = parser.parse_args()
     # Resolve links before checking the output boundary. Never write sealed details
     # to stdout, a repository artifact, a cache, or an exception message.
-    sealed_input = any(re.search(r"/data/[^/]*-sealed(?:/|$)", str(p.resolve()))
-                       for p in (args.answers, args.questions))
+    sealed_dir = re.compile(r"/data/[^/]*-sealed(?:/|$)", re.I)
+    sealed_input = any(sealed_dir.search(path) or sealed_dir.search(path.replace("\\", "/"))
+                       for path in (str(p.resolve()) for p in (args.answers, args.questions)))
     if sealed_input and not args.sealed:
         parser.error("Sealed input requires --sealed")
     allowed = (args.answers.resolve().parent if args.sealed else ROOT / "gpu_job/fact2_recheck")

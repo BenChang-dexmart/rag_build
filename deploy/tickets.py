@@ -28,11 +28,30 @@ HANDLERS = ("rd", "admin")
 CLOSED_MSG = "系統結帳中，請稍後再試"
 
 TEMPLATES = {
-    "tickets.html": """{% extends "base.html" %}{% block body %}<h1>我的工單</h1><p class="notice">{{ notice }}</p>
-{% if not items %}<p>目前沒有工單。</p>{% endif %}<table>{% for t in items %}<tr><td>{{ t.ticket }}</td><td>{{ t.ts }}</td>
-<td>{{ labels.get(t.category, t.category) }}</td><td>{{ '已回覆' if t.state == 'answered' else '待處理' }}</td>
-<td>{{ t.question or '' }}{% if t.ticket_note %}<br><small>備註：{{ t.ticket_note }}</small>{% endif %}</td>
-<td>{% if t.answer %}{{ t.answer }}<br><small>{{ t.answered_ts }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endblock %}""",
+    "tickets.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的工單｜技術支援助理</title><link rel="icon" href="data:,"><style nonce="{{ nonce }}">{% include "brand.css" %}
+.app{display:grid;grid-template-columns:18rem minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:0;height:100vh;height:100dvh;background:var(--fade);border-right:1px solid var(--teal);display:flex;flex-direction:column;gap:.5rem;padding:1.4rem 1rem 1rem}
+.rail .logo{height:2.1rem;margin:0 .6rem;align-self:flex-start}.t{font-size:1.15rem;font-weight:600;margin:.5rem .6rem .6rem}
+.go{border:1px solid var(--teal);border-radius:.45rem;background:#fff;font-weight:700;padding:.55rem;text-align:center;color:var(--ink);text-decoration:none}.go:hover{background:var(--tint)}
+.more{padding:.4rem .6rem;color:var(--ink)}.foot{margin-top:auto;display:flex;align-items:center;gap:.9rem;border-top:1px solid var(--teal);padding:.9rem .7rem 0;font-size:.95rem}
+.foot span{margin-right:auto}.foot button{border:0;background:transparent;padding:.1rem 0;text-decoration:underline;text-underline-offset:.25em}
+main{width:min(100% - 5rem,62rem);margin:0 auto;padding:2.4rem 0 3rem}h1{font-size:1.9rem;line-height:1.35}.fine{color:var(--mute);font-size:.9rem;margin-top:.4rem}
+.list{margin-top:1.3rem;border-top:2px solid var(--teal)}.ticket{padding:1.1rem 0 1.2rem;border-bottom:1px solid var(--line)}.none{padding:1.1rem 0}
+.ticket h2{font-size:1.2rem;line-height:1.5}.meta{color:var(--mute);font-size:.95rem}.meta b{color:var(--ink)}.meta span{white-space:nowrap}.note{margin-top:.4rem;color:var(--ink2);white-space:pre-wrap}
+.reply{margin-top:.7rem;padding:.7rem .9rem;background:var(--tint);border-left:4px solid var(--teal);white-space:pre-wrap}.reply small{display:block;color:var(--ink2);font-size:.9rem}
+@media (max-width:760px){.app{display:block}.rail{position:static;height:auto;flex-flow:row wrap;align-items:center;gap:.5rem .75rem;border:0;border-bottom:1px solid var(--teal);padding:.8rem 1rem}
+.rail .logo{height:1.4rem;margin:.2rem 0}.t{display:none}.go{margin-left:auto;padding:.25rem .7rem;font-size:.9rem}.more{padding:0}.foot{width:100%;margin:0;padding:.5rem 0 0}
+main{width:calc(100% - 2rem);padding:1.2rem 0 2rem}h1{font-size:1.4rem}.ticket h2{font-size:1.08rem}}
+</style></head><body><div class="app"><nav class="rail">{% include "logo.svg" %}<p class="t">技術支援助理</p><a class="go" href="/">回到對話</a>
+<a class="more" href="/history">我的紀錄</a>
+{% if user.role in ('rd','admin') %}<a class="more" href="/rd/tickets">轉人工佇列</a>{% endif %}{% if user.role in ('curator','rd') %}<a class="more" href="/rd">文件缺口</a>{% endif %}
+{% if user.role == 'admin' %}<a class="more" href="/admin">管理</a>{% endif %}
+<form class="foot" method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><span>{{ user.display_name }}</span><button>登出</button></form></nav>
+<main><h1>我的工單</h1><p class="fine">{{ notice }}</p><div class="list">{% if not items %}<p class="none">目前沒有工單。</p>{% endif %}
+{% for t in items %}<article class="ticket"><p class="meta"><b>{{ '已回覆' if t.state == 'answered' else '待處理' }}</b>　{{ t.ticket }}　{{ labels.get(t.category, t.category) }}　<span>{{ t.ts|local }}</span></p>
+<h2>{{ t.question or '' }}</h2>{% if t.ticket_note %}<p class="note">補充說明：{{ t.ticket_note }}</p>{% endif %}
+{% if t.answer %}<div class="reply"><small>回覆　{{ t.answered_ts|local }}</small>{{ t.answer }}</div>{% endif %}</article>{% endfor %}</div></main></div></body></html>""",
     "rd_tickets.html": """{% extends "base.html" %}{% block body %}<h1>轉人工處理佇列</h1>
 {% if not items %}<p>目前沒有工單。</p>{% endif %}{% for t in items %}<div class="ev"><b>{{ t.ticket }}</b>{% if t.urgent %} <b>緊急</b>{% endif %}
 （{{ labels.get(t.category, t.category) }}，{{ '已回覆' if t.state == 'answered' else '待處理' }}）{{ t.ts }}

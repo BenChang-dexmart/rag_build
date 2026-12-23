@@ -117,6 +117,7 @@ class TestSession(unittest.TestCase):
         (s.pub / "gpumem.csv").write_text("1,c4_u4,39000\n2,c4_u8,40123\n3,c1_u1,100\n")
         return s, summary.summarise(s.pub)
 
+    @unittest.skipIf(os.name == "nt", "T48Service starts an AF_UNIX worker")
     def test_every_number_of_the_report(self):
         s, r = self.session()
         self.assertEqual({k: v["state"] for k, v in r["session"]["phases"].items() if v["state"] != "complete"}, {})
@@ -138,6 +139,7 @@ class TestSession(unittest.TestCase):
         public = "".join(p.read_text() for p in s.pub.rglob("*") if p.is_file())
         self.assertNotIn(s.creds()["load0"], public)
 
+    @unittest.skipIf(os.name == "nt", "T48Service starts an AF_UNIX worker")
     def test_a_failed_part_leaves_the_other_part_measured(self):
         _, r = self.session(fail=("c4",))
         self.assertEqual(set(r["groups"]), {"c1_u1", "c1_u4", "c1_u8"})
@@ -145,6 +147,7 @@ class TestSession(unittest.TestCase):
         self.assertTrue(r["not_measured"])
         summary.markdown(r)
 
+    @unittest.skipIf(os.name == "nt", "T48Service starts an AF_UNIX worker")
     def test_a_short_session_is_cut_not_failed(self):
         _, r = self.session(minutes=7)
         self.assertTrue(r["session"]["phases"]["install"]["state"].startswith("cut"))
@@ -162,6 +165,7 @@ class TestReport(unittest.TestCase):
 
 
 class TestJob(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "job.sh requires flock")
     def test_a_failing_driver_still_ends_in_done_and_shutdown(self):
         """sudo is a fake that only writes down its arguments; so is the driver's Python, which fails."""
         with tempfile.TemporaryDirectory() as tmp:

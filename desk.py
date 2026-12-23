@@ -264,7 +264,7 @@ FRONT = {  # kind -> (答案, 下一步)
 NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
-           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("回答服務暫時無法連線", "the answering service cannot be reached"),
+           "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
@@ -482,9 +482,14 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         return packed("sales", lg, [text], nxt=["請按「轉人工」建立工單，由業務人員回覆。" if zh else
                                                "Press 轉人工 and create a ticket (建立工單) for our sales team."])
     if status == "answer":
+        ask = ((reply.get("trace") or {}).get("cases") or {}).get("ask")  # A2: the cases are listed, the customer says which
+        if ask:
+            reply = reply | {"reply": "\n".join(x for x in text.split("\n") if x != ask)}
         got = split(reply, lg)
         if got is None:  # another layout (the reasoning entry): the reply whole, its own citations inside
             got = [text], [], []
+        if ask:
+            return packed("answer", lg, *got, [ask] + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
         state = reply.get("state") or {}
         if nxt == "ask_product" or not state.get("inferred") and len(state.get("candidates") or []) > 1:  # one value per series
             return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."],
