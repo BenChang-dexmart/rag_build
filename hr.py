@@ -1,6 +1,7 @@
 """H1. Resolve checked citations against the same source row ids as mvp4."""
 import hashlib
 import json
+import os
 import re
 from functools import cache
 from pathlib import Path
@@ -337,14 +338,26 @@ def intro(classes,lg):
             f'This requires engineering review ({names}). No values are given directly. It has not been sent to anyone yet; please contact an engineer.')
 
 
+def answers():
+    """DEXRAG_HRANSWER=1 (operator 2026-12-24: what the manual answers is answered): a checked answer stands with the tables it
+    cites under it, and tables without one are shown as what the manual prints. Off: both are the hand-off to a person."""
+    return os.environ.get('DEXRAG_HRANSWER') == '1'
+
+
+# DEXRAG_HRANSWER: above the tables under an answer; and in place of an answer: tables shown whole, or one with its header only
+COMPARE = {'zh':'請對照手冊原表。', 'en':'Please check it against the table in the manual.'}
+PRINTED = {'zh':('手冊的原表是這樣寫的，請對照；還是不確定，再找真人。', '手冊的原表較長，這裡只列表頭，請依下面的頁次查看；還是不確定，再找真人。'),
+           'en':('This is what the manual prints; please check it. If you are still not sure, ask a person.',
+                 'The table in the manual is long and only its header is shown here; please look it up on the pages below. If you are still not sure, ask a person.')}
+
+
 def caption(t,lg):
     count = (f"（共 {t['rows']} 列）" if lg=='zh' else f" ({t['rows']} rows)") if t['long'] else ''
     return mvp4.where(lg,t['doc_id'],*t['pages'])+' '+' > '.join(t['path'])+count
 
 
-def apply(reply,lg,question=None):
-    if reply.get('status') not in ('answer','abstain') or 'handoff' in reply:
-        return reply
+def cited(reply,question=None):
+    """The registered tables the reply cites, {(doc, table): registry entry}, and their classes."""
     selected = {}
     classes = set()
     tabs = load()['tabs']
@@ -352,8 +365,16 @@ def apply(reply,lg,question=None):
         for key,rules in bind(c,x.get('quote') or '',x.get('text',''),question=question if reply['status']=='answer' else None).items():
             selected[key] = tabs[key]
             classes.update(rules)
+    return selected,classes
+
+
+def apply(reply,lg,question=None):
+    if reply.get('status') not in ('answer','abstain') or 'handoff' in reply or 'attached' in reply:
+        return reply
+    selected,classes = cited(reply,question)
     if not selected:
         return reply
+    tabs = load()['tabs']
     normalize = lambda s: re.sub(r'\s+','',s).casefold()
     for t in list(selected.values()):
         for key,u in tabs.items():
@@ -365,7 +386,11 @@ def apply(reply,lg,question=None):
                 selected[key]=u
     tables = [render(t,lg) for t in list(selected.values())[:4]]
     classes = sorted(classes)
-    body = [intro(classes,lg)]+[caption(t,lg)+'\n'+t['text'] for t in tables]
+    shown = [caption(t,lg)+'\n'+t['text'] for t in tables]
+    if answers() and reply['status']=='answer':
+        attached = [COMPARE[lg]]+shown  # desk.py takes the same text off the end again
+        return reply | dict(reply='\n\n'.join([reply['reply']]+attached), attached=attached)
+    body = [PRINTED[lg][any(t['long'] for t in tables)] if answers() else intro(classes,lg)]+shown
     return dict(status='abstain', route='hr_handoff', reply='\n\n'.join(body), claims=[],
-                handoff={'class':classes,'tables':tables}, flow={'next':'handoff'},
+                handoff={'class':classes,'tables':tables} | ({'printed':True} if answers() else {}), flow={'next':'handoff'},
                 timings=reply.get('timings',{}),model=reply.get('model'))

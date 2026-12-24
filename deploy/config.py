@@ -25,7 +25,8 @@ SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", 
 ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
                      "DEXRAG_SEALED_DIR", "DEXRAG_S1", "DEXRAG_ONESERIES", "DEXRAG_ROWNUM",
-                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN")  # item 8: every DEXRAG_* the
+                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN",
+                     "DEXRAG_HRANSWER")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -34,7 +35,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # DEXRAG_DETAIL absent = a question that is not found is not asked back for a detail or a mistyped word, off until the host has measured it, flow.needs_detail,
 # demo/server.py ask_word;
 # DEXRAG_TURN absent = what a further message asks is decided by the rules (demo/server.py _resolve), not by the model that reads the
-# chat (turn.py), off until the host has measured it; read by the web process, turn_on)
+# chat (turn.py), off until the host has measured it; read by the web process, turn_on;
+# DEXRAG_HRANSWER absent = an answer on a DIP-switch, PDO-mapping or note table is replaced by the table and a person, off until the host has measured it, hr.answers)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.

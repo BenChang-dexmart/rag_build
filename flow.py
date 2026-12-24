@@ -166,13 +166,14 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     t0 = time.perf_counter()
     if fact is None:
         fact = engine._ask_fact(question)
+    shown = fact
     if os.getenv("DEXRAG_HR") == "1":
         import hr
-        handoff = hr.apply(fact, hr.mvp4.lang(question), question)
-        if handoff is not fact:
-            return handoff
+        shown = hr.apply(fact, hr.mvp4.lang(question), question)
+        if shown is not fact and shown["status"] != "answer":
+            return shown
     if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
-        return fact
+        return shown
     c0 = time.perf_counter()
     if ctl is None:
         ctl = choose(engine, question, fact, reference)
@@ -212,6 +213,6 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     # the last step's own timings, plus the two steps before it; total_s is the whole request
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
-    if os.getenv("DEXRAG_HR") == "1":  # the reply as it goes out; the fact reply was checked above
+    if os.getenv("DEXRAG_HR") == "1":  # the reply as it goes out; the fact reply was checked above; DEXRAG_HRANSWER: its tables go last
         return hr.apply(reply, hr.mvp4.lang(question), question)
     return reply

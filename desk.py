@@ -639,6 +639,18 @@ def tables(reply: dict) -> tuple[str, list, list]:
     return head, notes, sources
 
 
+def _with_attached(reply: dict, question: str, again: dict | bool | None) -> dict:
+    """An answer with the manual's tables under it (hr.apply, DEXRAG_HRANSWER): laid out as any answer, the tables whole among the notes."""
+    attached = reply["attached"]
+    out = _layout({k: v for k, v in reply.items() if k != "attached"} | {"reply": reply["reply"].removesuffix("".join("\n\n" + x for x in attached))}, question, again)
+    s = out["sections"]
+    sources = list(s["sources"])
+    for t in attached:
+        if (m := WHERE.match(t)) and all((x["title"], x["page"]) != (m[1], m[2]) for x in sources):
+            sources.append({"n": len(sources) + 1, "title": m[1], "page": m[2]})
+    return packed(out["desk"], out["lang"], s["answer"], s["notes"] + [{"text": t, "item": None} for t in attached], sources, s["next"], out["options"])
+
+
 def searched(reply: dict, lg: str) -> str:
     trace = reply.get("trace") or {}
     names = [_products()[f] for f in trace.get("route") or [] if f in _products()]
@@ -711,6 +723,8 @@ def _ask_detail(detail: dict, question: str, again: dict | bool | None) -> dict:
 
 
 def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
+    if reply.get("attached"):
+        return _with_attached(reply, question, again)
     lg, zh = lang(question), lang(question) == "zh"
     status, text = reply.get("status"), reply.get("reply") or ""
     nxt = (reply.get("flow") or {}).get("next")
@@ -736,6 +750,8 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         return packed("answer", lg, *got, more + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
     if reply.get("route") == "hr_handoff":
         head, notes, sources = tables(reply)
+        if (reply.get("handoff") or {}).get("printed"):  # DEXRAG_HRANSWER: the tables are the reply; a person only when they do not settle it
+            return packed("table", lg, [head], notes, sources, [TICKET[lg]])
         if head.endswith(HANDED[lg]):
             head = head[:-len(HANDED[lg])]
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
