@@ -4,3 +4,8 @@
 - `sys-shared`：claude_2 審（沒寫過）**PASS**。只有 EV、LC1、AFS（和它們的組合）的搜尋範圍改變；題目自己提到 CANopen 時照舊會查。全部主機紀錄裡問這三個系列的 213 題，拿到 CANopen 手冊段落的 3 題、回答引用它的 2 題，兩題都是誤導（「EV 停電後會記住位置嗎」答成絕對型編碼器；「EV 轉向」多講 CANopen 物件）。兩本 CANopen 手冊都沒有出現這三個系列的名稱。
 
 都是筆電離線，沒有主機驗證。合成 `sys-cand6c` 後 11 個測試檔沒有新失敗。
+
+22:15 `sys-shared` 的獨立審查也回來了：**PASS**，阻擋 0，數字全部重做過、對得上。待辦（不擋）：
+- 登錄檔的 canopen 別名沒有 TPDO、RPDO、EMCY、COB-ID，所以「EV TPDO1」現在只查 EV 手冊；要照舊就補別名，不改程式。
+- 同時點名適用和不適用的產品（DEV 和 EV）時仍會查 CANopen 手冊，和改前相同。
+- LC1 通訊手冊 5.4 節自己印了「09-26: CANOpen/MultiDrive2 PDO Mapping」，但登錄檔沒有把 LC1 列為 CANopen 手冊的適用產品；LC1 是否適用 UNKNOWN。
