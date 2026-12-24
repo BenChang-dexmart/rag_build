@@ -15,5 +15,6 @@ bash $T4/installed.sh || { say "installed files differ"; exit 1; }
 "${H[@]}" 'for p in $(pgrep -f deploy.worker) $(pgrep -f "deploy.app|uvicorn"); do sudo cat /proc/$p/environ | tr "\0" "\n" | grep -E "^DEXRAG_(DETAIL|DESK|HR|HUMAN_MAIL|MVP|ROUTE|S1)="; done | sort | uniq -c' || say "switches could not be read"
 say "50 questions, 60 lines"; "$PY" eval/sys1/accept.py run --out "$OUT" --parts probe,pairs --until $ASK | tail -n 3
 say "101 conversations"; "$PY" $TW/talks.py $TW/talks-in-b.jsonl $TW/talks-out-b.jsonl $ASK 2 >$T4/talks-b.log 2>&1; tail -n 2 $T4/talks-b.log
+say "everyday wording, as asked and in the words of a manual"; bash $T4/rewrite.sh $ASK 2>&1 | tail -n 12
 say "50 questions, 4 at once"; "$PY" eval/sys1/accept.py run --out "$OUT" --until $ASK | tail -n 3
 say "questions end"
