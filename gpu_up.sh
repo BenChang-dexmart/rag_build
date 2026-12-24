@@ -30,7 +30,7 @@ if [ "${1:-}" = --tunnel ]; then
   for _ in $(seq 1 30); do listening 2222 && { echo 'gpu_up: 127.0.0.1:2222 is listening'; exit 0; }; sleep 1; done
   echo 'gpu_up: 127.0.0.1:2222 is not listening; see the dexmart-ssh22 window'; exit 4
 fi
-UNTIL=$(date -d "${1:-$(date -d '+90 min' +%H:%M)}" +%s) || { echo "gpu_up: bad time '${1:-}'"; exit 3; }
+UNTIL=$(date -d "${1:-+90 min}" +%s) || { echo "gpu_up: bad time '${1:-}'"; exit 3; }
 RETRY_S=${GPU_UP_RETRY_S:-90}
 
 if ! aws "${A[@]}" sts get-caller-identity >/dev/null 2>&1; then

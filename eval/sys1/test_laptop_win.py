@@ -25,7 +25,8 @@ import psutil
 REPO = Path(__file__).resolve().parents[2]
 BASH = Path.home() / "AppData/Local/Programs/Git/usr/bin/bash.exe"
 PY = Path(sys.executable)  # a worktree has no .venv of its own
-GPU_UP, DEMO_UP = REPO / "gpu_up.sh", REPO / "eval/sys1/demo_up.sh"
+GPU_UP, DEMO_UP, SUITE_HOST = REPO / "gpu_up.sh", REPO / "eval/sys1/demo_up.sh", REPO / "eval/sys1/suite_host.sh"
+TW = dt.timezone(dt.timedelta(hours=8))
 TUNNELS = {"dexmart-ssh22": (2222,), "dexmart-demo-tunnel": (2223, 8810, 8812)}
 EXCLUDED = {"index/blocks.jsonl", "index/chunks.jsonl", "index/lookup.jsonl", "index/lookup.meta.json", "index/report.json"}
 
@@ -54,6 +55,8 @@ case "$*" in
   *"sts get-caller-identity"*) [ "$FAKE_MODE" = expired ] && { echo "Token has expired" >&2; exit 255; }; echo '{}' ;;
   *"ec2 start-instances"*) case "$FAKE_MODE" in
       capacity) echo "An error occurred (InsufficientInstanceCapacity) when calling StartInstances" >&2; exit 254 ;;
+      capacity_once) if [ -e "$FAKE/asked" ]; then echo pending; else touch "$FAKE/asked"
+        echo "An error occurred (InsufficientInstanceCapacity) when calling StartInstances" >&2; exit 254; fi ;;
       other) echo "An error occurred (UnauthorizedOperation) when calling StartInstances" >&2; exit 254 ;;
       running) echo running ;; *) echo pending ;; esac ;;
   *"ssm describe-instance-information"*) echo Online ;;
@@ -166,6 +169,15 @@ class Laptop(unittest.TestCase):
         p = subprocess.run([str(BASH), str(script), *args], capture_output=True, text=True, timeout=timeout,
                            env=self.env | {"FAKE_MODE": mode}, cwd=REPO, encoding="utf-8", errors="replace")
         return p.returncode, p.stdout + p.stderr
+
+    def clock(self, at):
+        """The scripts' `date` stands at this time in Taiwan (HH:MM or HH:MM:SS)."""
+        (self.d / "bin/date").write_text(
+            '#!/bin/bash\n'
+            'if [ "$1 $2" = "-d +90 min" ]; then set -- -d "@$((FAKE_NOW + 5400))" "${@:3}"\n'
+            'elif [ "$1" = -d ]; then set -- -d "$(/usr/bin/date -d "@$FAKE_NOW" +%F) $2" "${@:3}"\n'
+            'else set -- -d "@$FAKE_NOW" "$@"; fi\nexec /usr/bin/date "$@"\n', encoding="utf-8", newline="\n")
+        self.env["FAKE_NOW"] = str(int(dt.datetime.fromisoformat(f"2026-12-24 {at}").replace(tzinfo=TW).timestamp()))
 
     def calls(self):
         return (self.d / "calls").read_text()
@@ -331,22 +343,49 @@ class Laptop(unittest.TestCase):
         for name in ("web.log", "seg.jsonl"):
             self.assertEqual(len(list((self.d / "demo").rglob(name))), 1)
 
-    def test_extend(self):
-        (self.d / "bin/date").write_text(
-            '#!/bin/bash\ncase "$*" in\n'
-            '  "+%s") echo 43200 ;;\n'
-            '  *) exec /usr/bin/date -u -d "1970-01-01 ${2#today }" +%s ;;\nesac\n',
-            encoding="utf-8", newline="\n")
-        for value in ("00:00", "23:00", "x"):
-            self.assertEqual(self.sh(DEMO_UP, "--extend", value)[0], 1)
-            self.assertEqual(self.calls(), "")
-        rc, out = self.sh(DEMO_UP, "--extend", "12:30", mode="extend")
-        self.assertEqual(rc, 0, out)
-        self.assertIn("sudo shutdown -h +30", self.calls())
+    def test_until_is_the_next_such_time_in_taiwan(self):
+        """The minutes the host gets are its safety net. It is stopped from outside at 22:00: nothing may lie across that."""
+        for now, until, minutes in (("20:50", "21:30", 40), ("20:50:59", "21:50", 59), ("15:50", "21:50", 360), ("22:00", "23:30", 90),
+                                    ("22:05", "23:30", 85), ("22:05", "01:30", 205), ("22:05", "04:05", 360), ("23:58", "00:08", 10),
+                                    ("00:30", "02:00", 90), ("08:08", "09:09", 61)):
+            with self.subTest(now=now, until=until):
+                self.clock(now)
+                (self.d / "calls").write_text("")
+                rc, out = self.sh(DEMO_UP, "--extend", until, mode="extend")
+                self.assertEqual((rc, f"stops itself at {until}" in out), (0, True), out)
+                self.assertRegex(self.calls(), rf"sudo shutdown -h \+{minutes}\n")
+                self.assertIn("suite: no ", self.suite(until))  # past the time check, at the next one
+        (self.d / "calls").write_text("")
+        for now, until, why in (("20:50", "21:55", "after 21:50"), ("20:50", "01:30", "after 21:50"), ("21:50:01", "21:59", "after 21:50"),
+                                ("21:55", "22:30", "after 21:50"), ("21:59:59", "22:30", "after 21:50"), ("22:05", "04:30", "more than 6 hours"),
+                                ("22:05", "04:06", "more than 6 hours"), ("20:50", "20:40", "more than 6 hours"), ("00:30", "00:10", "more than 6 hours"),
+                                ("23:58", "00:02", "under"), ("20:50", "24:00", "HH:MM"), ("20:50", "x", "HH:MM")):
+            with self.subTest(now=now, until=until):
+                self.clock(now)
+                for args in (("--extend", until), ("HEAD", "--until", until, "--dry-run")):
+                    rc, out = self.sh(DEMO_UP, *args, mode="extend")
+                    self.assertEqual((rc, why in out), (1, True), out)
+                self.assertIn(why, self.suite(until))
+        self.assertEqual(self.calls(), "")
+
+    def suite(self, until):
+        self.env["SUITE_VENV"] = "/nowhere"
+        rc, out = self.sh(SUITE_HOST, "start", "--until", until)
+        self.assertNotEqual(rc, 0, out)
+        return out
+
+    def test_extend_without_a_host(self):
+        self.clock("12:00")
         (self.d / "ssh_dead").write_text("", encoding="utf-8")
         rc, out = self.sh(DEMO_UP, "--extend", "12:30")
         self.assertEqual(rc, 1, out)
         self.assertIn("NOT extended", out)
+
+    def test_gpu_up_waits_for_a_free_host_past_midnight(self):
+        """Its own limit is 90 minutes from now, also when that is tomorrow."""
+        self.clock("23:00")
+        rc, out = self.sh(GPU_UP, mode="capacity_once")
+        self.assertEqual((rc, "host pending" in out), (0, True), out)
 
     def test_gpu_missing_helper(self):
         rc, out = self.sh(self.launcher_copy(GPU_UP, missing=True), mode="expired")
@@ -386,18 +425,17 @@ class Laptop(unittest.TestCase):
 
     def test_a_failure_before_the_service_is_ready_stops_the_host(self):
         """The upload fails: a host this run started (`pending`) is stopped, one that was running is not."""
-        until = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))) + dt.timedelta(minutes=45)
-        if not "00:45" < until.strftime("%H:%M") < "21:51":
-            self.skipTest("too late in the day")
-        rc, out = self.sh(DEMO_UP, "HEAD", "--until", f"{until:%H:%M}")
+        self.clock("23:50")
+        rc, out = self.sh(DEMO_UP, "HEAD", "--until", "01:30")
         self.assertNotEqual(rc, 0, out)
+        self.assertRegex(self.calls(), r"sudo shutdown -h \+100\n")
         self.assertIn("FAKE-SCP", self.calls(), out)
         self.assertIn("ec2 stop-instances", self.calls(), out)
         self.assertIn("the host is stopped", out)
         for name in TUNNELS:
             self.assertFalse(tunnel_procs(name), name)
         (self.d / "calls").write_text("")
-        rc, out = self.sh(DEMO_UP, "HEAD", "--until", f"{until:%H:%M}", mode="running")
+        rc, out = self.sh(DEMO_UP, "HEAD", "--until", "01:30", mode="running")
         self.assertEqual((rc, "already running" in out), (1, True), out)
         self.assertNotIn("stop-instances", self.calls())
 
@@ -428,6 +466,7 @@ class Laptop(unittest.TestCase):
     # demo_up.sh arguments and the dry run
 
     def test_bad_arguments_stop_before_anything(self):
+        self.clock("20:00")
         for args, why in ((["HEAD"], "--until HH:MM is needed"), (["HEAD", "--until", "23:00"], "after 21:50"),
                           (["nope", "--until", "21:00"], "no such commit"), (["HEAD", "--what"], "unknown option")):
             rc, out = self.sh(DEMO_UP, *args, "--dry-run")
@@ -436,20 +475,16 @@ class Laptop(unittest.TestCase):
         self.assertNotIn("FAKE-AWS", self.calls())
 
     def test_until_is_taiwan_time(self):
-        """17 minutes ahead is under 30: refused. Read as UTC (TZ=Asia/Taipei in Git Bash) it would be ~497 minutes."""
-        now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
-        until = now + dt.timedelta(minutes=17)
-        if until.strftime("%H:%M") >= "21:51" or until.date() != now.date():
-            self.skipTest("too late in the day")
+        """With the real clock: 17 minutes ahead is under 30. Read as UTC it would be about 497 minutes."""
+        until = dt.datetime.now(TW) + dt.timedelta(minutes=17)
+        if "21:33" <= dt.datetime.now(TW).strftime("%H:%M") < "22:00":
+            self.skipTest("the host's stop at 22:00 is what refuses now")
         rc, out = self.sh(DEMO_UP, "HEAD", "--until", f"{until:%H:%M}", "--dry-run")
         self.assertEqual((rc, "under 30 minutes" in out), (1, True), out)
 
     def test_dry_run_packs_the_main_index(self):
-        now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
-        until = now + dt.timedelta(minutes=45)
-        if until.strftime("%H:%M") >= "21:51" or until.date() != now.date():
-            self.skipTest("too late in the day")
-        rc, out = self.sh(DEMO_UP, "HEAD", "--until", f"{until:%H:%M}", "--dry-run")
+        self.clock("22:05")
+        rc, out = self.sh(DEMO_UP, "HEAD", "--until", "01:30", "--dry-run")
         self.assertEqual(rc, 0, out)
         self.assertIn("demo dry run passed", out)
         self.assertNotIn("FAKE-AWS", self.calls())

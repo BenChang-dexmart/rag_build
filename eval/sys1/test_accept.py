@@ -196,12 +196,36 @@ class Accept(unittest.TestCase):
         self.assertEqual(self.go(), 1)
         self.assertEqual(len(self.srv.asked), 2)
 
-    def test_the_stop_is_five_minutes_before_until_in_taiwan(self):
-        at = accept.dt.datetime.fromtimestamp(accept.stop_time("21:30"), accept.TW)
-        self.assertEqual((at.hour, at.minute, at.date()), (21, 25, accept.dt.datetime.now(accept.TW).date()))
+    def at(self, day, clock):
+        return accept.dt.datetime.fromisoformat(f"2026-12-{day} {clock}+08:00").timestamp()
+
+    def test_the_stop_is_five_minutes_before_the_next_until_in_taiwan(self):
+        for now, until, stop in (("20:50:00", "21:30", (24, "21:25:00")), ("20:50:59", "21:50", (24, "21:45:00")), ("22:05:00", "23:30", (24, "23:25:00")),
+                                 ("22:05:00", "01:30", (25, "01:25:00")), ("23:50:00", "00:02", (24, "23:57:00")), ("00:30:00", "02:00", (24, "01:55:00")),
+                                 ("22:00:00", "04:00", (25, "03:55:00")), ("15:50:00", "21:50", (24, "21:45:00"))):
+            with self.subTest(now=now, until=until):
+                self.assertEqual(accept.stop_time(until, self.at(24, now)), self.at(*stop))
+        for now, until, why in (("20:50:00", "21:55", "22:00"), ("20:50:00", "01:30", "22:00"), ("21:55:00", "22:30", "22:00"), ("21:59:59", "22:30", "22:00"),
+                                ("22:05:00", "04:30", "6 hours"), ("21:31:00", "21:30", "6 hours"), ("00:30:00", "00:10", "6 hours")):
+            with self.subTest(now=now, until=until), self.assertRaisesRegex(SystemExit, why):
+                accept.stop_time(until, self.at(24, now))
         self.assertLess(accept.TIMEOUT_S, accept.RESERVE_S)
         with self.assertRaises(SystemExit):
             accept.stop_time("2130")
+
+    def test_a_run_from_2350_goes_on_after_midnight(self):
+        real = time.time
+        start, t0 = self.at(24, "23:50:00"), real()
+        clock = lambda: start + (real() - t0) * 600  # a second is ten minutes: midnight is one second away, the stop at 01:25 is 9.5
+        asked_at = []
+        for q in QS.values():
+            self.srv.act[q] = lambda *_: asked_at.append(clock()) or time.sleep(1.2)
+        self.stop_at = accept.stop_time("01:30", start)
+        with mock.patch.object(accept.time, "time", clock):
+            self.assertEqual(self.go(), 0)
+        self.assertEqual(len(self.lines()), 4)
+        self.assertLess(min(asked_at), self.at(25, "00:00:00"))
+        self.assertGreater(max(asked_at), self.at(25, "00:00:00"))
 
     def test_logs_in_again_once_when_the_session_ended(self):
         gone, both = threading.Event(), threading.Event()
