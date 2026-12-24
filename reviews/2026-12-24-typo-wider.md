@@ -14,6 +14,8 @@
 | 1128 題的讀法、搜尋字、型號 | – | 差異 0；`dump2.py nosys` 輸出相同 |
 | 309,209 句技術文件裡被讀成別的字的句子 | 1,319 | 611，新出現的只有「製令→指令」1 種 |
 
-`test_typo.py`（含 60 個打錯的型號、40 個反例）、`test_asked.py`、`test_letter_case.py`、`test_phrasing.py`：120 過、4 略過、0 失敗。
+60／40 題組（`/data/tmp/dx/sys1/tmp-typo/pairs.jsonl`，15:56 在 master 上直接跑，不在 `test_typo.py` 裡）：60 題打錯的讀成正確產品 46、反問 14、**認錯型號 0**；40 題反例誤觸發 **0**。
+
+`test_typo.py`、`test_asked.py`、`test_letter_case.py`、`test_phrasing.py`：120 過、4 略過、0 失敗。
 
 **仍然認不出的**：單獨的「電組要多大」（旁邊沒有手冊常見的詞）、多數形近字與近音字。留給「模型先理解」。
