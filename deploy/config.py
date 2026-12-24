@@ -27,7 +27,7 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
                      "DEXRAG_SEALED_DIR", "DEXRAG_S1", "DEXRAG_ONESERIES", "DEXRAG_ROWNUM",
                      "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN",
-                     "DEXRAG_HRANSWER", "DEXRAG_AGAIN")  # item 8: every DEXRAG_* the
+                     "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -39,7 +39,9 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # chat (turn.py), off until the host has measured it; read by the web process, turn_on;
 # DEXRAG_HRANSWER absent = an answer on a DIP-switch, PDO-mapping or note table is replaced by the table and a person, off until the host has measured it, hr.answers;
 # DEXRAG_AGAIN absent = a sentence whose number its quote does not print is left out for good, off until the host has measured the one
-# call that lets the model write it again for the same quote, mvp4.again_on)
+# call that lets the model write it again for the same quote, mvp4.again_on;
+# DEXRAG_STRICT absent = a checked sentence is not compared with the connector over its row, a symbol's digits and the labels of
+# its cell, off until the host has measured it, mvp4.checked_twice)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.

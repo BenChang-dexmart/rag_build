@@ -1111,6 +1111,16 @@ def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "
     return option_check.fix(claim, chunks[claim["passage"] - 1]) or result
 
 
+def checked_twice(claim: dict, chunks: list[dict], question: str, *, route: str) -> tuple[str, int, int] | str:
+    """check, then with DEXRAG_STRICT=1 strict_check for a sentence that passed it. For the sentences the model writes for a reply (answer,
+    said_again); a row the program prints as the manual does needs none."""
+    result = check(claim, chunks, question, route=route)
+    if isinstance(result, str) or os.environ.get("DEXRAG_STRICT") != "1":
+        return result
+    import strict_check
+    return strict_check.why(claim, chunks, question) or result
+
+
 def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
@@ -1567,7 +1577,7 @@ def said_again(raw: str, items: list[dict], question: str, chunks: list[dict]) -
             continue
         seen.add(n)
         cl = {"text": text, "passage": items[n - 1]["passage"], "quote": items[n - 1]["quote"]}
-        r = check(cl, chunks, question, route="fact")
+        r = checked_twice(cl, chunks, question, route="fact")
         if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
             continue
         c, numbers = chunks[cl["passage"] - 1], num_tokens(cl["quote"])
@@ -1606,7 +1616,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         o, claims, by_case = None, [], False
     kept, dropped, split = [], [], False
     for cl in claims:
-        r = check(cl, chunks, q["question"], route=route)
+        r = checked_twice(cl, chunks, q["question"], route=route)
         # not a case (A2): several_rows drops the model's sentence, and with it the condition; the case counts in `left`
         if route == "fact" and not by_case and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"])):
             split = True
