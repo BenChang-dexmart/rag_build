@@ -379,6 +379,10 @@ FRONT = {  # kind -> (答案, 下一步)
                      ["Type the product model and what you want to look up.", TICKET["en"]])},
     "thanks": {"zh": ("好的，感謝您的詢問。", ["還有其他問題，請直接輸入。"]),
                "en": ("Thank you for contacting us.", ["If you have another question, just type it."])},
+    # a message that asks nothing, by the model's reading (turn.py): in words that agree to nothing, should it have said what will be done
+    "nothing": {"zh": ("這一則訊息沒有要查的項目，所以沒有查手冊。", ["要查規格、參數、警報或接線，請直接輸入問題。"]),
+                "en": ("There was nothing to look up in this message, so the manuals were not searched.",
+                       ["To look up a specification, a parameter, an alarm or the wiring, just type the question."])},
     "complaint": {"zh": ("抱歉，這次的回覆沒有解決您的問題。", ["請指出哪一項不對，或補充產品型號與要查的項目，再問一次。", TICKET["zh"]]),
                   "en": ("Sorry, that did not solve your problem.",
                          ["Say which part is wrong, or add the product model and what you want to look up, and ask again.", TICKET["en"]])},
@@ -403,7 +407,7 @@ FRONT = {  # kind -> (答案, 下一步)
     "unclear": {"zh": ("目前無法確認：看不出要查詢的內容。", ["請用一句話輸入產品型號與要查的項目。"]),
                 "en": ("Cannot be confirmed yet: I could not read the question.",
                        ["Type the product model and what you want to look up in one sentence."])}}
-NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
+NEXT = {"hello": "desk", "thanks": "desk", "nothing": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
            "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
@@ -453,9 +457,9 @@ def _contact(contact: dict | None, lg: str) -> list[str]:
 
 
 def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None) -> dict:
-    """The whole reply to a turn front() took, in the engine's reply form. The open question of an ask-back is kept."""
+    """The whole reply to a turn front() took (or turn.read, "nothing"), in the engine's reply form. The open question of an ask-back is kept."""
     lg, st = lang(question), state or {}
-    if kind in ("hello", "thanks") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
+    if kind in ("hello", "thanks", "nothing") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
         lg = lang(before)  # OK, thanks and Hi are written in a Chinese conversation too
     if kind == "confirmed":
         fact = confirmed(question)[0]

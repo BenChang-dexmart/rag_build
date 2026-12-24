@@ -266,13 +266,32 @@ def test_numbers_units_and_codes():
         assert checked(no, "and the housing?", english).startswith("not in the chat"), no
 
 
+def test_of_our_own_replies_only_the_latest_counts():
+    """A value of ours from long ago may be another product's; what the customer wrote counts from the first message on."""
+    rows = [[C, f"EV 的{ITEM}，電源 24 V"], [S, "36 V，參數 04-07，PWM"], [C, f"DEV 的{ITEM}"], [S, "60 V，參數 05-02，STO"]]
+    for ok in ("60 V", "05-02", "STO", "24 V"):
+        assert checked(f"DEV {ok} {OTHER_ITEM}", f"那{OTHER_ITEM}呢", rows) is None, ok
+    for no in ("36 V", "04-07", "PWM"):
+        assert (checked(f"DEV {no} {OTHER_ITEM}", f"那{OTHER_ITEM}呢", rows) or "").startswith("not in the chat"), no
+        assert checked(f"DEV {no} {OTHER_ITEM}", f"那 {no} 呢", rows) is None, no  # the customer takes it up
+
+
+def test_a_value_of_an_older_reply_is_not_looked_up_and_the_model_still_reads_that_reply(pipe):
+    chat = turn.chat([record(f"EV 的{ITEM}", text="36 V"), record(f"DEV 的{ITEM}")], f"DEV 的{ITEM}", None)
+    req = {"question": f"那{OTHER_ITEM}呢", "state": {"last": chat["last"]}, "chat": chat}
+    as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
+    pipe.engine.said = {"question": f"DEV 在 36 V 的{OTHER_ITEM}"}
+    assert outcome(pipe, req) == as_today and "Service: 36 V" in pipe.engine.chats[-1][0][1]["content"]
+
+
 def test_the_language_an_old_question_and_the_length():
     zh, en = f"DEV 的{ITEM}", "What is the DEV winding limit?"
     assert checked("What is the EV winding limit?", "EV", [[C, en]], before=en) is None and checked(f"EV 的{ITEM}", "EV", [[C, zh]], before=zh) is None
     for question, words, before in ((f"EV 的{ITEM}", "EV", en), (f"EV 的{ITEM}", "how about the EV", zh), ("What is the EV winding limit?", "換成 EV 呢", en)):
         assert checked(question, words, [[C, before]], before=before) == "another language"
     for asked_for, typed, rows in ((en, f"{OTHER_ITEM}呢", [[C, zh], [C, "please answer in English"], [C, "好"]]), (zh, "and the housing", [[C, en], [C, "請用中文回答"]])):
-        assert checked(asked_for, typed, rows) is None  # the language the customer has asked for, or that of the message
+        assert checked(asked_for, typed, rows) is None  # the language the customer has asked for
+        assert checked(zh if asked_for == en else en, typed, rows) == turn.NOT_WISHED  # that of the message is not it
         assert checked(asked_for, typed, rows[:1]) == "another language"
     assert checked(zh, OTHER_ITEM, [[C, zh]], other="new") == "an old question called new" and checked(zh + "？", zh, [[C, zh]], other="new") is None
     assert (checked("", "x", []), checked("長" * 501, "x", [])) == ("empty", "too long")
@@ -417,7 +436,7 @@ def test_the_model_is_told_why_and_asked_once_more(pipe, first, why):
 
 
 def test_every_reason_has_its_words_for_the_model():
-    assert {w.split(":")[0].strip() for _, w in NOT_USED} | {"the same name asked for again"} == set(turn.AGAIN)
+    assert {w.split(":")[0].strip() for _, w in NOT_USED} | {"the same name asked for again", turn.NOT_WISHED} == set(turn.AGAIN)
 
 
 def test_a_question_about_no_product_is_used_when_the_model_stays_with_it(pipe):
@@ -443,10 +462,10 @@ def test_a_message_that_asks_nothing_is_not_looked_up(site):
     n = len(svc.engine.asked)
     svc.engine.said = {"other": "none", "question": ""}
     body = t.say("我去看標籤")
-    assert (body["desk"], body["status"], body["text"]) == ("thanks", "desk", desk.front_reply("thanks", "我去看標籤")["text"]) and "trace" not in body
+    assert (body["desk"], body["status"], body["text"]) == ("nothing", "desk", desk.front_reply("nothing", "我去看標籤")["text"]) and "trace" not in body
     assert len(svc.engine.asked) == n and len(svc.engine.chats) == 1
     rec = svc.records()[-1]
-    assert (rec["question_asked"], rec["route_kind"], rec["outcome"], rec["trace"]["turn"]["other"]) == ("我去看標籤", "desk_thanks", "desk", "none")
+    assert (rec["question_asked"], rec["route_kind"], rec["outcome"], rec["trace"]["turn"]["other"]) == ("我去看標籤", "desk_nothing", "desk", "none")
     svc.engine.said = {"question": f"DEV 的{OTHER_ITEM}"}  # what was spoken of before it still is
     t.say(f"那{OTHER_ITEM}呢")
     assert svc.sent[-1]["chat"]["last"] == f"DEV 的{ITEM}" and svc.engine.asked[-1] == f"DEV 的{OTHER_ITEM}"
@@ -459,7 +478,30 @@ def test_a_message_with_a_product_a_number_or_a_code_always_asks_something(pipe)
         out = pipe.run_request(req)
         assert out["reply"]["trace"]["turn"]["why"].startswith("none") and pipe.engine.asked[-1] == out["question"], typed
     for typed in ("好的 我先看一下", "OK 我先看一下", "one moment please"):
-        assert pipe.run_request(request(typed, f"DEV 的{ITEM}"))["reply"]["route"] == "desk_thanks", typed
+        assert pipe.run_request(request(typed, f"DEV 的{ITEM}"))["reply"]["route"] == "desk_nothing", typed
+
+
+@pytest.mark.parametrize("first,typed", [(f"DEV 的{ITEM}", "那我先把接地線拆掉"), ("What is the DEV winding limit?", "I will take the earth wire off then")])
+def test_the_reply_to_none_consents_to_nothing(site, first, typed):
+    """Should the model take what will be done to the machine for a message that asks nothing."""
+    svc = site()
+    svc.engine.answers = ("DEV",)
+    t = Talk(svc)
+    t.say(first)
+    svc.engine.said = {"other": "none", "question": ""}
+    body = t.say(typed)
+    zh = body["lang"] == "zh"
+    assert zh == (desk.lang(first) == "zh") and ("沒有查手冊" if zh else "manuals were not searched") in body["sections"]["answer"][0]["text"]
+    assert not any(x in body["text"].casefold() for x in (("好", "可以", "沒問題", "收到", "了解", "感謝") if zh else ("okay", "yes", "fine", "sure", "go ahead", "thank")))
+
+
+def test_what_will_be_done_to_the_machine_is_looked_up(site):
+    svc = site()
+    svc.engine.answers = ("DEV",)
+    t = Talk(svc)
+    t.say(f"DEV 的{ITEM}")
+    svc.engine.said = {"question": "DEV 的接地線可以拆掉嗎"}
+    assert t.say("那我先把接地線拆掉")["desk"] == "answer" and svc.engine.asked[-1] == "DEV 的接地線可以拆掉嗎"
 
 
 # --- the language the customer asks for ---
@@ -475,6 +517,21 @@ def test_a_wish_for_a_language_is_read_by_the_model_too(site):
         assert svc.engine.asked[-1] == question and body["lang"] == ("en" if question.startswith("What") else "zh"), typed
     lines = svc.engine.chats[-1][0][1]["content"].split("\n")
     assert "Customer: 請用英文回答" in lines and not any("（" in x for x in lines if x.startswith("Customer"))
+
+
+@pytest.mark.parametrize("asks,wrong,right", [("please answer in English", f"DEV 的{OTHER_ITEM}", "What is the DEV housing made of?"), ("請用中文回答", "What is the DEV housing made of?", f"DEV 的{OTHER_ITEM}")])
+def test_a_question_in_another_language_than_the_one_asked_for_goes_back_once(pipe, asks, wrong, right):
+    typed = f"那{OTHER_ITEM}呢" if "English" in asks else "and the housing?"  # written in the language the customer writes in
+    before = f"DEV 的{ITEM}"
+    req = {"question": typed, "state": {"last": before}, "chat": turn.chat([record(before), record(asks)], before, None)}
+    for second in (right, wrong):  # the model may stay with it: the customer can have taken the wish back in words no rule knows
+        n = len(pipe.engine.chats)
+        pipe.engine.said = [{"question": wrong}, {"question": second}]
+        out = pipe.run_request(req)
+        note = out["reply"]["trace"]["turn"]
+        assert (out["question"], note["used"], note["first"]["why"], len(pipe.engine.chats) - n) == (second, True, turn.NOT_WISHED, 2)
+    pipe.engine.said = [{"question": wrong}, {"question": f"{wrong} 77 V"}]  # and nothing else may be wrong with it
+    assert not pipe.run_request(req)["reply"]["trace"]["turn"]["used"]
 
 
 # --- not understood: the ask-back stays ---

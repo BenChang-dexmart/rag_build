@@ -151,9 +151,11 @@ def _pieces(text: str) -> tuple[list[tuple[str, str, str]], list[str]]:
 
 
 def _not_said(question: str, rows: list) -> str | None:
-    """The first number, unit, code or Latin word of the question that stands nowhere in the chat. A number the customer gave without a
-    unit may take one the chat asks for (閃幾下: 3). Of an English question only what is written as a code counts, not its words."""
-    texts = [x for _, x in rows] + [asked.corrected(x) for who, x in rows if who == CUSTOMER]
+    """The first number, unit, code or Latin word of the question that stands in no message of the customer and not in our latest
+    reply: a value of an older one may be another product's. A number the customer gave without a unit may take one these ask for
+    (閃幾下: 3). Of an English question only what is written as a code counts, not its words."""
+    customer = [x for who, x in rows if who == CUSTOMER]
+    texts = [*customer, *[x for who, x in rows if who == SERVICE][-1:], *map(asked.corrected, customer)]
     whole = "\n".join(texts).casefold()
     numbers, words = _pieces("\n".join(texts))
     there, known = {(n, u) for n, u, _ in numbers}, {w.casefold() for w in words} | {u for _, u, _ in numbers}
@@ -173,24 +175,25 @@ def _asks_the_same_name(question: str, state: dict) -> bool:
     return bool(again and again.ask and {w.casefold() for w in again.typed} & {w.casefold() for w in waits.typed})
 
 
-def _languages(words: str, rows: list, before: str) -> set[str]:
-    """What the question may be written in: the language the customer asked for last, and that of this message (of a code alone, of `before`)."""
+def _wished(words: str, rows: list) -> str | None:
+    """The language the customer asked to be answered in last."""
     typed = (words, *(x for who, x in reversed(rows) if who == CUSTOMER))
-    wished = next((want for x in typed if (want := asked.language(x)[0] or asked.language_alone(asked.half(x)))), None)
-    return {wished or "", desk.lang(before if asked.codes_only(words) else words)} - {""}
+    return next((want for x in typed if (want := asked.language(x)[0] or asked.language_alone(asked.half(x)))), None)
 
 
-NO_PRODUCT = "product: none"
+NO_PRODUCT, NOT_WISHED = "product: none", "not the language asked for"
 
 
 def check(question: str, other: str, words: str, rows: list, subjects: list[str], state: dict, before: str) -> str | None:
     """Why the model's question may not be looked up, or None. `rows`, `subjects`: the chat without this message, `words`; `before`:
-    the question that waits, or the last one. A product that is only left out comes last: everything else is then in order."""
+    the question that waits, or the last one. The last two, a product only left out and then a language other than the one the
+    customer asked for, are given when everything else is in order: _read may use such a question the second time."""
     if not question or len(question) > asked.LONGEST:
         return "empty" if not question else "too long"
     if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in map(desk._bare, [*subjects, *(x for who, x in rows if who == CUSTOMER)]):
         return "an old question called new"
-    if desk.lang(question) not in _languages(words, rows, before):
+    wished = _wished(words, rows)
+    if desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
         return "another language"
     got, (named, now) = _products(question), _named(words, subjects, state)
     # which of two is meant only this message can say (不是 EV，是 DEV)
@@ -201,7 +204,9 @@ def check(question: str, other: str, words: str, rows: list, subjects: list[str]
         return f"not in the chat: {left}"
     if _asks_the_same_name(question, state):
         return "the same name asked for again"
-    return f"{NO_PRODUCT}, not {', '.join(sorted(named))}" if named and not got else None
+    if named and not got:
+        return f"{NO_PRODUCT}, not {', '.join(sorted(named))}"
+    return NOT_WISHED if wished and desk.lang(question) != wished else None
 
 
 def _something_to_look_up(words: str) -> bool:
@@ -215,9 +220,10 @@ AGAIN = {  # what the model is told when its reply is not used, by the reason be
     "empty": "Write the question.", "too long": "Write one short question.",
     "an old question called new": "It is an older question of the customer. Write what the last message asks.",
     "another language": "Write it in the language the customer asked to be answered in, or else in that of the last message.",
+    NOT_WISHED: "The customer has asked to be answered in the other language. Write the question in that one, unless the customer has taken this back.",
     "product": "Name the product the customer is speaking of, as the customer wrote it, all of them when there are several, and no other product or model. "
                "Name none only when the last message asks about no particular product.",
-    "not in the chat": "Write each number, unit, code and name exactly as it stands in the chat and add none.",
+    "not in the chat": "Write each number, unit, code and name exactly as it stands in the customer's messages or in the latest reply of the service, and add none.",
     "the same name asked for again": "The customer has replied about that name. Write the question as this reply leaves it.",
     "not understood": "Read the whole chat once more: a short message usually leaves out what was spoken of just before.",
     "none": "The last message has a product, a number or a code in it: there is something to look up."}
@@ -268,6 +274,8 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict) -> Rea
             # the model, told of it, still names no product: used where the rules would look up none either
             if why and why == before and why.startswith(NO_PRODUCT) and not _products(server.resolve_followup_question(typed, sent, engine)):
                 why = None
+            if before and why == NOT_WISHED:  # it was told, or is right in all else
+                why = None
         if not why:
             break
         if before:
@@ -277,7 +285,7 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict) -> Rea
                      {"role": "user", "content": f"This cannot be used ({why}). {AGAIN[why.split(':')[0]]} Output the JSON object again."}]
     note |= {"used": True, "other": other}
     if other == "none" or not got["understood"]:
-        return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("thanks", words, None, {"last": last}), note=note)
+        return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("nothing", words, None, {"last": last}), note=note)
     heard = [x for x in (typed, waiting, last if other == "same" else "", question) if x]  # what the safety sentence is decided on (desk.warned)
     note["heard"] = list(dict.fromkeys(heard))
     if desk._bare(question) != desk._bare(words):
