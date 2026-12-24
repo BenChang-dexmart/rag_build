@@ -13,6 +13,7 @@ content_sha256). The chain runs across files: a checkpoint's prev_sha256 is the 
 """
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import datetime as dt
 import hashlib
@@ -25,7 +26,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from deploy.config import TZ, Config, canon, iso, sha256_file, utcnow
+from deploy.config import TZ, Config, canon, iso, sha256_file, utcnow, write_whole
 
 GENESIS = "0" * 64
 EXCLUDE = ("sha256", "redacted_by", "content_sha256")
@@ -59,6 +60,13 @@ def line(rec: dict) -> bytes:
     return canon(rec) + b"\n"
 
 
+def chained(rec: dict, seq: int, prev: str) -> dict:
+    rec = dict(rec, seq=seq, prev_sha256=prev)
+    rec.setdefault(NONCE, secrets.token_hex(16))
+    rec["sha256"] = rec_hash(rec)
+    return rec
+
+
 def parse_name(name: str) -> dict | None:
     m = re.match(r"^req-(\d{4}-\d{2}-\d{2})(\.s(\d+))?(\.r(\d+))?(\.(closed|unclosed))?\.jsonl$", name)
     if not m:
@@ -67,9 +75,12 @@ def parse_name(name: str) -> dict | None:
 
 
 def read_records(p: Path) -> tuple[list[dict], bool]:
-    """(records, tail_ok). tail_ok is False when the last line is partial or not JSON (a crash mid-write); the partial
-    line is not returned."""
-    raw = p.read_bytes()
+    """(records, ok). ok is False when a line is partial or not JSON: the last one (a crash mid-write), or one that a full
+    disk cut and the next records followed (before write_whole). Such a line is not returned; the ones after it are."""
+    return parse(p.read_bytes())
+
+
+def parse(raw: bytes) -> tuple[list[dict], bool]:
     ok = not raw or raw.endswith(b"\n")
     parts = raw.split(b"\n")
     parts.pop()  # "" after the final newline, or the partial last line
@@ -78,7 +89,7 @@ def read_records(p: Path) -> tuple[list[dict], bool]:
         try:
             out.append(json.loads(x))
         except ValueError:
-            return out, False
+            ok = False
     return out, ok
 
 
@@ -97,18 +108,20 @@ class CrashInjected(BaseException):
 
 
 def write_handoff(handoff: Path, digest: dict, clock=utcnow) -> Path:
-    """Item 16: one new digest file in the handoff directory, mode 0440 once written."""
+    """Item 16: one new digest file in the handoff directory, mode 0440. It gets its name once it is whole: half a digest
+    would stop the anchor, and the web process at its next start."""
     handoff.mkdir(parents=True, exist_ok=True)
     t = clock()
     name = f"{t.strftime('%Y%m%dT%H%M%S%f')}-{digest['kind']}-{uuid.uuid4().hex[:8]}.json"
     p = handoff / name
-    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640)
+    tmp = p.with_suffix(".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o640)
     try:
-        os.write(fd, line(digest | {"time": iso(t)}))
-        os.fsync(fd)
+        write_whole(fd, line(digest | {"time": iso(t)}))
     finally:
         os.close(fd)
-    os.chmod(p, 0o440)
+    os.chmod(tmp, 0o440)
+    os.rename(tmp, p)
     return p
 
 
@@ -182,6 +195,8 @@ class LogStore:
         self.accepting = True
         self.recovery: list[dict] = []
         self.fd: int | None = None
+        self.torn: int | None = None  # where the last write began, while it is not known to be whole
+        self.unfiled: list[tuple[Path, Path, dict]] = []  # ended days: (open file, its closed name, the day_close record)
         self.active: Path | None = None
         if recover:
             self.recovery = self.recover()
@@ -231,21 +246,32 @@ class LogStore:
     def _new_segment(self, date: str, prev: str | None = None, prev_seg: str | None = None, note: str | None = None) -> None:
         if prev is None:
             prev, prev_seg = self._last_hash()
+        vars(self).update(self._start(date, prev, prev_seg, note))
+
+    def _start(self, date: str, prev: str, prev_seg: str | None, note: str | None = None) -> dict:
+        """The file of a new segment with its checkpoint, whole or not there; what the store needs to go on in it."""
         k = 1 + sum(1 for sg in segments(self.dir) if sg.date == date and sg.state != "open")
-        self.segment = f"{date}.s{k}"
-        self.active = self.dir / f"req-{date}.jsonl"
-        self.fd = os.open(self.active, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_EXCL, 0o600)
-        self.seq, self.prev, self.count = 0, prev, 0
-        self._write({"kind": "checkpoint", "segment": self.segment, "prev_segment": prev_seg, "prev_final_sha256": prev,
-                     "ts": iso(self.clock())} | ({"note": note} if note else {}))
-        fsync_dir(self.dir)
+        seg, p = f"{date}.s{k}", self.dir / f"req-{date}.jsonl"
+        fd = os.open(p, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            rec = chained({"kind": "checkpoint", "segment": seg, "prev_segment": prev_seg, "prev_final_sha256": prev,
+                           "ts": iso(self.clock())} | ({"note": note} if note else {}), 0, prev)
+            write_whole(fd, line(rec))
+            fsync_dir(self.dir)
+        except Exception:
+            os.close(fd)
+            p.unlink()
+            raise
+        return {"fd": fd, "active": p, "segment": seg, "seq": 1, "prev": rec["sha256"], "count": 1}
 
     def _write(self, rec: dict) -> dict:
-        rec = dict(rec, seq=self.seq, prev_sha256=self.prev)
-        rec.setdefault(NONCE, secrets.token_hex(16))
-        rec["sha256"] = rec_hash(rec)
-        os.write(self.fd, line(rec))  # O_APPEND, one write per record
-        os.fsync(self.fd)
+        rec = chained(rec, self.seq, self.prev)
+        if self.torn is None:
+            self.torn = os.fstat(self.fd).st_size
+        else:  # the last write failed, and perhaps its half line could not be taken back either
+            os.ftruncate(self.fd, self.torn)
+        write_whole(self.fd, line(rec))  # O_APPEND, one write per record
+        self.torn = None
         self.seq, self.prev, self.count = self.seq + 1, rec["sha256"], self.count + 1
         return rec
 
@@ -253,8 +279,8 @@ class LogStore:
     def append(self, rec: dict) -> dict:
         with self.lock:
             if self.local_date() > self.active.name[4:14]:  # a new local day: close the earlier day first
-                self.close_day()
-                self.accepting = True
+                with contextlib.suppress(Exception):  # said in the service log; the record goes on in the earlier day's file
+                    self.close_day()
             return self._write(rec)
 
     def records_today(self) -> list[dict]:
@@ -279,7 +305,14 @@ class LogStore:
                 except ValueError:  # a crash before the checkpoint left it empty: no record in it; verify() reports the break
                     continue
                 f.seek(0)
-                out += [json.loads(x) for i, x in enumerate(itertools.islice(f, max(seqs, default=-1) + 1)) if i in seqs]
+                try:
+                    got = [json.loads(x) for i, x in enumerate(itertools.islice(f, max(seqs, default=-1) + 1)) if i in seqs]
+                except ValueError:
+                    got = []
+                if {x["seq"] for x in got} != seqs:  # after a damaged line (read_records) a record is not on the line of its seq
+                    f.seek(0)
+                    got = [x for x in parse(f.read())[0] if x["seq"] in seqs]
+                out += got
         finally:
             for f in files:
                 f.close()
@@ -300,35 +333,65 @@ class LogStore:
             return None
 
     def close_day(self, out_of_cycle: bool = False) -> dict:
-        """Item 16 steps 1-5 on the open segment (out_of_cycle: into .s<k>.closed.jsonl, then a new segment)."""
+        """Item 16 steps 1-5 on the open segment (out_of_cycle: into .s<k>.closed.jsonl, then a new segment of the same day;
+        redact() only, with the web process stopped). At a day change the next day's file is whole before anything of the
+        ended day changes, and the ended day is renamed only after the store has moved on: a failure leaves the store in one
+        file or in the other, never in none."""
         with self.lock:
-            self.accepting = False  # 1
-            self._crash(1)
-            date, seg = self.active.name[4:14], self.segment
-            closed = self.dir / (f"req-{date}.{seg.split('.')[1]}.closed.jsonl" if out_of_cycle else f"req-{date}.closed.jsonl")
-            if closed.exists():
-                closed = self.dir / f"req-{date}.{seg.split('.')[1]}.closed.jsonl"
-            if closed.exists():
-                self.accepting = True
-                raise RuntimeError(f"{closed.name} exists; refusing to overwrite a closed segment (nothing written)")
-            rec = self._write({"kind": "day_close", "segment": seg, "count": self.count, "final_sha256": self.prev,
-                               "ts": iso(self.clock())})  # 2
-            self._crash(2)
-            os.close(self.fd)
-            self.fd = None
-            os.rename(self.active, closed)  # 3
+            date, seg, old = self.active.name[4:14], self.segment, self.active
+            try:
+                closed = self.dir / (f"req-{date}.{seg.split('.')[1]}.closed.jsonl" if out_of_cycle else f"req-{date}.closed.jsonl")
+                if closed.exists():
+                    closed = self.dir / f"req-{date}.{seg.split('.')[1]}.closed.jsonl"
+                if closed.exists():
+                    raise RuntimeError(f"{closed.name} exists; refusing to overwrite a closed segment (nothing written)")
+                self.accepting = False  # 1
+                self._crash(1)
+                end = chained({"kind": "day_close", "segment": seg, "count": self.count, "final_sha256": self.prev,
+                               "ts": iso(self.clock())}, self.seq, self.prev)
+                after = (dt.date.fromisoformat(date) + dt.timedelta(days=1)).isoformat()
+                new = None if out_of_cycle else self._start(self._next_date(max(self.local_date(), after)), end["sha256"], seg)
+                try:
+                    self._write(end)  # 2
+                except Exception:
+                    if new:
+                        os.close(new["fd"])
+                        new["active"].unlink()
+                    raise
+                self.unfiled.append((old, closed, end))
+                done, self.fd = self.fd, None
+                vars(self).update(new or {})
+                os.close(done)
+                self._crash(2)
+                if out_of_cycle:
+                    self._file()
+                    self._new_segment(date, end["sha256"], seg)
+            except Exception as e:
+                print(f"log: the day {date} could not be closed ({type(e).__name__}); its file stays in use", flush=True)
+                raise
+            finally:
+                self.accepting = True  # outside the window the web process records only minimal outside_hours records
+            try:
+                self._file()
+            except OSError as e:
+                print(f"log: the ended day {date} could not be filed ({type(e).__name__}); tried again at the next day change", flush=True)
+            return {"segment": seg, "file": closed.name, "final_sha256": end["sha256"]}
+
+    def _file(self) -> None:
+        """Steps 3-5 for the ended days that wait for them; recover() does the same at a start."""
+        while self.unfiled:
+            old, closed, end = self.unfiled[0]
+            if not closed.exists():
+                os.rename(old, closed)  # 3
             self._crash(3)
             os.chmod(closed, 0o400)  # 4
             fsync_dir(self.dir)
             self._crash(4)
-            write_handoff(self.cfg.handoff, {"kind": "day_close", "segment": seg, "file": closed.name, "seq": rec["seq"],
-                                             "sha256": rec["sha256"], "count": rec["count"] + 1,
+            write_handoff(self.cfg.handoff, {"kind": "day_close", "segment": end["segment"], "file": closed.name, "seq": end["seq"],
+                                             "sha256": end["sha256"], "count": end["count"] + 1,
                                              "file_sha256": sha256_file(closed)}, self.clock)  # 5 (the anchor follows)
+            self.unfiled.pop(0)
             self._crash(5)
-            out = {"segment": seg, "file": closed.name, "final_sha256": rec["sha256"]}
-            self._new_segment(date if out_of_cycle else self._next_date(max(self.local_date(), date)), rec["sha256"], seg)
-            self.accepting = True  # outside the window the web process records only minimal outside_hours records
-            return out
 
     def close(self) -> None:
         with self.lock:
@@ -343,6 +406,10 @@ class LogStore:
         today = self.local_date()
         out, anchors = [], {(a.get("segment"), a.get("sha256")) for a in read_anchors(self.cfg.anchor / "anchors.jsonl")}
         handoff = {(h.get("segment"), h.get("kind"), h.get("sha256")) for h in read_handoff(self.cfg.handoff)}
+        opened = [sg.path for sg in segments(self.dir) if sg.state == "open"]
+        for p in opened[1:]:  # a day change that died before it ended the earlier day: a checkpoint at most, on a day_close never written
+            if len(p.read_bytes().splitlines()) <= 1 and (read_records(opened[0])[0] or [{}])[-1].get("kind") != "day_close":
+                p.unlink()
         for sg in segments(self.dir):
             if sg.state == "unclosed":
                 continue
@@ -386,9 +453,10 @@ class LogStore:
                        "ts": iso(self.clock()), "seq": last["seq"] + 1, "prev_sha256": last["sha256"]}
                 rec["sha256"] = rec_hash(rec)
                 fd = os.open(sg.path, os.O_WRONLY | os.O_APPEND)
-                os.write(fd, line(rec))
-                os.fsync(fd)
-                os.close(fd)
+                try:
+                    write_whole(fd, line(rec))
+                finally:
+                    os.close(fd)
                 recs.append(rec)
                 done.append(2)
             closed = sg.path.with_name(f"req-{sg.date}.closed.jsonl")
@@ -733,8 +801,10 @@ def redact(store: LogStore, request_ids: set[str], fields: list[str], reason: st
             raw = sg.path.read_bytes().splitlines(keepends=True)
             tail = b""
             if sg.state == "unclosed":  # damaged lines after the last parsable record are kept byte-identical
-                n_ok = len(read_records(sg.path)[0])
+                n_ok = next((i for i, x in enumerate(raw) if not parse(x)[1]), len(raw))
                 raw, tail = raw[:n_ok], b"".join(raw[n_ok:])
+                if any(x.get("request_id") in request_ids for x in parse(tail)[0]):  # fail closed, as for a record without nonce
+                    raise RedactionAborted(f"redaction aborted: {sg.path.name} has records to redact after a damaged line")
             recs = [json.loads(x) for x in raw]
             if not recs:
                 continue

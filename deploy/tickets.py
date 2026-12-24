@@ -367,7 +367,7 @@ def product_words(text: str) -> list[str]:
 def turn(rec: dict) -> dict:
     """One question and its reply as the page showed it, with the manuals it cites."""
     r = conversations.shown(rec)
-    return {"request_id": rec["request_id"], "question": rec["question"],
+    return {"request_id": rec["request_id"], "question": rec["question"], "cut": bool(rec.get("question_truncated")),
             "reply": r.get("text") or r.get("reply") or r.get("message") or "",
             "sources": [{"title": s["title"], "page": s["page"]} for s in (r.get("sections") or {}).get("sources") or []]}
 
@@ -402,6 +402,7 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
         urgent = any(t["request_id"] in T.urgent for t in talk) or any(desk.danger(v) for v in details.values())  # said in the conversation, or in the form
         return {"request_id": rid, "category": category, "urgent": urgent, "name": name, "email": email, "details": details,
                 "question": T.asked.get(rid) or question_of(rid, username) or "",  # as it was looked up: "BVP" alone says nothing
+                "cut": any(t["request_id"] == rid and t.get("cut") for t in talk),
                 "feedback": feedback(rid, username, until), "turns": talk}
 
     def put(case: dict) -> None:
