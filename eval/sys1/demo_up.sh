@@ -10,6 +10,8 @@
 # restart by itself, it shows the command that reopens it.
 # Records (service journals and the request log since the host's boot): gpu_job/sys1/demo/records-<time>/. Only --down fetches
 # them; after a stop at --until they are still on the host's disk.
+# HH:MM is the next time the clock in Taiwan shows it: at most 6 hours ahead, and not across 22:00, when an outside schedule stops
+# the host. So 21:50 is the latest before 22:00; from 22:00 on the time may lie past midnight. (Same rule: suite_host.sh, accept.py.)
 # Logins, one per person (demo, demo1 to demo6): /data/Dexmart/rag/gpu_job/sys1/demo/login.txt. Times are Taiwan times.
 # Stopping: the host carries its own `shutdown -h` for --until from the first minute, so it also stops without this laptop.
 # A failure before the service is ready stops a host this run started. Once it is ready, only --down or --until stops it.
@@ -77,12 +79,20 @@ stop_host() {
   echo "demo: HOST NOT CONFIRMED STOPPED; by hand: aws ${AWS[*]} ec2 stop-instances --instance-ids $ID"
   return 1
 }
-minutes_left() {  # until --until; refuses what the host's own 22:00 schedule would cut
-  [[ "$UNTIL" =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || { echo "demo: --until HH:MM is needed, got '$UNTIL'" >&2; return 1; }
-  # UTC-8 is Taiwan: Git Bash has no zone data and reads Asia/Taipei as UTC
-  local n=$(( ( $(TZ=UTC-8 date -d "today $UNTIL" +%s) - $(date +%s) ) / 60 ))
-  [ "$n" -ge "$1" ] && [[ "$UNTIL" < "21:51" ]] || { echo "demo: --until $UNTIL is under $1 minutes away or after 21:50" >&2; return 1; }
-  echo "$n"
+minutes_left() {  # to the next --until (HH:MM above); at least $1
+  [[ "$UNTIL" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || { echo "demo: --until HH:MM is needed, got '$UNTIL'" >&2; return 1; }
+  local now s stop
+  now=$(( ($(date +%s) + 8*3600) % 86400 ))  # seconds since midnight in Taiwan (UTC+8, no summer time)
+  s=$(( (10#${UNTIL%:*}*3600 + 10#${UNTIL#*:}*60 - now + 86400) % 86400 ))
+  stop=$(( (22*3600 - now + 86399) % 86400 + 1 ))  # to the next 22:00; at 22:00:00 that is tomorrow's
+  if [ "$s" -gt $(( 6*3600 )) ]; then
+    echo "demo refused: the next $UNTIL in Taiwan is $(( s/3600 )) h $(( s%3600/60 )) min away, more than 6 hours (a time already past counts as tomorrow's)" >&2; return 1
+  elif [ "$s" -gt $(( stop - 600 )) ]; then
+    echo "demo refused: $UNTIL is after 21:50, and the host's schedule stops it at 22:00. Give 21:50 or earlier, or start after 22:00" >&2; return 1
+  elif [ "$s" -lt $(( $1*60 )) ]; then
+    echo "demo refused: $UNTIL is under $1 minutes away" >&2; return 1
+  fi
+  echo $(( s/60 ))
 }
 fetch_records() {  # bounded: a dead tunnel must not hold up the stop
   local d

@@ -126,7 +126,7 @@ class TestDemo(unittest.TestCase):
 
     def test_bad_arguments_stop_before_anything(self):
         sh = str(Path(__file__).with_name("demo_up.sh"))
-        for args in (["HEAD"], ["HEAD", "--until", "23:00"], ["nope", "--until", "21:00"], ["HEAD", "--what"]):
+        for args in (["HEAD"], ["HEAD", "--until", "25:00"], ["nope", "--until", "21:00"], ["HEAD", "--what"]):
             self.assertNotEqual(subprocess.run(["bash", sh, *args, "--dry-run"], capture_output=True).returncode, 0)
 
 

@@ -10,7 +10,8 @@ two spellings of one question at once), four (the 50, 4 accounts).
 Every question starts a conversation of its own; one with `after` asks that first, in the same conversation, as the page does.
 DIR/<part>.jsonl gets one line per question. A question without an HTTP answer (tunnel down, timeout) or refused for want of a
 login (401) is asked again by the next run; every other answer counts, a 500 too (--retry-failed asks those again as well; the
-earlier lines stay). From RESERVE_S before --until (Taiwan time) no question is sent. Exit 1: questions are left.
+earlier lines stay). From RESERVE_S before --until no question is sent. Exit 1: questions are left.
+--until is the next time the clock in Taiwan shows it, with the limits of demo_up.sh: 6 hours ahead, not across 22:00.
 The report puts things side by side and lists differences. It does not say what is right.
 """
 from __future__ import annotations
@@ -201,11 +202,19 @@ def read_logins(p: Path) -> list[tuple[str, str]]:
     return list(zip([v for k, v in got if k == "帳號"], [v for k, v in got if k == "密碼"]))
 
 
-def stop_time(until: str) -> float:
+def stop_time(until: str, now: float | None = None) -> float:
+    """RESERVE_S before the next `until` in Taiwan; the rule is minutes_left in demo_up.sh."""
     if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", until):
         raise SystemExit("accept: --until HH:MM (Taiwan time)")
+    now = time.time() if now is None else now
     h, m = map(int, until.split(":"))
-    return dt.datetime.now(TW).replace(hour=h, minute=m, second=0, microsecond=0).timestamp() - RESERVE_S
+    day = (now + 8 * 3600) % 86400  # seconds since midnight in Taiwan
+    ahead = (h * 3600 + m * 60 - day) % 86400
+    if ahead > 6 * 3600:
+        raise SystemExit(f"accept: the next {until} in Taiwan is more than 6 hours away (a time already past counts as tomorrow's)")
+    if ahead > ((22 * 3600 - day) % 86400 or 86400) - 600:
+        raise SystemExit(f"accept: {until} is after 21:50, and the host's schedule stops it at 22:00")
+    return now + ahead - RESERVE_S
 
 
 def run(a) -> int:

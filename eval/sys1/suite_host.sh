@@ -62,9 +62,13 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[[ "$UNTIL" =~ ^[0-2][0-9]:[0-5][0-9]$ ]] || { echo 'suite: --until HH:MM (Taiwan time) is needed'; exit 2; }
+[[ "$UNTIL" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || { echo 'suite: --until HH:MM (Taiwan time) is needed'; exit 2; }
 [[ "$JOBS" =~ ^[1-8]$ ]] || { echo 'suite: --jobs 1 to 8'; exit 2; }
-SEC=$(( $(TZ=UTC-8 date -d "today $UNTIL" +%s) - $(date +%s) ))  # UTC-8 is Taiwan
+# the next $UNTIL in Taiwan (UTC+8), as minutes_left in demo_up.sh: at most 6 hours ahead, not across the host's stop at 22:00
+NOW=$(( ($(date +%s) + 8*3600) % 86400 ))
+SEC=$(( (10#${UNTIL%:*}*3600 + 10#${UNTIL#*:}*60 - NOW + 86400) % 86400 ))
+[ "$SEC" -le $(( 6*3600 )) ] || { echo "suite: the next $UNTIL in Taiwan is more than 6 hours away (a time already past counts as tomorrow's); not started"; exit 1; }
+[ "$SEC" -le $(( (22*3600 - NOW + 86399) % 86400 + 1 - 600 )) ] || { echo "suite: $UNTIL is after 21:50, and the host's schedule stops it at 22:00; not started"; exit 1; }
 [ "$SEC" -ge 480 ] || { echo "suite: --until $UNTIL leaves under 8 minutes; not started"; exit 1; }
 [ "$(systemctl is-active "$UNIT" || true)" != active ] || { echo 'suite: it is running'; exit 1; }
 [ -x "$VENV/bin/python" ] || { echo "suite: no $VENV"; exit 1; }
