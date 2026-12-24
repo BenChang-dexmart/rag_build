@@ -17,4 +17,6 @@ say "50 questions, 60 lines"; "$PY" eval/sys1/accept.py run --out "$OUT" --parts
 say "101 conversations"; "$PY" $TW/talks.py $TW/talks-in-b.jsonl $TW/talks-out-b.jsonl $ASK 2 >$T4/talks-b.log 2>&1; tail -n 2 $T4/talks-b.log
 say "everyday wording, as asked and in the words of a manual"; bash $T4/rewrite.sh $ASK 2>&1 | tail -n 12
 say "50 questions, 4 at once"; "$PY" eval/sys1/accept.py run --out "$OUT" --until $ASK | tail -n 3
+say "24 trouble questions"; "$PY" eval/sys1/accept.py run --out "$OUT-fault" --parts four --probe $TW/fault-1.jsonl --until $ASK | tail -n 1
+say "400 everyday questions"; bash $T4/bank.sh $ASK 2>&1 | tail -n 12
 say "questions end"
