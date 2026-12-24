@@ -32,7 +32,7 @@ def judge(row: dict) -> dict | None:
     typed = [x for who, x in reversed(rows) if who == turn.CUSTOMER]
     got = asked.spelling(typed[0])
     state = {"pending": typed[0], "candidates": list(got.names), "inferred": False} if got and got.ask else {}
-    return passed(row["key"], row["said"], words, {"rows": rows, "subjects": typed, "last": typed[0], "state": state})
+    return passed(row["key"], row["said"], words, {"rows": rows, "latest": rows[-1][1], "subjects": typed, "last": typed[0], "state": state})
 
 
 def logged(records: list[dict]):
@@ -59,7 +59,7 @@ def passed(key: str, reply: str, words: str, chat: dict) -> dict:
         said = json.loads(reply)
         question = " ".join(said["question"].split())
         why = turn._put_in((waiting, last, words), words, desk.joined(words, state)) or ("not understood" if not said["understood"] else turn.check(
-            question, said["other"], words, chat["rows"], chat["subjects"], state, waiting or last))
+            question, said["other"], words, chat["rows"], chat["latest"], chat["subjects"], state, waiting or last))
     except Exception as e:  # noqa: BLE001 — as turn.read
         said, question, why = {}, None, type(e).__name__
     return {"key": key, "why": why, "other": said.get("other"), "words": words, "question": question}

@@ -192,7 +192,8 @@ def test_a_broken_chat_or_check_goes_the_way_it_goes_today(pipe, monkeypatch):
 
 
 def checked(question, words, rows, state=None, other="same", before=""):
-    return turn.check(question, other, words, rows, [x for who, x in reversed(rows) if who == C], state or {}, before)
+    latest = next((x for who, x in reversed(rows) if who == S), "")
+    return turn.check(question, other, words, rows, latest, [x for who, x in reversed(rows) if who == C], state or {}, before)
 
 
 def test_the_product_is_the_one_the_customer_named_last():
@@ -284,6 +285,40 @@ def test_a_value_of_an_older_reply_is_not_looked_up_and_the_model_still_reads_th
     assert outcome(pipe, req) == as_today and "Service: 36 V" in pipe.engine.chats[-1][0][1]["content"]
 
 
+@pytest.mark.parametrize("between", [["謝謝"], ["您好"], ["我去看標籤"], ["謝謝", "我去看標籤", "您好"]], ids="+".join)
+def test_a_courtesy_between_leaves_our_latest_reply_the_latest(site, between):
+    svc = site()
+    svc.engine.answers = ("DEV",)
+    t = Talk(svc)
+    t.say(f"DEV 的{ITEM}")
+    code = "NR-77"
+    assert code not in t.say(f"DEV 的{OTHER_ITEM}")["text"]
+    svc.store.read_at = lambda at, real=svc.store.read_at: [with_text(r, code) if r["question"] == f"DEV 的{OTHER_ITEM}" else r for r in real(at)]
+    for courtesy in between:
+        svc.engine.said = {"other": "none", "question": ""}
+        assert t.say(courtesy)["status"] == "desk", courtesy
+    svc.engine.said = {"question": f"DEV {code} 的重量"}
+    t.say("那重量呢")
+    assert svc.engine.asked[-1] == f"DEV {code} 的重量" and svc.records()[-1]["trace"]["turn"]["used"]
+    assert svc.engine.chats[-1][0][1]["content"].count("\nService: ") == 2 + len(between)  # the model reads them all
+
+
+def with_text(rec, text):
+    """The record with `text` for the answer the customer read."""
+    body = rec["view"]["body"]
+    return rec | {"view": rec["view"] | {"body": body | {"sections": body["sections"] | {"answer": [{"text": text, "refs": []}]}}}}
+
+
+def test_which_reply_is_the_latest():
+    old, courtesy = record("x", text="36 V"), [record("y", text="無", route_kind=f"desk_{k}") for k in desk.FRONT]
+    latest = lambda *r: turn.chat([*r], "x", None)["latest"]  # noqa: E731
+    assert latest(old, *courtesy) == "36 V" and latest(*courtesy) == ""
+    for newer, text in ((record("z", text="60 V"), "60 V"), (record("z", "model", text="請問型號？"), "請問型號？"),
+                        (record("z", text="24 V", route_kind="desk_confirmed"), "24 V"),  # a fact the company confirmed
+                        (record("z", status="error"), "(no answer)")):  # something else was asked: the older value may not be its own
+        assert latest(old, newer, *courtesy) == text
+
+
 def test_the_language_an_old_question_and_the_length():
     zh, en = f"DEV 的{ITEM}", "What is the DEV winding limit?"
     assert checked("What is the EV winding limit?", "EV", [[C, en]], before=en) is None and checked(f"EV 的{ITEM}", "EV", [[C, zh]], before=zh) is None
@@ -310,9 +345,9 @@ def test_the_product_the_customer_agreed_to_or_corrected_is_the_one_that_was_loo
         name = "DEV" if typed == "對" else "EV"
         got = turn.chat([record(said), record(typed, question_asked=f"{name} 的{ITEM}")], None, None)
         for question, ok in ((f"{name} 的{OTHER_ITEM}", True), (f"DEV 跟 EV 的{OTHER_ITEM}", False), (f"BVP 的{OTHER_ITEM}", False)):
-            assert (turn.check(question, "same", f"那{OTHER_ITEM}呢", got["rows"], got["subjects"], {}, "") is None) is ok, (typed, question)
+            assert (turn.check(question, "same", f"那{OTHER_ITEM}呢", got["rows"], got["latest"], got["subjects"], {}, "") is None) is ok, (typed, question)
     beside = turn.chat([record("換成 EV 呢", question_asked=f"換成 EV 呢（上一題：DEV 的{ITEM}）")], None, None)
-    assert turn.check(f"EV 的{OTHER_ITEM}", "same", f"那{OTHER_ITEM}呢", beside["rows"], beside["subjects"], {}, "") is None
+    assert turn.check(f"EV 的{OTHER_ITEM}", "same", f"那{OTHER_ITEM}呢", beside["rows"], beside["latest"], beside["subjects"], {}, "") is None
 
 
 def test_the_whole_chat_is_given_and_the_oldest_messages_go_first():
@@ -530,8 +565,45 @@ def test_a_question_in_another_language_than_the_one_asked_for_goes_back_once(pi
         out = pipe.run_request(req)
         note = out["reply"]["trace"]["turn"]
         assert (out["question"], note["used"], note["first"]["why"], len(pipe.engine.chats) - n) == (second, True, turn.NOT_WISHED, 2)
-    pipe.engine.said = [{"question": wrong}, {"question": f"{wrong} 77 V"}]  # and nothing else may be wrong with it
+    pipe.engine.said = [{"question": wrong}, {"question": f"{wrong} 77 V"}]  # and nothing else may be wrong with it: the first one is used
+    assert pipe.run_request(req)["question"] == pipe.engine.asked[-1] == wrong
+    pipe.engine.said = {"question": f"{wrong} 77 V"}
     assert not pipe.run_request(req)["reply"]["trace"]["turn"]["used"]
+
+
+NONE = {"other": "none", "question": ""}
+
+
+@pytest.mark.parametrize("second,why", [(NONE, "none"), ({"understood": False, "question": "x"}, "not understood"), (TimeoutError(), "TimeoutError"), ("no json", "JSONDecodeError"),
+                                        ({"question": OTHER_ITEM}, "product: none"), ({"question": f"BVP 的{OTHER_ITEM}"}, "product: BVP"),
+                                        ({"question": f"DEV 77 {OTHER_ITEM}"}, "not in the chat: 77")], ids=lambda x: x if isinstance(x, str) else "")
+@pytest.mark.parametrize("kind", ["answered", "model"])
+def test_a_question_with_only_its_language_against_it_outlives_a_worse_second_reply(pipe, second, why, kind):
+    before, asks, first = f"DEV 的{ITEM}", "please answer in English", f"DEV 的{OTHER_ITEM}"
+    state, desk_ = states(before)[kind]
+    pipe.engine.said = [{"question": first}, second]
+    out = pipe.run_request({"question": f"那{OTHER_ITEM}呢", "state": state or {"last": before},
+                            "chat": turn.chat([record(before), record(asks, desk_, state, question_asked=before)], before, state)})
+    note = out["reply"]["trace"]["turn"]
+    assert (out["question"], pipe.engine.asked[-1], note["used"], note["other"]) == (first, first, True, "same")
+    assert note["first"]["why"] == turn.NOT_WISHED and note["second"].startswith(why) and first in note["heard"]
+
+
+@pytest.mark.parametrize("kind", ["answered", "model"])
+def test_none_is_not_accepted_after_a_question_was_written(pipe, kind):
+    """Whatever was wrong with that question: the message asks something, so it is read by the rules."""
+    before = f"DEV 的{ITEM}"
+    req = request(f"那{OTHER_ITEM}呢", before, *states(before)[kind])
+    as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
+    for first in ({"question": f"BVP 的{OTHER_ITEM}"}, {"question": f"DEV 77 {OTHER_ITEM}"}, {"question": OTHER_ITEM}, {"question": "What is the DEV housing made of?"}):
+        pipe.engine.said = [first, NONE]
+        assert outcome(pipe, req) == as_today, first
+        pipe.engine.said = [first, NONE]
+        note = pipe.run_request(req)["reply"]["trace"]["turn"]
+        assert not note["used"] and note["why"].startswith("none"), first
+    for first in ({"question": ""}, {"understood": False, "other": "new", "question": "x"}):  # none was written
+        pipe.engine.said = [first, NONE]
+        assert pipe.run_request(req)["reply"]["trace"]["turn"]["used"], first
 
 
 # --- not understood: the ask-back stays ---
