@@ -8,7 +8,7 @@
 2. 看兩條分支停在哪裡（舊對話關掉時，做到一半的 agent 會停）：
    - `git -C C:/data/tmp/dx/sys1/askseries log -3 --oneline` 與 `status --short`；`git -C C:/data/tmp/dx/sys1/typo3 …` 同樣。
    - 有沒 commit 的改動：先看 `git diff`，是修正做到一半就接著做完，不要丟掉。
-   - 複審有沒有做完：看 `C:/Users/ben.chang/.claude/projects/C--data-Dexmart-rag/5cedbe0b-d4ab-42c7-8599-c4dfcf4e2f5e/subagents/workflows/wf_a46b3720-d2a/journal.jsonl`（先問系列）與 `wf_799ddfc4-e60/journal.jsonl`（錯字補廣），每行一個 agent 的結果。沒有 PASS 就重派一位沒寫過這段程式的 agent 複審；派工內容在同一個 session 資料夾的 `workflows/scripts/`。
+   - 複審有沒有做完：看 `C:/Users/ben.chang/.claude/projects/C--data-Dexmart-rag/5cedbe0b-d4ab-42c7-8599-c4dfcf4e2f5e/subagents/workflows/wf_a46b3720-d2a/journal.jsonl`（先問系列），每行一個 agent 的結果。沒有 PASS 就重派一位沒寫過這段程式的 agent 複審；派工內容在同一個 session 資料夾的 `workflows/scripts/`。
 3. 查主機是不是 `stopped`。
 
 ## 每一格怎麼算完成
@@ -17,7 +17,7 @@
 
 | 順序 | 做什麼 | 分 | 怎麼算完成 |
 |---|---|---|---|
-| 1 | 錯字補廣（`sys-typo3`） | 4 | 複審 PASS 合併；只剩簡體的問題不擋（操作員：不會有簡體字使用者）；再不過就放棄，也算這一格結束 |
+| 1 | 錯字補廣（`sys-typo3`） | 4 | **已完成**：`09dd69f` 合併，`reviews/2026-12-24-typo-wider.md` |
 | 2 | 沒寫型號先問系列（`sys-askseries`） | 7 | 複審 PASS 合併 |
 | 3 | 筆電全套測試 | – | 合併後的 commit 跑 `/data/tmp/dx/sys1/tmp-pm23/suite5/seg.py`、`cmp5.py`；產品造成的新失敗 0 |
 | 4 | 主機第 4 場 | 5 | 照 `host-run-4.md`，腳本在 `C:/data/tmp/dx/sys1/tmp-pm24/`（副本 `docs/briefs/2026-12-24/host4/`）；兩位沒參與實作的 agent 評分；過了才換展示版，並重做備援頁重播與彩排頁 |
