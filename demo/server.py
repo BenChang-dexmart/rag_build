@@ -139,6 +139,37 @@ def _with_language(question: str, turn: str, state: dict) -> str:
     return question
 
 
+def _says_nothing(turn: str) -> bool:
+    """A reply to the ask-back for one detail with nothing in it to search for: its option, 都不是, 沒有, 不知道."""
+    import mvp_answer
+    text = asked.plain(turn).strip(" 。.!！,，")
+    if (text in (*asked.NO_BLINK.values(), *asked.NOT_SURE.values(), *asked.NONE_OF.values())
+            or re.fullmatch(r"都?沒有?|無|都不是|no(?:ne)?(?: of these)?|not? (?:sure|idea)|i don'?t know", text, re.I)):
+        return True
+    text = asked.reading(text)
+    return not (asked.language_alone(turn) or asked._models().search(text) or asked.keys(text) or re.search(r"\d", text)
+                or re.sub(r"[\W_]+", "", asked._NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))))
+
+
+def _with_detail(turn: str, state: dict) -> str:
+    """The question of a reply to the ask-back for one detail; the model of the one that waits is kept, unless the reply
+    changes the subject."""
+    import flow
+    pending = state["pending"].strip()
+    if wanted := asked.language_alone(asked.half(turn)):
+        return f"{asked.plain(pending)}（請用{asked._IN[wanted]}回答）"
+    if asked._models().search(asked.reading(turn)):
+        return asked.follow_up(turn, pending) or turn
+    if asked._SWITCH.search(turn) or flow.SALES_WORD.search(turn):
+        return turn
+    if state["candidates"][0] in asked.NO_BLINK.values() and (n := re.fullmatch(r"\s*(\d{1,2})\s*(?:下|次|times?)?\W*", turn, re.I)):
+        turn = f"閃 {n[1]} 下" if state["candidates"][0] == asked.NO_BLINK["zh"] else f"blinks {n[1]} times"
+    if asked.new_question(turn, pending):
+        model = asked._models().search(asked.reading(pending))
+        return f"{model[0]} {turn}" if model else turn
+    return f"{turn} {pending}"
+
+
 def _resolve(question: str, state, engine) -> str:
     """Apply the pending-question rule shared by clarify and inferred replies. state["last"]: the question before this
     one in the same conversation, as it was asked of the engine; a short follow-up takes it along when nothing is pending."""
@@ -148,6 +179,8 @@ def _resolve(question: str, state, engine) -> str:
         return asked.follow_up(question, state["last"].strip()) or question
     if not isinstance(state.get("pending"), str):
         return question
+    if desk.asks_detail(state):
+        return _with_detail(question, state)
     pending = state["pending"].strip()
     if not pending or (state.get("inferred") is not True and asked.new_question(question, pending)):
         return question
@@ -187,6 +220,12 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     with the options. PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
+    if isinstance(state, dict) and desk.asks_detail(state) and _says_nothing(question):  # desk.layout asks once more, or offers a person
+        pending = state["pending"].strip()
+        return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
+                "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
+                "trace": {"route": [], "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": [],
+                          "detail": {"kind": "situation", "blink": False}}}
     if isinstance(options := _reply_to_offer(question, state), tuple):
         pending = state["pending"].strip()
         lang = mvp4.lang(pending)

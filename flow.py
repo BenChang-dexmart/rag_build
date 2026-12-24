@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 
 import asked
+import desk
 import mvp4
 import reason
 
@@ -34,6 +35,13 @@ PROMPT_V2 = PROMPT.with_name("controller_v2.txt")
 SCHEMA = {"type": "object", "additionalProperties": False,
           "properties": {"reason": {"type": "string"}, "next": {"type": "string", "enum": list(CHOICES)}},
           "required": ["reason", "next"]}
+# DEXRAG_DETAIL=1 (docs/briefs/2026-12-24/ask-detail-spec.md): a question that names one product and nothing to look up is asked
+# for one detail. needs_detail picks the questions, `missing` of the same controller call says what is missing, desk.py asks.
+PROMPT_DETAIL = PROMPT.with_name("controller_detail.txt")
+SCHEMA_DETAIL = {**SCHEMA, "properties": {**SCHEMA["properties"], "missing": {"type": "string", "enum": ["none", "trouble", "item"]}},
+                 "required": ["reason", "next", "missing"]}
+_HOW = re.compile(r"怎麼|如何|[?？]|\bhow (?:do|can|should|to)\b|\b(?:can|should|do|does)\b", re.I)
+_CODE = re.compile(r"(?<![A-Za-z])[A-Z][A-Z0-9_+-]+(?![a-z])")
 # business holds only for a question that writes one of these (demo 2026-12-21: 'OMS1 整顆多重' was called business)
 _SPEC = r"torque|current|voltage|power|weigh\w*|weight|mass|speed|inertia|resistance|load|heat|force|time|memory|space|clearance|gap"
 SALES_WORD = re.compile(
@@ -59,12 +67,33 @@ def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 
 
+def needs_detail(question: str, fact: dict) -> bool:
+    """The fact route found nothing for the one product the question names, and the question writes no number, code, value
+    or other thing to look up."""
+    trace, text = fact.get("trace") or {}, asked.reading(asked.plain(question))
+    if (os.environ.get("DEXRAG_DETAIL") != "1" or fact.get("status") != "abstain" or trace.get("gate") or trace.get("dropped")
+            or len(set(trace.get("route") or []) - set(desk.PROTOCOLS)) != 1 or not asked._models().search(text)):
+        return False
+    rest = asked._models().sub(" ", text)
+    return not (asked.keys(question) or re.search(r"\d", rest) or _CODE.search(rest) and re.search(r"[a-z\u3400-\u9fff]", rest)
+                or desk.VALUE.search(rest) or desk.ASKS.search(_HOW.sub(" ", rest)) or SALES_WORD.search(rest) or desk.danger(question))
+
+
+def blinks(fact: dict) -> bool:
+    """The fault graph has blink counts for the product of the fact reply."""
+    try:
+        import graph1
+        return any(e["src"].get("product") in fact["trace"]["route"] and "blink" in (e["src"]["kind"], e["dst"]["kind"]) for e in graph1.load())
+    except Exception:  # noqa: BLE001 — not readable: the blinks are not asked for
+        return False
+
+
 def parse(raw: str) -> dict:
     """An unreadable or out-of-list reply keeps the fact reply (finish) and says so."""
     o = reason.parse(raw)
     if o.get("next") not in CHOICES:
         return {"next": "finish", "reason": "parse_failed", "raw": raw}
-    return {"next": o["next"], "reason": str(o.get("reason", ""))}
+    return {"next": o["next"], "reason": str(o.get("reason", ""))} | ({"missing": o["missing"]} if o.get("missing") in ("trouble", "item") else {})
 
 
 def fixed(choice: str, question: str, fact: dict) -> dict:
@@ -92,12 +121,17 @@ def lookup_only(question: str, fact: dict, ctl: dict) -> tuple[dict, dict]:
     return dict(fixed(done, question, fact)), {**ctl, "next": done, "reason": f"{ctl['reason']} | {ctl['next']} not run: lookup only"}
 
 
-def control(engine, question: str, fact: dict, prompt: Path = PROMPT) -> dict:
-    """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish."""
+def control(engine, question: str, fact: dict, prompt: Path = PROMPT, detail: bool = False) -> dict:
+    """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish. detail: the
+    request also asks what is missing (PROMPT_DETAIL); "missing" is there when something is."""
     import llm1_host
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     try:
-        return parse(reason.endpoint_llm(messages(question, fact, prompt), SCHEMA, engine.llm_url, engine.llm_model, template))
+        request, schema = messages(question, fact, prompt), SCHEMA
+        if detail:
+            request[0]["content"] += "\n" + PROMPT_DETAIL.read_text("utf-8")
+            schema = SCHEMA_DETAIL
+        return parse(reason.endpoint_llm(request, schema, engine.llm_url, engine.llm_model, template))
     except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
         # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)
         return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
@@ -119,7 +153,7 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
 def choose(engine, question: str, fact: dict, reference: bool = False) -> dict:
     """The controller's choice for this fact reply: {"next", "reason", ...}. v2 with the alarm_lookup rule; reference:
     v1, the prompt step 1 measured, without the rule."""
-    ctl = control(engine, question, fact, PROMPT if reference else PROMPT_V2)
+    ctl = control(engine, question, fact, PROMPT) if reference else control(engine, question, fact, PROMPT_V2, needs_detail(question, fact))
     if not reference and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
         ctl = {"next": "diagnosis", "reason": ctl["reason"] + " | rule: alarm number with a graph row, fact route gave no answer"}
     return ctl
@@ -143,6 +177,7 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     if ctl is None:
         ctl = choose(engine, question, fact, reference)
     controller_s = time.perf_counter() - c0
+    detail = ctl.get("missing") if ctl["next"] in ("finish", "diagnosis", "ask_product") else None
     if ctl["next"] == "business" and not SALES_WORD.search(question):
         ctl = {**ctl, "next": "finish", "reason": f"{ctl['reason']} | business not taken: no sales word in the question"}
     choice = ctl["next"]
@@ -172,6 +207,8 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
         reply = dict(fixed(choice, question, fact))
     reply.setdefault("model", fact.get("model"))
     reply["flow"] = {"next": ctl["next"], "reason": ctl["reason"]}
+    if detail and reply.get("status") == "abstain":
+        reply["trace"] = {**(reply.get("trace") or {}), "detail": {"kind": detail, "blink": blinks(fact)}}
     # the last step's own timings, plus the two steps before it; total_s is the whole request
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}

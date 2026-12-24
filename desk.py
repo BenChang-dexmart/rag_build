@@ -310,8 +310,25 @@ def front(question: str) -> str | None:
     return "unclear" if unreadable(question) else None
 
 
+def asks_detail(state: dict | None) -> bool:
+    """The state of the ask-back for one detail (_ask_detail)."""
+    return bool(state and state.get("pending") and not state.get("inferred") and
+                (state.get("candidates") or [""])[0] in (*asked.NO_BLINK.values(), *asked.NOT_SURE.values()))
+
+
+def asks_made(state: dict | bool | None) -> int:
+    """How often the question that waits in `state` was asked back; two is the most. True: once."""
+    if not isinstance(state, dict):
+        return int(bool(state))
+    if not state.get("pending") or state.get("inferred"):
+        return 0
+    return 2 if (state.get("candidates") or [""])[-1] in asked.NONE_OF.values() else 1
+
+
 def accepts(turn: str, state: dict | None) -> bool:
     """好, OK 謝謝, No, thanks or 不錯 while one name is offered (您是指 DEV 嗎): a reply to it for the engine, not a thank-you."""
+    if asks_detail(state):  # 沒有 is about the blinks; 好 ends the conversation
+        return bool(re.fullmatch(r"\W*(?:沒有?|無|no)\W*", turn, re.I))
     offered = [c for c in (state or {}).get("candidates") or [] if c not in asked.NONE_OF.values()]
     return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1 and
                 (asked.agrees(turn) or re.match(r"\W*no\b", turn, re.I) or re.search(PRAISE, _bare(turn))))
@@ -368,8 +385,24 @@ TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
+# the ask-back for one detail: (答案, 下一步, the option); {m} the model as the question writes it
+DETAIL = {
+    "blink": {"zh": ("還不知道 {m} 出了什麼問題。請問警報燈閃幾下？", "請輸入次數，例如「閃 3 下」。", asked.NO_BLINK["zh"]),
+              "en": ("I do not know yet what is wrong with the {m}. How many times does the alarm LED blink?",
+                     'Type the number, for example "blinks 3 times".', asked.NO_BLINK["en"])},
+    "item": {"zh": ("還不知道要查 {m} 的哪一項。", "請寫出一項，例如端子名稱、參數編號、警報碼，或電壓、尺寸等規格。", asked.NOT_SURE["zh"]),
+             "en": ("I do not know yet which item of the {m} to look up.",
+                    "Type one, for example a terminal, a parameter number, an alarm code, or a rating such as voltage or size.", asked.NOT_SURE["en"])},
+    "situation": {"zh": ("請問 {m} 發生什麼情形，或您想完成什麼？", "請寫出一件事，例如「通電後馬上停」「要改通訊速率」。", asked.NOT_SURE["zh"]),
+                  "en": ("What does the {m} do, or what do you want to do with it?",
+                         'Describe one thing, for example "stops right after power-on" or "change the baud rate".', asked.NOT_SURE["en"])}}
+STILL_VAGUE = {"zh": "還看不出要查手冊的哪一項，需要由工程人員確認。",
+               "en": "I still cannot tell what to look up in the manuals, so an engineer has to check it."}
 PREPARE = {"zh": "請先準備：產品型號、警報碼或燈號、現象與發生時機、接線方式。",
            "en": "Please have ready: the product model, the alarm code or LED pattern, what happens and when, and how it is wired."}
+
+
+OFFERED = ({"zh": "・可選型號：", "en": "・Models: "}, {"zh": "・可選項目：", "en": "・Options: "})  # models; for a detail, what else can be picked
 
 
 def packed(kind: str, lg: str, answer: list, notes=(), sources=(), nxt=(), options=()) -> dict:
@@ -384,7 +417,7 @@ def packed(kind: str, lg: str, answer: list, notes=(), sources=(), nxt=(), optio
                        for x in sec["notes"]],
              "sources": [f"[{s['n']}] {s['title']}" + (("，" if lg == "zh" else ", ") + s["page"] if s["page"] else "") for s in sec["sources"]],
              "next": ["・" + x for x in sec["next"]] +
-                     ([("・可選型號：" if lg == "zh" else "・Models: ") + ("、" if lg == "zh" else ", ").join(options)] if options else [])}
+                     ([OFFERED[kind == "detail"][lg] + ("、" if lg == "zh" else ", ").join(options)] if options else [])}
     head = "【{}】" if lg == "zh" else "[{}]"
     text = "\n\n".join(head.format(h) + "\n" + "\n".join(lines[p]) for p, h in zip(PARTS, HEAD[lg]) if lines[p])
     return {"desk": kind, "lang": lg, "sections": sec, "text": text, "options": list(options)}
@@ -596,9 +629,9 @@ JUDGE = re.compile(r"支援|相容|搭配|適合|建議|推薦|選[型用擇哪]
                    r"\bsupport|\bcompatib|\bsuit|\brecommend|\bshould\b|\breplac|\brepair|\bbroken|\bwhy\b|\bwrong\b|\bcertified", re.I)
 
 
-def layout(reply: dict, question: str, again: bool = False) -> dict:
+def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
-    `again`: the question already has the customer's reply to an ask-back, so the model is not asked for a second time.
+    `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
     lead = ((reply.get("trace") or {}).get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
     if lead:
@@ -628,7 +661,23 @@ def _with_fact(out: dict, fact: dict) -> dict:
                   [*s["sources"], _confirmed_source(fact, len(s["sources"]) + 1, lg)], s["next"], out["options"])
 
 
-def _layout(reply: dict, question: str, again: bool) -> dict:
+def _ask_detail(detail: dict, question: str, again: dict | bool | None) -> dict:
+    """What the question does not say (trace.detail: flow.ask, demo/server.py followup_handoff) is asked for, in one question
+    that waits in the state; after two ask-backs a person is offered. NONE_OF as the last candidate, not shown as an
+    option, marks the last ask-back."""
+    lg, made = lang(question), asks_made(again)
+    if made > 1:
+        return packed("engineer", lg, [STILL_VAGUE[lg]], nxt=[PREPARE[lg], TICKET[lg]])
+    kind = ("situation" if asks_detail(again) or detail["kind"] == "trouble" and not detail["blink"] else
+            "blink" if detail["kind"] == "trouble" else detail["kind"])
+    said, nxt, option = DETAIL[kind][lg]
+    model = asked._models().search(asked.reading(asked.plain(question)))
+    said = said.replace("{m}", model[0]) if model else said.replace(" {m} ", "")
+    return packed("detail", lg, [said], nxt=[nxt], options=[option]) | {"state": {
+        "pending": question, "candidates": [option] + ([asked.NONE_OF[lg]] if made or kind == "situation" else []), "inferred": False}}
+
+
+def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
     lg, zh = lang(question), lang(question) == "zh"
     status, text = reply.get("status"), reply.get("reply") or ""
     nxt = (reply.get("flow") or {}).get("next")
@@ -670,7 +719,10 @@ def _layout(reply: dict, question: str, again: bool) -> dict:
         return packed("model", lg, [CANNOT[lg] + why], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
     if text not in ABSTAIN.values():  # a non-answer with its own reason
         return packed("engineer", lg, [CANNOT[lg] + text], nxt=[TICKET[lg]])
-    route = (reply.get("trace") or {}).get("route") or []
+    trace = reply.get("trace") or {}
+    if trace.get("detail"):
+        return _ask_detail(trace["detail"], (trace.get("corrected") or {}).get("question", question), again)
+    route = trace.get("route") or []
     if nxt == "ask_product" and all(f in PROTOCOLS for f in route) and not again and not models(question):  # no model named: the model first, before "not found"
         return packed("model", lg, [CANNOT[lg] + ("這一題需要先知道您使用的型號，才能查對應的手冊。" if zh else
                                                   "I need to know your model first, to look in its manual.")],

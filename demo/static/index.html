@@ -283,7 +283,7 @@
     error: { text: "錯誤", cls: "tag-error" }
   };
   // the service desk (desk.py): the tag of each kind of reply; the kinds without one need no tag
-  const DESK_STATUS = { model: STATUS.clarify, notfound: STATUS.abstain, rejected: { text: "請重新輸入", cls: "tag-clarify" },
+  const DESK_STATUS = { model: STATUS.clarify, detail: { text: "需要補充資料", cls: "tag-clarify" }, notfound: STATUS.abstain, rejected: { text: "請重新輸入", cls: "tag-clarify" },
     highrisk: { text: "需工程人員確認", cls: "tag-clarify" }, engineer: { text: "需工程人員確認", cls: "tag-clarify" },
     danger: { text: "緊急", cls: "tag-error" }, trouble: { text: "系統錯誤", cls: "tag-error" } };
   // a turn the service did not answer: the tag says which of these happened
@@ -708,7 +708,7 @@
     return reply;
   }
   // the next step is the customer's own (a model, a retry): it stands out, the hand-off does not
-  function asksBack(data) { return data.desk === "trouble" || data.desk === "model" && (data.options || []).length > 0; }
+  function asksBack(data) { return data.desk === "trouble" || (data.desk === "model" || data.desk === "detail") && (data.options || []).length > 0; }
 
   // ---- Messages ----
   function appendUser(turn) {
