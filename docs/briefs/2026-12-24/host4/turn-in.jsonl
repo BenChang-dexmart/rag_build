@@ -1,0 +1,240 @@
+{"key": "stay-01", "question": "Customer: 我們驅動器最高可以吃到幾伏？\nService: 請問是哪一個系列或型號？\nCustomer: DEV的"}
+{"key": "stay-02", "question": "Customer: 紅燈一直閃五下是什麼意思\nService: 請問驅動器是哪一個型號？\nCustomer: 標籤早就磨掉了，看不出來"}
+{"key": "stay-03", "question": "Customer: BVP 連續電流多少\nService: BVPC-F190CE 的最大連續輸出電流是 95 Arms。\nCustomer: 那 EV 呢"}
+{"key": "stay-04", "question": "Customer: 驅動器一直在閃燈，馬達也不轉了\nService: 請問燈一輪閃幾下？\nCustomer: 等我一下喔 我走去現場數"}
+{"key": "stay-05", "question": "Customer: 警報要怎麼清掉\nService: 請問是哪一個型號的驅動器？\nCustomer: 好像是M1吧 不太確定"}
+{"key": "stay-06", "question": "Customer: LC1可以接多少V\nService: 您問的是電源電壓，還是類比輸入的電壓？\nCustomer: 電源啦"}
+{"key": "stay-07", "question": "Customer: 請問 DEV 的回生電阻要選幾歐姆？\nService: 回生電阻要用 5 ohm 以上。\nCustomer: 瓦數咧"}
+{"key": "stay-08", "question": "Customer: 想讓馬達慢慢加速，時間要去哪裡設定\nService: 請問您用的是哪一個系列？\nCustomer: 我看一下…EVDR-K045CQE"}
+{"key": "stay-09", "question": "Customer: 終端電阻是撥哪一個開關\nService: 請問是哪一個型號？通訊走 RS485 還是 CAN？\nCustomer: DEV，走CAN"}
+{"key": "stay-10", "question": "Customer: OMS2 上面的 SW1-1 是做什麼用的？\nService: SW1-1 是內部 CANBUS 終端電阻 120R，ON 有接、OFF 沒接。\nCustomer: 那1-2呢"}
+{"key": "stay-11", "question": "Customer: AFS 三相220的電要進哪幾支腳\nService: 三相 220VAC 接 L1、L2、L3。\nCustomer: 可是我們廠裡只有單相的欸"}
+{"key": "stay-12", "question": "Customer: EV 馬達三條線的顏色怎麼對\nService: U 是紅色、V 是白色、W 是黑色。\nCustomer: 謝謝！那這三條的螺絲要鎖多緊"}
+{"key": "stay-13", "question": "Customer: 我想改鮑率\nService: 請問要改的是哪一個型號？\nCustomer: 現場有兩種，先弄BVP那台"}
+{"key": "stay-14", "question": "Customer: 這顆的站號要在哪裡撥？\nService: 請問是哪一個型號？\nCustomer: DEV 啦，C版的"}
+{"key": "stay-15", "question": "Customer: DEV D版 兩軸站號要設3跟4，指撥怎麼打\nService: D 版以後：SW2-1 撥 1、SW2-2 撥 0。\nCustomer: 啊拍謝 我這台是C版才對"}
+{"key": "stay-16", "question": "Customer: 燈閃7下停一下又閃7下\nService: 請問是哪一個型號的驅動器？\nCustomer: 不知道欸，之前的工程師離職了沒人知道"}
+{"key": "stay-17", "question": "Customer: 保護的電壓可以自己調嗎\nService: 您要調的是過電壓還是低電壓保護？是哪一個型號？\nCustomer: 過電壓，M1的"}
+{"key": "stay-18", "question": "Customer: LC1 過壓保護出廠值是多少\nService: 參數 05-10 的出廠值是 5800（單位 0.01V），也就是 58 V。\nCustomer: 低的那個呢"}
+{"key": "stay-19", "question": "Customer: OMS1 額定電流幾安？\nService: 額定輸出電流是 10 A（rms）。\nCustomer: 瞬間可以衝到多少"}
+{"key": "stay-20", "question": "Customer: RMS1 外接 BiSS 編碼器的腳位給我一下\nService: 1：5V、2：GND、3：CLK+、4：CLK-、5：DATA-、6：DATA+。\nCustomer: 如果改用RS485的編碼器，順序會變嗎"}
+{"key": "stay-21", "question": "Customer: 剎車的兩條線要插哪個接頭\nService: 請問是哪一個型號？\nCustomer: 板子上面印 LC1R-L025R"}
+{"key": "stay-22", "question": "Customer: 關電之後要等多久才可以再送電？\nService: 請問是哪一個系列的驅動器？\nCustomer: 大概抓一個就好，我人站在機台前面等"}
+{"key": "stay-23", "question": "Customer: MIT模式 kp 最大可以下到多少\nService: Kp 的範圍是 0 到 500。\nCustomer: kd 也是500嗎？"}
+{"key": "stay-24", "question": "Customer: 馬達極數要去哪一個參數改？\nService: 請問您的驅動器是哪一個系列？\nCustomer: 呃…我問一下同事再跟你說"}
+{"key": "stay-25", "question": "Customer: DEV 要讀報警碼，暫存器是哪一個\nService: M1 的報警 No. 在監視資料 4601h。\nCustomer: 我要的是第二顆馬達的"}
+{"key": "stay-26", "question": "Customer: DEV 走 CANopen，要讓它定時回報自己還在線上，要開什麼\nService: 您說的是心跳（HeartBeat）功能嗎？\nCustomer: 對對 就是那個"}
+{"key": "stay-27", "question": "Customer: CANopen 節點1開機後會先丟哪個ID出來\nService: 上線報文（Boot-up）的 ID 是 700h + Node-ID，節點 1 就是 701h。\nCustomer: 裡面的資料是什麼"}
+{"key": "stay-28", "question": "Customer: EV的485一條線上最多掛幾台\nService: 一般 RS-485 通訊最多 14 台。\nCustomer: 我是要跑 Multi-drive，這樣也可以14台？"}
+{"key": "stay-29", "question": "Customer: LC1 低店壓是閃幾下\nService: 您是指「低電壓」嗎？\nCustomer: 嗯嗯打錯字"}
+{"key": "stay-30", "question": "Customer: 回身電阻要配多粗的線？\nService: 您是指回生電阻嗎？另外請問驅動器型號？\nCustomer: 是，機身寫M1C-N016RE"}
+{"key": "stay-31", "question": "Customer: OMS2 電流比較大的那款，額定是多少安\nService: OMS2C/E-N030RE 額定 30 A（需額外散熱）。\nCustomer: 啊小的勒"}
+{"key": "stay-32", "question": "Customer: DEV 485線被扯掉的話可以讓它自己停機嗎\nService: 可以，參數 05-17 設定通訊逾時時間，例如 1000 就是斷線 1000 ms 後啟動保護。\nCustomer: 這個改完要重開機才算數嗎"}
+{"key": "stay-33", "question": "Customer: EV 要改成 Modbus ASCII 怎麼弄\nService: 把 SW2 的 No.5 撥到 ON。\nCustomer: OK感謝～ 撥完直接就能用？還是要關電"}
+{"key": "stay-34", "question": "Customer: 旋鈕調速的最高轉速要限制，是哪一個參數\nService: 請問您用的是哪一個系列？\nCustomer: 拜託快一點 產線停在這邊"}
+{"key": "stay-35", "question": "Customer: M1 有扭力模式可以用嗎？\nService: M1 沒有獨立的轉矩模式，但各控制模式都可以設定轉矩限制。\nCustomer: 喔所以想控扭力只能靠那個限制就對了"}
+{"key": "stay-36", "question": "Customer: BVP的抱閘接哪一支腳\nService: 接 CN4 第 16 腳 POUT2（外部電磁剎車控制輸出）。\nCustomer: 它最多能推幾安培的剎車啊"}
+{"key": "stay-37", "question": "Customer: CAN_H 是第幾支腳？我這台 BVP\nService: BVP 的 CN2 第 2 腳是 CAN_H。\nCustomer: 等等 我插的是DEV，看錯台了，它的CN5"}
+{"key": "stay-38", "question": "Customer: EV E.00 版的 B+ 跟 B- 線頭要剝多長\nService: B+、B- 的被覆剝線長度是 14 ~ 15 mm。\nCustomer: 旁邊那條細的DC+也剝一樣長？"}
+{"key": "stay-39", "question": "Customer: 馬達轉個幾秒就自己停，燈閃三下\nService: 請問是哪一個型號的驅動器？\nCustomer: EV的。線是上禮拜才換新的說"}
+{"key": "stay-40", "question": "Customer: CiA402 歸原 method 37 是在做什麼\nService: Method 37 是直接把當前位置設為原點。\nCustomer: 33跟34咧？"}
+{"key": "stay-41", "question": "Customer: CiA402 的 mode 8 是哪一種模式？\nService: 8 是 Cyclic sync position mode（CSP）。\nCustomer: 瞭解。要歸零的時候要切成幾號"}
+{"key": "stay-42", "question": "Customer: 冬天零下的地方能用嗎\nService: 請問您要用的是哪一個型號？\nCustomer: 最大台、寫190A的那個"}
+{"key": "stay-44", "question": "Customer: LC1沒有外殼的那種長寬高多少\nService: 全寬 80.0、全深 55.0、全高 25.36 mm。\nCustomer: 有殼的也給我"}
+{"key": "stay-45", "question": "Customer: DEV 上面那顆橘燈一直閃，是怎樣\nService: STA 燈閃爍表示有收到通訊訊號但無法辨識，常見是通訊速度或協定設定不對。\nCustomer: 欸它現在變成完全不亮了"}
+{"key": "stay-46", "question": "Customer: 類比要用 0~10V 的，參數設哪裡\nService: 請問是哪一個系列？\nCustomer: EV。啊我講錯，控制器出來是0~5V才對"}
+{"key": "stay-47", "question": "Customer: 報警的歷史紀錄能看到幾筆\nService: 請問是哪一個系列？\nCustomer: DEV，我兩軸都有接"}
+{"key": "stay-48", "question": "Customer: AFS 1000W 的連續電流？\nService: AFSDR-U1K0R 系列的連續輸出電流是 8.8 A。\nCustomer: 500W那支幫我一起查"}
+{"key": "stay-49", "question": "Customer: OMJ1 EtherCAT 接頭的第2腳是什麼\nService: OMJ1 的 EtherCAT 第 2 腳是 VBAT+。\nCustomer: 咦 所以OMS2的也是電源？"}
+{"key": "stay-50", "question": "Customer: RMS1 做NSC校正 duty要打多少\nService: 運轉 Duty 建議值是 200（單位 0.1%）。\nCustomer: 電流那格也要填，填多少"}
+{"key": "stay-51", "question": "Customer: RMS1 校正結果的 Max、Min 要落在哪個範圍才算過\nService: Max 和 Min 要在 -255 ~ 255 之間，並顯示 Pass。\nCustomer: 有過了！接下來還要按什麼嗎"}
+{"key": "stay-52", "question": "Customer: STO 那兩支腳要給幾伏才會動\nService: 請問是哪一個型號？\nCustomer: 銘牌被機構擋住，拆不下來看"}
+{"key": "stay-53", "question": "Customer: DEV 寫一筆參數到EEP要等多久\nService: 每次寫入 EEP 大約要等 20 ms。\nCustomer: 有點久…寫RAM會不會快一點"}
+{"key": "stay-54", "question": "Customer: 剎車是有電才放開，還是沒電才放開？\nService: 請問是哪一個系列、搭配什麼馬達？\nCustomer: EV，馬達就跟你們買的標準品"}
+{"key": "stay-55", "question": "Customer: EV有編碼器的機種，轉速最低可以多低\nService: 編碼器機種的轉速設定範圍是 10 ~ 3500 r/min。\nCustomer: 霍爾的是不是就沒辦法這麼慢"}
+{"key": "stay-56", "question": "Customer: BVP 油門第0段正轉的最高轉速，出廠是設多少\nService: 參數 03-17，出廠值 3000。\nCustomer: 那低速的呢"}
+{"key": "stay-57", "question": "Customer: DEV 可以兩個通道一起推同一顆馬達嗎\nService: 可以，參數 02-17 設為 1（雙通道並接驅動單個馬達）。\nCustomer: 讚 那編碼器線是插1還是插2"}
+{"key": "stay-58", "question": "Customer: M1 電源跟馬達那排端子用幾號線\nService: CN1 適用 2.5 ~ 4 mm²（14 ~ 12 AWG）的線。\nCustomer: 然後 I/O 那一排"}
+{"key": "stay-59", "question": "Customer: EV 的 X1 可以直接吃 PLC 的24V嗎？\nService: 請問是 24V 機種（EVDR-K045）還是 48V 機種（EVDR-N045）？\nCustomer: 後面那個"}
+{"key": "stay-60", "question": "Customer: DEV配24V 200W的馬達，額定輸出%要設多少\nService: 參數 02-18 請設為 500。\nCustomer: 我剛翻了一下馬達，是400W的不是200"}
+{"key": "stay-61", "question": "Customer: MIT回傳的錯誤碼 0xA 是啥\nService: 0xA 是過電流。\nCustomer: 眼睛花了 是B不是A"}
+{"key": "stay-62", "question": "Customer: VA-OUT 的轉速到達範圍出廠值是多少？\nService: 請問是哪一個系列？\nCustomer: LC1，不過這種東西出廠應該都差不多吧"}
+{"key": "stay-63", "question": "Customer: 用廣播送完一筆，要隔多久才能送下一筆\nService: 請問是哪一個系列的驅動器？\nCustomer: 我還在選型啦，就先用EV算"}
+{"key": "stay-64", "question": "Customer: How big is the internal bus capacitance on the EV?\nService: Is yours a 24/12 V model or the 48 V model?\nCustomer: 48, and the sticker says D.02"}
+{"key": "stay-65", "question": "Customer: What's the rated current of the RMS1?\nService: The rated output current is 12 A (rms).\nCustomer: and peak?"}
+{"key": "stay-66", "question": "Customer: my drive blinks 6 times then pauses, what is wrong\nService: Which model is it?\nCustomer: no idea, the label fell off years ago"}
+{"key": "stay-68", "question": "Customer: How do I reset an alarm?\nService: Which drive series do you have?\nCustomer: AFS I think, it's the one that runs straight off the mains"}
+{"key": "stay-69", "question": "Customer: How far should the encoder magnet sit from the chip?\nService: Which joint drive do you use: OMJ1, OMS1 or OMS2?\nCustomer: let me check... it's round, 50 mm, so OMJ1"}
+{"key": "stay-70", "question": "Customer: EV, SW2 switch 1 on, 2 and 3 off. What baud rate is that?\nService: That is 19200 bps.\nCustomer: Oops, I looked at it upside down. All three are off."}
+{"key": "stay-71", "question": "Customer: Where do I set the encoder resolution on the M1?\nService: Parameter 01-06; the default is 2500 pulses per revolution.\nCustomer: Great, thanks. Does it kick in right away or do I power cycle?"}
+{"key": "stay-72", "question": "Customer: Can the EV stop by itself when the RS485 master goes silent?\nService: Yes, parameter 09-12 (RS485 timeout) does that; the default 0 means no timeout.\nCustomer: what's the longest I can put in there"}
+{"key": "stay-73", "question": "Customer: What does the STA light on the BVP tell me?\nService: Is it steady, blinking or off?\nCustomer: sort of flickering, hard to say, I'd call it blinking"}
+{"key": "stay-74", "question": "Customer: CANopen: which ID does TPDO1 use?\nService: TPDO1 uses 180h + Node ID.\nCustomer: TPDO3?"}
+{"key": "stay-75", "question": "Customer: What size of resistor do I need for braking?\nService: Do you mean the regenerative resistor? And which model is it for?\nCustomer: yes that one, it's going on a DEV"}
+{"key": "switch-01", "question": "Customer: 過壓報警電壓是幾伏\nService: 請問是哪一個型號的驅動器？\nCustomer: 對了 RS485 的終端電阻要怎麼打開"}
+{"key": "switch-02", "question": "Customer: DEV 的 ALM 燈一直在閃是什麼意思\nService: 請問燈號一個循環閃幾下？\nCustomer: 先不管燈，DEV 兩路輸出可以並起來推一顆大馬達嗎"}
+{"key": "switch-03", "question": "Customer: BVP 輸出電流多大\nService: 您要問的是最大連續輸出電流，還是峰值電流？\nCustomer: BVP 的 STO 沒接會怎樣"}
+{"key": "switch-04", "question": "Customer: M1 CN6 第 9 腳是什麼\nService: M1 的 CN6 第 9 腳是 A0X，類比信號 0，預設功能 SPD-IN。\nCustomer: CN4 那個接頭要買哪一顆對手件來配"}
+{"key": "switch-05", "question": "Customer: lc1 pwr燈閃5下是怎樣\nService: LC1 的 PWR LED 閃 5 次是低電壓，電源輸入電壓低於驅動器可接受的下限。\nCustomer: 有外殼的版本長寬高多少"}
+{"key": "switch-06", "question": "Customer: EV 可以接幾台\nService: 您是要問 RS-485 最多可以連接幾台驅動器嗎？\nCustomer: 等等我先問別的，EV 的 SW2 第 4 支撥碼是做什麼用的"}
+{"key": "switch-07", "question": "Customer: 煞車線要接到哪個接頭\nService: 請問您用的是哪一個型號？\nCustomer: 你們有支援 EtherCAT 的驅動器嗎"}
+{"key": "switch-08", "question": "Customer: OMS2 額定電流多少\nService: 請問是 N015 還是 N030 的機種？\nCustomer: OMS2 用的電源接頭是哪一款"}
+{"key": "switch-09", "question": "Customer: MIT 模式的 motor_id 可以設哪些值\nService: 有效範圍是 0x01～0x0F、0x21～0x2F、0x41～0x4F、0x61～0x6F。\nCustomer: 另外同一條 CAN 最多能掛幾顆馬達"}
+{"key": "switch-10", "question": "Customer: CANopen 心跳封包的 ID 是多少\nService: 心跳報文的 ID 是 700h + Node-ID。\nCustomer: EMCY 的封包又是用哪個 ID 發出來的"}
+{"key": "switch-11", "question": "Customer: 報警要怎麼解除\nService: 請問是哪一個型號的驅動器？\nCustomer: 啊還有，DEV 可以直接吃 24V 的電源嗎"}
+{"key": "switch-12", "question": "Customer: 加速時間出廠預設是多少\nService: 請問您問的是哪一個型號？\nCustomer: 改完通訊 ID 一定要斷電重開嗎"}
+{"key": "switch-13", "question": "Customer: DEV 的 SW2 要怎麼撥，我要軸1是3號\nService: 請問您的 DEV 是 D 版以後，還是 C 版以前？\nCustomer: DEV 的 CN8 能不能接 CAN"}
+{"key": "switch-14", "question": "Customer: BVP 上面的燈閃超快是怎麼了\nService: 請問是綠色的 PWR-LED，還是橙色的 STA-LED 在閃？\nCustomer: 改問一下，BVP 電壓掉到幾伏會報低壓"}
+{"key": "switch-15", "question": "Customer: EV 外接的調速電位器要用幾 K 的\nService: EV 的外部電位器使用 20kΩ。\nCustomer: 馬達極數有限制嗎"}
+{"key": "switch-16", "question": "Customer: M1E 過壓放電是幾伏\nService: M1E 的過壓放電電壓是 60 VDC，可以調整。\nCustomer: 鋁板要多大片散熱才夠"}
+{"key": "switch-17", "question": "Customer: AFS 的 DC BUS 過壓上限多少\nService: AFS 的 DC BUS 過電壓上限是 390 VDC。\nCustomer: 順便問一下，單相 220 進電是接 L1 L2 還是 L2 L3"}
+{"key": "switch-18", "question": "Customer: OMJ1E 剎車接頭是哪個料號\nService: OMJ1E 的 MBRAKE 連接器是 BM02B-GHS-TBT(LF)(SN)。\nCustomer: 磁鐵跟編碼器 IC 中間要留多少距離"}
+{"key": "switch-19", "question": "Customer: RMS1 內圈磁環外徑幾 mm\nService: RMS1 內圈磁環的外徑是 33 ± 0.2 mm。\nCustomer: 做 NSC 校正的時候運轉電流建議設幾安"}
+{"key": "switch-20", "question": "Customer: 輸入電壓範圍是多少\nService: 請問是哪一個型號的驅動器？\nCustomer: 算了先問這個，BVP 的安裝孔距是多少"}
+{"key": "switch-21", "question": "Customer: CiA402 歸原模式怎麼從 statusword 看有沒有成功\nService: bit 13 = 0、bit 12 = 1、bit 10 = 1 時，表示歸原程序成功完成。\nCustomer: 用多圈絕對型編碼器的話還需要做歸原嗎"}
+{"key": "switch-22", "question": "Customer: 6060h 填 8 是什麼模式\nService: 6060h 設為 8 是 Cyclic sync position mode。\nCustomer: 607Eh 你們有支援嗎"}
+{"key": "switch-23", "question": "Customer: dev 的 05-17 是幹嘛的\nService: 05-17 是「RS485/CAN 通訊逾時」，設 0 為無效，設 1,000 是失去連線 1,000ms 後啟動保護。\nCustomer: 我要從 RS485 改成用 CAN，是動哪個參數"}
+{"key": "switch-24", "question": "Customer: LC1 RS485 鮑率參數最高可以選到多少\nService: 參數 09-20 最高可以選到 5，也就是 230400 bps。\nCustomer: J17 三支腳分別是什麼"}
+{"key": "switch-25", "question": "Customer: EV 馬達轉幾秒鐘就自己停掉，是哪裡有問題\nService: 請問停下來之後 LED 閃幾下？\nCustomer: EV 的 CN1 螺絲要鎖多緊"}
+{"key": "switch-26", "question": "Customer: BVP低亞報警是幾V\nService: 您是指「低壓報警」電壓嗎？\nCustomer: BVP 的 CAN 速度最快多少"}
+{"key": "switch-27", "question": "Customer: DEV 的回升電阻要用幾歐姆\nService: 您是指「回生電阻」嗎？\nCustomer: 還有 DEV 主電源的保險絲要用幾安的"}
+{"key": "switch-28", "question": "Customer: M1 編馬器要接哪個頭\nService: 您是指「編碼器」要接哪個連接器嗎？\nCustomer: M1 的 STO 要給幾伏"}
+{"key": "switch-29", "question": "Customer: LC1 霍耳序列錯誤會閃幾次\nService: 您是指「霍爾序列錯誤」嗎？\nCustomer: LC1 用類比調速，輸入電壓範圍到幾伏"}
+{"key": "switch-30", "question": "Customer: EV 的轉巨限制預設幾%\nService: 您是指「轉矩限制」嗎？\nCustomer: EV 電源線的皮要剝多長"}
+{"key": "switch-31", "question": "Customer: DEV 過壓報警是多少伏\nService: DEV 的過壓報警電壓是 85 VDC。\nCustomer: 過壓放電從幾伏開始"}
+{"key": "switch-32", "question": "Customer: BVP 放倉庫的話溫度限制多少\nService: BVP 的保存溫度是 -20～70 ℃。\nCustomer: 夏天機櫃裡大概 45 度，這樣開機跑還在規格內嗎"}
+{"key": "switch-33", "question": "Customer: M1C 可以連續輸出幾安\nService: M1C 的最大連續輸出電流是 16 A。\nCustomer: 瞬間最高能衝到多少"}
+{"key": "switch-34", "question": "Customer: DEV 的加速時間可以設多長\nService: 您要問的是數位加速時間，還是緩加速時間（S 曲線）？\nCustomer: DEV 的 VA-OUT 判定轉速到達的範圍是用哪個參數調"}
+{"key": "switch-35", "question": "Customer: LC1 過壓報警設在哪裡\nService: LC1 的過壓報警電壓是 58 VDC，對應參數 05-10。\nCustomer: 過速報警出廠設幾轉"}
+{"key": "switch-36", "question": "Customer: TPDO1 的 CAN ID 怎麼算\nService: TPDO1 的 CAN ID 是 180h + Node ID。\nCustomer: 我要送 RPDO1 給驅動器，ID 要填什麼"}
+{"key": "switch-38", "question": "Customer: DEV 軸 1 的報警碼讀哪個位址\nService: 軸 1 的報警錯誤碼在 0003h。\nCustomer: 想把以前的報警紀錄清掉要寫哪個位址"}
+{"key": "switch-39", "question": "Customer: OMS1 的 SW1-1 是做什麼的\nService: SW1-1 是 CANBUS 內部 120R 終端電阻的開關，ON 為使用。\nCustomer: J2 第 6 腳是什麼"}
+{"key": "switch-40", "question": "Customer: EV 的 STA 燈完全不亮正常嗎\nService: STA LED 熄滅表示 RS-485 通訊無訊號，也就是未連接。\nCustomer: ALM 那顆一直亮著都沒在閃，這代表什麼"}
+{"key": "switch-41", "question": "Customer: OMS2 最大電流可以撐幾秒\nService: 請問是 15A 還是 30A 的機種？\nCustomer: 對了 OMS2 走 EtherCAT 有支援哪些模式"}
+{"key": "switch-42", "question": "Customer: 抱閘可以吃多少電流\nService: 請問是哪一個型號的驅動器？\nCustomer: DEV 的抱閘有辦法吸住之後再降電壓嗎"}
+{"key": "switch-43", "question": "Customer: 你好，我們 AGV 上面用 DEV，想請問 CN7 的數位輸入如果用外部電源可以吃幾伏\nService: 您要問的是 X0、X1 數位輸入，還是 XH0～XH3 差動輸入？\nCustomer: 不好意思我同事剛好在問另一件事比較急，DEV 的馬達動力線跟信號線可不可以走在同一個線槽裡面"}
+{"key": "switch-44", "question": "Customer: M1 的 UART 鮑率多少\nService: M1 的 UART 是 115200 bps，Modbus ASCII。\nCustomer: 了解。我們另外一台機器是用 BVP，想在 CN3 外接可變電阻調速，請問要買幾歐姆的"}
+{"key": "switch-45", "question": "Customer: 驅動器裝在機櫃裡，散熱面旁邊要留多少空間\nService: 請問是哪一個型號？\nCustomer: 剛收到一台 EV，盒子裡應該要有哪些配件"}
+{"key": "switch-47", "question": "Customer: Modbus 讀寄存器用哪個功能碼\nService: 讀取寄存器使用功能碼 03。\nCustomer: 用廣播送指令的話從站會回嗎"}
+{"key": "switch-48", "question": "Customer: CAN 的鮑率要設哪個參數\nService: 請問是哪一個型號的驅動器？\nCustomer: Node ID 設成 0 會變怎樣"}
+{"key": "switch-49", "question": "Customer: DEV 軸2 的報警碼在哪個寄存器\nService: 軸 2 的報警錯誤碼在 0013h。\nCustomer: 能不能設成一軸報警另一軸也跟著停"}
+{"key": "switch-50", "question": "Customer: MIT 的 Kp 可以給到多大\nService: Kp 的範圍是 0～500。\nCustomer: 只做純速度控制的時候 Kp 要填多少"}
+{"key": "switch-51", "question": "Customer: MIT 回傳錯誤碼 0xB 是啥\nService: 0xB 是 Mos 過溫。\nCustomer: 位置超過 PMax 就跳保護，這個可以關掉嗎"}
+{"key": "switch-52", "question": "Customer: DEV 的 PWM 頻率可以自己改嗎\nService: 參數 02-19 是 PWM 頻率，手冊寫一般使用請勿調整，如需調整請洽原廠。\nCustomer: 兩路並接推一顆馬達時，回授線是插 M1 還是 M2"}
+{"key": "switch-53", "question": "Customer: BVP 連續電流幾安\nService: BVP 的最大連續輸出電流是 95 Arms。\nCustomer: 主電源的接觸器是由哪支腳控制"}
+{"key": "switch-54", "question": "Customer: EVDR 跟 EVER 差在哪\nService: EVER 是 EMI CISPR22 Class B 相容版本，EVDR 是 EV 系列驅動器。\nCustomer: SW1 站號最多可以撥到幾號"}
+{"key": "switch-55", "question": "Customer: 尺寸？\nService: 請問是哪一個型號？\nCustomer: 保固多久"}
+{"key": "switch-56", "question": "Customer: 編碼器接頭的腳位可以給我嗎\nService: 請問是哪一個型號的驅動器？\nCustomer: 手冊有中文版的可以下載嗎"}
+{"key": "switch-57", "question": "Customer: DEV 跳報警了，要怎麼看是哪一種異常\nService: 請問 ALM LED 閃幾下？\nCustomer: 另外想問 DEV 能不能推有刷馬達"}
+{"key": "switch-58", "question": "Customer: BVP 閃三下是什麼\nService: 閃爍 3 次是馬達回授訊號錯誤，霍爾或 Encoder 訊號異常或未連接。\nCustomer: CN2 第 5 腳出來是幾伏"}
+{"key": "switch-59", "question": "Customer: EV 可以輸出幾瓦\nService: 請問是 24V 的 K045，還是 48V 的 N045？\nCustomer: EV 的類比輸入可以改成 0 到 10V 嗎"}
+{"key": "switch-60", "question": "Customer: LC1 X0 預設是什麼功能\nService: LC1 的 X0 預設功能是 START/STOP(FWD)。\nCustomer: 0-5V 的調速訊號要進哪支腳"}
+{"key": "switch-61", "question": "Customer: DEV CN5 第 4 腳是什麼\nService: DEV 的 CN5 第 4 腳是 RS485_A。\nCustomer: 如果換成 BVP，RS485 A 是在 CN2 的第幾腳"}
+{"key": "switch-62", "question": "Customer: 馬達停住之後要有力氣撐著，參數怎麼設\nService: 請問是哪一個型號的驅動器？\nCustomer: 馬達轉的方向跟我要的相反，哪個參數可以改"}
+{"key": "switch-63", "question": "Customer: RMS1 額定電流幾安\nService: RMS1 的額定輸出電流是 12 A。\nCustomer: OMS1 大概多大一顆"}
+{"key": "switch-64", "question": "Customer: What is the overvoltage alarm level?\nService: Which drive model are you using?\nCustomer: Does the BVP need power on STO before it will run?"}
+{"key": "switch-65", "question": "Customer: AFS under voltage limit?\nService: The DC BUS under voltage limit of the AFS is 115 VDC.\nCustomer: By the way, what regenerative resistor should I put on CN2"}
+{"key": "switch-66", "question": "Customer: rated current of the OMS2\nService: Is it the N015 or the N030 model?\nCustomer: How big should the air gap to the encoder magnet be on the OMS2?"}
+{"key": "switch-67", "question": "Customer: My DEV alarm LED keeps blinking, what does that mean?\nService: How many times does it blink in each cycle?\nCustomer: Forget that for now. Can the DEV run two motors at the same time?"}
+{"key": "switch-68", "question": "Customer: RMS1 supply voltage range\nService: The rated supply voltage of the RMS1 is 24 to 48 VDC.\nCustomer: which interfaces can I use for the auxiliary encoder"}
+{"key": "switch-69", "question": "Customer: How do I reset an alarm?\nService: Which drive model is it?\nCustomer: How many AFS drives can I put on one RS485 line?"}
+{"key": "switch-70", "question": "Customer: How do I set the EV to 115200?\nService: Set SW2-3 to ON and SW2-2 and SW2-1 to OFF.\nCustomer: what does alarm code 13 mean"}
+{"key": "switch-71", "question": "Customer: Which NMT command starts a node?\nService: Command 01h, Start remote node; the node enters the Operational State.\nCustomer: Also, my heartbeat data shows 7F. What state is that?"}
+{"key": "switch-72", "question": "Customer: OMJ1E max current\nService: The maximum output current of the OMJ1E is 18 A for 5 sec+.\nCustomer: pin 9 on the IO connector is what"}
+{"key": "switch-73", "question": "Customer: What is the operating temperature?\nService: Which model do you mean?\nCustomer: Do you have a drive that takes 110 VAC directly?"}
+{"key": "switch-74", "question": "Customer: What speed range does the encoder version of the EV have?\nService: Do you mean the range in speed control mode or in position control mode?\nCustomer: Before I touch the EV wiring, how long do I have to wait after switching the power off?"}
+{"key": "switch-75", "question": "Customer: M1 digital input voltge\nService: Do you mean the digital input voltage?\nCustomer: What wire size fits the power connector CN1 on the M1?"}
+{"key": "one-typo-01", "question": "Customer: EV 的鮑綠要怎麼設定"}
+{"key": "one-typo-02", "question": "Customer: DEV 過壓包警是幾伏"}
+{"key": "one-typo-03", "question": "Customer: M1 的編馬器電源是幾伏"}
+{"key": "one-typo-04", "question": "Customer: BVP190A 的連續電劉多少"}
+{"key": "one-typo-05", "question": "Customer: LC1 的工作溫肚範圍"}
+{"key": "one-typo-06", "question": "Customer: OMS2 支援哪些通訊斜定"}
+{"key": "one-typo-07", "question": "Customer: EV 有哪些保護工能"}
+{"key": "one-typo-08", "question": "Customer: M1 過載包護多久會動作"}
+{"key": "one-typo-09", "question": "Customer: OMS1 編瑪器的解析度"}
+{"key": "one-typo-10", "question": "Customer: EV 減速時見可以設多久"}
+{"key": "one-typo-11", "question": "Customer: DEV 的電源端紫要怎麼接"}
+{"key": "one-typo-12", "question": "Customer: M1 有幾種控治模式"}
+{"key": "one-typo-13", "question": "Customer: RMS1 磁鐵的安莊距離"}
+{"key": "one-typo-14", "question": "Customer: BVP 驅動氣的尺寸"}
+{"key": "one-typo-15", "question": "Customer: EV 警報重制怎麼做"}
+{"key": "one-typo-16", "question": "Customer: LC1 的由門訊號是幾伏"}
+{"key": "one-typo-17", "question": "Customer: DEV 剎車施放電壓"}
+{"key": "one-typo-18", "question": "Customer: AFS 的轉數範圍"}
+{"key": "one-good-01", "question": "Customer: EV 掛耳的孔距"}
+{"key": "one-good-02", "question": "Customer: DEV 剎車釋放要多久"}
+{"key": "one-good-03", "question": "Customer: M1 的脈波輸入頻率上限"}
+{"key": "one-good-04", "question": "Customer: BVP 可以抗突波嗎"}
+{"key": "one-good-05", "question": "Customer: LC1 的油門死區怎麼設"}
+{"key": "one-good-06", "question": "Customer: OMS2 的背隙多大"}
+{"key": "one-good-07", "question": "Customer: EV 的力矩常數"}
+{"key": "one-good-08", "question": "Customer: DEV 的漣波電流"}
+{"key": "one-good-09", "question": "Customer: M1 有沒有浪湧保護"}
+{"key": "one-good-10", "question": "Customer: RMS1 的偏心誤差"}
+{"key": "one-good-11", "question": "Customer: OMS1 的峰值持續時間"}
+{"key": "one-good-12", "question": "Customer: BVP 的絕緣耐壓"}
+{"key": "one-good-13", "question": "Customer: EV 停電後會記住位置嗎"}
+{"key": "one-good-14", "question": "Customer: LC1 的靜態電流"}
+{"key": "one-vague-01", "question": "Customer: DEV 有點問題想問一下"}
+{"key": "one-vague-02", "question": "Customer: 我的 EV 好像怪怪的"}
+{"key": "one-vague-03", "question": "Customer: BVP 不太正常怎麼處理"}
+{"key": "one-vague-04", "question": "Customer: OMS1 不會動了"}
+{"key": "one-vague-05", "question": "Customer: M1 沒反應"}
+{"key": "one-vague-06", "question": "Customer: LC1 怎麼用啊"}
+{"key": "one-vague-07", "question": "Customer: OMS2 要怎麼設定"}
+{"key": "one-vague-08", "question": "Customer: 我想問 DEV 的設定"}
+{"key": "one-vague-09", "question": "Customer: EV 的參數怎麼弄"}
+{"key": "one-vague-10", "question": "Customer: M1 出現警報怎麼辦"}
+{"key": "one-vague-11", "question": "Customer: BVP 燈一直閃"}
+{"key": "one-vague-12", "question": "Customer: EV 通訊有問題"}
+{"key": "one-vague-13", "question": "Customer: DEV 接線問題"}
+{"key": "one-vague-14", "question": "Customer: OMS2 連不上電腦"}
+{"key": "one-vague-15", "question": "Customer: OMJ1E 用到一半會停"}
+{"key": "one-vague-16", "question": "Customer: LC1 的資料"}
+{"key": "one-vague-17", "question": "Customer: M1 壞掉了怎麼辦"}
+{"key": "one-vague-18", "question": "Customer: RMS1 不準"}
+{"key": "one-vague-19", "question": "Customer: BVP 馬達轉起來不順"}
+{"key": "one-vague-20", "question": "Customer: EV 一直跳錯誤"}
+{"key": "one-vague-21", "question": "Customer: 想了解一下 OMS1"}
+{"key": "one-vague-22", "question": "Customer: 客戶說 BVP 有異常"}
+{"key": "one-vague-23", "question": "Customer: 你好，我們這邊 EV 一直有狀況，可以幫忙看看嗎"}
+{"key": "one-vague-24", "question": "Customer: My EV drive is not working"}
+{"key": "one-vague-25", "question": "Customer: DEV has an issue, what should I do?"}
+{"key": "one-vague-26", "question": "Customer: OMS2 setup"}
+{"key": "one-vague-27", "question": "Customer: M1 is acting up"}
+{"key": "one-vague-28", "question": "Customer: I need help with my BVP"}
+{"key": "one-clear-01", "question": "Customer: DEV 的重量是多少"}
+{"key": "one-clear-02", "question": "Customer: EV 外殼是什麼材質"}
+{"key": "one-clear-03", "question": "Customer: M1 有幾種顏色"}
+{"key": "one-clear-04", "question": "Customer: BVP 可以用在船上嗎"}
+{"key": "one-clear-05", "question": "Customer: OMS1 怎麼換培林"}
+{"key": "one-clear-06", "question": "Customer: EV 怎麼換濾網"}
+{"key": "one-clear-07", "question": "Customer: LC1 清潔要注意什麼"}
+{"key": "one-clear-08", "question": "Customer: OMS2 的 MTBF"}
+{"key": "one-clear-09", "question": "Customer: DEV 在哪裡生產"}
+{"key": "one-clear-10", "question": "Customer: M1 有沒有中文手冊"}
+{"key": "one-clear-11", "question": "Customer: BVP 過溫保護幾度會跳"}
+{"key": "one-clear-12", "question": "Customer: EV 站號怎麼改"}
+{"key": "one-clear-13", "question": "Customer: OMS2 怎麼改成速度模式"}
+{"key": "one-clear-14", "question": "Customer: DEV 過壓報警怎麼解除"}
+{"key": "one-clear-15", "question": "Customer: M1 散熱片要鎖多緊"}
+{"key": "one-clear-16", "question": "Customer: LC1 噪音值"}
+{"key": "one-clear-17", "question": "Customer: OMS1 防水嗎"}
+{"key": "one-clear-18", "question": "Customer: EV 使用壽命"}
+{"key": "one-clear-19", "question": "Customer: BVP 包裝尺寸"}
+{"key": "one-clear-20", "question": "Customer: DEV 的 CN3 接什麼"}
+{"key": "one-clear-21", "question": "Customer: RMS1 怎麼拆"}
+{"key": "one-clear-22", "question": "Customer: M1 韌體怎麼更新"}
+{"key": "one-clear-23", "question": "Customer: OMS2 外殼接地怎麼接"}
+{"key": "one-clear-24", "question": "Customer: How do I update the firmware on the EV?"}
+{"key": "one-clear-25", "question": "Customer: What is the weight of the M1?"}
+{"key": "one-clear-26", "question": "Customer: OMS1 housing material"}
+{"key": "one-clear-27", "question": "Customer: EV 煞車怎麼接"}
+{"key": "one-clear-28", "question": "Customer: DEV 怎麼恢復出廠設定"}
+{"key": "one-clear-29", "question": "Customer: BVP 警報怎麼清除"}
+{"key": "one-clear-30", "question": "Customer: M1 怎麼報廢"}
+{"key": "one-clear-31", "question": "Customer: EV 怎麼裝"}
+{"key": "one-clear-32", "question": "Customer: BVP 線怎麼剪"}
+{"key": "one-clear-33", "question": "Customer: LC1 可以並聯嗎"}
+{"key": "one-clear-34", "question": "Customer: OMS1 重量"}

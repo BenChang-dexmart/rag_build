@@ -621,7 +621,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
                 if desk_c is not None:
-                    body |= say(desk.layout(reply, resp["question"], again=bool(st and st.get("pending")) and resp["question"].strip() != raw_text.strip()))
+                    body |= say(desk.layout(reply, resp["question"], again=st if st and st.get("pending") and resp["question"].strip() != raw_text.strip() else None))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away

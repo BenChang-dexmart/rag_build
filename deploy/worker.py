@@ -150,12 +150,13 @@ class T48Pipeline:
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply"."""
     mode = "t48"
+    ask_word = staticmethod(lambda question, turn, state, engine, reply: reply)  # demo.server's with the engine's own resolve
 
     def __init__(self, engine, model: str | None = None, resolve=None, max_chars: int = 500, handoff=None,
                  hr: bool = False):
         if resolve is None:
-            from demo.server import followup_handoff, resolve_followup_question as resolve
-            handoff = handoff or followup_handoff
+            from demo.server import ask_word, followup_handoff, resolve_followup_question as resolve
+            handoff, self.ask_word = handoff or followup_handoff, ask_word
         # PM 2026-11-25: as the DEMO /ask, a reply naming only a series with no family after FT-3a's ask-back is handed off
         self.handoff = handoff or (lambda question, state, engine: None)
         self.engine, self.resolve, self.max_chars = engine, resolve, max_chars
@@ -183,12 +184,12 @@ class T48Pipeline:
                 try:
                     h = self.handoff(req["question"].strip(), req.get("state"), self.engine)
                     if h is not None:
-                        return {"reply": h, "question": req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
+                        return {"reply": h, "question": h.get("question") or req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
                     if len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
-                    reply = self.engine.ask(q, None if m == "auto" else m)
+                    reply = self.ask_word(q, req["question"].strip(), req.get("state"), self.engine, self.engine.ask(q, None if m == "auto" else m))
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
                     return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
                             "dropped_claims": len(d) if isinstance(d, list) else sum(cap["dropped"]) if cap["dropped"] else None}

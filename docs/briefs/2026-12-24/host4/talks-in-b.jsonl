@@ -1,0 +1,101 @@
+{"id": "typo-01", "kind": "typo", "turns": ["EV 的鮑綠要怎麼設定", "@1"]}
+{"id": "typo-02", "kind": "typo", "turns": ["DEV 過壓包警是幾伏", "@1"]}
+{"id": "typo-03", "kind": "typo", "turns": ["M1 的編馬器電源是幾伏", "@1"]}
+{"id": "typo-04", "kind": "typo", "turns": ["BVP190A 的連續電劉多少", "@1"]}
+{"id": "typo-05", "kind": "typo", "turns": ["LC1 的工作溫肚範圍", "@1"]}
+{"id": "typo-06", "kind": "typo", "turns": ["OMS2 支援哪些通訊斜定", "@1"]}
+{"id": "typo-07", "kind": "typo", "turns": ["EV 有哪些保護工能", "@1"]}
+{"id": "typo-08", "kind": "typo", "turns": ["M1 過載包護多久會動作", "@1"]}
+{"id": "typo-09", "kind": "typo", "turns": ["OMS1 編瑪器的解析度", "@1"]}
+{"id": "typo-10", "kind": "typo", "turns": ["EV 減速時見可以設多久", "@1"]}
+{"id": "typo-11", "kind": "typo", "turns": ["DEV 的電源端紫要怎麼接", "@1"]}
+{"id": "typo-12", "kind": "typo", "turns": ["M1 有幾種控治模式", "@1"]}
+{"id": "typo-13", "kind": "typo", "turns": ["RMS1 磁鐵的安莊距離", "@1"]}
+{"id": "typo-14", "kind": "typo", "turns": ["BVP 驅動氣的尺寸", "@1"]}
+{"id": "typo-15", "kind": "typo", "turns": ["EV 警報重制怎麼做", "@1"]}
+{"id": "typo-16", "kind": "typo", "turns": ["LC1 的由門訊號是幾伏", "@1"]}
+{"id": "typo-17", "kind": "typo", "turns": ["DEV 剎車施放電壓", "@1"]}
+{"id": "typo-18", "kind": "typo", "turns": ["AFS 的轉數範圍", "@1"]}
+{"id": "typo-no-15", "kind": "typo_no", "turns": ["EV 警報重制怎麼做", "@-1", "不清楚"]}
+{"id": "typo-no-16", "kind": "typo_no", "turns": ["LC1 的由門訊號是幾伏", "@-1", "不清楚"]}
+{"id": "typo-no-17", "kind": "typo_no", "turns": ["DEV 剎車施放電壓", "@-1", "不清楚"]}
+{"id": "good-01", "kind": "good", "turns": ["EV 掛耳的孔距"]}
+{"id": "good-02", "kind": "good", "turns": ["DEV 剎車釋放要多久"]}
+{"id": "good-03", "kind": "good", "turns": ["M1 的脈波輸入頻率上限"]}
+{"id": "good-04", "kind": "good", "turns": ["BVP 可以抗突波嗎"]}
+{"id": "good-05", "kind": "good", "turns": ["LC1 的油門死區怎麼設"]}
+{"id": "good-06", "kind": "good", "turns": ["OMS2 的背隙多大"]}
+{"id": "good-07", "kind": "good", "turns": ["EV 的力矩常數"]}
+{"id": "good-08", "kind": "good", "turns": ["DEV 的漣波電流"]}
+{"id": "good-09", "kind": "good", "turns": ["M1 有沒有浪湧保護"]}
+{"id": "good-10", "kind": "good", "turns": ["RMS1 的偏心誤差"]}
+{"id": "good-11", "kind": "good", "turns": ["OMS1 的峰值持續時間"]}
+{"id": "good-12", "kind": "good", "turns": ["BVP 的絕緣耐壓"]}
+{"id": "good-13", "kind": "good", "turns": ["EV 停電後會記住位置嗎"]}
+{"id": "good-14", "kind": "good", "turns": ["LC1 的靜態電流"]}
+{"id": "vague-01", "kind": "vague", "turns": ["DEV 有點問題想問一下", "閃 7 下"]}
+{"id": "vague-02", "kind": "vague", "turns": ["我的 EV 好像怪怪的", "站號怎麼設"]}
+{"id": "vague-03", "kind": "vague", "turns": ["BVP 不太正常怎麼處理", "閃 7 下"]}
+{"id": "vague-04", "kind": "vague", "turns": ["OMS1 不會動了", "站號怎麼設"]}
+{"id": "vague-05", "kind": "vague", "turns": ["M1 沒反應", "閃 7 下"]}
+{"id": "vague-06", "kind": "vague", "turns": ["LC1 怎麼用啊", "站號怎麼設"]}
+{"id": "vague-07", "kind": "vague", "turns": ["OMS2 要怎麼設定", "閃 7 下"]}
+{"id": "vague-08", "kind": "vague", "turns": ["我想問 DEV 的設定", "站號怎麼設"]}
+{"id": "vague-09", "kind": "vague", "turns": ["EV 的參數怎麼弄", "閃 7 下"]}
+{"id": "vague-10", "kind": "vague", "turns": ["M1 出現警報怎麼辦", "站號怎麼設"]}
+{"id": "vague-11", "kind": "vague", "turns": ["BVP 燈一直閃", "閃 7 下"]}
+{"id": "vague-12", "kind": "vague", "turns": ["EV 通訊有問題", "站號怎麼設"]}
+{"id": "vague-13", "kind": "vague", "turns": ["DEV 接線問題", "閃 7 下"]}
+{"id": "vague-14", "kind": "vague", "turns": ["OMS2 連不上電腦", "站號怎麼設"]}
+{"id": "vague-15", "kind": "vague", "turns": ["OMJ1E 用到一半會停", "閃 7 下"]}
+{"id": "vague-16", "kind": "vague", "turns": ["LC1 的資料", "站號怎麼設"]}
+{"id": "vague-17", "kind": "vague", "turns": ["M1 壞掉了怎麼辦", "閃 7 下"]}
+{"id": "vague-18", "kind": "vague", "turns": ["RMS1 不準", "站號怎麼設"]}
+{"id": "vague-19", "kind": "vague", "turns": ["BVP 馬達轉起來不順", "閃 7 下"]}
+{"id": "vague-20", "kind": "vague", "turns": ["EV 一直跳錯誤", "站號怎麼設"]}
+{"id": "vague-21", "kind": "vague", "turns": ["想了解一下 OMS1", "閃 7 下"]}
+{"id": "vague-22", "kind": "vague", "turns": ["客戶說 BVP 有異常", "站號怎麼設"]}
+{"id": "vague-23", "kind": "vague", "turns": ["你好，我們這邊 EV 一直有狀況，可以幫忙看看嗎", "閃 7 下"]}
+{"id": "vague-24", "kind": "vague", "turns": ["My EV drive is not working", "站號怎麼設"]}
+{"id": "vague-25", "kind": "vague", "turns": ["DEV has an issue, what should I do?", "閃 7 下"]}
+{"id": "vague-26", "kind": "vague", "turns": ["OMS2 setup", "站號怎麼設"]}
+{"id": "vague-27", "kind": "vague", "turns": ["M1 is acting up", "閃 7 下"]}
+{"id": "vague-28", "kind": "vague", "turns": ["I need help with my BVP", "站號怎麼設"]}
+{"id": "vague-un-1", "kind": "vague_unclear", "turns": ["DEV 有點問題想問一下", "不清楚", "不清楚"]}
+{"id": "vague-un-8", "kind": "vague_unclear", "turns": ["我想問 DEV 的設定", "不清楚", "不清楚"]}
+{"id": "vague-un-14", "kind": "vague_unclear", "turns": ["OMS2 連不上電腦", "不清楚", "不清楚"]}
+{"id": "vague-un-24", "kind": "vague_unclear", "turns": ["My EV drive is not working", "not sure", "not sure"]}
+{"id": "clear-01", "kind": "clear", "turns": ["DEV 的重量是多少"]}
+{"id": "clear-02", "kind": "clear", "turns": ["EV 外殼是什麼材質"]}
+{"id": "clear-03", "kind": "clear", "turns": ["M1 有幾種顏色"]}
+{"id": "clear-04", "kind": "clear", "turns": ["BVP 可以用在船上嗎"]}
+{"id": "clear-05", "kind": "clear", "turns": ["OMS1 怎麼換培林"]}
+{"id": "clear-06", "kind": "clear", "turns": ["EV 怎麼換濾網"]}
+{"id": "clear-07", "kind": "clear", "turns": ["LC1 清潔要注意什麼"]}
+{"id": "clear-08", "kind": "clear", "turns": ["OMS2 的 MTBF"]}
+{"id": "clear-09", "kind": "clear", "turns": ["DEV 在哪裡生產"]}
+{"id": "clear-10", "kind": "clear", "turns": ["M1 有沒有中文手冊"]}
+{"id": "clear-11", "kind": "clear", "turns": ["BVP 過溫保護幾度會跳"]}
+{"id": "clear-12", "kind": "clear", "turns": ["EV 站號怎麼改"]}
+{"id": "clear-13", "kind": "clear", "turns": ["OMS2 怎麼改成速度模式"]}
+{"id": "clear-14", "kind": "clear", "turns": ["DEV 過壓報警怎麼解除"]}
+{"id": "clear-15", "kind": "clear", "turns": ["M1 散熱片要鎖多緊"]}
+{"id": "clear-16", "kind": "clear", "turns": ["LC1 噪音值"]}
+{"id": "clear-17", "kind": "clear", "turns": ["OMS1 防水嗎"]}
+{"id": "clear-18", "kind": "clear", "turns": ["EV 使用壽命"]}
+{"id": "clear-19", "kind": "clear", "turns": ["BVP 包裝尺寸"]}
+{"id": "clear-20", "kind": "clear", "turns": ["DEV 的 CN3 接什麼"]}
+{"id": "clear-21", "kind": "clear", "turns": ["RMS1 怎麼拆"]}
+{"id": "clear-22", "kind": "clear", "turns": ["M1 韌體怎麼更新"]}
+{"id": "clear-23", "kind": "clear", "turns": ["OMS2 外殼接地怎麼接"]}
+{"id": "clear-24", "kind": "clear", "turns": ["How do I update the firmware on the EV?"]}
+{"id": "clear-25", "kind": "clear", "turns": ["What is the weight of the M1?"]}
+{"id": "clear-26", "kind": "clear", "turns": ["OMS1 housing material"]}
+{"id": "clear-27", "kind": "clear", "turns": ["EV 煞車怎麼接"]}
+{"id": "clear-28", "kind": "clear", "turns": ["DEV 怎麼恢復出廠設定"]}
+{"id": "clear-29", "kind": "clear", "turns": ["BVP 警報怎麼清除"]}
+{"id": "clear-30", "kind": "clear", "turns": ["M1 怎麼報廢"]}
+{"id": "clear-31", "kind": "clear", "turns": ["EV 怎麼裝"]}
+{"id": "clear-32", "kind": "clear", "turns": ["BVP 線怎麼剪"]}
+{"id": "clear-33", "kind": "clear", "turns": ["LC1 可以並聯嗎"]}
+{"id": "clear-34", "kind": "clear", "turns": ["OMS1 重量"]}

@@ -1,0 +1,10 @@
+For this request add a third key, "missing", after "next": what the customer still has to say before the manuals can be searched.
+- trouble: the customer says that something is wrong with the product or that it does not work, and names no alarm, blink count, error code, part or signal.
+- item: only the product is named, or the product and a whole area of it (its settings, its data, how to use it), and no single thing to look up.
+- none: the question says what to look up. This holds also when the manuals have no answer to it: a material, a size, a repair, a spare part, a procedure for a named part or function.
+When you are unsure, use none. "missing" does not change how you choose "next".
+Return JSON only: {"reason": "...", "next": "...", "missing": "<none | trouble | item>"}
+ZX-100 出了狀況，請協助 -> trouble
+ZX-100 的東西要去哪裡看 -> item
+ZX-100 的風扇怎麼拆下來 -> none
+Can the ZX-100 housing be painted? -> none
