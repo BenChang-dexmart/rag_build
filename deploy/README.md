@@ -29,6 +29,7 @@ real serving. Lower tiers exist as a data model and are tested on a synthetic co
 | `curate.py` | de-identification and the curator candidate CLI (22) |
 | `release.py` | immutable releases, `current` symlink, rollback (28) |
 | `ops.py` | TLS, start gate, backup and restore, daily summary (9, 25, 26, 27) |
+| `usage.py` | weekly report on use and effect for a manager, and the list of questions behind it; run by hand on a copy of the state folder, with `--manifest` (the file next to the backup's tar), or the last day's host hours stay `UNKNOWN` |
 | `install/` | `install.sh`, systemd units and timers, `dexrag-ctl` — **run by the operator as root** |
 | `requirements-deploy.txt` | web dependencies pinned with hashes (3) |
 
