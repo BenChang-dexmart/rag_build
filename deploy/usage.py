@@ -2,6 +2,7 @@
 of the state folder (deploy.ops restore <tar> <folder>) or of its logs/; nothing is sent, nothing in the copy is changed.
 
   python -m deploy.usage --state COPY --customers customers.csv --out FOLDER [--price US$_PER_HOUR] [--from D] [--to D]
+                         [--manifest dexrag-<time>.manifest.json]   the file next to the tar: it says when the backup was made
 
   FOLDER/usage-<from>_<to>.csv                       numbers only: the whole range, each week (Monday first), each Taiwan day
   FOLDER/customer-words/questions-<from>_<to>.csv    one line per question, with the customers' words
@@ -9,6 +10,7 @@ of the state folder (deploy.ops restore <tar> <folder>) or of its logs/; nothing
 customers.csv is the list the accounts were made from (cloudtrial/make_accounts.sh: username,display_name,role). Only its accounts
 with the role empty or `staff` are customers; every other account is left out, and how many were is said. What the files do not
 tell is UNKNOWN: a day with a log file missing, hours without run/uptime.jsonl or without a shutdown line, a cost without a rate.
+The nightly backup is made while the host is on, so the hours of its last day are known only with --manifest.
 """
 from __future__ import annotations
 
@@ -17,11 +19,12 @@ import collections
 import csv
 import datetime as dt
 import io
+import json
 import sys
 from pathlib import Path
 
 from deploy import logstore, ops
-from deploy.config import TZ, Config, inside_git_tree
+from deploy.config import TZ, Config, inside_git_tree, sha256_file
 
 UNKNOWN, NONE = "UNKNOWN", "-"  # not in the files / nothing to work it out from (no question that day)
 WORDS = "customer-words"
@@ -34,10 +37,10 @@ SHOWN = {kind: state for state, kinds in {  # what the page showed (desk.py, `de
     SMALL_TALK: "hello thanks offtopic unclear nomodel about translate"}.items() for kind in kinds.split()}
 BY_OUTCOME = {"answer": ANSWERED, "clarify": ASKED_BACK, "business": PERSON}  # a record without the page: erased, or no service desk
 
-PERIOD, DATES, DAYS, CUSTOMERS, QUESTIONS, TALKS = "期間", "日期", "有紀錄的天數", "提問的客人數", "問題數", "對話數"
+PERIOD, DATES, DAYS, SPAN, CUSTOMERS, QUESTIONS, TALKS = "期間", "日期", "有紀錄的天數", "期間的天數", "提問的客人數", "問題數", "對話數"
 HANDED, UP, DOWN, HALF, P95 = "客人送出轉真人", "讚", "倒讚", "回答秒數（一半的題目以內）", "回答秒數（95% 的題目以內）"
 HOURS, COST, EACH = "主機開機小時", "主機費用（美元）", "平均每題費用（美元）"
-COLUMNS = (PERIOD, DATES, DAYS, CUSTOMERS, QUESTIONS, TALKS, *STATES, HANDED, UP, DOWN, HALF, P95, HOURS, COST, EACH)
+COLUMNS = (PERIOD, DATES, DAYS, SPAN, CUSTOMERS, QUESTIONS, TALKS, *STATES, HANDED, UP, DOWN, HALF, P95, HOURS, COST, EACH)
 QUESTION_COLUMNS = ("時間（台灣）", "帳號", "客人的問題", "系統的回覆", "狀態", "評價", "轉真人")
 
 
@@ -74,8 +77,18 @@ def _read(cfg: Config) -> tuple[list[dict], dt.datetime, set[str]]:
     return recs, as_of, whole
 
 
-def _hours(cfg: Config, as_of: dt.datetime) -> dict[str, float]:
-    """Hours the host was on, for the days run/uptime.jsonl tells them: not from a boot whose shutdown line is missing to the next."""
+def _made(cfg: Config, manifest: Path) -> dt.datetime | None:
+    """When the backup behind this copy was made. A manifest that does not know the copy's newest files is of another backup."""
+    man = json.loads(manifest.read_text("utf-8"))
+    newest = cfg.run / ops.UPTIME, logstore.segments(cfg.logs)[-1].path
+    if any(p.exists() and sha256_file(p) not in man.get("files", {}).values() for p in newest):
+        raise ValueError(f"這個 manifest 不是這份備份的：{manifest}")
+    return ops._ts(man["created"]) if man.get("created") else None
+
+
+def _hours(cfg: Config, as_of: dt.datetime, made: dt.datetime | None) -> dict[str, float]:
+    """Hours the host was on, for the days run/uptime.jsonl tells them: not from a boot whose shutdown line is missing to the next,
+    and not the last day of a host still on, unless it is known when the backup was made."""
     lost, first, on = set(), None, None
     for t, event in ops.uptime_events(cfg):
         if event == "boot":
@@ -84,6 +97,10 @@ def _hours(cfg: Config, as_of: dt.datetime) -> dict[str, float]:
             on = t
         elif event == "shutdown":
             on = None
+    if on and made:
+        as_of = max(as_of, made)
+    elif on:
+        lost.add(_local(as_of))
     h = ops._hours_by_day(ops.uptime_intervals(cfg, as_of)[0])
     return {d: h.get(d, 0.0) for d in ops._days(_local(first), _local(as_of)) if d not in lost} if first else {}
 
@@ -103,7 +120,7 @@ def _reply(x: dict) -> str | None:
 def _row(period: str, dates: str, days: list[str], whole: set[str], q: list[dict], votes: dict, handed: set[str], hours: dict,
          price: float | None) -> dict:
     known = whole & set(days)
-    row = dict.fromkeys(COLUMNS, UNKNOWN) | {PERIOD: period, DATES: dates, DAYS: f"{len(known)}/{len(days)}"}
+    row = dict.fromkeys(COLUMNS, UNKNOWN) | {PERIOD: period, DATES: dates, DAYS: len(known), SPAN: len(days)}
     if not known:
         return row
     b = ops._bucket(known, q, votes, {}, hours, None, None, price, None)
@@ -124,7 +141,8 @@ def _row(period: str, dates: str, days: list[str], whole: set[str], q: list[dict
     return row
 
 
-def report(cfg: Config, roster: Path, price: float | None = None, start: str | None = None, end: str | None = None) -> dict:
+def report(cfg: Config, roster: Path, price: float | None = None, start: str | None = None, end: str | None = None,
+           manifest: Path | None = None) -> dict:
     who = customers(roster)
     if not who:
         raise ValueError(f"客人名單裡沒有客人帳號：{roster}")
@@ -137,7 +155,7 @@ def report(cfg: Config, roster: Path, price: float | None = None, start: str | N
     q = sorted((x for x in every if x["user"].get("username") in who), key=lambda x: x.get("ts_start") or x["ts"])
     ids = {x["request_id"] for x in q}
     votes = {rid: v for rid, v in votes.items() if rid in ids}
-    args = whole, q, votes, set(tickets), _hours(cfg, as_of), price
+    args = whole, q, votes, set(tickets), _hours(cfg, as_of, _made(cfg, manifest) if manifest else None), price
     days = ops._days(start, end)
     short = lambda d: d[5:].replace("-", "/")  # noqa: E731
     rows = [_row("合計", f"{start} 到 {end}", days, *args)]
@@ -162,6 +180,7 @@ def notes(rep: dict) -> list[str]:
         "問題數等於後面七種狀態相加；空白或太長而沒有受理的輸入不算。",
         f"{ANSWERED}：系統給了答案，不代表答案正確。{NOT_FOUND}：系統沒有找到，不代表手冊沒有寫。",
         f"{PERSON}：系統請客人找人處理。{HANDED}：客人真的送出的件數，不分題目是哪一種狀態。",
+        f"頁面回答要由工程師判斷的題目也算在「{PERSON}」，其中可能有手冊沒有寫到的內容；主機關機時中斷的題目不在表裡。",
         f"{FAILED}：系統忙碌、逾時、出錯或暫停服務。{GONE}：內容已依要求刪除，或紀錄沒有寫明。",
         "讚、倒讚：每一題只算最後一次評價，算在提問那一天。",
         "回答秒數：不含招呼、離題與系統沒答成的題目。",
@@ -194,11 +213,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--price", type=float)
     ap.add_argument("--from", dest="start", type=day)
     ap.add_argument("--to", dest="end", type=day)
+    ap.add_argument("--manifest", type=Path)
     a = ap.parse_args(argv)
     try:
         if inside_git_tree(a.out):
             raise ValueError(f"輸出資料夾在 git 裡面，不能放客人的資料：{a.out}")
-        rep = report(Config(state=a.state), a.customers, a.price, a.start, a.end)
+        rep = report(Config(state=a.state), a.customers, a.price, a.start, a.end, a.manifest)
         numbers, words = write(rep, a.out)
     except UnicodeDecodeError:
         print("讀不懂客人名單：請在 Excel 另存成「CSV UTF-8」。", file=sys.stderr)

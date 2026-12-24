@@ -10,7 +10,7 @@ import json
 import unittest
 
 from deploy import ops, usage
-from deploy.config import REPO, TZ, iso
+from deploy.config import REPO, TZ, Config, iso
 from deploy.tests import helpers as H
 
 MON = dt.date(2026, 11, 30)
@@ -52,8 +52,8 @@ class Usage(unittest.TestCase):
         for e, day, h in events:
             ops.uptime_append(self.cfg, e, t(day, h))
 
-    def report(self, price=None, start=None, end=None):
-        rep = usage.report(self.cfg, self.roster, price, start, end)
+    def report(self, price=None, start=None, end=None, manifest=None, cfg=None):
+        rep = usage.report(cfg or self.cfg, self.roster, price, start, end, manifest)
         return rep, {r[usage.PERIOD]: r for r in rep["rows"]}
 
     def test_the_states_are_what_the_customer_saw_and_add_up(self):
@@ -122,11 +122,27 @@ class Usage(unittest.TestCase):
         self.assertEqual(rows["2026-11-30"][usage.HOURS], U)
         self.assertEqual(rows["合計"][usage.HOURS], U)
 
-    def test_a_running_host_counts_up_to_the_last_thing_the_files_tell(self):
+    def test_a_backup_of_a_running_host_counts_up_to_when_it_was_made_or_not_at_all(self):
         self.up(("boot", 0, 8))
         self.ask(0, h=12)
-        _, rows = self.report(price=1.0)  # read on the laptop, whatever its clock says
-        self.assertAlmostEqual(rows["2026-11-30"][usage.HOURS], 4.0, delta=0.1)
+        self.ask(1, h=12)
+        tar = ops.backup(self.cfg, t(1, 23))
+        ops.restore(tar, self.d / "copy")
+        copy, manifest = Config(state=self.d / "copy"), tar.with_name(tar.name.replace(".tar", ".manifest.json"))
+        cells = lambda rows, k: [rows[k][c] for c in (usage.HOURS, usage.COST, usage.EACH)]  # noqa: E731
+        _, rows = self.report(price=2.0, cfg=copy)
+        self.assertEqual(cells(rows, "2026-11-30"), [16.0, 32.0, 32.0])  # it was still on the day after
+        for k in ("2026-12-01", "2026-W49", "合計"):
+            self.assertEqual(cells(rows, k), [U, U, U], k)
+        _, rows = self.report(price=2.0, cfg=copy, manifest=manifest)
+        self.assertEqual(cells(rows, "2026-12-01"), [23.0, 46.0, 46.0])
+        self.assertEqual(cells(rows, "2026-W49"), [39.0, 78.0, 39.0])
+        self.ask(1, h=13)  # the state has gone on: this manifest is of an older backup
+        with self.assertRaises(ValueError):
+            self.report(manifest=manifest)
+        man = json.loads(manifest.read_text("utf-8"))
+        manifest.write_text(json.dumps({k: v for k, v in man.items() if k != "created"}), "utf-8")
+        self.assertEqual(self.report(cfg=copy, manifest=manifest)[1]["2026-12-01"][usage.HOURS], U)
 
     def test_a_day_without_questions_is_zero_only_when_the_log_proves_it(self):
         self.ask(0)
@@ -134,7 +150,7 @@ class Usage(unittest.TestCase):
         rep, rows = self.report(end=(MON + dt.timedelta(days=5)).isoformat())
         self.assertEqual([rows[f"2026-12-0{d}"][usage.QUESTIONS] for d in (1, 2, 3)], [0, 0, 1])
         self.assertEqual([rows["2026-12-05"][c] for c in (usage.QUESTIONS, usage.HALF, usage.UP)], [U, U, U])
-        self.assertEqual((rows["2026-12-01"][usage.HALF], rows["2026-W49"][usage.DAYS]), ("-", "4/6"))
+        self.assertEqual((rows["2026-12-01"][usage.HALF], rows["2026-W49"][usage.DAYS], rows["2026-W49"][usage.SPAN]), ("-", 4, 6))
         (self.cfg.logs / "req-2026-11-30.closed.jsonl").chmod(0o600)
         (self.cfg.logs / "req-2026-11-30.closed.jsonl").unlink()  # the same days, with a file missing
         _, rows = self.report(start=MON.isoformat())
@@ -165,6 +181,11 @@ class Usage(unittest.TestCase):
         self.assertEqual([r[2] for r in rows[1:]], ['\'=HYPERLINK("http://x","y")', "第一行\n第二行，有逗號"])
         self.assertEqual(rows[1][3], "畫面回覆1")  # the reply as the page showed it
         text = numbers.read_text("utf-8-sig")
+        with open(numbers, encoding="utf-8-sig", newline="") as f:
+            table = list(csv.reader(f))
+        self.assertEqual(table[1][2:4], ["1", "1"])  # not 1/1, which Excel turns into a date
+        under = [r[0] for r in table[table.index([]):] if r]
+        self.assertTrue(any("工程師" in x and usage.PERSON in x and "關機" in x for x in under), under)
         for word in ("HYPERLINK", "第二行", "畫面回覆", "c1"):
             self.assertNotIn(word, text)
         self.assertNotIn("第二行", said)
