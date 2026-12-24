@@ -1520,8 +1520,78 @@ def cases_reply(question: str, lg: str, kept: list[dict], left: int, given: bool
             **({"state": {"pending": asked.plain(question), "candidates": [], "inferred": False}} if ask else {})}
 
 
-def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
-    """S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
+# DEXRAG_AGAIN=1 (docs/briefs/2026-12-24/host-run-6.md, the sentences the check took out): one more call lets the model say less.
+# It answers with the number of the sentence only, so passage and quote are the program's and cannot be exchanged for a line that
+# happens to print the number.
+AGAIN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["sentences"], "properties": {"sentences": {
+    "type": "array", "maxItems": 8, "items": {"type": "object", "additionalProperties": False, "required": ["n", "text"],
+                                              "properties": {"n": {"type": "integer"}, "text": {"type": "string"}}}}}}
+AGAIN_MAX_TOKENS = 1000  # eight sentences without quotes
+AGAIN_TIMEOUT_S = 30  # not measured yet; longer than that, the first reply stands
+
+
+def again_on() -> bool:
+    """DEXRAG_AGAIN=1: a sentence whose numbers its quote does not print is written once more, for the same quote."""
+    return os.environ.get("DEXRAG_AGAIN") == "1"
+
+
+def left_out(ans: dict) -> list[dict]:
+    """The sentences of `answer` to be written once more: passage and quote hold, only a number is not in the quote. A case
+    (A2) carries its condition in the sentence and stays out."""
+    return [d | {"quote": d.get("quote_shown") or d["quote"]} for d in ans.get("dropped") or []
+            if str(d.get("reason")).startswith("numbers not in quote") and "condition" not in d][:AGAIN_SCHEMA["properties"]["sentences"]["maxItems"]]
+
+
+def again_messages(question: str, before: list[dict], said: str, items: list[dict]) -> list[dict]:
+    """The first call and its reply, then the sentences left out, each with its quote."""
+    listed = "\n".join(f"{i}. {json.dumps(d['text'], ensure_ascii=False)}\n   quote: {json.dumps(d['quote'], ensure_ascii=False)}" for i, d in enumerate(items, 1))
+    name = "Traditional Chinese" if lang(question) == "zh" else "English"
+    return [*before, {"role": "assistant", "content": said},
+            {"role": "user", "content": (PROMPTS / "again.txt").read_text("utf-8").replace("{{LANG_NAME}}", name).replace("{{SENTENCES}}", listed)}]
+
+
+def names_in(text: str) -> set[str]:
+    """The codes and signal names a sentence writes: identifiers, and words with an underscore or two capitals (CAN_H, STO), no units."""
+    return identifiers(text) | {m[0].lower() for m in IDENTIFIER_RX.finditer(text) if ("_" in m[0] or re.search("[A-Z].*[A-Z]", m[0]))
+                                and not re.search(r"\d", m[0]) and not re.fullmatch(UNITS, m[0], re.I)}
+
+
+def said_again(raw: str, items: list[dict], question: str, chunks: list[dict]) -> list[dict]:
+    """The new sentences that pass check() with the quote of the sentence they stand for, and more than it asks: no number from
+    a nearby line or a formula, every code and signal name (CN5, CAN_H) in the quote, the question or the passage's headings, and at
+    least one number or code of the quote, so that a sentence about nothing printed is no fact. Raises on a reply that does not read."""
+    out, seen = [], set()
+    for s in json.loads(raw)["sentences"]:
+        n, text = s["n"], mvp_index.ws(s["text"])
+        if type(n) is not int or not 1 <= n <= len(items) or n in seen or not text:
+            continue
+        seen.add(n)
+        cl = {"text": text, "passage": items[n - 1]["passage"], "quote": items[n - 1]["quote"]}
+        r = check(cl, chunks, question, route="fact")
+        if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
+            continue
+        c, numbers = chunks[cl["passage"] - 1], num_tokens(cl["quote"])
+        near = " ".join([cl["quote"], question, c.get("title") or "", c.get("section_title") or "", *(c.get("section_headings") or [])])
+        if names_in(text) <= {m[0].lower() for m in IDENTIFIER_RX.finditer(near)} and (
+                identifiers(text) & identifiers(cl["quote"]) or any(tok_in(t, numbers) for t in num_tokens(text))):
+            out.append(cl | {"cite": list(r)})
+    return out
+
+
+def with_more(q: dict, out: dict, chunks: list[dict], ans: dict, more: list[dict]) -> dict:
+    """`ans` with the sentences of said_again behind its own; `ans` itself when there are none, or when one of its own sentences
+    would go (a newer edition's sentence takes the older one's place)."""
+    if not more:
+        return ans
+    new = answer(q, out, chunks, more=more)
+    key = lambda c: (c["passage"], c["quote"], c["cite"])  # noqa: E731
+    now = [key(c) for c in new["claims"]]
+    return new if len(now) > len(ans["claims"]) and all(key(c) in now for c in ans["claims"]) else ans
+
+
+def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact", more: list[dict] = ()) -> dict:
+    """more: checked sentences of said_again, printed behind the model's first ones; what the check took out stays in
+    `dropped` and the reply still says so. S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
     CASES_SCHEMA; its cases take the place of the claims in everything below."""
     lg = lang(q["question"])
     if chunks is None:
@@ -1549,6 +1619,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         listed = rest_of_list(q["question"], claims, kept, chunks)
         capped = capped and listed is kept  # else the program printed the list
         kept = listed
+    kept = kept + [dict(c) for c in more if c["text"] not in {k["text"] for k in kept}]
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
     if not kept:

@@ -1,0 +1,16 @@
+These sentences of your reply are left out, because each one gives a number that its own quote does not print:
+
+{{SENTENCES}}
+
+Write each one again in {{LANG_NAME}} so that it says only what its own quote prints. The quote of a sentence stays as it is; you
+cannot take another one, and the sentence may not use what other rows or passages print.
+- Every number, unit, hex value, object index, parameter number, pin number and model name in the sentence is in that quote or
+  in the question.
+- A quote that is one table row gives that row's fact only. Where two sentences are the same and their quotes are two rows,
+  each one gives the fact of its own row.
+- Keep the condition under which the fact holds (model, mode, setting, a part to be added, a limit). When the quote does not
+  print a condition that the fact needs, leave the sentence out.
+- Leave a sentence out when its quote does not give what the question asks for. Write nothing about what is missing.
+
+Output one JSON object: {"sentences": [{"n": <the number of the sentence above>, "text": <one sentence>}]}, with "sentences": []
+when none can be written.
