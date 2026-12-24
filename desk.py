@@ -175,9 +175,19 @@ def only(core: re.Pattern, text: str) -> bool:
     return bool(core.search(text)) and not _bare(WORDS.sub(" ", core.sub(" ", text)))
 
 
+# 他的手還夾在裡面 is judged as 他的手夾在裡面. Not a part of another word: 還原, 歸還, 正常, 正轉, 修正, 一直線.
+ADVERB = re.compile(r"(?<![歸償退交奉返])還(?:是|(?![原給款錢回清]))|仍然?|正在|現在|一直(?![線流徑])|"
+                    r"(?<![修校改更矯補真反公端方])正(?![常轉極反確式面向弦負本中上下左右前後方規比值數好緣相時電])")
+
+
 def danger(text: str) -> str | None:
     """"now": an accident is reported. "unsure": a question with a hazard word that may be one (the manuals answer, the
-    warning goes first). None: no hazard, or a question about what the manual says of it."""
+    warning goes first). None: no hazard, or a question about what the manual says of it. The stronger verdict of the
+    sentence as written and without its ADVERBs."""
+    return max(_danger(text), _danger(ADVERB.sub("", unicodedata.normalize("NFKC", text).translate(_TRAD))), key=(None, "unsure", "now").index)
+
+
+def _danger(text: str) -> str | None:
     t = unicodedata.normalize("NFKC", text).translate(_TRAD)
     if re.fullmatch(r"\W*(?:help\W*!{2,}|救命啊?|救我|快來人|sos)\W*", t, re.I):
         return "now"
