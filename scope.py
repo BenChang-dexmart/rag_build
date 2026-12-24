@@ -98,6 +98,15 @@ def manuals_for(route: list[str]) -> list[str]:
     return [f for f in _registry() if applies_to(f) & set(route)]
 
 
+def shared_covers(route: list[str]) -> bool:
+    """Whether the registry lists a routed product for the shared manual: under a series (product_chapters) or with a
+    spec sheet that prints what a chapter describes (spec_sheet_chapters)."""
+    spec = _registry()[SHARED]
+    listed = {f for fams in spec["product_chapters"].values() for f in fams}
+    listed |= {x["product"] for ch in spec["spec_sheet_chapters"].values() for x in ch["spec_sheets"]}
+    return bool(listed & set(route))
+
+
 def in_scope(passage: dict, names: frozenset[str]) -> bool:
     fam = family(passage)
     if names and (only := applies_to(fam)):

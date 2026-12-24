@@ -362,16 +362,19 @@ class ReplayLLM:
 
 
 # Batch-1 b1 (Fable 2026-11-24): the CANopen manual is shared by the drives (its object dictionary, PDO mapping and EMCY
-# chapters apply to them), so a question naming a drive also searches it; the reranker orders the two.
+# chapters apply to them), so a question naming a drive also searches it; the reranker orders the two. Only the drives
+# the registry lists for it (scope.shared_covers, 2026-12-24): the manual does not speak of the others.
 SHARED_MANUALS = ("canopen",)
 
 
 def search_route(route: list[str]) -> list[str]:
-    """The search filter for a routed question: the named families, plus, when one of them is a product, SHARED_MANUALS
-    and the protocol manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21)."""
+    """The search filter for a routed question: the named families, plus, when one of them is a product, the protocol
+    manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21) and SHARED_MANUALS, these
+    when they cover a named product or the question names a protocol too."""
     if not any(f not in scope.PROTOCOL_FAMILIES for f in route):
         return list(route)
-    return list(route) + [f for f in (*SHARED_MANUALS, *scope.manuals_for(route)) if f not in route]
+    shared = SHARED_MANUALS if scope.shared_covers(route) or scope.PROTOCOL_FAMILIES & set(route) else ()
+    return list(route) + [f for f in (*shared, *scope.manuals_for(route)) if f not in route]
 
 
 def question_search_route(route: list[str], question: str) -> list[str]:
