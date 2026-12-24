@@ -556,7 +556,7 @@ def joined(turn: str, state: dict | None) -> dict | None:
                   r"drive|driver|motor)\b", " ", rest, flags=re.I)
     word = _bare(rest)  # dve: a model mistyped in small letters
     if state.get("inferred"):
-        return state | {"candidates": [], "inferred": False} if names and not word and not models(turn, listed=True) else state
+        return state | {"candidates": [], "inferred": False} if names and not word and not asked._models().search(turn) else state
     return state | {"candidates": []} if names and not word or not names and word.isascii() and any(
         asked.slip(word, n) for n in asked.registry_names()) else None
 

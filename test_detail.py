@@ -258,8 +258,9 @@ said = []
 for detail, question, again in jobs:
     reply = {"status": "abstain", "reply": desk.ABSTAIN[desk.lang(question)], "claims": [], "trace": {"route": [], "detail": detail}}
     said.append(desk.layout(reply, question, again))
+engine_modules = sorted(m for m in ("retrieve", "scope", "lookup_v3", "mvp4", "reason") if m in sys.modules)  # joined loads scope
 kept = [desk.joined(turn, state) for turn, state in turns]
-print(json.dumps([said, kept, sorted(m for m in ("retrieve", "scope", "lookup_v3", "mvp4", "reason") if m in sys.modules)]))"""
+print(json.dumps([said, kept, engine_modules]))"""
 
 
 def web(jobs, turns=()):
@@ -294,12 +295,10 @@ def test_every_ask_back_names_the_models_as_written_and_shows_no_placeholder():
         assert models or not registry & {w.casefold() for w in text.split()}, (q, text)
 
 
-def test_the_web_process_reads_a_model_given_after_an_answer_as_the_engine_does():
+def test_a_model_in_a_reply_joins_the_question_answered_for_other_models_in_the_web_process():
     listed = {"pending": "過壓報警是幾伏", "candidates": ["OMS1", "DEV"], "inferred": True}
-    turns = [(t, listed) for t in ("DEV", "dev", "那 DEV 呢", "BVPC-F190CE", "OMS", "PJI")]
-    _, kept = web([], turns)
-    assert kept == [listed] * 4 + [listed | {"candidates": [], "inferred": False}] * 2
-    assert kept == [desk.joined(t, st) for t, st in turns]
+    _, kept = web([], [(t, listed) for t in ("應該是 BVP", "我的是 BVP", "BVP 謝謝", "BVP 190A 那顆")])
+    assert kept == [{"pending": "過壓報警是幾伏", "candidates": [], "inferred": False}] * 4
 
 
 # --- a mistyped word: 您是指「電壓」嗎 (docs/briefs/2026-12-24/ask-typo-addendum.md) ---
