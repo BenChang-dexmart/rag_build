@@ -86,19 +86,20 @@ ASSISTANT = re.compile(
 # is not here (a model, a number, a unit, 防水, 剛性, panel) and the turn goes to the engine.
 WORDS = re.compile(
     r"可以|什麼|甚麼|怎麼樣?|怎樣|如何|多少|為什麼|請問|不好意思|麻煩|幫忙|你好|您好|哈囉|謝謝|謝拉|直接|現在|馬上|立刻|立即|盡快|趕快|已經|很多次?|幾次|"
-    r"次|電話|聯絡|聯繫|處理|協助|服務|貴公司|公司|你們|我們|他們|人員|人|機器|今天|明天|昨天|後天|今晚|明年|週末|最近|附近|推薦|哪裡|哪邊|"
+    r"次|電話|聯絡|聯繫|處理|協助|服務|貴公司|公司|你們|我們|他們|人員|人|機器|今天|明天|昨天|後天|今晚|明年|週末|最近|附近|推薦|哪裡|哪邊|出來|"
     r"台積電|台北|台灣|漲|跌|開|首|則|篇|部|場|贏|輸|冷|熱|適合|比較|知道|告訴|覺得|喜歡|一下|"
     r"(?<![a-z])(?:hi|hello|hey|there|please|pls|thanks?|you|your|i'd|i'll|i'm|i|me|my|we|us|a|an|the|to|with|of|for|in|on|at|is|are|"
     r"do|does|can|could|would|will|like|want|need|let|get|have|some|any|real|live|actual|what's|what|who|how|which|when|where|about|and|or|"
     r"it|this|that|right|now|today|tomorrow|tonight|good|best|nearby|tell|write|sing|say|speak|talk|chat|call|connect|transfer|put|through|"
     r"someone|somebody|person|team|department|again|just|directly|not|no|bot|robot|machine|recommend|know)(?![a-z])|"
-    r"[你您妳我他她它嗎吧啊阿喔哦噢呀呢了啦囉唷哈的地得是有在要想請幫可能會給到來去跟和與找轉接叫派讓把個位名這那哪一兩再又也都很太真好先就還沒不別聽講說談聊問話寫看做唱買]", re.I)
+    r"[你您妳我他她它嗎吧啊阿喔哦噢呀呢了啦囉唷哈的地得是有在要想請幫可能會給到來去跟和與找轉接叫派讓把個位名這那哪一兩再又也都很太真好先就還沒不別聽講說談聊問話寫看做唱買約]", re.I)
 HUMAN_NOT = re.compile(r"(?:不用|不要|不需要|不必|別|無需|免|不想).{0,4}(?:轉|找|接)|(?:don'?t|do not|no need).{0,20}(?:human|person|agent|transfer|engineer)", re.I)
-_WHO = r"(?:專人|真人|活人|工程師|工程人員|業務(?:人員|窗口|部)?|客服(?:人員)?|服務人員|技術人員|技術支援|負責人|窗口|專員)"
-HUMAN = re.compile(rf"{_WHO}|轉人工|人工(?:客服|服務)?|(?:跟|找|和)人(?:講|說|談|問|聊|處理|來|幫)|不要機器人|不想跟機器人|"
+_WHO = r"(?:專人|真人|活人|工程師|工程人員|業務(?:人員|窗口|部)?|客服(?:人員)?|服務人員|技術人員|技術支援|負責人|窗口|專員|經理)"
+_WITH_US = r"(?:[你您妳]們?|貴公司)(?:談|洽談)?合作"  # not 機器人可以跟人合作嗎
+HUMAN = re.compile(rf"{_WHO}|轉人工|人工(?:客服|服務)?|(?:跟|找|和)人(?:講|說|談|問|聊|處理|來|幫)|不要機器人|不想跟機器人|投訴|拜訪|回電(?![壓流阻容感源])|{_WITH_US}|"
                    r"\b(?:human|agent|operator|engineer|representative|rep|sales(?: ?(?:rep|team|person|people))?|support|staff|customer (?:service|support))s?\b|"
                    r"\b(?:real|live|actual) person\b|\b(?:talk|speak) to (?:a |some)?(?:person|one|body)\b", re.I)
-SALES = re.compile(r"業務|\bsales", re.I)
+SALES = re.compile(rf"業務|\bsales|{_WITH_US}", re.I)
 
 # An accident: the words, unless denied right before, or part of a name (爆炸圖, 火災警報, 漏電斷路器).
 _AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|防護|保護|風險|危險|等級|測試|試驗|感測|傳感|偵測|探測|檢測|斷路|開關|流|電流|距離|規格|"
@@ -298,7 +299,7 @@ def front(question: str) -> str | None:
         if ASSISTANT.fullmatch(bare):
             return "about"
     if not HUMAN_NOT.search(t) and only(HUMAN, t):
-        return "sales" if SALES.search(t) else "human"
+        return "sales" if SALES.search(t) and "投訴" not in t else "human"
     if (fact := confirmed(question)) and fact[1] and not fact[2]:
         return "confirmed"
     if only(TRANSLATE, t):

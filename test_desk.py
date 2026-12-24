@@ -742,6 +742,30 @@ SOS 功能是什麼
 沒有人倒地""".splitlines()
 
 
+def test_a_complaint_a_visit_and_a_manager_go_to_a_person():
+    who = {"我要投訴": "human", "叫你們經理出來": "human", "請人回電": "human", "我要投訴你們業務": "human", "我要找經理": "human",
+           "可以約你們業務來拜訪嗎": "sales", "我想跟你們合作": "sales", "想跟貴公司談合作": "sales"}
+    assert {q: desk.front(q) for q in who} == who
+    looked_up = ["DEV 可以跟西門子 PLC 合作嗎", "專案經理權限怎麼設", "機器人可以跟人合作嗎", "煞車回電壓多少", "會回電阻嗎", "你們合作的 PLC 有哪些", "經理權限密碼是多少"]
+    assert {q: desk.front(q) for q in looked_up} == dict.fromkeys(looked_up)
+
+
+HURT_NOW = """阿明的腳被機台壓斷了，快點過來
+同事的手被關節夾住了，要按哪個鍵才會鬆開？
+驅動器正在冒煙，要先拔哪條線？
+師傅剛剛觸電倒下了，會不會有生命危險
+現在電容鼓起來還有焦味，會爆炸嗎
+控制箱起火了，可以用水滅嗎？
+有人被手臂撞到頭在流血怎麼辦
+電池現在燒起來了，多久會爆炸
+My colleague's hand is stuck in the joint, how do I release it?
+The drive is on fire right now, what should I do?""".splitlines()
+
+
+def test_somebody_hurt_or_something_burning_now_is_an_accident_also_when_a_question_follows():
+    assert {q: (desk.danger(q), desk.front(q)) for q in HURT_NOW} == dict.fromkeys(HURT_NOW, ("now", "danger"))
+
+
 def test_people_hurt_come_before_any_lookup():
     assert len(set(HURT)) >= 40
     assert {q: desk.front(q) for q in HURT} == dict.fromkeys(HURT, "danger")
