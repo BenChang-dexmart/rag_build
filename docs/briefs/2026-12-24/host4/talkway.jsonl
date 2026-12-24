@@ -1,0 +1,40 @@
+{"id": "way-01", "question": "AFS 外接那顆吃回灌電的電阻要買多大的啊", "after": null, "kind": "lookup", "expect": "大於 300Ω、100W（>300Ω 100W）", "source": "afs-ss-en.md, p7, line 448", "manual_term": "Regenerative Unit"}
+{"id": "way-02", "question": "AFS 紅燈一直亮著沒閃 是什麼意思", "after": null, "kind": "lookup", "expect": "恆亮：驅動器在 WAIT 狀態（Drive in WAIT Status）", "source": "afs-ss-en.md, p7, line 569", "manual_term": "ALM-LED ON: WAIT Status"}
+{"id": "way-03", "question": "AFS 走 485 速度可以選哪幾種", "after": null, "kind": "lookup", "expect": "19200、38400、57600、115200 bps", "source": "afs-ss-en.md, p3, line 160", "manual_term": "Baud Rate"}
+{"id": "way-04", "question": "On the AFS, which way do I flip the little switch if I want the inputs to use the drive's own 5V?", "after": null, "kind": "lookup", "expect": "Set SW1-1 to ON", "source": "afs-ss-en.md, p9, line 698", "manual_term": "SW1-1 Digital input power source: Built-in 5V"}
+{"id": "way-05", "question": "BVP 綠燈閃超快的那種 是怎樣", "after": null, "kind": "lookup", "expect": "急速閃爍(30ms)：STO OFF（STO 未給電）", "source": "bvp-ss-zh.md, p2, line 91", "manual_term": "PWR-LED 急速閃爍"}
+{"id": "way-06", "question": "請問BVP在多熱多冷的地方還能用？", "after": null, "kind": "lookup", "expect": "-20 ~ 45 ℃", "source": "bvp-ss-zh.md, p1, line 39", "manual_term": "工作溫度"}
+{"id": "way-07", "question": "BVP 那個馬達煞車要接哪支腳控制", "after": null, "kind": "lookup", "expect": "CN4 pin 16 POUT2（高電流輸出 2，3A；預設外部電磁剎車控制輸出）", "source": "bvp-ss-zh.md, p3, line 208", "manual_term": "外部電磁剎車(抱閘)控制輸出"}
+{"id": "way-08", "question": "BVP 跳異常想關掉重開 要等多久才能再送電", "after": null, "kind": "lookup", "expect": "至少 30 秒或待 PWR LED 指示燈熄滅", "source": "bvp-ss-zh.md, p6, line 370", "manual_term": "重新開啟電源等待時間"}
+{"id": "way-09", "question": "DEV 一邊平常可以一直吃幾安培啊", "after": null, "kind": "lookup", "expect": "25 A（單路）", "source": "dev-ss.md, p1, line 40", "manual_term": "最大連續輸出電流"}
+{"id": "way-10", "question": "DEV那顆橘燈在閃 代表啥", "after": null, "kind": "lookup", "expect": "RS-485/CANBUS 通訊有訊號，但訊號無法辨識（通訊速度、協定等設定問題）", "source": "dev-ss.md, p4, line 231", "manual_term": "STA-LED 閃爍"}
+{"id": "way-11", "question": "DEV 煞車回充用的電阻，歐姆數最少要多少？", "after": null, "kind": "lookup", "expect": "5 ohm 以上（功率依慣量而定，至少 60W）", "source": "dev-ss.md, p2, line 122", "manual_term": "回生電阻"}
+{"id": "way-12", "question": "DEV (D版) 兩顆小開關都撥1的話 兩軸站號是幾號", "after": null, "kind": "lookup", "expect": "軸1 ID=7、軸2 ID=8", "source": "dev-ss.md, p4, line 248", "manual_term": "SW2 通訊 ID 設定"}
+{"id": "way-13", "question": "EV 的電源燈整個不亮是代表什麼", "after": null, "kind": "lookup", "expect": "DC 主電源輸入切斷，驅動器無電源", "source": "ev-um.md, p5, line 214", "manual_term": "PWR LED 熄滅"}
+{"id": "way-14", "question": "EV 想讓馬達正轉變成另一邊，要改哪個參數", "after": null, "kind": "lookup", "expect": "參數 01-04 馬達轉向定義（0: Top 由馬達軸端觀看；1: Bottom 由馬達底部觀看；初始值 0）", "source": "ev-um.md, p24, line 1872", "manual_term": "馬達轉向定義"}
+{"id": "way-15", "question": "EV 停下來之後想讓軸不要鬆掉 是哪個參數", "after": null, "kind": "lookup", "expect": "參數 08-11 停止保持力設定（1: Servo-lock/制動剎車；2: 簡易位置保持；初始值 0 Free）", "source": "ev-um.md, p13, line 937", "manual_term": "停止保持力設定"}
+{"id": "way-16", "question": "EV 用一條485最多可以串幾台？", "after": null, "kind": "lookup", "expect": "最多 14 台（Multi-drive 協定最多 4 台）", "source": "ev-ss-zh.md, p3, line 158", "manual_term": "連接台數"}
+{"id": "way-17", "question": "LC1 瞬間最大可以衝到多少電流", "after": null, "kind": "lookup", "expect": "50 A", "source": "lc1-ss.md, p1, line 32", "manual_term": "峰值電流"}
+{"id": "way-18", "question": "LC1 燈閃五下是啥意思", "after": null, "kind": "lookup", "expect": "錯誤碼 5 低電壓：電源輸入電壓低於驅動器可接受的下限", "source": "lc1-ss.md, p6, line 358", "manual_term": "低電壓保護"}
+{"id": "way-19", "question": "LC1 我要接旋鈕類比調轉速，訊號線接 J7 第幾腳", "after": null, "kind": "lookup", "expect": "J7 pin 2 A0X（類比訊號 0 [SPD-IN]）", "source": "lc1-ss.md, p3, line 120", "manual_term": "類比訊號 0 SPD-IN"}
+{"id": "way-20", "question": "M1 電壓灌到多高會跳保護", "after": null, "kind": "lookup", "expect": "63 VDC", "source": "m1-ss.md, p1, line 38", "manual_term": "過壓報警電壓"}
+{"id": "way-21", "question": "M1 的 CAN low 是接 IO 那排哪幾支", "after": null, "kind": "lookup", "expect": "CN6 pin 23、24（CANL）", "source": "m1-ss.md, p3, line 183", "manual_term": "CANBUS L"}
+{"id": "way-22", "question": "How much room should I leave between the M1's heat side and the wall?", "after": null, "kind": "lookup", "expect": "10 cm 以上（或緊貼外加散熱鋁片）", "source": "m1-ss.md, p5, line 303", "manual_term": "散熱面(Heat Sink Surface)距離"}
+{"id": "way-23", "question": "OMS1 長時間開著最多能吃幾安", "after": null, "kind": "lookup", "expect": "10 A (rms)", "source": "oms1-ss.md, p2, line 25", "manual_term": "Rated output current"}
+{"id": "way-24", "question": "OMS1 CAN 的尾端電阻要怎麼打開", "after": null, "kind": "lookup", "expect": "SW1-1 ON（內建 CANBUS 終端電阻 120R）", "source": "oms1-ss.md, p5, line 175", "manual_term": "CANBUS Terminal Resistor"}
+{"id": "way-25", "question": "OMS1 磁鐵跟晶片中間要留多少縫", "after": null, "kind": "lookup", "expect": "2.5 ~ 3.0 mm", "source": "oms1-ss.md, p6, line 205", "manual_term": "Air Gap"}
+{"id": "way-26", "question": "OMS2 30A那顆最猛可以給到幾安 撐多久", "after": null, "kind": "lookup", "expect": "60 A，5 秒（OMS2C/E-N030RE）", "source": "oms2-ss.md, p2, line 26", "manual_term": "Maximum output current"}
+{"id": "way-27", "question": "OMS2 用序列埠調參數的鮑率是多少", "after": null, "kind": "lookup", "expect": "115200 bps", "source": "oms2-ss.md, p2, line 47", "manual_term": "UART Modbus RTU"}
+{"id": "way-28", "question": "How big is the OMS2 board, roughly?", "after": null, "kind": "lookup", "expect": "< (75) * (62) * (18)（mm）", "source": "oms2-ss.md, p3, line 64", "manual_term": "Dimension"}
+{"id": "way-29", "question": "OMJ1E 電壓太高的保護點是幾伏", "after": null, "kind": "lookup", "expect": "63 VDC", "source": "omj1e-ss.md, p2, line 22", "manual_term": "Overvoltage"}
+{"id": "way-30", "question": "OMJ1E 煞車那個兩pin的插座 第1腳是正還負", "after": null, "kind": "lookup", "expect": "pin 1 = B+（正）", "source": "omj1e-ss.md, p6, line 155", "manual_term": "MBRAKE pin function"}
+{"id": "way-31", "question": "Could you tell me the diameter and thickness of the OMJ1E?", "after": null, "kind": "lookup", "expect": "OD=50mm, T=20mm", "source": "omj1e-ss.md, p3, line 57", "manual_term": "Dimension"}
+{"id": "way-32", "question": "RMS1 環境最熱可以到幾度", "after": null, "kind": "lookup", "expect": "40 degC（0 to 40 degC）", "source": "rms1-ss-en.md, p3, line 56", "manual_term": "Ambient temperature"}
+{"id": "way-33", "question": "RMS1 煞車線的正極是插第幾腳", "after": null, "kind": "lookup", "expect": "pin 2（MB+）", "source": "rms1-ss-en.md, p5, line 130", "manual_term": "MBRAKE MB+"}
+{"id": "way-34", "question": "How far should the magnet ring sit from the RMS1 board?", "after": null, "kind": "lookup", "expect": "1.5 to 1.8 mm", "source": "rms1-ss-en.md, p8, line 337", "manual_term": "Distance to RMS1"}
+{"id": "way-35", "question": "MIT 模式要把現在位置歸零 指令資料是送什麼", "after": null, "kind": "lookup", "expect": "FF FF FF FF FF FF FF FE", "source": "omx-mit.md, p4, line 23", "manual_term": "設定零點 Set Zero Position"}
+{"id": "way-36", "question": "MIT 那種控法，一條 CAN 線上最多掛幾顆馬達", "after": null, "kind": "lookup", "expect": "最多 60 顆", "source": "omx-mit.md, p9, line 181", "manual_term": "多馬達使用規則"}
+{"id": "way-37", "question": "MIT 模式馬達回傳的資料裡 馬達多燙是看哪一個byte", "after": null, "kind": "lookup", "expect": "Byte[7]（Motor NTC 溫度，1°C/LSB）", "source": "omx-mit.md, p7, line 118", "manual_term": "Motor NTC 溫度"}
+{"id": "way-38", "question": "In MIT mode, what CAN ID does the motor answer back with?", "after": null, "kind": "lookup", "expect": "0x10 + motor_id", "source": "omx-mit.md, p4, line 38", "manual_term": "驅動器回應 CAN ID"}
+{"id": "way-39", "question": "CiA402 想限制跑最快能到多少 要寫哪個物件", "after": null, "kind": "lookup", "expect": "607Fh（Max profile velocity）", "source": "cia402.md, p13, line 326", "manual_term": "最大輪廓速度"}
+{"id": "way-40", "question": "CiA402 起步衝多快是設哪個物件啊", "after": null, "kind": "lookup", "expect": "6083h（Profile acceleration）", "source": "cia402.md, p20, line 506", "manual_term": "運動加速度"}
