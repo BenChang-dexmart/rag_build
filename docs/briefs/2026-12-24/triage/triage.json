@@ -1,0 +1,574 @@
+{
+ "items": [
+  {
+   "id": "W1",
+   "title": "上一題已答完或在等型號時，客人接著問另一個型號的完整問題，兩題被黏成一題送進引擎",
+   "class": "wrong_answer",
+   "evidence": "離線執行（真的 desk.joined 與 resolve_followup_question，無模型）：先問「Multi-Drive Lite 條件不符…」再問「DEV 防水等級 IP 幾」，送進引擎的是「DEV 防水等級 IP 幾 Multi-Drive Lite 條件不符的時候驅動器回什麼」；「1003h 的預設值」後問「LC1 直接接 60V 電池可以嗎」、「M1 重幾公斤」也一樣。原因：infer_scope.py:533 已回答仍留 pending 且沒有 inferred；asked.py:1149 _ITEM 字表沒有過壓、防水、公斤，asked.py:1172 new_question 判成回覆。「BVP 的額定電壓是多少」正常。",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "W2",
+   "title": "「OMS2E 和 OMS2C 差在哪」之後問「那 OMS1 呢」，題目變成「OMS1 和 OMS1 差在哪」",
+   "class": "wrong_answer",
+   "evidence": "離線執行輸出：「OMS1 和 OMS1 差在哪」，再問「那重量呢」變成「那重量呢（上一題：OMS1 和 OMS1 差在哪）」。asked.py:1287-1288 數的是產品家族，兩個名稱都被換掉",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "W3",
+   "title": "M1 過壓保護點 05-10 有時只答 6300，沒有單位，會被讀成 6300 V（實際 63 V）",
+   "class": "wrong_answer",
+   "evidence": "刪句那一半已修（見 D3）。剩下的情況是模型只寫存值時，核對不要求單位：離線以「M1 的 05-10 預設值為 6300。」餵 mvp4.answer，原樣通過、無提醒。主機第 2 場 accept-20261224b/pairs.jsonl dd-022 有兩次只答 6300；第 3 場三次都有帶單位",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "W4",
+   "title": "「By default, X2 selects FREE.」這種寫法不會被更正（手冊該頁預設是 8 ALM-RST）",
+   "class": "wrong_answer",
+   "evidence": "離線餵 mvp4.answer（m1-um-en 第 9 頁 06-03 那一列）：原句照出，沒有更正也沒有註記。換成「The default function of X2 on the M1 is FREE.」就會更正為 8 (ALM-RST) 並附註記。是人工造的句子，沒有主機紀錄出現過",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "W5",
+   "title": "客人寫了別家或系統不認得的型號（台達 ASDA-B3、DLV、M1S、DEVR-F050CE），系統不說沒有這個型號，照別的系列回答",
+   "class": "wrong_answer",
+   "evidence": "離線執行：desk.unlisted() 對這四個都回空（desk.py:479 _AS_OURS 只認 PJI、OMS、OMJ、RMS1 的命名）；之後走 infer_scope.py:89 與 s1_list，開頭只有中性的「未辨識到型號…」。PM 12-24 已決定接受中性句（「哪個字像型號」兩次審查不過），要不要計入由 PM 定",
+   "still_there": "read_in_code",
+   "size": "large"
+  },
+  {
+   "id": "X1",
+   "title": "（清單外，00:45 段 PM 已接受的代價）「EV CN3 腳位 → CN4 呢 → 那 DEV 的腳位呢」查的是 CN3",
+   "class": "wrong_answer",
+   "evidence": "離線執行：第三句送進「那 DEV 的腳位呢（上一題：DEV CN3 腳位）」。縮小功能的寫法三次審查都帶出新錯，已整塊拿掉（reviews/2026-12-24-show-fixes.md:16）",
+   "still_there": "reproduced",
+   "size": "large"
+  },
+  {
+   "id": "K1",
+   "title": "看完答案說「真的嗎」「哇」「你確定嗎」「太慢了」，會去查手冊並反問型號，下一個追問也忘了原題",
+   "class": "stuck",
+   "evidence": "離線執行：「BVP 190A 那顆連續電流多少」→「哇」→「那峰值呢」送進「那峰值呢（上一題：哇）」；接「那 DEV 呢」送進「那 DEV 呢 哇」。desk.front() 對這四句回 None；conversations.py:69 把進引擎的句子都記成上一題。「謝謝大家」已修好",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "K2",
+   "title": "答完 DEV 後問「那 EV 也一樣嗎」「EV 也是 85V 嗎」，題目被丟掉",
+   "class": "stuck",
+   "evidence": "離線執行：引擎只收到「那 EV 也一樣嗎」，再問「那欠壓呢」變成「那欠壓呢（上一題：那 EV 也一樣嗎）」。asked.py _joined 與 asked.py:1159 _own_subject 把「也一樣」當成新主題",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "K3",
+   "title": "系統反問型號後，回「是 DEV，不是 EV」「DEV 吧我記得」「DEV 那台雙軸的」，原題仍會不見，之後再點 DEV 也救不回",
+   "class": "stuck",
+   "evidence": "原問題大多已修（D10），這是剩下的說法。離線執行：「最大連續電流多少安培」反問後回這三句，引擎只收到那句話本身，再回「DEV」也沒有原題。desk.py joined() 的固定字表收不完",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "K4",
+   "title": "「會不會冒煙／漏電」「過載多久會冒煙」「有人倒下時機器人會停嗎」這類普通問題，提到誰在問、現在、多久就被當成事故，整題不查",
+   "class": "stuck",
+   "evidence": "離線執行 desk.front() 回 danger：「有人知道 DEV 接反會不會冒煙嗎」「師傅問 DEV 接反會冒煙嗎」「客戶現在問 DEV 會不會漏電」「DEV 會不會突然起火」「DEV 過載多久會冒煙」「DEV 外殼溫度多高會起火」「有人倒下時機器人會停嗎」。desk.py:158 NOW、desk.py 的 ASKS",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "K5",
+   "title": "仍有一批事故說法，回覆本身沒有安全句、案件不標緊急（手指被切掉了、電解液噴到眼睛、骨頭斷了、有人沒有呼吸、脖子被夾住、someone is pinned、operator collapsed、馬達一直轉關不掉、手臂突然掉下來）",
+   "class": "stuck",
+   "evidence": "離線執行：desk.danger() 對這些句子都回 None。頁面底部固定一行「請先斷電並遠離設備，緊急時撥 119」（demo/static/index.html:262、910）一直在。PM 12-24 已決定不再加詞、靠固定一行，要不要計入由 PM 定",
+   "still_there": "reproduced",
+   "size": "large"
+  },
+  {
+   "id": "K6",
+   "title": "「IC 腳壓斷了怎麼辦」被當成有人受傷，技術問題不查",
+   "class": "stuck",
+   "evidence": "離線執行：desk.front() 回 danger，只給斷電句與表單。desk.py _HAND 的「腳」只排除前面是 接、針、引、數字",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "K7",
+   "title": "超過 500 字的說明按「寄給真人處理」，信裡只有前 500 字，畫面、預覽、信都沒說被截斷",
+   "class": "stuck",
+   "evidence": "deploy/app.py:559 只存 q[:mx]；question_truncated 只寫進紀錄（app.py:560），deploy/tickets.py、deploy/mail.py 和頁面都沒有用到。沒有重跑畫面",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "K8",
+   "title": "「我要投訴」「可以約你們業務來拜訪嗎」「我想跟你們合作」「叫你們經理出來」「請人回電」沒有轉給人，反而要客人選型號",
+   "class": "stuck",
+   "evidence": "離線執行：五句 desk.front() 都回 None，進手冊查詢。desk.py:98 HUMAN 沒有投訴、拜訪、合作、經理、回電。回覆的下一步仍提到「寄給真人處理」，所以不是完全沒路",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "K9",
+   "title": "半夜換日時寫檔失敗一次，全站之後都回 500（含事故回報的安全句），要人重啟網頁服務",
+   "class": "stuck",
+   "evidence": "deploy/logstore.py:302-331：close_day 先設 accepting=False、關檔、改名，中間任何一步出錯都不還原；下一次因 fd=None 再失敗；deploy/app.py:902 _scheduler 吞掉例外；handle_t48 的 store.append 丟錯變成 500。沒有重跑",
+   "still_there": "read_in_code",
+   "size": "medium"
+  },
+  {
+   "id": "K10",
+   "title": "主機磁碟寫滿時，事故問句沒有安全句；騰出空間後那段對話仍打不開，重啟後少掉後面的紀錄",
+   "class": "stuck",
+   "evidence": "deploy/logstore.py:247 os.write 不看實際寫入長度；deploy/app.py:553 先寫紀錄才回答，寫入失敗就是 500。沒有重跑",
+   "still_there": "read_in_code",
+   "size": "medium"
+  },
+  {
+   "id": "K11",
+   "title": "查值路線呼叫模型沒有接例外：模型拒收時客人看到系統錯誤（HTTP 500）",
+   "class": "stuck",
+   "evidence": "demo/server.py:707 沒有 try（同檔 :690 的不分型號路線有接）；deploy/worker.py:94-101 把 HTTP 4xx 歸為 error_internal，app.py:56 回 500，逾時回 504。畫面會顯示系統錯誤、問題已保留、可寄給真人，所以題目沒丟。PLAN 第 5 項也列了這一條，注意不要重複計數",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "K12",
+   "title": "帳號後面多一個空格，正確的密碼也登入失敗，只說「帳號或密碼不正確」",
+   "class": "stuck",
+   "evidence": "deploy/app.py:372 username = f.get(\"username\", \"\") 沒有去空白；登入頁也沒有 trim。連錯 5 次會鎖 15 分鐘",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "X2",
+   "title": "（清單外，00:45 段 PM 已接受的代價）「我說錯了，是 EV」「它的重量」不帶上一題，題目不見",
+   "class": "stuck",
+   "evidence": "離線執行：引擎只收到「我說錯了，是 EV」；再問「那重量呢」變成「那重量呢（上一題：我說錯了，是 EV）」",
+   "still_there": "reproduced",
+   "size": "large"
+  },
+  {
+   "id": "A1",
+   "title": "沒寫型號、分系列列出或「數值相同」的答案，有句子被刪時不會說另有內容未列出",
+   "class": "annoying",
+   "evidence": "用主機紀錄 ab5df3be 的模型原文在 master 重放：刪了一句（FC 67h），回覆沒有提到。infer_scope.py:502 用 render 重組蓋掉那行，s1_list 的回傳（:480-488）也沒接 LEFT_OUT",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A2",
+   "title": "說「請幫我轉真人」「你答錯了」之後寄信，主旨和「要處理的問題」只剩那句客套話",
+   "class": "annoying",
+   "evidence": "deploy/tickets.py:404 question 只取這一則；離線執行 mail.render 的主旨為「[案件 …][技術] 請幫我轉真人」。完整對話仍在信的最下面",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A3",
+   "title": "「閃了 7 下」帶不進警報欄；「dev4 閃 2 次」帶成「4 閃」",
+   "class": "annoying",
+   "evidence": "離線執行 tickets.alarm_words()：前者 None，後者「4 閃」；「閃 7 下」正確。deploy/tickets.py:347 起。客人在預覽可以改",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A4",
+   "title": "附表題的信把表格原始碼直接印出來，出現 <br> 和 |---|",
+   "class": "annoying",
+   "evidence": "離線執行 mail.render：文字版含 <br> 與 |---|，HTML 版含 &lt;br&gt;。deploy/mail.py:58、84 原樣放入",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A5",
+   "title": "事故提醒之後回報「已經斷電了」「人都離開了」，被當成手冊題反問型號",
+   "class": "annoying",
+   "evidence": "離線執行：兩句 front() 都是 None，送進引擎；引擎沒答案時版面是反問型號，再回 DEV 送進「DEV 人都離開了」",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A6",
+   "title": "生意俗話被當成工安事故：「價格打到骨折」「訂單爆掉了，DEV 還有現貨嗎」「我被老闆電了」",
+   "class": "annoying",
+   "evidence": "離線執行 desk.front() 都回 danger（另有「跟客戶擦出火花了」「Our sales are on fire」）；只給斷電句與寄信表單，現貨問題沒有回答",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "A7",
+   "title": "OMS1 軟體版本：同一個字串列成兩條，只差字尾一個空格",
+   "class": "annoying",
+   "evidence": "用主機紀錄 2e61fdb6、34973ead 的模型原文在 master 重放，仍列兩條（canopen-zh 第 78 頁、canopen-en 第 75 頁）",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A8",
+   "title": "150 % 縮放時「95」與「Arms」被拆成兩行",
+   "class": "annoying",
+   "evidence": "demo/static/index.html:548 不拆行的單位清單沒有 Arms。沒有重開瀏覽器",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A9",
+   "title": "重新整理或打開舊對話後，問題標題被上緣切掉",
+   "class": "annoying",
+   "evidence": "demo/static/index.html:1498 捲到最後一則回覆的開頭，不是它的問題。沒有重開瀏覽器",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A10",
+   "title": "信寄出後按「有幫助」，案件編號與「已寄出」從畫面消失",
+   "class": "annoying",
+   "evidence": "demo/static/index.html:964 與 demo/static/human_mail.js:4 寫同一個 msg。「我的案件」仍查得到",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A11",
+   "title": "真正的事故（有人觸電）安全句是普通黑字，比「馬達冒煙」還不醒目",
+   "class": "annoying",
+   "evidence": "離線執行：front_reply('danger') 沒有 warning，layout() 的不確定情況才有；紅框只給 data.warning（demo/static/index.html:761）",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A12",
+   "title": "手機上打到第 400 字，輸入框突然變窄、文字重排",
+   "class": "annoying",
+   "evidence": "demo/static/index.html:177、259、310：字數提示到 400 字才出現，和輸入框同一列。沒有重開瀏覽器",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A13",
+   "title": "點出處的面板只有引用的那一列，沒有表頭，多型號的表看不出是哪個型號",
+   "class": "annoying",
+   "evidence": "demo/static/index.html:428-431 只印 ev.quote；demo/server.py 送出的 claims 沒有表頭欄位",
+   "still_there": "read_in_code",
+   "size": "medium"
+  },
+  {
+   "id": "A14",
+   "title": "引用的手冊語言不固定跟問題相同",
+   "class": "annoying",
+   "evidence": "主機第 3 場（521b7f0）英文題 dd-022 仍引中文手冊；demo/server.py:281 只把該產品自己的手冊排前面，沒看語言；之後 master 沒改檢索",
+   "still_there": "read_in_code",
+   "size": "medium"
+  },
+  {
+   "id": "A15",
+   "title": "搜尋和重排吃原樣大小寫，同一題不同寫法找到的段落不完全相同",
+   "class": "annoying",
+   "evidence": "demo/server.py:464 用題目原字；計畫已決定這種差異記清單、不擋（PLAN-2026-12-24.md 規則 A）。沒載入索引重測，也沒有造成答案差異的紀錄",
+   "still_there": "read_in_code",
+   "size": "large"
+  },
+  {
+   "id": "A16",
+   "title": "全大寫英文句的 CAN 接一般名詞被當成匯流排；句尾的 CAN A? 被當成動詞",
+   "class": "annoying",
+   "evidence": "離線執行 asked.can_bus()：「CAN MOTOR RUN AT 48V?」「CAN DRIVES BE WIRED IN PARALLEL?」為 True，「IS IT CAN A?」為 False。asked.py:255。對答案的影響沒有紀錄",
+   "still_there": "reproduced",
+   "size": "medium"
+  },
+  {
+   "id": "A17",
+   "title": "「沒有取消」被當成道謝",
+   "class": "annoying",
+   "evidence": "離線執行 desk.front('沒有取消') 回 thanks（desk.py:52）。反問中說這句後再打 DEV，仍接回原題，題目沒丟",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A18",
+   "title": "「報警停不下來」多一段斷電提醒",
+   "class": "annoying",
+   "evidence": "離線執行 desk.danger() 回 unsure；題目照查，只多一段提醒",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A19",
+   "title": "反問「您是指 DEV 嗎」時按讚的表情符號不算「是」",
+   "class": "annoying",
+   "evidence": "離線執行：回 thanks，沒有接上原題，客人要再答一次",
+   "still_there": "reproduced",
+   "size": "small"
+  },
+  {
+   "id": "A20",
+   "title": "（示範工具）human_demo 的題目清單沒有第 6 題，還說沒有錄到",
+   "class": "annoying",
+   "evidence": "eval/sys1/human_demo.py:63、145。不影響客人",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A21",
+   "title": "（示範工具）human_demo 連線失敗一次後一直顯示「服務正在準備中」",
+   "class": "annoying",
+   "evidence": "eval/sys1/human_demo.py 只替換 worker.ask，全檔沒有處理 readyz；頁面 watchService 等 /readyz 成功才結束。不影響客人",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "A22",
+   "title": "問「BVP 190A 那顆連續電流多少」只答 95 Arms，沒說 190 A 是峰值",
+   "class": "annoying",
+   "evidence": "主機第 3 場 accept-20261224c 的 show-1、new-2、four-1、pd-05 都一樣；只在彩排頁請主講人補一句，程式沒改",
+   "still_there": "read_in_code",
+   "size": "medium"
+  },
+  {
+   "id": "X3",
+   "title": "（清單外）LC1 CN3 完整腳位表少列幾腳",
+   "class": "annoying",
+   "evidence": "12-21 的模型原文在 master 重放：只列第 1、2、3、6 腳，有「另有內容未通過核對」。那是上限 4 條時的輸出，改成 8 條之後沒有在主機問過這一題",
+   "still_there": "unknown",
+   "size": "medium"
+  },
+  {
+   "id": "P1",
+   "title": "worker 重啟時載入失敗一次就永遠停在「準備中」，systemd 不會再重啟",
+   "class": "deploy",
+   "evidence": "deploy/worker.py:245 只設 state=error，main 照樣 serve()；t48 的 worker 服務檔第 17 行 Restart=on-failure 因此沒有作用。PLAN 第 5 項已列",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "P2",
+   "title": "網頁服務重啟後，8 小時前登入的人全部被登出，剛剛還在用也一樣",
+   "class": "deploy",
+   "evidence": "deploy/auth.py:194 只更新記憶體的 last；_save_sessions 只在登入、登出、過期時寫檔",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "P3",
+   "title": "安裝用「大小＋修改時間」判斷要不要覆蓋，同一秒 commit、大小一樣的檔會漏更新",
+   "class": "deploy",
+   "evidence": "deploy/install/install.sh:156 rsync -a --delete 沒有 --checksum",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "P4",
+   "title": "test_os_users 的 systemd 檢查沒跟上 t48 的安裝方式",
+   "class": "deploy",
+   "evidence": "deploy/tests/test_os_users.py:98-99 拿安裝好的檔比 deploy/install/*.service，但 t48 裝的是 deploy/install/t48/ 裡同名的 worker 檔",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "P5",
+   "title": "files_t48 的路徑過濾在 Windows 收不到檔（只是測試）",
+   "class": "deploy",
+   "evidence": "deploy/tests/files_t48.py 的 note()：p.startswith(f\"{REPO}/\") 用斜線，Windows 路徑是反斜線",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "P6",
+   "title": "開主機安裝途中通道斷線，demo_up.sh 不出聲；連不回來時到 40 分鐘會把主機關掉",
+   "class": "deploy",
+   "evidence": "eval/sys1/demo_up.sh 等 RESULT 的迴圈，ssh 失敗時不印任何字；not_ready 問不到 RESULT 就 stop_host。彩排頁已寫補救做法（另開視窗跑 --tunnel），腳本這段沒改",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "X4",
+   "title": "（清單外）BVP 過壓報警兩本手冊兩個值（規格書 80 VDC、通訊手冊 05-10 預設 8500×0.01 V＝85 V），回答可能只列一個且沒有註記",
+   "class": "data",
+   "evidence": "corpus_v3/src/bvp-ss-zh.md:34 與 bvp-com-zh.md:611；corpus_v3/page_conflicts.json 裡沒有 BVP 這一項",
+   "still_there": "read_in_code",
+   "size": "small"
+  },
+  {
+   "id": "D1",
+   "title": "用功能名寫預設值時，另一本手冊的不同預設值沒有註記（M1 X2）",
+   "class": "done",
+   "evidence": "主機紀錄 608e7636 在 master 重放：已附「注意：06-03 的預設值，手冊另一處…寫為「5」」",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D2",
+   "title": "核對刪掉「8500，單位 0.01V，換算後 85 V」這種正確的文字換算（op-1221）",
+   "class": "done",
+   "evidence": "75ecb80；主機紀錄 57bc0f1c 在 master 重放：兩句都列出，刪除 0 句。主機待驗",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D3",
+   "title": "M1 05-10 帶單位的那句被核對刪掉",
+   "class": "done",
+   "evidence": "75ecb80；主機紀錄 ab8d2691、8e7b4c50 在 master 重放：列出「0.01V, so the default value of 6300 corresponds to 63 V」，刪除 0 句。主機待驗",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D4",
+   "title": "報過事故的對話，或表單裡寫「手被夾住」，寄出的信沒有標緊急",
+   "class": "done",
+   "evidence": "deploy/tickets.py:402 看整段對話與表單各欄（讀程式）",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D5",
+   "title": "第 8 題的信帶入第 3 題的「閃 7 下」",
+   "class": "done",
+   "evidence": "deploy/tickets.py:508-509 新題有寫型號時，不帶已答完舊題的警報（讀程式）",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D6",
+   "title": "舊回覆的寄信表單帶入之後才問的型號",
+   "class": "done",
+   "evidence": "deploy/tickets.py:506 只取這一則和更早的（讀程式）",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D7",
+   "title": "表單把 UART、PWR、CMD、UVW、FWD、打錯的 DVE 當成型號寫進主旨",
+   "class": "done",
+   "evidence": "離線執行 tickets.product_words()：六題只剩 OMS1、bvp、DEV、EV 或空白。TASKS.md 待辦清單這一行可以劃掉",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D8",
+   "title": "型號反問第二輪說「馬達停不下來」，話被丟掉也沒有安全句",
+   "class": "done",
+   "evidence": "離線執行：引擎單獨收到「馬達停不下來」，danger=unsure；deploy/app.py:586",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D9",
+   "title": "公司確認的答案（OMS2E）之後追問「那 OMS2C／OMS1 呢」，查成更前面那一題",
+   "class": "done",
+   "evidence": "離線執行：「那 OMS1 呢」送進「我買 OMS1 是走 CAN 嗎」；conversations.py:69",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D10",
+   "title": "補型號時多講幾個字，原題就不見（主要說法）",
+   "class": "done",
+   "evidence": "離線執行：「BVP 190A 那顆」「就是 DEV」「查 DEV 的」「標籤寫 DEV」「DEV 48V 的」「DEV 或 EV」「It's for a BVP drive」「上面寫 BVPC-F190CE」都接回原題。剩下的說法見 K3",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D11",
+   "title": "「可以用英文嗎」「可以說英文嗎」被當成手冊題，原題不見",
+   "class": "done",
+   "evidence": "離線執行：變成「DEV 過壓報警幾伏（請用英文回答）」，反問型號中也接得回來",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D12",
+   "title": "同句有「代表什麼」「避免」「…時怎麼處理」時安全提醒消失；救命、SOS、有人倒地、主管被撞到、急停還在轉沒有提醒",
+   "class": "done",
+   "evidence": "離線執行 desk.danger()：這些例句現在都是 now 或 unsure。仍漏的說法見 K5",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D13",
+   "title": "「大家好」「自我介紹一下」「我們有哪些產品」被當成手冊題",
+   "class": "done",
+   "evidence": "離線執行：回 hello 或 about。「How are you?」「你是人嗎」「產品列表」仍進引擎",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D14",
+   "title": "「BVP 190A 那顆…」後問「那 DEV 呢」，查成「DEV 190A 那顆」",
+   "class": "done",
+   "evidence": "離線執行：送進「DEV 連續電流多少」",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D15",
+   "title": "沒講型號問 CANopen 鮑率參數，直接答 09-22，沒提 DEV 是 09-20",
+   "class": "done",
+   "evidence": "主機第 2、3 場 dn-009、new-5：附「BVP 為 09-22；DEV 為 09-20…請依您的型號對照」",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D16",
+   "title": "EV 09-16 教人改停止位元，漏掉「不要更改此設定」",
+   "class": "done",
+   "evidence": "corpus_v3/page_conflicts.json:2915-2920；主機第 2、3 場 dl-030 已附註記。TASKS.md 待辦清單這一行可以劃掉",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D17",
+   "title": "「LC1 直接接 60V 電池可以嗎」沒有說不可以",
+   "class": "done",
+   "evidence": "主機第 3 場（521b7f0）show-7、four-7、pd-25 都寫「因此不可以直接連接」。靠模型寫法，沒有規則保證",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D18",
+   "title": "PJI78 等名稱不認得，一直反問同一句",
+   "class": "done",
+   "evidence": "離線執行 desk.unlisted() 認得 PJI78、OMS1E、OMJ1C；主機第 3 場 new-3：「手冊裡沒有「PJI78」這個型號」",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "D19",
+   "title": "「手冊原文」框混進內部校對註記",
+   "class": "done",
+   "evidence": "demo/static/index.html:381-383 printedText 去掉註記（讀程式）",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "D20",
+   "title": "彩排頁的錯誤與缺漏（看原頁、峰值、COMMIT、--list、延長、AWS 登入過期、備援頁第 5 題）",
+   "class": "done",
+   "evidence": "docs/demo/2026-12-29-rehearsal.md 都已補寫。備援頁 8813 沒有型號按鈕這一點仍在，頁上改寫成到 8814 演",
+   "still_there": "not_there",
+   "size": "small"
+  },
+  {
+   "id": "X5",
+   "title": "（清單外）BVP PWR 燈所有閃法漏掉慢速閃爍",
+   "class": "done",
+   "evidence": "主機第 3 場 pd-18 兩次都列出 5 種，含慢速閃爍（上限改 8 條之後）。彩排頁「會漏掉」那句已過時",
+   "still_there": "not_there",
+   "size": "medium"
+  },
+  {
+   "id": "X6",
+   "title": "（清單外）DEV CAN 最高多快答不好",
+   "class": "done",
+   "evidence": "主機第 3 場 pd-01 兩次都答 1000K bps（DEV 驅動器通訊說明書第 28 頁）。沒有另外對 PDF",
+   "still_there": "not_there",
+   "size": "medium"
+  }
+ ],
+ "counts": "合計 73 列。未修 51 列：wrong_answer 6（指定來源 5，清單外 1）、stuck 13（12＋1）、annoying 23（22＋1）、deploy 6、data 1（清單外）。done 22 列（指定來源 20，清單外 2）。\n\n「會答錯或卡住」只算指定來源是 17 項：W1–W5、K1–K12。扣掉 PM 12-24 已決定不再做的 W5、K5，剩 15 項：小 7（W2、W4、K6、K7、K8、K11、K12）、中 8（W1、W3、K1、K2、K3、K4、K9、K10）。K11 也列在 PLAN 第 5 項；若算在那邊，剩 14 項。",
+ "notes": "做法：在 master d68119b 讀程式，加上三次不載入模型和搜尋索引的離線執行（對話接題、前台分類、信件內容、用主機舊紀錄的模型原文重放核對）。當時沒有別的 Python 程序在跑，可用記憶體 2.7–3.0 GB。沒有改 repository 任何檔案；腳本和輸出在 C:/data/tmp/dx/sys1/tmp-triage/（p1.py、p1.out、p2.py、p2.out、p3.py）。\n\n證據的限度：\n- 標 reproduced 的是離線結果，只證明送進引擎的字串或核對的結果；真模型會怎麼回，這次沒有測。\n- 畫面類（A8、A9、A10、A12）只讀程式，沒有開瀏覽器。\n- D15–D18、X5、X6 引用 521b7f0 的主機紀錄；521b7f0 到 d68119b 之間，產品程式與資料只改了 asked.py、mvp4.py、typo.json（另有錯字表的產生工具 build_typo.py）。\n- D4、D5、D6、D19 只讀程式確認，沒有重跑。\n\n要 PM 決定的分類：\n- W5（別家型號）和 K5（剩下的事故說法）：照定義屬於答錯或卡住，但 PM 12-24 已決定不靠加詞或猜型號處理，所以標 large。\n- K9、K10 起因在主機寫檔，但事故回報會因此沒有安全句，照定義放 stuck，不放 deploy。\n- K8、K11、K12 有路可走（可寄真人、可重打），放 annoying 也說得通。\n- A20、A21 是示範工具，不影響客人。\n\n沒有列成一列的：\n- 蜂群第 4、34、44 項當時判定不成立。第 44 項（引用語言）因 TASKS.md 仍列著，記為 A14。\n- 簡體客套詞不算問題：操作員 12-24 說不會有簡體使用者。\n- 00:45 段 PM 決定裡不修的項目用 X 開頭另列，不在指定來源內。\n- 別的段落的待辦沒有分類，例如 deploy/ops.py 憑證、eval/a2 測試會讀封存題、相鄰多列引用時值與列沒有配對檢查。最後一項若要算進「會答錯」，需要另外加入。\n- 12-23 錯字段的待辦順手看到：「EV 是多少？」和「EV，DEV 那個打錯了」現在都接成「EV 過壓報警幾伏」。「連兩次回『是 EV，不是那個舊款』」沒有正確重現，狀態不明。\n\nTASKS.md 08:30 待辦清單可以劃掉的：UART／PWR 當型號（D7）、EV 09-16（D16）、文字換算（D2）、M1 05-10 刪句那一條（D3）。M1 05-10 只答 6300 那一條還在（W3）。"
+}
