@@ -316,6 +316,13 @@ def asks_detail(state: dict | None) -> bool:
                 (state.get("candidates") or [""])[0] in (*asked.NO_BLINK.values(), *asked.NOT_SURE.values()))
 
 
+def asks_word(state: dict | None) -> bool:
+    """The state of 手冊裡沒有「電鴨」，您是指「電壓」嗎 (demo/server.py ask_word): 是，電壓 / 不是, and the word as typed, which is no option."""
+    said = (state or {}).get("candidates") or []
+    return bool(state and state.get("pending") and not state.get("inferred") and len(said) == 3 and said[0].startswith(asked.WORD_YES)
+                and said[1] == asked.WORD_NO and said[2] in state["pending"])
+
+
 def asks_made(state: dict | bool | None) -> int:
     """How often the question that waits in `state` was asked back; two is the most. True: once."""
     if not isinstance(state, dict):
@@ -327,8 +334,8 @@ def asks_made(state: dict | bool | None) -> int:
 
 def accepts(turn: str, state: dict | None) -> bool:
     """好, OK 謝謝, No, thanks or 不錯 while one name is offered (您是指 DEV 嗎): a reply to it for the engine, not a thank-you."""
-    if asks_detail(state):  # 沒有 is about the blinks; 好 ends the conversation
-        return bool(re.fullmatch(r"\W*(?:沒有?|無|no)\W*", turn, re.I))
+    if asks_detail(state) or asks_word(state):  # 沒有 is about the blinks; 好 ends the conversation, or is a yes to the word
+        return bool(re.fullmatch(r"\W*(?:沒有?|無|no)\W*", turn, re.I)) or asks_word(state) and asked.agrees(turn)
     offered = [c for c in (state or {}).get("candidates") or [] if c not in asked.NONE_OF.values()]
     return bool(state and state.get("pending") and not state.get("inferred") and len(offered) == 1 and
                 (asked.agrees(turn) or re.match(r"\W*no\b", turn, re.I) or re.search(PRAISE, _bare(turn))))
@@ -707,10 +714,12 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
             head = head[:-len(HANDED[lg])]
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
                       ["請按「轉人工」建立工單，由工程人員確認。" if zh else "Press 轉人工 and create a ticket (建立工單); an engineer will confirm it."])
-    if (reply.get("trace") or {}).get("gate") == "spelling":
+    if (gate := (reply.get("trace") or {}).get("gate")) == "spelling":
         lg = lang(reply["state"]["pending"])  # the reply to the first ask-back may be a yes or a code alone
         zh = lg == "zh"
         return packed("model", lg, [text], nxt=["請點選或輸入型號。" if zh else "Select or type your model."], options=options(reply))
+    if gate == "word":
+        return packed("detail", lg, [text], nxt=["請點選一項，或直接補充說明。"], options=reply["state"]["candidates"][:2])
     if (reply.get("trace") or {}).get("gate") == "unlisted":  # its own sentence says it all
         return packed("notfound", lg, [text], nxt=[TICKET[lg]])
     if status == "clarify":

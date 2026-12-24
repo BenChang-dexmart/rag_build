@@ -31,7 +31,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
 # DEXRAG_RRONCE absent = one rerank per search until the GPU host shows equal scores, infer_scope.rronce_on;
 # DEXRAG_CASES absent = A2 off until eval/a2 is run and passed, mvp4.cases_on;
-# DEXRAG_DETAIL absent = a question that is not found is not asked back for a detail, off until the host has measured it, flow.needs_detail)
+# DEXRAG_DETAIL absent = a question that is not found is not asked back for a detail or a mistyped word, off until the host has measured it, flow.needs_detail,
+# demo/server.py ask_word)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.

@@ -1,5 +1,5 @@
 """DEXRAG_DETAIL (docs/briefs/2026-12-24/ask-detail-spec.md), CPU, no model: a vague question that is not found is asked for one
-detail, at most twice, and never loses its model. The fact route and the controller are fakes; the rest is the service:
+detail, or for a word that looks mistyped, at most twice, and never loses its model. The fact route and the controller are fakes; the rest is the service:
 /api/ask, the worker, the engine's entry, the flow, the desk."""
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ class Engine(server.DemoEngine):
         self.model_name = self.llm_model = "m"
         self.llm_url, self.replay, self.rule, self.chunks = "http://127.0.0.1:1", None, RULE, []
         self.missing, self.nxt, self.asked, self.requests, self.answers = missing, nxt, [], [], ()
+        self.words, self.word_calls = [], []  # [(typed, means)] the model names, or an exception
 
     def retrieve_chunks(self, question):
         raise AssertionError("no search here")
@@ -51,6 +52,12 @@ class Engine(server.DemoEngine):
             return server._clarify(line, "s1_ask", {"pending": question, "candidates": names}, "m")
         return {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [], "model": "m", "timings": {"total_s": 0.1},
                 "trace": {"route": route, "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
+
+    def call_llm(self, question, messages, schema=None, max_tokens=None, timeout=180):
+        self.word_calls.append((question, messages, schema, max_tokens, timeout))
+        if not isinstance(self.words, list):
+            raise self.words
+        return json.dumps({"words": [{"typed": a, "means": b} for a, b in self.words]}, ensure_ascii=False)
 
     def endpoint(self, messages, schema, *_a, **_k):
         self.requests.append((messages, schema))
@@ -243,3 +250,79 @@ def test_how_often_a_question_was_asked_back():
                   (2, {"pending": "x", "candidates": ["DEV", "都不是"]}), (1, {"pending": "x", "candidates": infer_scope.s1_ask("zh")[1]}),
                   (2, {"pending": "x", "candidates": infer_scope.s1_ask("en", again=True)[1]})):
         assert desk.asks_made(st) == n
+
+
+# --- a mistyped word: 您是指「電壓」嗎 (docs/briefs/2026-12-24/ask-typo-addendum.md) ---
+TYPED = "DEV 的電厭規格"
+MANUAL = [{"text": "過壓報警電壓 24 V，馬達轉速 3000 rpm"}, {"text": "最大電流；輸入電壓；三相馬達"}]
+
+
+@pytest.fixture
+def typo(engine):
+    """Not found, nothing missing to the controller, and the model names the word."""
+    assert not asked.likely(TYPED)
+    engine.missing, engine.chunks, engine.words = "none", MANUAL, [("電厭", "電壓")]
+    return engine
+
+
+def test_the_word_is_asked_for_and_a_yes_looks_the_question_up_again(typo, talk):
+    typo.answers = ("電壓",)
+    for yes in ("是，電壓", "是", "好", "OK 謝謝", "對，是電壓", "電壓"):
+        t = talk()
+        first = t.say(TYPED)
+        assert (first["desk"], first["status"], first["options"], first["state"]["pending"]) == ("detail", "clarify", ["是，電壓", "不是"], TYPED)
+        assert "手冊裡沒有「電厭」，您是指「電壓」嗎？" in first["text"] and first["text"].count("電厭") == 1
+        assert t.say(yes)["desk"] == "answer" and typo.asked[-1] == "DEV 的電壓規格"
+    question, messages, schema, max_tokens, timeout = typo.word_calls[0]
+    assert [m["content"] for m in messages] == [server.WORDS_PROMPT.read_text("utf-8"), TYPED] and (max_tokens, timeout) == (200, 5)
+    assert len(typo.word_calls) == 6  # one for each first question
+
+
+@pytest.mark.parametrize("no", ["不是", "不對", "不清楚", "沒有"])
+def test_a_no_goes_on_to_the_detail_and_then_to_a_person(typo, talk, no):
+    t = talk()
+    t.say(TYPED)
+    n = len(typo.asked)
+    second = t.say(no)
+    assert (second["desk"], second["state"]["pending"], len(typo.asked)) == ("detail", TYPED, n) and "請問 DEV 發生什麼情形" in second["text"]
+    third = t.say("不清楚")
+    assert (third["desk"], third["question"], len(typo.asked), len(typo.word_calls)) == ("engineer", TYPED, n, 1)
+
+
+def test_a_yes_that_is_vague_is_asked_for_one_detail_and_no_more(typo, talk):
+    typo.missing, typo.chunks, typo.words = "item", [{"text": "參數"}], [("參敷", "參數")]
+    t = talk()
+    assert t.say("EV 的參敷怎麼弄")["options"] == ["是，參數", "不是"]  # the word goes before the detail
+    second = t.say("是")
+    assert (second["desk"], second["options"], second["state"]["pending"]) == ("detail", ["不清楚"], "EV 的參數怎麼弄")
+    assert t.say("怪怪的")["desk"] == "engineer" and "EV 的參數怎麼弄" in typo.asked[-1] and len(typo.word_calls) == 1
+
+
+@pytest.mark.parametrize("turn,question", [("電流", f"電流 {TYPED}"), ("過壓報警怎麼解除", "DEV 過壓報警怎麼解除"), ("那 EV 呢", "EV 的電厭規格"), ("保固幾年", "保固幾年")])
+def test_another_reply_is_read_as_one_to_the_detail(typo, talk, turn, question):
+    t = talk()
+    t.say(TYPED)
+    t.say(turn)
+    assert typo.asked[-1] == question
+
+
+def test_no_word_is_asked_for_where_the_specification_says_so(typo, talk, monkeypatch):
+    typo.answers = ("CN3",)
+    for q in ("DEV 的 CN3 電厭", "What is the 電厭 spec of the DEV, please answer in English", "0MS1 的電厭規格", "M1 突然失控，電厭規格", "DEV 的街角定義"):
+        assert "state" not in talk().say(q) and not typo.word_calls, q
+    t = talk()
+    t.say("電厭規格")  # the series was asked for: the word is not
+    assert "state" not in t.say("DEV") and not typo.word_calls
+    typo.words = OSError()
+    assert talk().say(TYPED)["desk"] == "notfound" and len(typo.word_calls) == 1
+    monkeypatch.delenv("DEXRAG_DETAIL")
+    assert talk().say(TYPED)["desk"] == "notfound" and len(typo.word_calls) == 1
+
+
+def test_only_a_word_the_manuals_bear_out_is_asked_for():
+    for typed, means, ok in (("電厭", "電壓", True), ("電厭", "電壓值", False), ("電", "壓", False), ("電厭", "電塔", False), ("轉速", "電壓", False), ("過鴨", "過壓", False),
+                             ("最大電留", "最大電流", False), ("輸入電厭", "輸入電壓", False), ("二相馬達", "三相馬達", False), ("三項馬達", "三相馬達", True), ("D鴨", "電壓", False)):
+        said = json.dumps({"words": [{"typed": typed, "means": means}]})
+        assert (server.mistyped("電厭 轉速 最大電留 輸入電厭 二相馬達 三項馬達 D鴨", said, MANUAL) == (typed, means)) == ok, typed
+    two = json.dumps({"words": [{"typed": "轉速", "means": "電壓"}, {"typed": "電厭", "means": "電壓"}]})
+    assert server.mistyped(TYPED, two, MANUAL) == ("電厭", "電壓")

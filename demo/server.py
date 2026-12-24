@@ -151,6 +151,18 @@ def _says_nothing(turn: str) -> bool:
                 or re.sub(r"[\W_]+", "", asked._NOT_SUBJECT.sub(" ", mvp_answer._FILLER.sub(" ", text))))
 
 
+def _word_agreed(turn: str, state: dict) -> bool | None:
+    """The reply to 您是指「電壓」嗎: True, that word; False, a no or nothing to search for; None, it says something else."""
+    word = state["candidates"][0].removeprefix(asked.WORD_YES)
+    rest = turn.replace(word, " ")
+    said = asked.read_reply(rest)
+    if asked.agrees(rest):
+        return True
+    if said.no and not said.more:
+        return False
+    return word in turn if _says_nothing(rest) else None
+
+
 def _with_detail(turn: str, state: dict) -> str:
     """The question of a reply to the ask-back for one detail; the model of the one that waits is kept, unless the reply
     changes the subject."""
@@ -179,7 +191,9 @@ def _resolve(question: str, state, engine) -> str:
         return asked.follow_up(question, state["last"].strip()) or question
     if not isinstance(state.get("pending"), str):
         return question
-    if desk.asks_detail(state):
+    if desk.asks_word(state) and _word_agreed(question, state):
+        return state["pending"].strip().replace(state["candidates"][2], state["candidates"][0].removeprefix(asked.WORD_YES))
+    if desk.asks_detail(state) or desk.asks_word(state):
         return _with_detail(question, state)
     pending = state["pending"].strip()
     if not pending or (state.get("inferred") is not True and asked.new_question(question, pending)):
@@ -220,7 +234,8 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     with the options. PM 2026-11-25 (review FactTable1 🟡): after FT-3a's ask-back, a reply naming only series with no family and
     no product gets an engineering hand-off with no value, instead of the merged question going to infer_scope. None
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
-    if isinstance(state, dict) and desk.asks_detail(state) and _says_nothing(question):  # desk.layout asks once more, or offers a person
+    if isinstance(state, dict) and (desk.asks_detail(state) and _says_nothing(question) or
+                                    desk.asks_word(state) and _word_agreed(question, state) is False):  # desk.layout asks once more, or offers a person
         pending = state["pending"].strip()
         return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
                 "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
@@ -244,6 +259,52 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+# DEXRAG_DETAIL=1 (docs/briefs/2026-12-24/ask-typo-addendum.md): the one call that is added, only where nothing was found
+WORDS_PROMPT = ROOT / "llm1_prompts" / "flow" / "words_system.txt"
+WORDS_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["words"], "properties": {"words": {"type": "array", "maxItems": 4, "items": {
+    "type": "object", "additionalProperties": False, "required": ["typed", "means"], "properties": {"typed": {"type": "string"}, "means": {"type": "string"}}}}}}
+WORDS_TIMEOUT_S = 5  # measured on the host 2026-12-24: 1.02 s at p95
+_KEPT_WORD = re.compile("[不無]|最大|額定|輸入|輸出")  # another word there turns the question around
+
+
+def mistyped(question: str, said: str, chunks: list[dict]) -> tuple[str, str] | None:
+    """The first (typed, meant) of the model's reply the manuals bear out: Chinese words of one length, the typed one in the
+    question and nowhere in the manuals, the other one in them. ValueError, KeyError or TypeError: not readable."""
+    printed = lambda word: any(word in c["text"] for c in chunks)  # noqa: E731
+    for typed, means in ((w["typed"].strip(), w["means"].strip()) for w in json.loads(said)["words"]):
+        if (len(typed) == len(means) and re.fullmatch(r"[\u3400-\u9fff]{2,} [\u3400-\u9fff]{2,}", f"{typed} {means}") and typed in question
+                and not _KEPT_WORD.search(f"{typed} {means}") and not any(a != b and set(a + b) & set("一二兩三四五六七八九十百千") for a, b in zip(typed, means))
+                and not printed(typed) and printed(means)):
+            return typed, means
+    return None
+
+
+def ask_word(question: str, turn: str, state, engine, reply: dict) -> dict:
+    """The reply of DemoEngine.ask to `question`, or, when nothing was found and a word looks mistyped to the model, the
+    ask-back 您是指「電壓」嗎. `turn`, `state`: what the customer typed and the state it came with; a question that was asked
+    back before, or that the rules have corrected, is not asked for a word."""
+    trace = reply.get("trace") or {}
+    if (os.environ.get("DEXRAG_DETAIL") != "1" or reply.get("status") != "abstain" or reply.get("route") == "hr_handoff" or not trace.get("route")
+            or trace.get("gate") or trace.get("dropped") or trace.get("corrected") or question != turn and desk.asks_made(state)
+            or mvp4.lang(question) != "zh" or asked.likely(question) or desk.danger(question)):
+        return reply
+    t0 = time.perf_counter()
+    try:
+        said = engine.call_llm(question, [{"role": "system", "content": WORDS_PROMPT.read_text("utf-8")}, {"role": "user", "content": question}],
+                               schema=WORDS_SCHEMA, max_tokens=200, timeout=WORDS_TIMEOUT_S)
+        found = mistyped(question, said, engine.chunks)
+    except Exception:  # noqa: BLE001 — as flow.control: whatever fails, the reply stands
+        found = None
+    seconds = round(time.perf_counter() - t0, 4)
+    timings = {**(reply.get("timings") or {}), "words_s": seconds}
+    timings["total_s"] = round((timings.get("total_s") or 0) + seconds, 4)
+    if not found:
+        return {**reply, "timings": timings}
+    typed, means = found
+    return _clarify(f"手冊裡沒有「{typed}」，您是指「{means}」嗎？", "word", {"pending": question, "candidates": [asked.WORD_YES + means, asked.WORD_NO, typed]},
+                    reply.get("model"), route=trace["route"], chunk_ids=trace.get("chunk_ids") or []) | {"flow": reply.get("flow"), "timings": timings}
 
 
 def _offer(pending: str, line: str, names, model) -> dict:
@@ -614,8 +675,9 @@ class DemoEngine:
             passages.append(passage)
         return route, ids, passages
 
-    def call_llm(self, question: str, messages: list[dict], schema: dict | None = None, max_tokens: int | None = None) -> str:
-        """schema / max_tokens: S1 item 2 only (infer_scope.s1_schema, S1_MAX_TOKENS); None is the fact route's own."""
+    def call_llm(self, question: str, messages: list[dict], schema: dict | None = None, max_tokens: int | None = None,
+                 timeout: float = 180) -> str:
+        """schema / max_tokens: S1 item 2 (infer_scope.s1_schema, S1_MAX_TOKENS) and ask_word only; None is the fact route's own."""
         if self.replay is not None:
             return self.replay(question, messages)
         template_kwargs = llm1_host.MODELS.get(self.model_name, {}).get("template", {"enable_thinking": False})
@@ -634,7 +696,7 @@ class DemoEngine:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=180) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"]
 
@@ -900,7 +962,7 @@ def make_handler(engine: DemoEngine):
                         {"error": f"question exceeds {MAX_QUESTION_CHARS} characters"},
                     )
                     return
-                res = engine.ask(question, mode=payload.get("mode"))
+                res = ask_word(question, typed, payload.get("state"), engine, engine.ask(question, mode=payload.get("mode")))
             except Exception as exc:
                 self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
                 return

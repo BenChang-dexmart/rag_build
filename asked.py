@@ -653,6 +653,7 @@ _AMOUNT = re.compile(r"多少|(?<![這这那好])[幾几](?!乎)|\bhow (?:much|m
 NONE_OF = {"zh": "都不是", "en": "None of these"}  # the last option of the second ask-back, and how it is known as the second
 NO_BLINK = {"zh": "沒有閃燈", "en": "No blinking"}  # the option of the ask-back for one detail (desk.DETAIL): how the blinks are asked for
 NOT_SURE = {"zh": "不清楚", "en": "Not sure"}  # the same, of its other questions
+WORD_YES, WORD_NO = "是，", "不是"  # the options of 您是指「電壓」嗎 (demo/server.py ask_word); the word offered follows the first
 
 
 class Reply(NamedTuple):
