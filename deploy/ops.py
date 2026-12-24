@@ -32,7 +32,7 @@ from pathlib import Path
 from deploy.config import TZ, Config, iso, sha256_file, utcnow, write_private
 
 BACKUP_PARTS = ("logs", "packages", "users.json", "sessions.json", "audit_tiers.jsonl", "curation", "errata_candidates.jsonl",
-                "reports", "tiers")
+                "reports", "tiers", "run/uptime.jsonl")  # the last one: a copy without it cannot tell the hours (deploy/usage.py)
 
 
 # --- TLS (item 9) ------------------------------------------------------------------------------------------------------
@@ -215,9 +215,15 @@ def _days(start: str, end: str) -> list[str]:
     return [(a + dt.timedelta(days=i)).isoformat() for i in range((b - a).days + 1)]
 
 
-def uptime_intervals(cfg: Config, now: dt.datetime) -> tuple[list[tuple[dt.datetime, dt.datetime]], list[float], int]:
-    """(intervals, boot-to-web_ready seconds, boots without a shutdown line). A boot without a shutdown (crash, power
-    loss) ends at the last event before the next boot; the current boot ends at `now`."""
+def _weeks(days: list[str]) -> dict[str, list[str]]:
+    weeks: dict[str, list[str]] = {}
+    for d in days:
+        y, w, _ = dt.date.fromisoformat(d).isocalendar()
+        weeks.setdefault(f"{y}-W{w:02d}", []).append(d)
+    return weeks
+
+
+def uptime_events(cfg: Config) -> list[tuple[dt.datetime, str]]:
     p = cfg.run / UPTIME
     ev = []
     if p.exists():
@@ -228,6 +234,13 @@ def uptime_intervals(cfg: Config, now: dt.datetime) -> tuple[list[tuple[dt.datet
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue  # a torn line (power loss during the write) is skipped
     ev.sort(key=lambda e: e[0])
+    return ev
+
+
+def uptime_intervals(cfg: Config, now: dt.datetime) -> tuple[list[tuple[dt.datetime, dt.datetime]], list[float], int]:
+    """(intervals, boot-to-web_ready seconds, boots without a shutdown line). A boot without a shutdown (crash, power
+    loss) ends at the last event before the next boot; the current boot ends at `now`."""
+    ev = uptime_events(cfg)
     out, ready, unclosed = [], [], 0
     start = last = None
     seen_ready = False
@@ -347,13 +360,8 @@ def _pctl(v: list[float], q: float) -> float | None:
     return v[min(len(v) - 1, int(round(q * (len(v) - 1))))]
 
 
-def trial_report(cfg: Config, start: str, end: str, roster: Path | None = None, now: dt.datetime | None = None,
-                 price_h: float | None = None, ebs_month: float | None = None) -> tuple[Path, dict]:
-    """CT-10': one row per Taiwan day, one per week (Monday first, clipped to the range) and the total, from the chained
-    log and <state>/run/uptime.jsonl. Numbers, outcome / category / flow labels only: no question, reply, note or name."""
-    now = now or utcnow()
-    days = _days(start, end) if start <= end else []
-    recs = _all_recs(cfg)
+def _log_events(recs: list[dict]) -> tuple[list[dict], dict[str, dict], dict[str, dict]]:
+    """(questions with their Taiwan `_day`, the last rating of each request, tickets by request_id)."""
     q, req_day = [], {}
     for x in recs:
         if x.get("kind") == "request" and isinstance(x.get("user"), dict):
@@ -372,14 +380,21 @@ def trial_report(cfg: Config, start: str, end: str, roster: Path | None = None, 
             tk[rid] = {"created": x["ts"], "created_day": _day(x["ts"]), "answered_day": None, "wait_h": None}
         elif k == "ticket_answered" and rid in tk and tk[rid]["answered_day"] is None:
             tk[rid] |= {"answered_day": _day(x["ts"]), "wait_h": (_ts(x["ts"]) - _ts(tk[rid]["created"])).total_seconds() / 3600}
+    return q, fb_last, tk
+
+
+def trial_report(cfg: Config, start: str, end: str, roster: Path | None = None, now: dt.datetime | None = None,
+                 price_h: float | None = None, ebs_month: float | None = None) -> tuple[Path, dict]:
+    """CT-10': one row per Taiwan day, one per week (Monday first, clipped to the range) and the total, from the chained
+    log and <state>/run/uptime.jsonl. Numbers, outcome / category / flow labels only: no question, reply, note or name."""
+    now = now or utcnow()
+    days = _days(start, end) if start <= end else []
+    q, fb_last, tk = _log_events(_all_recs(cfg))
     intervals, ready, unclosed = uptime_intervals(cfg, now)
     hours = _hours_by_day(intervals)
     names = read_roster(roster)
     args = (fb_last, tk, hours, names)
-    weeks: dict[str, list[str]] = {}
-    for d in days:
-        y, w, _ = dt.date.fromisoformat(d).isocalendar()
-        weeks.setdefault(f"{y}-W{w:02d}", []).append(d)
+    weeks = _weeks(days)
     rep = {"from": start, "to": end, "generated": iso(now), "roster_size": len(names) if names is not None else None,
            "price_per_hour_usd": price_h, "ebs_usd_month": ebs_month,
            "boot_to_ready_s": [round(s, 1) for s in ready], "boots_without_shutdown": unclosed,
