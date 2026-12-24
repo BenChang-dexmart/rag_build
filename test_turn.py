@@ -248,7 +248,7 @@ def test_numbers_units_and_codes():
     for no in ("48", "48A", "5 V", "5", "04-02", "4-01", "第四腳", "CN4", "12 V", "CN 3"):
         assert (checked(f"DEV {no} {ITEM}", "再查一次", rows) or "").startswith("not in the chat"), no
     assert checked("DEV 燈閃 7 下", "7", rows) is None  # the unit is the one we asked for
-    assert checked("DEV 7 rpm", "7", rows).startswith("not in the chat")
+    assert checked("DEV 燈閃 7 rpm", "7", rows) == "not in the chat: 7rpm"  # and no other one
     english = [[C, "What is the DEV winding limit?"]]
     assert checked("What is the DEV housing made of?", "and the housing?", english) is None  # words are the model's own, codes are not
     for no in ("What is the DEV PWM limit?", "What is the DEV limit at 5 A?", "What is the DEV CANopen limit?"):
@@ -384,6 +384,7 @@ SERIES = ("DEV", "M0X", "BVP", "OMSX")
 OBJECT = "6041h 的差別"
 WISHES = [f"請用{x}回答" for x in asked._IN.values()]
 STARTS = [*(start for w in WISHES for start in ((f"{ITEM}是多少，{w}",), (f"DEV 的{ITEM}，{w}",), (f"DEV 的{ITEM}", w))),
+          ("What is the DEV winding limit?", WISHES[1]),
           *((first, chosen) for first in (OBJECT, f"{OBJECT}，{WISHES[0]}") for chosen in ("OMSX", "是 OMSX 的"))]
 THEN = ("DEV", f"那{OTHER_ITEM}呢", "那 EV 呢", "那 6040h 呢", f"OMSX 的{ITEM}", "MB-", f"LC1 的{OTHER_ITEM}")
 SAID = [{"question": q, "other": other} for other in ("same", "new") for q in (f"OMSX 的 {OBJECT}", f"DEV 的{ITEM}", f"EV 的{OTHER_ITEM}", f"What is the DEV {ITEM}?")] + [
@@ -409,6 +410,9 @@ def test_a_wish_or_a_chosen_series_is_carried_by_the_rules_whatever_the_model_sa
         with_it, without = played(on, messages, said), played(off, messages, said)
         assert with_it == without, messages
         assert not on.engine.chats, messages
+        if start == (f"DEV 的{ITEM}", WISHES[1]):  # Chinese asked for in a Chinese chat: the rules look the same question up again and write nothing
+            assert without[0][:2] == [start[0]] * 2, messages
+            continue
         carried = "（OMS1、OMS2）" if start[0].startswith(OBJECT) else "回答"
         assert any(carried in q for q in without[0]), messages  # there was something to lose
     on.engine.said = {"question": f"EV 的{ITEM}"}  # the same service does ask the model about a chat with nothing of the kind
