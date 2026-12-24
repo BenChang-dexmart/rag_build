@@ -392,16 +392,16 @@ TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
-# the ask-back for one detail: (答案, 下一步, the option); {m} the model as the question writes it
+# the ask-back for one detail: (答案, 下一步, the option); {m} the models as the question writes them (_ask_detail)
 DETAIL = {
-    "blink": {"zh": ("還不知道 {m} 出了什麼問題。請問警報燈閃幾下？", "請輸入次數，例如「閃 3 下」。", asked.NO_BLINK["zh"]),
-              "en": ("I do not know yet what is wrong with the {m}. How many times does the alarm LED blink?",
+    "blink": {"zh": ("還不知道{m}出了什麼問題。請問警報燈閃幾下？", "請輸入次數，例如「閃 3 下」。", asked.NO_BLINK["zh"]),
+              "en": ("I do not know yet what is wrong with {m}. How many times does the alarm LED blink?",
                      'Type the number, for example "blinks 3 times".', asked.NO_BLINK["en"])},
-    "item": {"zh": ("還不知道要查 {m} 的哪一項。", "請寫出一項，例如端子名稱、參數編號、警報碼，或電壓、尺寸等規格。", asked.NOT_SURE["zh"]),
-             "en": ("I do not know yet which item of the {m} to look up.",
+    "item": {"zh": ("還不知道要查{m}的哪一項。", "請寫出一項，例如端子名稱、參數編號、警報碼，或電壓、尺寸等規格。", asked.NOT_SURE["zh"]),
+             "en": ("I do not know yet which item of {m} to look up.",
                     "Type one, for example a terminal, a parameter number, an alarm code, or a rating such as voltage or size.", asked.NOT_SURE["en"])},
-    "situation": {"zh": ("請問 {m} 發生什麼情形，或您想完成什麼？", "請寫出一件事，例如「通電後馬上停」「要改通訊速率」。", asked.NOT_SURE["zh"]),
-                  "en": ("What does the {m} do, or what do you want to do with it?",
+    "situation": {"zh": ("請問{m}發生什麼情形，或您想完成什麼？", "請寫出一件事，例如「通電後馬上停」「要改通訊速率」。", asked.NOT_SURE["zh"]),
+                  "en": ("What does {m} do, or what do you want to do with it?",
                          'Describe one thing, for example "stops right after power-on" or "change the baud rate".', asked.NOT_SURE["en"])}}
 STILL_VAGUE = {"zh": "還看不出要查手冊的哪一項，需要由工程人員確認。",
                "en": "I still cannot tell what to look up in the manuals, so an engineer has to check it."}
@@ -500,8 +500,8 @@ NO_MODEL = re.compile(r"(?:CAN(?:BUS|OPEN)?|CIA\d*|DS\d+|RS\d+|IP\d*X?\d*|LED|MT
                       r"[A-Z]+\d+[HV]|HTTPS?|WIFI|OEM|ODM|MOQ|SOP|URL|API|SDK|FD|AND|THE|WHAT|HOW)", re.I)
 
 
-def models(text: str) -> list[str]:
-    """What the text writes as a model: the registry's names and series, and anything that looks like one."""
+def models(text: str, listed: bool = False) -> list[str]:
+    """What the text writes as a model: the registry's names and series, and, unless `listed`, anything that looks like one."""
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
     t = unicodedata.normalize("NFKC", text)
@@ -511,7 +511,7 @@ def models(text: str) -> list[str]:
     shouted = not re.search(r"[a-z\u3400-\u9fff]", t) and len(re.findall(r"(?<![A-Za-z0-9-])[A-Z]{2,}(?![A-Za-z0-9-])", t)) > 1
     plain = lambda w: w.isalpha() and (shouted or w.isupper() and asked._ITEM.fullmatch(w))  # noqa: E731
     return [w for w in re.findall(r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", t)
-            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
+            if w.casefold() in known or w.split("-")[0].casefold() in known or not listed and MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
 # A product written as ours are and in no registry (PJI78, OMS3, OMS1E; not OMS 3台, PJI100Ah, PJI24.5V). PJI names are not read as
@@ -678,9 +678,15 @@ def _ask_detail(detail: dict, question: str, again: dict | bool | None) -> dict:
     kind = ("situation" if asks_detail(again) or detail["kind"] == "trouble" and not detail["blink"] else
             "blink" if detail["kind"] == "trouble" else detail["kind"])
     said, nxt, option = DETAIL[kind][lg]
-    model = asked._models().search(asked.reading(asked.plain(question)))
-    said = said.replace("{m}", model[0]) if model else said.replace(" {m} ", "")
-    return packed("detail", lg, [said], nxt=[nxt], options=[option]) | {"state": {
+    # not asked._models: the web process has no DEXRAG_MVP, so there it reads the registry of the first index (OMJ1, OMS1, OMS2 only)
+    named: dict[str, str] = {}
+    for w in models(question, listed=True):
+        named.setdefault(w.casefold(), w)
+    if lg == "zh":
+        m = f" {'、'.join(named.values())} " if named else ""
+    else:
+        m = "the " + " and ".join(named.values()) if named else "your product"
+    return packed("detail", lg, [said.format(m=m)], nxt=[nxt], options=[option]) | {"state": {
         "pending": question, "candidates": [option] + ([asked.NONE_OF[lg]] if made or kind == "situation" else []), "inferred": False}}
 
 
