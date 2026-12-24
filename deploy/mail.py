@@ -66,15 +66,20 @@ def subject(case: dict) -> str:
     return "".join(f"[{m}]" for m in marks if m) + " " + one_line(case["question"])[:40]
 
 
+def _asked(question: str, cut) -> str:
+    """The record holds a question up to the limit only: said here, so that nobody answers half a question as a whole one."""
+    return f"（客人的原文較長，以下只有前 {len(question)} 字）\n{question}" if cut else question
+
+
 def sections(case: dict) -> list[tuple[str, list[tuple[str, str]]]]:
     """(heading, [(label, text)]): what both forms of the mail are written from."""
     head = [("案件編號", case["request_id"][:8]), ("類別", CATEGORY[case["category"]])] + ([("緊急", "是")] if case["urgent"] else [])
     cited = dict.fromkeys(f"{s['title']}，{s['page']}" if s["page"] else s["title"] for t in case["turns"] for s in t["sources"])
-    talk = [x for i, t in enumerate(case["turns"], 1) for x in ((f"客人 {i}", t["question"]), (f"AI {i}", t["reply"]))]
+    talk = [x for i, t in enumerate(case["turns"], 1) for x in ((f"客人 {i}", _asked(t["question"], t.get("cut"))), (f"AI {i}", t["reply"]))]
     said = case.get("feedback")
     out = [("案件", head + [("姓名", case["name"]), ("Email", case["email"])]),
            ("客人補充的資料", [(label, case["details"].get(k) or "") for k, label in DETAILS]),
-           ("要處理的問題", [("", case["question"])]),
+           ("要處理的問題", [("", _asked(case["question"], case.get("cut")))]),
            *([("客人對答案的意見", [("評價", "沒幫助"), ("問題類別", FEEDBACK.get(said["category"]) or ""), ("意見", said["text"] or "")])] if said else []),
            ("AI 引用的手冊", [("", x) for x in cited] or [("", "沒有引用")]),
            ("完整對話", talk)]

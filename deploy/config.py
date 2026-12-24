@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
@@ -263,13 +264,25 @@ def iso(t: dt.datetime) -> str:
     return t.astimezone(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def write_whole(fd: int, data: bytes) -> None:
+    """All of `data`, on the disk, or OSError. A full disk takes a part and says so in the count only: that part is taken
+    back, so a file that lines are appended to never keeps half a line."""
+    at = os.fstat(fd).st_size
+    try:
+        if os.write(fd, data) != len(data):
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        os.fsync(fd)
+    except OSError:
+        os.ftruncate(fd, at)
+        raise
+
+
 def write_private(p: Path, data: bytes, mode: int = 0o600) -> None:
     """Atomic write, file mode 0600 (item 2)."""
     tmp = p.with_name(p.name + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
     try:
-        os.write(fd, data)
-        os.fsync(fd)
+        write_whole(fd, data)
     finally:
         os.close(fd)
     os.chmod(tmp, mode)

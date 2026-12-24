@@ -91,9 +91,10 @@ class SearchPipeline:
 
 
 def t48_error_class(e: BaseException) -> str:
-    """Prod-1 item 6: LLM unreachable / HTTP 5xx -> error_llm; a timed-out call -> error_timeout; else error_internal."""
+    """Prod-1 item 6: LLM unreachable / any HTTP error (4xx: it refused the
+    request, e.g. one over --max-model-len) -> error_llm; a timed-out call -> error_timeout; else error_internal."""
     if isinstance(e, urllib.error.HTTPError):
-        return "error_llm" if e.code >= 500 else "error_internal"
+        return "error_llm"
     if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
         return "error_timeout"
     if isinstance(e, (urllib.error.URLError, ConnectionError, HTTPException)):

@@ -276,9 +276,8 @@ class TestAfterACrash(Base):
     def test_a_day_file_left_empty_does_not_break_the_day(self):
         self.ask("CLAIMS 前一天")
         self.svc.clock.advance(days=1)
-        with mock.patch.object(logstore.LogStore, "_new_segment", autospec=True) as cut:
-            cut.side_effect = lambda st, date, *a, **k: (st.dir / f"req-{date}.jsonl").touch(mode=0o600)  # died before the checkpoint
-            self.svc.store.close_day()
+        self.svc.store.close_day()
+        os.truncate(self.svc.store.active, 0)  # the checkpoint never reached the disk
         self.restarted()
         self.assertTrue(any(p.stat().st_size == 0 for p in self.svc.cfg.logs.iterdir()))
         cid = self.ask("CLAIMS 電壓")["conversation_id"]

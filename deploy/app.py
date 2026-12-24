@@ -57,6 +57,8 @@ T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500, "Work
 # CT-15: the worker cannot be reached (restarting) or answers that it is not ready yet (WorkerNot<State>, worker.py) ->
 # 503 + Retry-After, never 500; the record keeps the original error_class
 WORKER_RETRY_AFTER = "15"
+UNRECORDED = {"zh": ("系統暫時無法儲存資料。", "這一題沒有存下來，也沒有轉給人員。"),
+              "en": ("the system cannot store data right now.", "This question was not saved and was not passed to our staff.")}
 # Cloud-Trial-1 (Answer-1 review): engine-internal reply keys, kept in the record and never sent to the user
 INTERNAL_REPLY_KEYS = ("trace", "truth")
 # item 17: every request record carries all of these keys (None when not applicable)
@@ -369,7 +371,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         f = await form(request)
         if not auth.check_pre(request.cookies.get(PRE_COOKIE), f.get("csrf")):
             return login_form(request, 403, expired=True)  # most often a login page left open for more than 10 minutes
-        username = f.get("username", "")
+        username = f.get("username", "").strip()  # a blank taken along by copy or by a phone's keyboard; the password stays as typed
         u = auth.user(username)
         try:
             cookie, _ = await run_in_threadpool(auth.login, username, f.get("password", ""))
@@ -557,7 +559,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
                "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log,
                "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
-               "question_truncated": True if why == "chars" else None, "pii_flag": inputs.pii_flag(n[:mx]),
+               "question_truncated": True if len(q) > mx else None, "pii_flag": inputs.pii_flag(n[:mx]),
                "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
                "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
@@ -660,6 +662,21 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         ticket_state.add(rec)  # the reply's ticket_offer, recorded with the ticket when the asker opens one
         return code, body, hdr
 
+    def unrecorded(data, e: OSError) -> tuple[int, dict, dict]:
+        """The log took no record of the turn (a full disk). Nothing is answered without one, the safety sentence apart, and
+        the reply says that the question was not kept. No request_id: there is nothing to rate or to send to a person."""
+        print(f"app: a question could not be recorded ({type(e).__name__}); not answered", flush=True)
+        body = {"schema_version": T48_SCHEMA, "release_id": release["release_id"], "status": "error_internal", "message": MSG["error_internal"]}
+        if desk_c is not None:
+            data = data if isinstance(data, dict) else {}
+            st = data["state"] if isinstance(data.get("state"), dict) else {}
+            said = [inputs.clean(inputs.utf8_safe(x)) for x in (data.get("question"), st.get("pending")) if isinstance(x, str)]
+            lg = desk.lang(" ".join(said))
+            body |= desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]])
+            if any(desk.danger(x) for x in said):
+                body |= {"warning": desk.SAFETY[lg], "text": desk.SAFETY[lg] + "\n\n" + body["text"]}
+        return 503, body, {"Retry-After": "60"}
+
     page_html = (REPO / "demo" / "static" / "index.html").read_text("utf-8") if t48 else None
     if mail_conf:
         page_html = tickets.mail_page(page_html)
@@ -708,7 +725,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         except ValueError:
             return JSONResponse({"error": "bad json"}, status_code=400)
         if t48:
-            code, body, hdr = await run_in_threadpool(handle_t48, u, data, ip(request), s["key"])
+            try:
+                code, body, hdr = await run_in_threadpool(handle_t48, u, data, ip(request), s["key"])
+            except OSError as e:  # the log's: those of the worker's socket are answered inside
+                code, body, hdr = await run_in_threadpool(unrecorded, data, e)
             return JSONResponse(body, status_code=code, headers=hdr)
         code, body, hdr = await run_in_threadpool(handle_ask, u, str(data.get("question", "")), ip(request))
         return JSONResponse(body, status_code=code, headers=hdr)
