@@ -309,9 +309,14 @@ def ask_word(question: str, turn: str, state, engine, reply: dict) -> dict:
 
 def _offer(pending: str, line: str, names, model) -> dict:
     """The ask-back about a mistyped name: the question waits, the names are the options."""
-    return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": model,
-            "trace": {"route": [], "gate": "spelling", "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []},
-            "state": {"pending": pending, "candidates": list(names)}}
+    return _clarify(line, "spelling", {"pending": pending, "candidates": list(names)}, model)
+
+
+def _clarify(line: str, gate: str, state: dict, model, seconds: float = 0.0, **trace) -> dict:
+    """An ask-back the program decides, with no model call: the question waits in `state`."""
+    return {"status": "clarify", "claims": [], "reply": line, "timings": {"retrieval_s": seconds, "llm_s": 0.0, "total_s": seconds}, "model": model,
+            "trace": {"route": [], "gate": gate, "searched": None, "chunk_ids": [], "status": "clarify", "dropped": []} | trace,
+            "state": state}
 
 
 def load_replay(path: Path, model_name: str = "qwen3.6-27b") -> ReplayLLM:

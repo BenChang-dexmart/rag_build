@@ -184,7 +184,7 @@ class T48Pipeline:
                 try:
                     h = self.handoff(req["question"].strip(), req.get("state"), self.engine)
                     if h is not None:
-                        return {"reply": h, "question": req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
+                        return {"reply": h, "question": h.get("question") or req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
                     q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
                     if len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}

@@ -14,7 +14,6 @@ os.environ.setdefault("DEXRAG_MVP", "3")
 import asked  # noqa: E402
 import desk  # noqa: E402
 import flow  # noqa: E402
-import infer_scope  # noqa: E402
 import mvp4  # noqa: E402
 import reason  # noqa: E402
 import retrieve  # noqa: E402
@@ -48,8 +47,7 @@ class Engine(server.DemoEngine):
             return {"status": "answer", "reply": "合成答案（T，第 3 頁）", "model": "m", "timings": {"total_s": 0.1}, "trace": {"route": route},
                     "claims": [{"text": "合成答案", "doc_id": "d", "title": "T", "pages": [3, 3], "quote": "q"}]}
         if not route:
-            line, names = infer_scope.s1_ask(mvp4.lang(question))
-            return server._clarify(line, "s1_ask", {"pending": question, "candidates": names}, "m")
+            return server._clarify(mvp4.CLARIFY[mvp4.lang(question)], None, {"pending": question, "candidates": []}, "m")
         return {"status": "abstain", "reply": mvp4.ABSTAIN[mvp4.lang(question)], "claims": [], "model": "m", "timings": {"total_s": 0.1},
                 "trace": {"route": route, "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
 
@@ -70,7 +68,6 @@ class Engine(server.DemoEngine):
 def engine(monkeypatch):
     for k, v in {"DEXRAG_DETAIL": "1", "DEXRAG_HR": "1", "DEXRAG_DESK": "1"}.items():
         monkeypatch.setenv(k, v)
-    monkeypatch.delenv("DEXRAG_S1ASK", raising=False)
     e = Engine()
     monkeypatch.setattr(reason, "endpoint_llm", lambda *a, **k: e.endpoint(*a, **k))
     return e
@@ -247,8 +244,7 @@ def test_the_option_joins_its_question_after_the_conversation_is_opened_again(en
 
 def test_how_often_a_question_was_asked_back():
     for n, st in ((0, None), (0, {"last": "x"}), (0, {"pending": "x", "candidates": ["ev"], "inferred": True}), (1, True), (1, {"pending": "x", "candidates": ["DEV"]}),
-                  (2, {"pending": "x", "candidates": ["DEV", "都不是"]}), (1, {"pending": "x", "candidates": infer_scope.s1_ask("zh")[1]}),
-                  (2, {"pending": "x", "candidates": infer_scope.s1_ask("en", again=True)[1]})):
+                  (2, {"pending": "x", "candidates": ["DEV", "都不是"]})):
         assert desk.asks_made(st) == n
 
 
