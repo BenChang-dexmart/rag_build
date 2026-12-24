@@ -28,6 +28,7 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
+import turn  # noqa: E402  (the chat, no engine module)
 from deploy.config import Config, apply_env, hr_on, sha256_file, t48_conf  # noqa: E402
 
 DISPLAY_N = 6  # the evidence list shows the Gate's top 6 (item 36 judges relevant-in-top-6); the log keeps every hit
@@ -148,7 +149,8 @@ ASKED_FOR = 40  # characters the reply to an ask-back (a model) may add to a que
 class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
-    500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply"."""
+    500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply".
+    With `chat` in the request (DEXRAG_TURN) turn.read says the question first; hand-off and merge run only where it does not."""
     mode = "t48"
     ask_word = staticmethod(lambda question, turn, state, engine, reply: reply)  # demo.server's with the engine's own resolve
 
@@ -178,20 +180,21 @@ class T48Pipeline:
 
     def run_request(self, req: dict) -> dict:
         try:
+            read = turn.read(req, self.engine)  # one model call at most, also when the engine is asked twice; never raises
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}
                 _CAPTURE.set(cap)
                 try:
-                    h = self.handoff(req["question"].strip(), req.get("state"), self.engine)
+                    h = read.reply or (None if read.question else self.handoff(req["question"].strip(), req.get("state"), self.engine))
                     if h is not None:
-                        return {"reply": h, "question": h.get("question") or req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
-                    q = self.resolve(req["question"].strip(), req.get("state"), self.engine)
-                    if len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
+                        return {"reply": _noted(h, read.note), "question": h.get("question") or req["question"].strip(), "chunk_ids": [], "dropped_claims": 0}
+                    q, state = (read.question, read.state) if read.question else (self.resolve(req["question"].strip(), req.get("state"), self.engine), req.get("state"))
+                    if not read.question and len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
-                    reply = self.ask_word(q, req["question"].strip(), req.get("state"), self.engine, self.engine.ask(q, None if m == "auto" else m))
+                    reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m))
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
-                    return {"reply": reply, "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
+                    return {"reply": _noted(reply, read.note), "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
                             "dropped_claims": len(d) if isinstance(d, list) else sum(cap["dropped"]) if cap["dropped"] else None}
                 except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
                     cls = t48_error_class(e)
@@ -206,6 +209,11 @@ class T48Pipeline:
                     return {"status": "error", "error_class": cls}
         finally:
             _CAPTURE.set(None)
+
+
+def _noted(reply: dict, note: dict | None) -> dict:
+    """What turn.read did goes into the trace, which only the record keeps."""
+    return reply if note is None else {**reply, "trace": {**(reply.get("trace") or {}), "turn": note}}
 
 
 def _past(req: dict) -> bool:
