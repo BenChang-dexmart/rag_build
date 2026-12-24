@@ -307,6 +307,7 @@ def citations(reply):
         return
     try:
         original = json.loads(trace.get('llm_raw') or '{}').get('claims') or []
+        original = original + (trace.get('again') or {}).get('claims', [])  # DEXRAG_AGAIN: the sentences of the second call
     except (ValueError,TypeError,AttributeError):
         original = []
     for x in reply.get('claims',[]):

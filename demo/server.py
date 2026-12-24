@@ -723,6 +723,25 @@ class DemoEngine:
             data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"]
 
+    def say_again(self, question: str, messages: list[dict], llm_text: str, passages: list[dict], ans: dict) -> tuple[dict, dict | None]:
+        """DEXRAG_AGAIN=1: (the reply, its trace entry) after one more call for the sentences whose numbers their quotes do not
+        print (mvp4.left_out). No call, and None: nothing to ask, or a sentence that was taken out quotes a hand-over table,
+        whose rows hold under a setting printed beside the table. Whatever fails, `ans` stands."""
+        import infer_scope
+        items = mvp4.left_out(ans)
+        if mvp4.rownum_on() or not items or infer_scope.high_risk_dropped(question, ans["dropped"], passages):
+            return ans, None
+        t0, raw, more, error = time.perf_counter(), None, [], {}
+        try:
+            raw = self.call_llm(question, mvp4.again_messages(question, messages, llm_text, items), schema=mvp4.AGAIN_SCHEMA,
+                                max_tokens=mvp4.AGAIN_MAX_TOKENS, timeout=mvp4.AGAIN_TIMEOUT_S)
+            more = mvp4.said_again(raw, items, question, passages)
+            new = mvp4.with_more({"id": "live", "question": question}, {"text": llm_text}, passages, ans, more)
+        except Exception as exc:  # noqa: BLE001 — as ask_word: a timeout, a refused request, a reply that does not read
+            new, error = ans, {"error": type(exc).__name__}
+        return new, {"raw": raw, "s": round(time.perf_counter() - t0, 4), "asked": len(items),
+                     "claims": [{k: c[k] for k in ("text", "passage", "quote")} for c in new["claims"][len(ans["claims"]):]] if new is not ans else []} | error
+
     def ask(self, question: str, mode: str | None = None) -> dict:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
@@ -807,7 +826,7 @@ class DemoEngine:
             import series_check
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
-        llm_text = None
+        llm_text = again = None
         if s1 is not None:
             l0 = time.perf_counter()
             try:
@@ -832,6 +851,9 @@ class DemoEngine:
                                                             {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
             llm_s = time.perf_counter() - l0
             ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            if mvp4.again_on():
+                ans, again = self.say_again(question, messages, llm_text, passages, ans)
+                llm_s += again["s"] if again else 0.0
             if by_case and (listed := mvp4.raw_cases(llm_text)):
                 # a row of a hand-over table anywhere in the model's cases, also one the check, the question's condition or the
                 # older edition took out, or beside another status: hr.apply reads only the claims of an answer, or `dropped`
@@ -852,6 +874,8 @@ class DemoEngine:
             trace["cases"] = ans["cases"]
         if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
             trace["llm_raw"] = llm_text
+        if again:  # DEXRAG_AGAIN: the second reply, its seconds and the sentences it added (hr.citations reads their passages)
+            trace["again"] = again
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
             ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
         if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
