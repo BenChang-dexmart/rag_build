@@ -1,7 +1,6 @@
 """A product name or another word mistyped (asked.spelling, asked.likely), docs/briefs/2026-12-22/10-typo.md."""
 import os
 import re
-import sys
 import unittest
 from types import SimpleNamespace
 from unittest import mock
@@ -544,18 +543,21 @@ class Words(unittest.TestCase):
               ("DEV 的回生電組要幾歐姆？", ["電阻"]), ("M1 的假速時間怎麼設？", ["加速"]),  # no cell of the manuals holds the word alone
               ("M1 的最高轉素是多少？", ["轉速"]), ("LC1 的餐數怎麼改？", ["參數"]), ("rated votlage of LC1", ["voltage"]),  # the manuals print the error once
               ("LC1 的通迅速率是多少？", ["通訊"]), ("BVP 兩顆馬打動力線要接哪裡？", ["馬達"]),  # 迅速, 打動: a word made with the neighbour
-              ("DEV 的电鸭等级怎么看？", ["電壓"]), ("EV 的马答怎么接？", ["馬達"]), ("LC1 的通迅速率是多少", ["通訊"]),  # in Simplified Chinese
               ("DEV 的終端電主怎麼開？", ["電阻"]), ("LC1 的脈波平率上限", ["頻率"]), ("EV 的柳力限制", ["扭力"]),  # sounds that are mixed up
               ("EV 的數位輪入有幾組？", ["輸入"]), ("M1 的滅速時間怎麼設？", ["減速"]),  # characters that look alike
               ("EV 的dianya等級怎麼看？", ["電壓"]), ("zhuansu 上限是多少？", ["轉速"]), ("BVP 的電ㄌㄧㄡ顯示怎麼看？", ["電流"]), ("M1 的 UART 通ㄒㄩㄣ協定是什麼？", ["通訊"]),
               ("How many digital inpust does LC1 have?", ["inputs"]),
               ("OMS1 的力距是多少？", ["力矩"]), ("OMS2 額定力距多大？", ["力矩"]), ("EV 的包率怎麼設", ["鮑率"]), ("EV 的點源怎麼接", ["電源"]),
-              ("LC1 積存器怎麼讀", ["寄存器"]), ("馬達意常是什麼原因？", ["異常"])]  # writers of technical documents mistype these too; 定力, 常是: not words here
+              ("LC1 積存器怎麼讀", ["寄存器"]), ("馬達意常是什麼原因？", ["異常"]),  # writers of technical documents mistype these too; 定力, 常是: not words here
+              ("EV 的控製模式", ["控制"]), ("LC1 的電流限製怎麼設？", ["限制"]), ("M1 的原點複歸怎麼設？", ["原點復歸"]), ("接線有什麼要註意的？", ["注意"]),
+              ("DEV 要怎麼校准？", ["校準"]), ("EV 的通訊范例", ["範例"])]  # a character of the same sound that is also the Simplified one, or stands for the same one there
     NONE = ["LC1 CN3 接腳定義", "DEV 的站號怎麼設？", "孔直徑多少", "型號不清楚但位置要準", "這是錯誤嗎", "EV 安裝在現場要注意什麼", "殺車怎麼接",  # 煞車 or 剎車
             "Which motors and valves work with it?", "Does the EV support PROFINET?", "Where is the writer of this manual?", "0MS2 J7", "MB-", "EVDR-K045CQ",
             "M1 接線看不懂，可以回電給我嗎？", "裝 EV 的時候人要站好位置", "致動器要怎麼接？", "正交編碼器可以用嗎？", "兩個反相的輸入", "RMS1 剎車 MB+ 要接第幾腳？",  # correct words
             "LC1 的轉樹是多少？", "EV 的位紙是多少？", "DEV 的狀態值是多少？", "M1 的時能怎麼設？",  # 轉數 or 轉速, 位址 or 位置, 狀態字 or 狀態 and 值, 使能 or 失能
             "BVP 的电机不转，应该先检查什么？", "LC1的默认波特率是多少？", "EV 的工作温度范围是多少？", "M1 的编码器怎么接？",  # right in Simplified Chinese
+            "EV 可以用在叉车上吗？", "LC1 的速度稳度是多少？", "OMS1 支持显式报文吗？", "叉车", "稳度", "显式",  # not 剎車, 溫度, 顯示
+            "DEV 的电鸭等级怎么看？", "M1 的终瑞电阻是几欧姆？", "固件怎么升级？", "EV 的电ㄌㄧㄡ是多少？",  # nor is a typing error in it read, or a word as itself
             "EV 的 mode 怎麼切換", "電源 on 之後 led 一直閃", "DEV 的 pin 腳在哪", "ㄏㄏ 謝謝",
             "DEV 的外部開關要怎麼接di？", "LC1 可以直接接di嗎？", "急停要接di還是do？", "EV 的按鈕接di 1還是di 2？", "我把線接gnd了",  # an abbreviation beside Chinese
             "我設ㄉ參數不見了", "接ㄉ電阻是幾歐姆？", "好ㄏ",  # ㄉ for 的
@@ -614,10 +616,6 @@ class Words(unittest.TestCase):
         if not build_typo.CHEWING.exists():
             self.skipTest("no word list here")
         self.assertEqual(asked._typo_data()["common"], build_typo.common_words())
-
-    @unittest.skipUnless(sys.platform == "win32", "Windows' own table")
-    def test_the_simplified_characters_are_the_systems(self):
-        self.assertEqual(asked._typo_data()["simplified"], build_typo.simplified())
 
     def test_the_technical_words_are_the_manuals(self):
         pairs = asked._manual_words().pairs

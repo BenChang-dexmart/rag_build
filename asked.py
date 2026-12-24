@@ -882,7 +882,7 @@ def ask_again(pending: str, options: tuple[str, ...], lang: str) -> str:
     return f"I am still not sure which model you mean: there is no {typed} in the manuals. Select {', '.join(options)}, or \"{NONE_OF['en']}\"."
 
 
-# --- another word mistyped: 街角 for 接腳, 過鴨 for 過壓, 电鸭 for 電壓, paramter ---
+# --- another word mistyped: 街角 for 接腳, 過鴨 for 過壓, paramter ---
 _SMALL_WORDS = frozenset("是的在個為有與及或用以於由要會可不把和跟就都也這那我你您請問幾多少一二三四五六七八九十什麼怎但嗎到才"
                          "未只已至僅各每所之其則且而若被將從給好沒仍皆亦卻第")
 _NEAR = ((r"^([zcs])h", r"\1"), (r"^[nr]", "l"), (r"(?<=[ei])ng$", "n"))  # sounds that are mixed up in Taiwan: 電主 for 電阻, 柳力 for 扭力, 平率 for 頻率
@@ -902,13 +902,6 @@ def _two(key: str) -> list[str]:
 def _common_words() -> frozenset[str]:
     """Ordinary Chinese words of two characters (技術, 未知): correct, though no manual prints them."""
     return frozenset(_two("common"))
-
-
-@functools.cache
-def _scripts() -> tuple[dict[int, str], dict[int, str]]:
-    """Simplified character -> the Traditional one (电 -> 電), and back. One for one, so that places stay."""
-    pairs, own = _two("simplified"), _readings()[0]
-    return {ord(s): t for s, t in reversed(pairs) if s not in own}, {ord(t): s for s, t in pairs}
 
 
 @functools.cache
@@ -994,7 +987,7 @@ def _manual_words() -> _Manuals:
         english.update(w.casefold() for w in re.findall(r"[A-Za-z]{5,}", text))
     groups = json.loads((Path(__file__).resolve().parent / "terminology.json").read_text("utf-8"))["groups"].values()
     asked_with = {w for w in (*re.findall(rf"[{zh}]{{2,4}}", _ITEM.pattern), *(t for g in groups for t in g["terms"]), "幾伏")
-                  if re.fullmatch(rf"[{zh}]{{2,4}}", w) and w == w.translate(_scripts()[0])}
+                  if re.fullmatch(rf"[{zh}]{{2,4}}", w) and all(c in _readings()[0] for c in w)}
     known = asked_with | set(_two("technical"))
     alone = {t for t, n in cells.items() if n >= 10 and not _SMALL_WORDS & set(t)}
     terms = known | alone
@@ -1095,28 +1088,27 @@ def likely(question: str) -> tuple[tuple[str, str], ...]:
     own, that sound like, look like, spell out (dianya) or are one letter away from exactly one word they do. The question itself stays as typed: the word is added to the search
     and told to the model as likely."""
     _, _, pairs, terms, known, _, english, *_ = _manual_words()
-    simplified = _scripts()[1]
     text, out = plain(question), []
     for m in re.finditer(r"[\u3400-\u9fff]{2,}", text):
-        run, used = m[0].translate(_scripts()[0]), set()
+        run, used = m[0], set()
         for size, i in ((s, i) for s in (4, 3, 2) for i in range(len(run) - s + 1)):
             j = i + size
             if used & set(range(i, j)) or all(pairs[two] and not _misprint(two) for two in (run[k:k + 2] for k in range(i, j - 1))):
                 continue
             if len(alike := _alike(run[i:j])) > 1:
                 used |= set(range(i, j))
-            if len(alike) != 1 or (term := next(iter(alike))) not in terms or term.translate(simplified) == run[i:j].translate(simplified) or _as_typed(run, i, j, term) or not _sure(run, i, j, term):
+            if len(alike) != 1 or (term := next(iter(alike))) not in terms or term == run[i:j] or _as_typed(run, i, j, term) or not _sure(run, i, j, term):
                 continue
             used |= set(range(i, j))
             for k in (0, 2) if size == 4 else ():  # 輸出電硫: 電流, not 輸出電流
                 if run[i + k:i + k + 2] == term[k:k + 2] and term[2 - k:4 - k] in terms:
                     i, term = i + 2 - k, term[2 - k:4 - k]
                     break
-            out.append((m[0][i:i + len(term)], term))
+            out.append((run[i:i + len(term)], term))
     for m in re.finditer(r"(?<![A-Za-z0-9_.\-])([a-z]{4,})(?![A-Za-z0-9_\-])|([\u3400-\u9fff]{0,3})([\u3105-\u3129]{2,3})[ˊˇˋ˙]?", text):
         if m[1] in english or m[1] in _typo_words():
             continue
-        letters, stem = m[1] or _latin(m[3]), (m[2] or "").translate(_scripts()[0])
+        letters, stem = m[1] or _latin(m[3]), m[2] or ""
         i, found = next(((i, f) for i in range(len(stem) + 1) if (f := _in_letters().get(stem[i:] + letters)) and f & known), (0, set()))
         if len(found := _often(found)) == 1 and found <= known:
             out.append((m[0][i:], *found))

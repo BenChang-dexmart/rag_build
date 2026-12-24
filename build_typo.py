@@ -5,26 +5,24 @@ common: Chinese words of two characters in everyday use; written, they are meant
   Copyright 2025 libchewing Core Team), those it counts COMMON times or more: 技術 2458, 未知 524; below it are words that are rather a
   typing error in a question about drives (街角 39 for 接腳).
 technical: the common words that belong to the manuals' subject: printed there often beside how common they are (電阻 89 times, 984).
-simplified: Simplified character and its Traditional one, two by two (Windows' own table).
 looks: a character and one of a technical word it looks like, two by two (輪輸): the nearest five by their picture in two fonts.
 words: English words one slip away from a word of the manuals; written, they are meant.
 
   DEXRAG_MVP=3 python build_typo.py [Unihan_Readings.txt.bz2] [--counts words.json]
 A part whose source is not on the machine stays as typo.json has it: the dictionaries and the word list are the system's (wamerican,
-hunspell-en-us, libchewing; --counts is the list as {word: count}), the Simplified characters and the fonts those of Windows."""
+hunspell-en-us, libchewing; --counts is the list as {word: count}), the fonts those of Windows."""
 import argparse
 import bz2
 import collections
 import json
 import re
-import sys
 from pathlib import Path
 
 import asked
 
 OUT = Path(__file__).resolve().parent / "typo.json"
 DICTIONARIES = (Path("/usr/share/dict/american-english"), Path("/usr/share/hunspell/en_US.dic"))
-KEYS = ("sounds", "common", "technical", "simplified", "looks", "words")
+KEYS = ("sounds", "common", "technical", "looks", "words")
 
 
 def common(c: str) -> bool:
@@ -83,17 +81,6 @@ def technical(counts: dict[str, int]) -> str:
                    and not asked._SMALL_WORDS & set(w) and not part(w))
 
 
-def simplified() -> str:
-    """The Traditional character Windows itself gives comes first where one Simplified character stands for several (发: 發, 髮)."""
-    import ctypes
-
-    def other(c: str, flag: int) -> str:
-        out = ctypes.create_unicode_buffer(8)
-        return out.value[:n] if (n := ctypes.windll.kernel32.LCMapStringEx("zh-CN", flag, c, 1, out, 8, None, None, 0)) else c
-    pairs = [(other(s, 0x04000000) != t, s, t) for t in asked._readings()[0] if len(s := other(t, 0x02000000)) == 1 and s != t]
-    return "".join(s + t for _, s, t in sorted(pairs))
-
-
 FONTS = (Path("C:/Windows/Fonts/msjh.ttc"), Path("C:/Windows/Fonts/mingliu.ttc"))
 
 
@@ -143,8 +130,6 @@ def main() -> None:
         put("sounds", sounds(a.readings))
     if CHEWING.exists():
         put("common", common_words())
-    if sys.platform == "win32":
-        put("simplified", simplified())
     if counts:
         put("technical", technical(counts))
     if all(f.exists() for f in FONTS):
