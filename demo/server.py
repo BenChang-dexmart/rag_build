@@ -210,20 +210,18 @@ def _resolve(question: str, state, engine) -> str:
     # review 2026-11-25 (FactTable1 🟡, PM): FT-3a asks for the series (DEV, M0X, BVP, OMSX); rule.route knows product
     # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
     # A series with no family never gets here: followup_handoff answers it first.
-    aliases = _series_models(question, merged, engine)
+    route = engine.rule.route(merged)
+    aliases = [a for _, fams in scope.series_named(asked.names(question)) for a in fams if a.casefold() not in route]
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
 
 
-def _series_models(said: str, question: str, engine) -> list[str]:
-    """The registry's names for the series `said` writes that the question does not route to by itself."""
-    route = engine.rule.route(question)
-    return [a for _, fams in scope.series_named(asked.names(said)) for a in fams if a.casefold() not in route]
-
-
-def with_series(question: str, state, engine) -> str:
-    """The question turn.read made of the reply to FT-3a's ask-back, with the names _resolve adds to such a reply before it
-    (turn.py takes them off again where the customer's words are read)."""
-    aliases = _series_models(question, question, engine) if _series_followup(state) else []
+def with_series(question: str, state, given: bool, engine) -> str:
+    """The question turn.read made, with the models of the series it names before it, as _resolve adds them: after FT-3a's
+    ask-back, or `given`: the question it goes on with had them. A series one of whose models the question names gets none."""
+    if not (given or _series_followup(state)):
+        return question
+    route = set(engine.rule.route(question))
+    aliases = [a for _, fams in scope.series_named(asked.names(question)) if not route & {f.casefold() for f in fams} for a in fams]
     return f"（{'、'.join(aliases)}） {question}" if aliases else question
 
 

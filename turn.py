@@ -38,12 +38,16 @@ def _one_line(text: str) -> str:
     return " ".join(text.split())
 
 
+def _models_put_in(question: str, typed: str) -> set[str]:
+    """（OMS1、OMS2） where the program wrote it and not the customer."""
+    return {x for x in _ADDED.findall(question) if x.strip() not in typed}
+
+
 def _customer(question: str, typed: str) -> list[str]:
-    """What a question says without the words the program put in: the language of the reply, the models of a series, and the
-    question before it, which gets a line of its own."""
-    for added in set(_ADDED.findall(question)):
-        if added.strip() not in typed:
-            question = question.replace(added, " ")
+    """What a question says without the words the program put in (_as_before gives them back): the language of the reply, the
+    models of a series, and the question before it, which gets a line of its own."""
+    for added in _models_put_in(question, typed):
+        question = question.replace(added, " ")
     later = asked.about(question)
     return [_one_line(x) for x in ((later[1], later[0]) if later else (asked.plain(question),))]
 
@@ -70,7 +74,8 @@ def _asks(rec: dict) -> bool:
 
 def chat(records: list[dict], last: str | None, state: dict | None, typed: str) -> dict:
     """`records`: the last rounds, the oldest first; `last`: the question looked up last; `state`: as the page sent it;
-    `typed`: the new message. A question that is still open and in none of these rounds goes before them."""
+    `typed`: the new message. A question that is still open and in none of these rounds goes before them. `series`: whether the
+    program had put the models of a series into the question looked up last."""
     said = "\n".join([*(r["question"] for r in records), typed])
     rows = []
     for r in records:
@@ -79,7 +84,8 @@ def chat(records: list[dict], last: str | None, state: dict | None, typed: str) 
         own = _customer(open_, said)
         if [CUSTOMER, own[-1]] not in rows:
             rows[:0] = [[CUSTOMER, x] for x in own]
-    return {"rows": rows, "last": last, "state": state, "asks": _asks(records[-1])}
+    before = last or (state or {}).get("pending") or ""
+    return {"rows": rows, "last": last, "state": state, "asks": _asks(records[-1]), "series": bool(_models_put_in(before, said))}
 
 
 # --- the check (worker) -----------------------------------------------------------------------------------------------
@@ -87,13 +93,14 @@ def _products(text: str) -> set[str]:
     return {m[0].casefold() for m in asked._models().finditer(asked.corrected(asked.half(text)))}
 
 
-def _named(words: str, rows: list, state: dict) -> set[str]:
-    """The products of the customer's last line that names any; the one name we offered counts as named where this message accepts it."""
+def _named(words: str, rows: list, state: dict) -> tuple[set[str], bool]:
+    """(the products of the customer's last line that names any, whether that line is this message); the one name we offered counts
+    as named by this message where it accepts it."""
     taken = desk.accepts(words, state) and not re.match(r"\W*(?:no\b|不)", words, re.I)
-    for text in (words, *(state["candidates"] if taken else ()), *(x for who, x in reversed(rows) if who == CUSTOMER)):
+    for text in (words, *(state["candidates"] if taken else ())):
         if got := _products(text):
-            return got
-    return set()
+            return got, True
+    return next((got for who, x in reversed(rows) if who == CUSTOMER and (got := _products(x))), set()), False
 
 
 _WORD = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
@@ -151,8 +158,8 @@ def check(question: str, other: str, words: str, rows: list, state: dict, before
         return "an old question called new"
     if desk.lang(question) != desk.lang(asked.plain(before) if asked.codes_only(words) else words):
         return "another language"
-    got, named = _products(question), _named(words, rows, state)
-    if not got <= named or bool(got) != bool(named):
+    got, (named, now) = _products(question), _named(words, rows, state)
+    if got != named and not (now and got and got < named):  # which of two is meant only this message can say (不是 EV，是 DEV)
         return f"product: {', '.join(sorted(got)) or 'none'}, not {', '.join(sorted(named)) or 'none'}"
     if left := _not_said(question, [*rows, [CUSTOMER, words]]):
         return f"not in the chat: {left}"
@@ -164,6 +171,24 @@ def call(engine, rows: list, words: str) -> str:
     text = "\n".join(f"{who}: {said}" for who, said in [*rows, [CUSTOMER, words]])
     return engine.call_llm(words, [{"role": "system", "content": PROMPT.read_text("utf-8")}, {"role": "user", "content": text}],
                            schema=SCHEMA, max_tokens=MAX_TOKENS, timeout=TIMEOUT_S)
+
+
+def _as_before(question: str, words: str, want: str | None, other: str, chat_: dict, engine) -> str:
+    """The question with what the program adds to it. What it had added to the question looked up before goes on with the same matter:
+    the wish for a language, unless this message asks for one (`want`), and the models of a series, unless the question names
+    another product. A new question gets neither. A code alone has no language and keeps the one before it, as in demo/server.py."""
+    state, by = chat_["state"] or {}, "請用"
+    if want is None:
+        before = chat_["last"] or state.get("pending") or ""
+        ours = bool(asked._OUR_CHOICE.search(before)) or other == "new"  # not the customer's wish: it holds for a code alone
+        if not ours or asked.codes_only(words):
+            want, by = asked.language(before)[0], "以" if ours else "請用"
+    if want and (by == "請用" or desk.lang(question) != want):  # a wish stays written, also where the question has that language already
+        question = f"{question}（{by}{asked._IN[want]}回答）"
+    if other == "new":
+        return question
+    from demo import server
+    return server.with_series(question, state, chat_["series"], engine)
 
 
 def read(req: dict, engine) -> Read:
@@ -203,18 +228,12 @@ def _read(typed: str, chat_: dict, engine, note: dict) -> Read:
             why = "not understood"
         else:
             why = check(question, other, words, rows, state, before)
-        if want is None and asked.codes_only(words):  # a model alone: the language asked for with the question holds
-            want = asked.language(before)[0]
     if why:
         return Read(note=note | {"why": why})
     shown = _one_line(_ADDED.sub(" ", question))
-    if want and desk.lang(question) != want:
-        question = f"{question}（請用{asked._IN[want]}回答）"
+    question = _as_before(question, words, want, other, chat_, engine)
     heard = [x for x in (typed, waiting, last if other == "same" else "", question) if x]  # what the safety sentence is decided on (desk.warned)
     note = note | {"used": True, "other": other, "heard": list(dict.fromkeys(heard))}
     if desk._bare(shown) != desk._bare(words):
         note["line"] = LINE[desk.lang(question)] + shown
-    if other == "same" and waiting:
-        from demo import server
-        question = server.with_series(question, state, engine)
     return Read(question=question, state=state if other == "same" and state else None, note=note)

@@ -36,7 +36,13 @@ class Engine(Fact):
 
     def __init__(self):
         super().__init__(missing="none")
-        self.said, self.chats = {}, []
+        self.said, self.chats, self.series = {}, [], ()
+
+    def _ask_fact(self, question, *a, **k):
+        out = super()._ask_fact(question, *a, **k)
+        if out["status"] == "clarify":  # `series`: the ones it asks for, as for an object they print differently
+            out["state"]["candidates"] = list(self.series)
+        return out
 
     def call_llm(self, question, messages, schema=None, max_tokens=None, timeout=180):
         if schema is not turn.SCHEMA:
@@ -198,6 +204,31 @@ def test_the_product_is_the_one_the_customer_named_last():
         assert checked(f"{p} 的{ITEM}", "不曉得", asked_for).startswith("product") and checked(ITEM, "不曉得", asked_for) is None
 
 
+def test_two_products_named_before_are_both_asked_about():
+    for p, q in itertools.permutations(PRODUCTS, 2):
+        both = [[C, f"{p} 跟 {q} 的{ITEM}"], [S, "合成回覆"]]
+        assert checked(f"{q} 跟 {p} 的{OTHER_ITEM}", f"那{OTHER_ITEM}呢", both) is None
+        for one in (p, q):
+            assert checked(f"{one} 的{OTHER_ITEM}", f"那{OTHER_ITEM}呢", both).startswith("product")
+            assert checked(f"{one} 的{ITEM}", f"那 {one} 呢", both) is None
+        assert checked(f"{p} 的{ITEM}", f"不是 {q}，是 {p}", [[C, ITEM]]) is None  # only this message can choose
+        assert checked(ITEM, f"{p} 跟 {q}", [[C, ITEM]]).startswith("product")
+
+
+def test_two_products_stay_both_over_further_messages(site):
+    svc = site()
+    svc.engine.answers = PRODUCTS
+    t = Talk(svc)
+    t.say(f"DEV 跟 EV 的{ITEM}")
+    svc.engine.said = {"question": f"DEV 的{OTHER_ITEM}"}  # one is lost: not used
+    t.say(f"那{OTHER_ITEM}呢")
+    assert svc.records()[-1]["trace"]["turn"]["why"].startswith("product") and svc.engine.asked[-1] != f"DEV 的{OTHER_ITEM}"
+    for typed, question in (("那低溫呢", "DEV 跟 EV 的低溫"), ("那重量呢", "DEV 跟 EV 的重量"), ("只看 EV", "EV 的重量"), ("那低溫呢", "EV 的低溫")):
+        svc.engine.said = {"question": question}
+        t.say(typed)
+        assert svc.engine.asked[-1] == question and svc.records()[-1]["trace"]["turn"]["used"], typed
+
+
 def test_the_one_name_offered_counts_once_it_is_accepted():
     pending, rows = f"DVE 的{ITEM}", [[C, f"DVE 的{ITEM}"], [S, "手冊裡沒有「DVE」這個型號，您是指 DEV 嗎？"]]
     for candidates in (["DEV"], ["DEV", asked.NONE_OF["zh"]]):
@@ -351,7 +382,7 @@ def test_not_understood_is_no_reason_to_ask_back_where_nothing_was_asked_or_the_
 
 
 # --- the language ---
-def test_a_language_asked_for_is_the_programs_business(site):
+def test_a_language_asked_for_goes_on_with_the_same_matter(site):
     svc = site()
     svc.engine.answers = PRODUCTS
     t = Talk(svc)
@@ -362,9 +393,38 @@ def test_a_language_asked_for_is_the_programs_business(site):
     t.say("EV")  # a model alone has no language of its own
     assert svc.engine.asked[-1] == f"EV 的{ITEM}（請用英文回答）" and "英文" not in svc.engine.chats[-1][0][1]["content"]
     svc.engine.said = {"question": f"LC1 的{ITEM}"}
-    assert t.say("那 LC1 呢")["lang"] == "zh" and svc.engine.asked[-1] == f"LC1 的{ITEM}"
+    assert t.say("那 LC1 呢")["lang"] == "en" and svc.engine.asked[-1] == f"LC1 的{ITEM}（請用英文回答）"
     svc.engine.said = {"question": f"M1 的{ITEM}"}
     assert t.say("那 M1 呢，請用英文回答")["lang"] == "en" and svc.engine.chats[-1][0][1]["content"].endswith("\nCustomer: 那 M1 呢")
+
+
+def test_a_language_asked_for_with_the_first_question_goes_on(site):
+    svc = site()
+    svc.engine.answers = PRODUCTS
+    t = Talk(svc)
+    assert (lambda b: (b["desk"], b["lang"]))(t.say("過壓報警是幾伏？請用英文回答")) == ("model", "en")
+    for typed, p, tail in (("DEV 的", "DEV", "（請用英文回答）"), ("那 EV 呢", "EV", "（請用英文回答）"), ("BVP", "BVP", "（請用英文回答）"),
+                           ("那 LC1 呢，請用中文回答", "LC1", "（請用中文回答）"), ("那 M1 呢", "M1", "（請用中文回答）")):
+        svc.engine.said = {"question": f"{p} 過壓報警是幾伏"}
+        assert t.say(typed)["lang"] == ("en" if "英文" in tail else "zh") and svc.engine.asked[-1] == f"{p} 過壓報警是幾伏{tail}", typed
+        assert not any(x in svc.engine.chats[-1][0][1]["content"] for x in ("英文", "中文"))
+    t = Talk(svc)
+    t.say("過壓報警是幾伏？請用英文回答")  # a message in English between them does not end it
+    for typed, question in (("and for the DEV", "What is the DEV overvoltage level?"), ("那 EV 呢", "EV 過壓報警是幾伏")):
+        svc.engine.said = {"question": question}
+        assert t.say(typed)["lang"] == "en" and svc.engine.asked[-1] == question + "（請用英文回答）"
+    t = Talk(svc)
+    t.say("過壓報警是幾伏？請用英文回答")
+    svc.engine.said = {"question": f"DEV 的{ITEM}", "other": "new"}
+    assert t.say(f"DEV 的{ITEM}")["lang"] == "zh" and svc.engine.asked[-1] == f"DEV 的{ITEM}"
+
+
+def test_the_language_we_chose_for_a_code_is_no_wish_of_the_customer(pipe):
+    before = "MB-（以英文回答）"
+    for typed, question, want in (("BVP", "BVP MB-", "BVP MB-（以英文回答）"), ("那低溫呢", "MB- 的低溫", "MB- 的低溫")):
+        pipe.engine.said = {"question": question}
+        out = pipe.run_request(request(typed, before))
+        assert out["question"] == want and out["reply"]["trace"]["turn"]["used"]
 
 
 def test_english_please_to_a_mistyped_name_is_left_to_the_rule_that_ends_it(site):
@@ -377,7 +437,52 @@ def test_english_please_to_a_mistyped_name_is_left_to_the_rule_that_ends_it(site
 
 
 # --- the models of a series ---
-def test_a_series_gets_its_models_where_it_gets_them_today(pipe):
+SERIES = ("DEV", "M0X", "BVP", "OMSX")
+
+
+def test_a_series_chosen_keeps_its_models_over_further_messages(site):
+    svc = site()
+    svc.engine.answers, svc.engine.series = (*PRODUCTS, "M0X"), SERIES
+    t = Talk(svc)
+    assert t.say("6041h 的差別")["state"]["candidates"] == list(SERIES)
+    for typed, question, put in (("OMSX", "OMSX 的 6041h 差別", "（OMS1、OMS2） "), ("那 6040h 呢", "OMSX 的 6040h 差別", "（OMS1、OMS2） "),
+                                 ("那 6042h 呢", "OMSX 的 6042h 差別", "（OMS1、OMS2） "), ("那 M0X 呢", "M0X 的 6042h 差別", ""),
+                                 ("那 DEV 呢", "DEV 的 6042h 差別", ""), ("那 6043h 呢", "DEV 的 6043h 差別", "")):
+        svc.engine.said = {"question": question}
+        body = t.say(typed)
+        assert body["question"] == put + question == svc.engine.asked[-1], typed
+        assert "OMS1" not in svc.engine.chats[-1][0][1]["content"] and "OMS1" not in body["text"]
+    t = Talk(svc)
+    t.say("6041h 的差別？請用英文回答")
+    for typed, question in (("OMSX", "OMSX 的 6041h 差別"), ("那 6040h 呢", "OMSX 的 6040h 差別"), ("那 6042h 呢", "OMSX 的 6042h 差別")):  # both go on
+        svc.engine.said = {"question": question}
+        assert t.say(typed)["question"] == f"（OMS1、OMS2） {question}（請用英文回答）", typed
+    for typed, question, other in (("那 OMS1 呢", "OMS1 的 6041h 差別", "same"), ("OMSX 的 OMS1 呢", "OMSX 的 OMS1 的 6041h 差別", "same"),
+                                   (f"OMSX 的{ITEM}", f"OMSX 的{ITEM}", "new")):
+        t = Talk(svc)
+        t.say("6041h 的差別")
+        svc.engine.said = {"question": "OMSX 的 6041h 差別"}
+        t.say("OMSX")
+        svc.engine.said = {"question": question, "other": other}
+        assert t.say(typed)["question"] == question and svc.records()[-1]["trace"]["turn"]["used"], typed
+
+
+@pytest.mark.parametrize("kind", states(""))
+def test_the_models_go_on_from_the_question_before_whatever_waits(pipe, kind):
+    for before in ("（OMS1、OMS2） OMSX 的 6041h 差別", "OMSX（OMS1、OMS2） 6041h 的差別"):  # as this step writes it, and as the rules do
+        state, desk_ = states(before)[kind]
+        rec = record("OMSX", desk_, state, question_asked=before)
+        pipe.engine.said = {"question": "OMSX 的 6040h 差別"}
+        req = {"question": "那 6040h 呢", "state": state or {"last": before}, "chat": turn.chat([rec], before, state, "那 6040h 呢")}
+        assert pipe.run_request(req)["question"] == "（OMS1、OMS2） OMSX 的 6040h 差別" == pipe.engine.asked[-1]
+
+
+def test_models_the_customer_wrote_are_not_ours():
+    own = "OMSX（OMS1） 6041h 的差別"
+    assert not turn.chat([record(own)], own, None, "那 6040h 呢")["series"]
+
+
+def test_a_series_gets_its_models_only_after_the_ask_back_for_it(pipe):
     before = "6041h 的差別"
     asks = {"pending": before, "candidates": ["DEV", "M0X", "BVP", "OMSX"], "inferred": False}
     pipe.engine.said = {"question": "OMSX 的 6041h 差別"}
