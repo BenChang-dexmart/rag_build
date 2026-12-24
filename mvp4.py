@@ -935,52 +935,69 @@ def formula_check(f: dict, grounded: set) -> dict | str:
     return {"formula": f["span"], "value": v0}
 
 
-# Next to a number, one of these makes it a signed value, a limit, an end of a range or a part of a longer number or unit
-# (-500, 1500 ~ 9000, 1,085, 0.1A/s): the number does not stand alone
-JOINED_BEFORE = re.compile(r"(?:[-−–—~～〜∼±+/≤≥]|[<>]=?|\d,|\d\s?(?:" + UNITS + r")?\s*(?:至|到|to))\s*$", re.I)
-JOINED_AFTER = re.compile(r"\s*(?:[-−–—~～〜∼/·]|(?:至|到|to)\s*\d)|,\d|[A-Za-z]", re.I)
+# What may stand on either side of a number of a conversion said in words (converted). A sign, a limit, a range or a
+# longer unit (－85 V, ≦85 V, 85 V AC) can be written in too many ways to list, so the good neighbours are listed
+SAID_BEFORE = re.compile(r"(?:^|[(（]|(?<!\d)[,，:：]|(?<!不)[為为是即]|(?:預設|設定|初始|出廠)值|預設|單位|對應|(?<![一-鿿])等於"
+                         r"|\b(?:is|of|unit|default|value|i\.e\.|(?:converts?|corresponds?|defaults?|equals?|equivalent) to))\s*$", re.I)
+SAID_AFTER = re.compile(r"\s*(?:$|[。；;、()（）]|[.,，](?!\d)|即|換算|對應|等於|(?:in units|corresponds?|converts?|equals?)\b)", re.I)
+ROW_STEP = re.compile(r"[(（]\s*(?:1\s?=\s?)?(0\.0*1\s?" + UNITS + r")\s*[)）]")  # (0.01V), (1=0.1 s): the unit of a parameter row
 
 
-def quantities(text: str) -> list[tuple[Decimal, str, bool, re.Match]]:
-    """The decimal numbers of text: value, unit as unit_key reads it ("" for none), whether it stands alone, the match."""
+def quantities(text: str) -> list[tuple[Decimal, str, re.Match]]:
+    """The decimal numbers of text: value, unit as unit_key reads it ("" for none), the match."""
     found = ((NUM_RX.match(m[0])[0], m) for m in NUM_UNIT_RX.finditer(text))
-    return [(Decimal(n), unit_key(m[0][len(n):]), not JOINED_BEFORE.search(text[:m.start()]) and not JOINED_AFTER.match(text, m.end()), m)
-            for n, m in found if not n.endswith("h")]
+    return [(Decimal(n), unit_key(m[0][len(n):]), m) for n, m in found if not n.endswith("h")]
 
 
-def converted(claim: dict, number_text: str) -> tuple[list[dict], str]:
+def stored_value(cells: list[str]) -> tuple[str, str] | None:
+    """The stored value and the printed step of one parameter row. The step stands in brackets in the cell of the range
+    and is the only step of the row; the stored value fills a cell of its own after it, the only one there with a digit.
+    In every such row of the manuals of 2026-12-24 (percent aside) that is the default column; a range end, a No. 7 or an
+    index never is."""
+    if sum(n.normalize().as_tuple().digits == (1,) and (n < 1 or u not in ("", "%")) for x in cells for n, u, _ in quantities(x)) != 1:
+        return None
+    for i, x in enumerate(cells):
+        if step := ROW_STEP.search(x):
+            after = [y for y in cells[i + 1:] if re.search(r"\d", y)]
+            return (after[0], step[1]) if len(after) == 1 and re.fullmatch(r"[1-9][0-9]*", after[0]) else None
+    return None
+
+
+def converted(claim: dict, passage_text: str, number_text: str) -> tuple[list[dict], str]:
     """2026-12-24: a unit conversion the claim says in words (預設值為 8500，單位為 0.01V，換算後為 85 V). A number of the
-    claim is good when it is exactly a stored value times the step, in the step's unit. The quote prints one step only (a
-    second one, also 10us or 0.1sec, may belong to another value); the stored value is a positive whole number on the
-    step's own line, never an end of a range there (9000 of 1500 ~ 9000); the claim writes the stored value and the step.
-    No percent, no unit prefix. Returns the conversions and number_text without their results."""
-    whole = lambda qs: {n for n, _, alone, m in qs if alone and re.fullmatch(r"[1-9]\d*", m[0])}
-    cells = lambda x: mvp_index.ws(retrieve.opened(x).replace("|", " ; "))  # the 10 of | 10 | A | is no 10 A
-    lines = [quantities(cells(x)) for x in re.split(r"\n|\\n", claim["quote"])]
-    steps = [(n, unit, alone, m[0], qs) for qs in lines for n, unit, alone, m in qs
-             if n.normalize().as_tuple().digits == (1,) and (n < 1 or unit not in ("", "%"))]
-    said = quantities(claim["text"])
-    if len(steps) != 1:
+    claim is good when it is exactly the stored value times the step, in the step's unit. Both are read from the passage
+    row that holds the whole quote (stored_value), as a quote may start or end inside a range; the quote prints both and
+    the claim writes both. No percent, no unit prefix. Returns the conversions and number_text without their results."""
+    norm = lambda x: mvp_index.ws(retrieve.opened(x))
+    quote = claim["quote"].replace("\\n", " ")
+    rows = {stored_value([norm(x) for x in retrieve.NOTE_RX.sub("", retrieve.opened(ln)).split("|")[1:-1]])
+            for ln in passage_text.split("\n") if has(norm(quote), norm(ln))}
+    if len(rows) != 1 or None in rows:
         return [], number_text
-    step, unit, alone, printed_, line = steps[0]
-    if not alone or step >= 1 or unit in ("", "%") or (step, unit, True) not in {q[:3] for q in said}:
+    (stored, step), = rows
+    size = NUM_RX.match(step)[0]
+    unit = unit_key(step[len(size):])
+    want = {(Decimal(stored), ""), (Decimal(size), unit)}
+    alone = lambda text: [q for q in quantities(text) if SAID_BEFORE.search(text[:q[2].start()]) and SAID_AFTER.match(text, q[2].end())]
+    printed_ = {q[:2] for q in quantities(norm(quote.replace("|", " ; ")))}  # the 10 of | 10 | A | is no 10 A
+    if unit == "%" or not want <= printed_ or not want <= {q[:2] for q in alone(claim["text"])}:
         return [], number_text
-    stored, done, rest = whole(line) & whole(said), [], number_text
-    for n, u, alone, m in reversed(quantities(number_text)):
-        if alone and u == unit and n / step in stored:
-            done.insert(0, {"formula": f"{n / step:f} × {printed_} = {m[0]}", "value": calc_value(NUM_RX.match(m[0])[0])})
+    done, rest = [], number_text
+    for n, u, m in reversed(alone(number_text)):
+        if u == unit and n == Decimal(stored) * Decimal(size):
+            done.insert(0, {"formula": f"{stored} × {step} = {m[0]}", "value": calc_value(NUM_RX.match(m[0])[0])})
             rest = rest[:m.start()] + " " + rest[m.end():]
     return done, rest
 
 
-def computed_release(claim: dict, number_text: str, quote: str, question: str, keep) -> list[dict] | None:
+def computed_release(claim: dict, passage_text: str, number_text: str, quote: str, question: str, keep) -> list[dict] | None:
     """c2 (Fable 2026-11-24): a claim number missing from the quote may be the result of a formula the claim writes out.
     Every formula in the claim must recompute; after removing them, every number left must still pass keep (the
     ordinary quote / question rule). Operands come only from this claim's quote and the question. A claim without a
     formula may say a unit conversion in words (converted)."""
     fs = formulas(number_text)
     if not fs:
-        done, rest = converted(claim, number_text)
+        done, rest = converted(claim, passage_text, number_text)
         return done if done and keep(rest) else None
     grounded = set()
     for src in (quote, question):
@@ -1126,7 +1143,7 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
         # c2 (Fable 2026-11-24): a number the claim computes by a written formula from this quote's or the question's
         # numbers, and that recomputes, or by a unit conversion in words (converted), is kept and marked; any other
         # missing number still drops the claim
-        if computed := computed_release(claim, number_text, quote, question, lambda rest: not missing_of(rest)[1]):
+        if computed := computed_release(claim, c["text"], number_text, quote, question, lambda rest: not missing_of(rest)[1]):
             claim["computed"] = computed
             return cite_of(c, quote, claim["text"])
         return f"numbers not in quote: {sorted(missing)[:3]}"
