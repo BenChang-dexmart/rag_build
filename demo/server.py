@@ -210,9 +210,21 @@ def _resolve(question: str, state, engine) -> str:
     # review 2026-11-25 (FactTable1 🟡, PM): FT-3a asks for the series (DEV, M0X, BVP, OMSX); rule.route knows product
     # aliases, not series names, so a reply naming a series gets its families' aliases from the registry (OMSX -> OMS1, OMS2).
     # A series with no family never gets here: followup_handoff answers it first.
-    route = engine.rule.route(merged)
-    aliases = [a for _, fams in scope.series_named(asked.names(question)) for a in fams if a.casefold() not in route]
+    aliases = _series_models(question, merged, engine)
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
+
+
+def _series_models(said: str, question: str, engine) -> list[str]:
+    """The registry's names for the series `said` writes that the question does not route to by itself."""
+    route = engine.rule.route(question)
+    return [a for _, fams in scope.series_named(asked.names(said)) for a in fams if a.casefold() not in route]
+
+
+def with_series(question: str, state, engine) -> str:
+    """The question turn.read made of the reply to FT-3a's ask-back, with the names _resolve adds to such a reply before it
+    (turn.py takes them off again where the customer's words are read)."""
+    aliases = _series_models(question, question, engine) if _series_followup(state) else []
+    return f"（{'、'.join(aliases)}） {question}" if aliases else question
 
 
 def _series_followup(state) -> bool:
@@ -236,11 +248,7 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
     if isinstance(state, dict) and (desk.asks_detail(state) and _says_nothing(question) or
                                     desk.asks_word(state) and _word_agreed(question, state) is False):  # desk.layout asks once more, or offers a person
-        pending = state["pending"].strip()
-        return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
-                "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
-                "trace": {"route": [], "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": [],
-                          "detail": {"kind": "situation", "blink": False}}}
+        return _no_detail(state["pending"].strip(), engine)
     if isinstance(options := _reply_to_offer(question, state), tuple):
         pending = state["pending"].strip()
         lang = mvp4.lang(pending)
@@ -259,6 +267,25 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+def _no_detail(pending: str, engine) -> dict:
+    """Not found, and the customer has not said which detail: desk.layout asks once more, or offers a person."""
+    return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
+            "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
+            "trace": {"route": [], "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": [],
+                      "detail": {"kind": "situation", "blink": False}}}
+
+
+def asked_again(state: dict, engine) -> dict:
+    """The ask-back that waits, once more, for a customer who has not answered it yet (turn.read). For the model or a mistyped
+    name the state goes back as it came, so this is no second ask-back; one for a detail or a word is counted as before."""
+    pending = state["pending"].strip()
+    if desk.asks_detail(state) or desk.asks_word(state):
+        return _no_detail(pending, engine)
+    lang, got = mvp4.lang(pending), asked.spelling(pending)
+    line, gate = (asked.read_as(got, lang), "spelling") if got and got.ask else (mvp4.CLARIFY[lang], None)
+    return _clarify(line, gate, state, getattr(engine, "llm_model", None)) | {"question": pending}
 
 
 # DEXRAG_DETAIL=1 (docs/briefs/2026-12-24/ask-typo-addendum.md): the one call that is added, only where nothing was found

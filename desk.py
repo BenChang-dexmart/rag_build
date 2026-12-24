@@ -202,6 +202,13 @@ def danger(text: str) -> str | None:
     return "now" if "now" in found else "unsure" if found else None
 
 
+def warned(question: str, trace) -> bool:
+    """Whether the safety sentence goes first: the question may report an accident, or, where the model wrote it (turn.read), any
+    of the customer's own words it was made of does. `trace`: the reply's, as the record keeps it."""
+    read = (trace.get("turn") or {}) if isinstance(trace, dict) else {}
+    return danger(question) == "unsure" or any(danger(x) for x in read.get("heard") or ())
+
+
 def unreadable(text: str) -> bool:
     """No letter or digit at all, broken encoding, or keys struck at random."""
     t = text
@@ -640,7 +647,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
-    lead = ((reply.get("trace") or {}).get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    trace = reply.get("trace") or {}
+    lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
     if lead:
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     out = _layout(reply, question, again)
@@ -651,12 +660,12 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
-    if lead:  # in the first item, not one of its own: the page pairs the items with the claims
+    if lead or read:  # in the first item, not one of its own: the page pairs the items with the claims
         s = out["sections"]
         first = s["answer"][0]
-        out |= packed(out["desk"], out["lang"], [first | {"text": lead + "\n" + first["text"]}, *s["answer"][1:]], s["notes"], s["sources"],
+        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
                       s["next"], out["options"])
-    if danger(question) == "unsure":
+    if warned(question, trace):
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
     return out
