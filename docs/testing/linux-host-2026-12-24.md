@@ -65,6 +65,10 @@
 | `deploy/tests/test_app.py::TestStateRoot::test_30i…` | 1 | 第三個檢查（`:395`）假設專案的上一層也在 git 裡；測試包的 `.git` 就在專案這一層。前兩個檢查（拒絕把資料放進 git）都通過 | 紀錄的行號；讀 `deploy/config.py:143` | 測試環境的擺法 |
 | `deploy/tests/test_ops.py::Ops::test_35_rollback…` | 1 | 要用真索引與 granite 查詢模型，主機沒有 `sentence_transformers`；`host-run.md` 第 5 步事先列過 | 紀錄：503；原因是推測，沒有單獨重現 | 主機缺東西 |
 
+## 定版重跑，2026-12-24 早上（521b7f0）
+
+2,440 通過、102 失敗、15 錯誤、26 跳過。和基準比：新增失敗 69、消失 5，全部在上面已歸因的項目裡，沒有新的。`eval/a2/test_gpu.py::test_a_run_still_going_is_left_alone` 修好後通過。結果在 `gpu_job/sys1/demo/accept-20261224c/suite/`（不 commit）。
+
 ## 建議處理
 
 1. 修 `gpu_a2.sh:23`，下次在主機重跑 `eval/a2/test_gpu.py`。
