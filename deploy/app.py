@@ -28,9 +28,10 @@ from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
 import desk
+import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, t48_conf, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, t48_conf, turn_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -507,6 +508,22 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
             "question": q, "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])}
 
+    def chat_of(u: dict, talk: dict | None, q: str, st) -> dict | None:
+        """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
+        nothing was asked before, the turn may report an accident (it is looked up by itself), a model was picked under an
+        older reply of the page (it answers that question, not the last one), or the records cannot be read."""
+        pending = (st or {}).get("pending")
+        if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending) or desk.danger(q):
+            return None
+        try:
+            (ts, last), recs = talk["last"], conversations.records(store, talk, u, turn.ROUNDS)
+            if not recs or logstore.REDACTED in (last, *(r.get(k) for r in recs for k in ("question", "question_asked", "trace", "view"))):
+                return None
+            left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if r["ts_start"] == ts), {})
+            return None if pending and pending not in (last, left.get("pending")) else turn.chat(recs, last, st)
+        except Exception:  # noqa: BLE001 — the turn is then read by the rules
+            return None
+
     def handle_t48(u: dict, data, client_ip: str, login: str) -> tuple[int, dict, dict]:
         """Prod-1 items 2-6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
         the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
@@ -588,13 +605,15 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if talks is not None and not alone and not (ask_st or {}).get("pending"):
                 last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
                 ask_st = {"last": last} if last else None
+            chat = chat_of(u, talk, q, st)
             # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places
             seated = limiter.enter(login, max(1, (t48c["concurrency"] + t48c["queue_depth"]) // 2))
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
                 # once `deadline` has passed (review fix 1)
                 resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
                                                   "state": ask_st,
-                                                  "user_level": lv, "deadline": time.time() + budget}, timeout=budget + 10
+                                                  "user_level": lv, "deadline": time.time() + budget}
+                                  | ({"chat": chat} if chat else {}), timeout=budget + 10
                                   ) if seated else {"status": "rejected_busy"}
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
@@ -621,7 +640,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
                 if desk_c is not None:
-                    body |= say(desk.layout(reply, resp["question"], again=st if st and st.get("pending") and resp["question"].strip() != raw_text.strip() else None))
+                    new = ((reply.get("trace") or {}).get("turn") or {}).get("other") == "new"  # turn.read: the question that waited is not this one
+                    again = st if st and st.get("pending") and not new and resp["question"].strip() != raw_text.strip() else None
+                    body |= say(desk.layout(reply, resp["question"], again=again))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away

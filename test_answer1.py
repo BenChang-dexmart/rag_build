@@ -518,6 +518,22 @@ class FactTable1Labels(unittest.TestCase):
         self.assertIn("omx-mit", {mvp4.passage(x, CHUNKS)["doc_id"] for x in rows})
         self.assertEqual(scope.label(SYNC), "CANopen 手冊通用章（DEV、BVP、M0X、OMSX）")
 
+    def test_the_shared_manual_is_searched_only_for_the_products_it_covers(self):
+        # 2026-12-24: the registry lists no series chapter and no spec sheet of EV, LC1 and AFS for the CANopen manual
+        from demo import server
+        for f in ("ev", "lc1", "afs"):
+            self.assertEqual(server.search_route([f]), [f])
+        self.assertEqual(server.search_route(["afs", "ev"]), ["afs", "ev"])
+        for f in ("dev", "m1", "bvp", "omj1e", "rms1"):
+            self.assertEqual(server.search_route([f]), [f, "canopen"])
+        for f in ("oms1", "oms2"):
+            self.assertEqual(server.search_route([f]), [f, "canopen", "omx"])
+        self.assertEqual(server.search_route(["dev", "ev"]), ["dev", "ev", "canopen"])  # one of them is covered
+        for q, want in (("EV 的馬達轉向怎麼改？", ["ev"]), ("EV 的 CANopen 心跳怎麼設？", ["canopen", "ev"]),
+                        ("EV 的 PDO 怎麼設？", ["canopen", "ev"]), ("EV 的 CiA 402 狀態機？", ["cia402", "ev", "canopen"])):
+            self.assertEqual(server.question_search_route(RULE.route(q), q), want, q)
+        self.assertEqual(server.search_route([]), [])
+
     def test_ft1_labels_from_the_registry_only(self):
         self.assertEqual(scope.label(mvp4.passage(lookup_row("canopen-zh", "100Ch", "0000h"), CHUNKS), chapter=True),
                          "DEV 系列｜第 9 章 DEV OD")

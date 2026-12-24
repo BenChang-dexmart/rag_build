@@ -236,11 +236,7 @@ def followup_handoff(question: str, state, engine) -> dict | None:
     otherwise; the callers (the /ask handler, deploy/worker.py T48Pipeline) then merge and ask as before."""
     if isinstance(state, dict) and (desk.asks_detail(state) and _says_nothing(question) or
                                     desk.asks_word(state) and _word_agreed(question, state) is False):  # desk.layout asks once more, or offers a person
-        pending = state["pending"].strip()
-        return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
-                "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
-                "trace": {"route": [], "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": [],
-                          "detail": {"kind": "situation", "blink": False}}}
+        return _no_detail(state["pending"].strip(), engine)
     if isinstance(options := _reply_to_offer(question, state), tuple):
         pending = state["pending"].strip()
         lang = mvp4.lang(pending)
@@ -259,6 +255,25 @@ def followup_handoff(question: str, state, engine) -> dict | None:
             "model": getattr(engine, "llm_model", None),
             "trace": {"route": [], "gate": "series_unmapped", "searched": None, "chunk_ids": [], "status": "abstain",
                       "dropped": []}}
+
+
+def _no_detail(pending: str, engine) -> dict:
+    """Not found, and the customer has not said which detail: desk.layout asks once more, or offers a person."""
+    return {"question": pending, "status": "abstain", "claims": [], "reply": mvp4.ABSTAIN[mvp4.lang(pending)],
+            "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0}, "model": getattr(engine, "llm_model", None),
+            "trace": {"route": [], "gate": None, "searched": None, "chunk_ids": [], "status": "abstain", "dropped": [],
+                      "detail": {"kind": "situation", "blink": False}}}
+
+
+def asked_again(state: dict, engine) -> dict:
+    """The ask-back that waits, once more, for a customer who has not answered it yet (turn.read). For the model or a mistyped
+    name the state goes back as it came, so this is no second ask-back; one for a detail or a word is counted as before."""
+    pending = state["pending"].strip()
+    if desk.asks_detail(state) or desk.asks_word(state):
+        return _no_detail(pending, engine)
+    lang, got = mvp4.lang(pending), asked.spelling(pending)
+    line, gate = (asked.read_as(got, lang), "spelling") if got and got.ask else (mvp4.CLARIFY[lang], None)
+    return _clarify(line, gate, state, getattr(engine, "llm_model", None)) | {"question": pending}
 
 
 # DEXRAG_DETAIL=1 (docs/briefs/2026-12-24/ask-typo-addendum.md): the one call that is added, only where nothing was found
@@ -347,16 +362,19 @@ class ReplayLLM:
 
 
 # Batch-1 b1 (Fable 2026-11-24): the CANopen manual is shared by the drives (its object dictionary, PDO mapping and EMCY
-# chapters apply to them), so a question naming a drive also searches it; the reranker orders the two.
+# chapters apply to them), so a question naming a drive also searches it; the reranker orders the two. Only the drives
+# the registry lists for it (scope.shared_covers, 2026-12-24): the manual does not speak of the others.
 SHARED_MANUALS = ("canopen",)
 
 
 def search_route(route: list[str]) -> list[str]:
-    """The search filter for a routed question: the named families, plus, when one of them is a product, SHARED_MANUALS
-    and the protocol manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21)."""
+    """The search filter for a routed question: the named families, plus, when one of them is a product, the protocol
+    manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21) and SHARED_MANUALS, these
+    when they cover a named product or the question names a protocol too."""
     if not any(f not in scope.PROTOCOL_FAMILIES for f in route):
         return list(route)
-    return list(route) + [f for f in (*SHARED_MANUALS, *scope.manuals_for(route)) if f not in route]
+    shared = SHARED_MANUALS if scope.shared_covers(route) or scope.PROTOCOL_FAMILIES & set(route) else ()
+    return list(route) + [f for f in (*shared, *scope.manuals_for(route)) if f not in route]
 
 
 def question_search_route(route: list[str], question: str) -> list[str]:

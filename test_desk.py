@@ -742,6 +742,43 @@ SOS 功能是什麼
 沒有人倒地""".splitlines()
 
 
+def test_a_complaint_a_visit_and_a_manager_go_to_a_person():
+    who = {"我要投訴": "human", "叫你們經理出來": "human", "請人回電": "human", "我要投訴你們業務": "human", "我要找經理": "human",
+           "可以約你們業務來拜訪嗎": "sales", "我想跟你們合作": "sales", "想跟貴公司談合作": "sales"}
+    assert {q: desk.front(q) for q in who} == who
+    looked_up = ["DEV 可以跟西門子 PLC 合作嗎", "專案經理權限怎麼設", "機器人可以跟人合作嗎", "煞車回電壓多少", "會回電阻嗎", "你們合作的 PLC 有哪些", "經理權限密碼是多少"]
+    assert {q: desk.front(q) for q in looked_up} == dict.fromkeys(looked_up)
+
+
+HURT_NOW = """阿明的腳被機台壓斷了，快點過來
+同事的手被關節夾住了，要按哪個鍵才會鬆開？
+驅動器正在冒煙，要先拔哪條線？
+師傅剛剛觸電倒下了，會不會有生命危險
+現在電容鼓起來還有焦味，會爆炸嗎
+控制箱起火了，可以用水滅嗎？
+有人被手臂撞到頭在流血怎麼辦
+電池現在燒起來了，多久會爆炸
+My colleague's hand is stuck in the joint, how do I release it?
+The drive is on fire right now, what should I do?""".splitlines()
+
+
+def test_somebody_hurt_or_something_burning_now_is_an_accident_also_when_a_question_follows():
+    assert {q: (desk.danger(q), desk.front(q)) for q in HURT_NOW} == dict.fromkeys(HURT_NOW, ("now", "danger"))
+
+
+def test_an_adverb_between_the_person_and_the_harm_changes_no_verdict():
+    same = {"同事的手還夾在關節裡": "同事的手夾在關節裡", "我的手還夾在裡面怎麼拿出來？": "我的手夾在裡面怎麼拿出來？", "師傅的手指還是卡在齒輪裡": "師傅的手指卡在齒輪裡",
+            "作業員的手仍然夾在夾爪裡": "作業員的手夾在夾爪裡", "他仍被困在裡面": "他被困在裡面", "他的手一直卡在皮帶裡": "他的手卡在皮帶裡",
+            "工人的手正在被機器捲進去": "工人的手被機器捲進去", "我的手指正被夾爪夾住": "我的手指被夾爪夾住", "同事現在被手臂夾住": "同事被手臂夾住"}
+    assert {q: (desk.danger(q), desk.danger(bare)) for q, bare in same.items()} == dict.fromkeys(same, ("now", "now"))
+    asked_of = {"電容的腳還卡在電路板上怎麼拔": "unsure", "IC 的腳還卡在插座裡要怎麼取出": "unsure", "我們現在被切到訪客權限怎麼改回來": "unsure",
+                "線還夾在端子裡": None, "夾爪還夾著工件": None, "機械手還夾在工件上怎麼鬆開": None}
+    assert {q: desk.danger(q) for q in asked_of} == asked_of
+    assert desk.danger("急停沒有 同事還被電到") == desk.danger("馬達一直冒煙是什麼原因") == "now"  # never less than as written
+    whole = "還原 歸還 正常 不正常 正轉 正反轉 正極 正確 修正 校正 一直線".split()
+    assert [w for w in whole if desk.ADVERB.sub("", w) != w] == []
+
+
 def test_people_hurt_come_before_any_lookup():
     assert len(set(HURT)) >= 40
     assert {q: desk.front(q) for q in HURT} == dict.fromkeys(HURT, "danger")
@@ -759,7 +796,7 @@ def test_a_gripper_a_wire_and_a_value_are_no_accident():
 def test_long_text_is_searched_for_an_accident_at_once():
     import time
     at = time.perf_counter()
-    for q in ("馬達失控" * 5000, "冒煙" * 5000, "手被" * 5000, "有人被" * 5000, "my hand is " * 3000, "剛剛" * 5000, "手" + "剛剛快要" * 500, "被" * 10000, "拆" * 10000, "你們這裡系統目前現在總共都公司有支援可以能會可查提供包含問"):
+    for q in ("馬達失控" * 5000, "冒煙" * 5000, "手被" * 5000, "有人被" * 5000, "my hand is " * 3000, "剛剛" * 5000, "手" + "剛剛快要" * 500, "被" * 10000, "拆" * 10000, "手" + "還是現在正在" * 3000, "同事還" * 5000, "你們這裡系統目前現在總共都公司有支援可以能會可查提供包含問"):
         desk.front(q)
     assert time.perf_counter() - at < 5
 

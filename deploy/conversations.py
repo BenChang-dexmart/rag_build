@@ -39,6 +39,12 @@ def local_day(ts: str) -> str:
     return dt.datetime.fromisoformat(ts).astimezone(TZ).date().isoformat()
 
 
+def records(store, x: dict, u: dict, n: int = 0) -> list[dict]:
+    """The request records of the account's conversation `x`, the oldest first; `n`: only its last n."""
+    recs = [r for r in store.read_at(list(x["at"])[-n:]) if r.get("conversation_id") == x["id"] and r["user"]["username"] == u["username"]]
+    return sorted(recs, key=lambda r: r["ts_start"])
+
+
 class Conversations:
     def __init__(self):
         self.lock = threading.Lock()
@@ -119,8 +125,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, tickets, clock, need
         if x is None:
             return gone()
         tickets.reconcile()
-        recs = [r for r in store.read_at(list(x["at"])) if r.get("conversation_id") == cid and r["user"]["username"] == u["username"]]
-        recs.sort(key=lambda r: r["ts_start"])
+        recs = records(store, x, u)
         return {"id": cid, "title": x["title"], "turns": [
             {"question": r["question"], "state": r["state"], "code": r["view"]["code"], "reply": shown(r),
              "ticket": r["request_id"][:8] if r["request_id"] in tickets.t else None,

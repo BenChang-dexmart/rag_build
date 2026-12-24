@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -246,6 +248,57 @@ def test_how_often_a_question_was_asked_back():
     for n, st in ((0, None), (0, {"last": "x"}), (0, {"pending": "x", "candidates": ["ev"], "inferred": True}), (1, True), (1, {"pending": "x", "candidates": ["DEV"]}),
                   (2, {"pending": "x", "candidates": ["DEV", "都不是"]})):
         assert desk.asks_made(st) == n
+
+
+# --- the sentences as the service writes them: in the web process, which has no DEXRAG_MVP and loads no engine module ---
+WEB = """import json, sys
+import desk
+jobs, turns = json.load(sys.stdin)
+said = []
+for detail, question, again in jobs:
+    reply = {"status": "abstain", "reply": desk.ABSTAIN[desk.lang(question)], "claims": [], "trace": {"route": [], "detail": detail}}
+    said.append(desk.layout(reply, question, again))
+engine_modules = sorted(m for m in ("retrieve", "scope", "lookup_v3", "mvp4", "reason") if m in sys.modules)  # joined loads scope
+kept = [desk.joined(turn, state) for turn, state in turns]
+print(json.dumps([said, kept, engine_modules]))"""
+
+
+def web(jobs, turns=()):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("DEXRAG_")}
+    p = subprocess.run([sys.executable, "-c", WEB], input=json.dumps([jobs, turns]), cwd=desk.ROOT, env=env, capture_output=True, encoding="utf-8", timeout=120)
+    assert p.returncode == 0, p.stderr[-2000:]
+    said, kept, engine_modules = json.loads(p.stdout)
+    assert engine_modules == []
+    return said, kept
+
+
+def test_every_ask_back_names_the_models_as_written_and_shows_no_placeholder():
+    whole = {"zh": ("{} 有問題", "{} 和 {} 都有問題", "驅動器有問題"), "en": ("My {} is not working", "My {} and {} are not working", "My drive at ACME is not working")}
+    names = [f(n) for n in (*desk.options({}), "M0X", "OMSX", "OMJ1E", "OMS2C-N015RE", "BVPC-F190CE") for f in (str, str.lower, str.title)]
+    written = [(lg, [n], one.format(n)) for lg, (one, _, _) in whole.items() for n in names]
+    written += [(lg, [a, b], two.format(a, b)) for lg, (_, two, _) in whole.items() for a, b in (("DEV", "EV"), ("ev", "OMS2"), ("BVP", "m1"))]
+    written += [(lg, [], none) for lg, (_, _, none) in whole.items()]
+    jobs, want = [], []
+    for lg, models, q in written:
+        waits, series = ({"pending": q, "candidates": c, "inferred": False} for c in ([asked.NO_BLINK[lg]], ["DEV", "BVP"]))
+        for kind, blink, again, start in (("trouble", True, None, "blink"), ("trouble", False, None, "situation"), ("item", True, None, "item"), ("item", False, series, "item"),
+                                          ("trouble", True, series, "blink"), ("situation", False, waits, "situation")):
+            jobs.append(({"kind": kind, "blink": blink}, q, again))
+            want.append((lg, models, start))
+    said, _ = web(jobs)
+    registry = {n.casefold() for n in asked.registry_names()}
+    for (detail, q, again), (lg, models, kind), out in zip(jobs, want, said, strict=True):
+        text = out["sections"]["answer"][0]["text"]
+        assert (out["desk"], out["lang"], out["options"]) == ("detail", lg, [desk.DETAIL[kind][lg][2]]), q
+        assert not set("{}") & set(text + "".join(out["sections"]["next"]) + out["text"]) and "  " not in text and "ACME" not in text, (q, text)
+        assert desk.models(text) == models, (q, text)
+        assert models or not registry & {w.casefold() for w in text.split()}, (q, text)
+
+
+def test_a_model_in_a_reply_joins_the_question_answered_for_other_models_in_the_web_process():
+    listed = {"pending": "過壓報警是幾伏", "candidates": ["OMS1", "DEV"], "inferred": True}
+    _, kept = web([], [(t, listed) for t in ("應該是 BVP", "我的是 BVP", "BVP 謝謝", "BVP 190A 那顆")])
+    assert kept == [{"pending": "過壓報警是幾伏", "candidates": [], "inferred": False}] * 4
 
 
 # --- a mistyped word: 您是指「電壓」嗎 (docs/briefs/2026-12-24/ask-typo-addendum.md) ---

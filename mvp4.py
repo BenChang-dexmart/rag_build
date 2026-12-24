@@ -958,9 +958,75 @@ def stored_value(cells: list[str]) -> tuple[str, str] | None:
         return None
     for i, x in enumerate(cells):
         if step := ROW_STEP.search(x):
-            after = [y for y in cells[i + 1:] if re.search(r"\d", y)]
-            return (after[0], step[1]) if len(after) == 1 and re.fullmatch(r"[1-9][0-9]*", after[0]) else None
+            stored = lone_number(cells[i + 1:])
+            return (stored, step[1]) if re.fullmatch(r"[1-9][0-9]*", stored) else None
     return None
+
+
+def lone_number(cells: list[str]) -> str:
+    """The only cell with a digit, when it is a bare number; else ''."""
+    found = [y for y in cells if re.search(r"\d", y)]
+    return found[0] if len(found) == 1 and re.fullmatch(r"\d+(?:\.\d+)?", found[0]) else ""
+
+
+def cells_of(quote: str, passage_text: str) -> set[tuple[str, ...]]:
+    """The cells of every passage row that holds the whole quote, without the editors' notes."""
+    norm = lambda x: mvp_index.ws(retrieve.opened(x))
+    return {tuple(norm(x) for x in retrieve.NOTE_RX.sub("", retrieve.opened(ln)).split("|")[1:-1])
+            for ln in passage_text.split("\n") if has(norm(quote), norm(ln))}
+
+
+# W3 (PM 2026-12-24): what a parameter row prints as the unit of its value: a step or a unit in brackets, or the unit
+# right after the range, with what it is per (r/min perV)
+_UNIT = r"(?:sec|秒|℃|" + UNITS[3:]
+ROW_UNIT = re.compile(r"[(（]\s*(?:(?:單位|units?)\s*[:：]?\s*)?((?:1\s?=\s?)?(?:0\.0*1|1)\s?" + _UNIT + r")\s*[)）]"
+                      r"|[(（]\s*(?:單位|units?)\s*[:：]?\s*(" + _UNIT + r")\s*[)）]"
+                      r"|\d\s*[~～–-]\s*[\d,]+\s?(" + _UNIT + r"(?![A-Za-z0-9])(?:\s?(?:\([\d%]+\)\s?)?(?:per|/)\s?(?:\d+\s?)?[A-Za-z%]+)*)", re.I)
+UNIT_SAID = {"zh": "（手冊同一列印的單位：{}）", "en": " (unit printed in the same manual row: {})"}
+UNIT_ADDED = re.compile("|".join(re.escape(x).replace(r"\{\}", r"((?:[^()（）]|\([^()]*\))+)") for x in UNIT_SAID.values()))
+
+
+def unit_key_of(printed_: str) -> str:
+    """One key for one unit: 1=0.01% -> 0.01%, 1ms -> ms, 0.1 秒 -> 0.1s."""
+    return re.sub(r"秒|sec(?![a-z])", "s", re.sub(r"^1(?=\D)", "", re.sub(r"\s", "", printed_).split("=")[-1].lower()))
+
+
+def says_unit(text: str, printed_: str) -> bool:
+    key = unit_key_of(printed_)
+    return bool(re.search((r"(?<![\d.])" if key[0].isdigit() else "(?<![a-z])") + r"\s?".join(map(re.escape, key)) + r"(?![a-z]|\s?(?:per|/))",
+                          re.sub(r"秒|sec(?![a-z])", "s", text.lower())))
+
+
+def printed_unit(cells: tuple[str, ...]) -> tuple[str, str] | None:
+    """(stored value, unit as printed) of a parameter row that prints one unit; its value is the only number after it. A
+    code of the row's list (0: Off) and a bit field (05-15 prints the ms of 03-13) are no quantity."""
+    found = [(i, next(g for g in m.groups() if g)) for i, x in enumerate(cells) for m in ROW_UNIT.finditer(x)]
+    stored = lone_number(cells[found[-1][0] + 1:]) if len({unit_key_of(u) for _, u in found}) == 1 else ""
+    codes = rf"(?<![\w.]){re.escape(stored)}\s?(?:[:：]|=\s?(?![\d.]))|\b0\s?=|\bbit\s?(?:\d|field)"
+    return (stored, found[0][1]) if stored and not any(re.search(codes, x, re.I) for x in cells) else None
+
+
+def add_units(lg: str, kept: list[dict], chunks: list[dict], reply: str) -> bool:
+    """W3: a sentence that gives a row's stored value as the default, in a reply that says the row's unit nowhere, gets
+    the unit as printed, right after the number, once per row of a manual (DEV and BVP print one 05-10). True when a
+    sentence changed. The words stand in the claim's text: desk.split finds the claims in the reply by it, and
+    claim_notices reads the added unit back from it. Route s1 (whose groups are compared) never comes here."""
+    import lookup_v3
+    done = set()
+    for cl in kept:
+        chunk = chunks[cl["passage"] - 1]
+        text, rows = cl["text"], cells_of(cl["quote"].replace("\\n", " "), retrieve.with_printed(chunk["text"]))
+        row = rows.pop() if len(rows) == 1 and not cl.get("row") and not cl.get("quote_extra") else ()
+        stored, unit = printed_unit(row) or ("", "")
+        if not unit or (chunk["doc_id"], row) in done or says_unit(reply, unit) or not set(lookup_v3.keys(text)) <= set(lookup_v3.keys(" | ".join(row))):
+            continue
+        for n, u, m in quantities(text):
+            start = max(text.rfind("。", 0, m.start()), text.rfind(". ", 0, m.start())) + 1
+            if (n, u) == (Decimal(stored), "") and DEFAULT_RX.search(text, start, m.start()) and SAID_BEFORE.search(text[:m.start()]) and SAID_AFTER.match(text, m.end()):
+                cl["text"] = text[:m.end()] + UNIT_SAID[lg].format(unit) + text[m.end():]
+                done.add((chunk["doc_id"], row))
+                break
+    return bool(done)
 
 
 def converted(claim: dict, passage_text: str, number_text: str) -> tuple[list[dict], str]:
@@ -970,8 +1036,7 @@ def converted(claim: dict, passage_text: str, number_text: str) -> tuple[list[di
     the claim writes both. No percent, no unit prefix. Returns the conversions and number_text without their results."""
     norm = lambda x: mvp_index.ws(retrieve.opened(x))
     quote = claim["quote"].replace("\\n", " ")
-    rows = {stored_value([norm(x) for x in retrieve.NOTE_RX.sub("", retrieve.opened(ln)).split("|")[1:-1]])
-            for ln in passage_text.split("\n") if has(norm(quote), norm(ln))}
+    rows = {stored_value(cells) for cells in cells_of(quote, passage_text)}
     if len(rows) != 1 or None in rows:
         return [], number_text
     (stored, step), = rows
@@ -1489,7 +1554,10 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
-    reply = render(lg, kept, kind) + ("\n" + LEFT_OUT[lg] if left else "") + ("\n" + CAPPED[lg] if capped else "")  # cases_reply counts its own
+    body = render(lg, kept, kind)
+    if route == "fact" and add_units(lg, kept, chunks, body):
+        body = render(lg, kept, kind)
+    reply = body + ("\n" + LEFT_OUT[lg] if left else "") + ("\n" + CAPPED[lg] if capped else "")  # cases_reply counts its own
     return {"status": "answer", "reply": reply, "claims": kept, "dropped": dropped,
             "answer_type": (o or {}).get("answer_type"), "layout": kind,
             **(cases_reply(q["question"], lg, kept, left, given, len(o["cases"]) >= CASES_MAX) if by_case else {})}
@@ -1641,7 +1709,8 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
     """One line for a claim that quotes a row a listed entry stands in and states that row's value (the entry's `about`
     is in the claim, or a number of the value, or the name of a default's code): the other places, in this manual or another one of the series, that print
     another value, each with that value as the file has it, a line break in the cell (<br>) shown as a space. An entry
-    with `notice` has its own sentence; with `keep` it says which value to use, so the cap never leaves it out."""
+    with `notice` has its own sentence; with `keep` it says which value to use, so the cap never leaves it out. A `unit`
+    the program added (claim_notices) states the row's range entry too, when a place of it prints another unit or none."""
     import lookup_v3
     doc, a, b = claim["cite"]
     listed = [e for e in page_conflicts() if any(v.get("doc_id", e["doc_id"]) == doc for v in e["values"])]
@@ -1662,11 +1731,12 @@ def conflict_notes(lg: str, claim: dict) -> list[str]:
             continue  # the item is not what the claim states, or the newer spec sheet's value is already given
         said = re.sub(lookup_v3.PARAM, " ", claim["text"])
         units = set.intersection(*({same_print(u) for u in UNIT_RX.findall(printed(v))} for v in e["values"]))
+        other_unit = "unit" in claim and e["field"] == "設定範圍" and not all(says_unit(printed(v), claim["unit"]) for v in e["values"])
         own, by_place = set(), {}
         for v in e["values"]:
             d, val = v.get("doc_id", e["doc_id"]), conflict_value(e, v)
             by_place.setdefault((d, v["page"]), set()).add(val)
-            number = "about" in e or related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], printed(v)), said)
+            number = "about" in e or other_unit or related(UNIT_RX.sub(lambda m: " " if same_print(m[0]) in units else m[0], printed(v)), said)
             if d == doc and any(p == v["page"] and (e["parameter"] in keys if is_parameter(e) else stands_in(e, v, raw))
                                 and (number or default_by_name(e, v, raw, said)) for p, raw, keys in rows):
                 own.add(val)
@@ -2056,6 +2126,8 @@ def on_quote(line: str, at: int, q: str) -> bool:
 def claim_notices(lg: str, cl: dict) -> list[tuple]:
     """(de-duplication key, text) of every notice for one claim: its decision 25 notes and its revision notices.
     A reply prints each key once (Notices)."""
+    if added := UNIT_ADDED.search(cl.get("text") or ""):  # add_units; read here, as a claim printed again has only its text
+        cl = cl | {"text": UNIT_ADDED.sub("", cl["text"]), "unit": added[1] or added[2]}
     pair_keys = {}
     if row := cl.get("row"):
         # A split row can have annotations on either page. Read each exact

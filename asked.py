@@ -121,8 +121,9 @@ def plain(question: str) -> str:
 # a number followed by one of these is a quantity, not a parameter or an object
 _LONG_UNIT = r"(?:rpm|r/min|k?hz|[kmu]s(?:ec)?|sec|ma|m?v(?:dc|ac)|mv|kw|mm|n[·.]?m|k?bps|kbit|bits?|pulses?|ppr|counts?)(?![A-Za-z])|°c|℃|%|度(?!數)"
 _SHORT_UNIT = r"[avwsm](?![A-Za-z])"
-_QUANTITY = (rf"(?!\s*(?:{_LONG_UNIT}|{_SHORT_UNIT}|個(?!別|人)|筆|次(?!數)|組(?!別|態|合)|台|顆|條(?!件)|秒(?!數)|分鐘|小時|天|月|年|頁(?!面)|腳(?!位)|"
-             r"版(?!本)|伏|安(?!全|裝|排)|瓦|公尺|轉(?!速|矩|向|換|成|子|人)))")
+_UNIT = (rf"\s*(?:{_LONG_UNIT}|{_SHORT_UNIT}|個(?!別|人)|筆|次(?!數)|組(?!別|態|合)|台|顆|條(?!件)|秒(?!數)|分鐘|小時|天|月|年|頁(?!面)|腳(?!位)|"
+         r"版(?!本)|伏|安(?!全|裝|排)|瓦|公尺|轉(?!速|矩|向|換|成|子|人))")
+_QUANTITY = f"(?!{_UNIT})"
 _DASH = "\\-‐‑‒–—―−﹣－_＿"  # what stands for a hyphen
 _WIDE = {c + 0xFEE0: c for c in (*range(0x30, 0x3A), *range(0x41, 0x5B), *range(0x61, 0x7B))} | {0x3000: 0x20}
 

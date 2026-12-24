@@ -61,7 +61,7 @@ class TestPins(unittest.TestCase):
                 seen[path] = by
                 todo += [(x, path) for x in imported(path) if (path, x) not in NOT_SERVED]
         self.assertEqual({p: f"imported by {by}" for p, by in seen.items() if not covered(p)}, {})
-        self.assertTrue({"mvp4.py", "reason.py", "retrieve.py", "truth_check.py", "series_check.py"} <= set(seen))
+        self.assertTrue({"mvp4.py", "reason.py", "retrieve.py", "truth_check.py", "series_check.py", "turn.py"} <= set(seen))
 
     def test_the_exclusions_are_still_in_the_source(self):
         for importer, module in NOT_SERVED:
@@ -76,7 +76,7 @@ class TestPins(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-2000:])
         out = json.loads(p.stdout.split("T48-FILES ")[1])
         self.assertEqual([r for r in out["routes"] if r[0]], [], p.stderr[-2000:])  # every question got a reply
-        self.assertTrue({"hr_registry.json", "index_mvp3/chunks.jsonl"} <= set(out["files"]))
+        self.assertTrue({"hr_registry.json", "index_mvp3/chunks.jsonl", "llm1_prompts/flow/turn_system.txt"} <= set(out["files"]))
         self.assertEqual([f for f in out["files"] if not covered(f)], [])
 
 

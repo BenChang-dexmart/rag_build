@@ -116,7 +116,7 @@ class Tickets:
             elif rec.get("outcome") in ("answer", "clarify"):
                 self.settled.add(rid)
             if rec.get("route_kind") == "desk_danger" or (  # the page showed the safety warning (desk.layout)
-                    self.by_mail and desk.danger(rec.get("question_asked") or rec.get("question") or "") == "unsure"):
+                    self.by_mail and desk.warned(rec.get("question_asked") or rec.get("question") or "", rec.get("trace"))):
                 self.urgent.add(rid)
             if rec.get("conversation_id"):
                 self.conv[rid] = rec["conversation_id"]

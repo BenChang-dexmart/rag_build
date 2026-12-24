@@ -18,6 +18,8 @@ QUESTIONS = (("M1 的額定電流是多少？", None), ("EC550 的 CAN 鮑率怎
              ("報價多少", None), ("What is the PDO mapping of EC550?", None),
              ("M1", {"pending": "額定轉矩是多少？", "candidates": ["m1"], "inferred": True}),
              ("EC550", {"pending": "過電流保護怎麼設定？", "inferred": False}))
+CHAT = {"rows": [["Customer", "M1 的額定電流是多少？"], ["Service", "合成回覆"]], "last": "M1 的額定電流是多少？", "state": None, "asks": False,
+        "questions": ["M1 的額定電流是多少？"]}  # DEXRAG_TURN
 
 
 def note(event: str, args: tuple) -> None:
@@ -42,8 +44,8 @@ def main() -> None:
     try:
         engine = DemoEngine(device="cpu", enc=enc, sc=lambda pairs: [(float(len(d) % 97), 0.0) for _, d in pairs], llm_url=stub.url)
         pipe = T48Pipeline(engine, hr=True)
-        for q, state in QUESTIONS:
-            out = pipe.run_request({"question": q, "state": state})
+        for q, state, more in (*((q, state, {}) for q, state in QUESTIONS), ("那保護功能呢？", {"last": CHAT["last"]}, {"chat": CHAT})):
+            out = pipe.run_request({"question": q, "state": state} | more)
             reply = out.get("reply") or {}
             routes.append([out.get("error_class"), reply.get("route"), reply.get("status"), (reply.get("flow") or {}).get("next")])
     finally:

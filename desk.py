@@ -86,19 +86,20 @@ ASSISTANT = re.compile(
 # is not here (a model, a number, a unit, 防水, 剛性, panel) and the turn goes to the engine.
 WORDS = re.compile(
     r"可以|什麼|甚麼|怎麼樣?|怎樣|如何|多少|為什麼|請問|不好意思|麻煩|幫忙|你好|您好|哈囉|謝謝|謝拉|直接|現在|馬上|立刻|立即|盡快|趕快|已經|很多次?|幾次|"
-    r"次|電話|聯絡|聯繫|處理|協助|服務|貴公司|公司|你們|我們|他們|人員|人|機器|今天|明天|昨天|後天|今晚|明年|週末|最近|附近|推薦|哪裡|哪邊|"
+    r"次|電話|聯絡|聯繫|處理|協助|服務|貴公司|公司|你們|我們|他們|人員|人|機器|今天|明天|昨天|後天|今晚|明年|週末|最近|附近|推薦|哪裡|哪邊|出來|"
     r"台積電|台北|台灣|漲|跌|開|首|則|篇|部|場|贏|輸|冷|熱|適合|比較|知道|告訴|覺得|喜歡|一下|"
     r"(?<![a-z])(?:hi|hello|hey|there|please|pls|thanks?|you|your|i'd|i'll|i'm|i|me|my|we|us|a|an|the|to|with|of|for|in|on|at|is|are|"
     r"do|does|can|could|would|will|like|want|need|let|get|have|some|any|real|live|actual|what's|what|who|how|which|when|where|about|and|or|"
     r"it|this|that|right|now|today|tomorrow|tonight|good|best|nearby|tell|write|sing|say|speak|talk|chat|call|connect|transfer|put|through|"
     r"someone|somebody|person|team|department|again|just|directly|not|no|bot|robot|machine|recommend|know)(?![a-z])|"
-    r"[你您妳我他她它嗎吧啊阿喔哦噢呀呢了啦囉唷哈的地得是有在要想請幫可能會給到來去跟和與找轉接叫派讓把個位名這那哪一兩再又也都很太真好先就還沒不別聽講說談聊問話寫看做唱買]", re.I)
+    r"[你您妳我他她它嗎吧啊阿喔哦噢呀呢了啦囉唷哈的地得是有在要想請幫可能會給到來去跟和與找轉接叫派讓把個位名這那哪一兩再又也都很太真好先就還沒不別聽講說談聊問話寫看做唱買約]", re.I)
 HUMAN_NOT = re.compile(r"(?:不用|不要|不需要|不必|別|無需|免|不想).{0,4}(?:轉|找|接)|(?:don'?t|do not|no need).{0,20}(?:human|person|agent|transfer|engineer)", re.I)
-_WHO = r"(?:專人|真人|活人|工程師|工程人員|業務(?:人員|窗口|部)?|客服(?:人員)?|服務人員|技術人員|技術支援|負責人|窗口|專員)"
-HUMAN = re.compile(rf"{_WHO}|轉人工|人工(?:客服|服務)?|(?:跟|找|和)人(?:講|說|談|問|聊|處理|來|幫)|不要機器人|不想跟機器人|"
+_WHO = r"(?:專人|真人|活人|工程師|工程人員|業務(?:人員|窗口|部)?|客服(?:人員)?|服務人員|技術人員|技術支援|負責人|窗口|專員|經理)"
+_WITH_US = r"(?:[你您妳]們?|貴公司)(?:談|洽談)?合作"  # not 機器人可以跟人合作嗎
+HUMAN = re.compile(rf"{_WHO}|轉人工|人工(?:客服|服務)?|(?:跟|找|和)人(?:講|說|談|問|聊|處理|來|幫)|不要機器人|不想跟機器人|投訴|拜訪|回電(?![壓流阻容感源])|{_WITH_US}|"
                    r"\b(?:human|agent|operator|engineer|representative|rep|sales(?: ?(?:rep|team|person|people))?|support|staff|customer (?:service|support))s?\b|"
                    r"\b(?:real|live|actual) person\b|\b(?:talk|speak) to (?:a |some)?(?:person|one|body)\b", re.I)
-SALES = re.compile(r"業務|\bsales", re.I)
+SALES = re.compile(rf"業務|\bsales|{_WITH_US}", re.I)
 
 # An accident: the words, unless denied right before, or part of a name (爆炸圖, 火災警報, 漏電斷路器).
 _AS_NAME = (r"(?!\s*(?:圖|性|警報|警告|警示|標示|標誌|符號|標籤|防護|保護|風險|危險|等級|測試|試驗|感測|傳感|偵測|探測|檢測|斷路|開關|流|電流|距離|規格|"
@@ -174,9 +175,19 @@ def only(core: re.Pattern, text: str) -> bool:
     return bool(core.search(text)) and not _bare(WORDS.sub(" ", core.sub(" ", text)))
 
 
+# 他的手還夾在裡面 is judged as 他的手夾在裡面. Not a part of another word: 還原, 歸還, 正常, 正轉, 修正, 一直線.
+ADVERB = re.compile(r"(?<![歸償退交奉返])還(?:是|(?![原給款錢回清]))|仍然?|正在|現在|一直(?![線流徑])|"
+                    r"(?<![修校改更矯補真反公端方])正(?![常轉極反確式面向弦負本中上下左右前後方規比值數好緣相時電])")
+
+
 def danger(text: str) -> str | None:
     """"now": an accident is reported. "unsure": a question with a hazard word that may be one (the manuals answer, the
-    warning goes first). None: no hazard, or a question about what the manual says of it."""
+    warning goes first). None: no hazard, or a question about what the manual says of it. The stronger verdict of the
+    sentence as written and without its ADVERBs."""
+    return max(_danger(text), _danger(ADVERB.sub("", unicodedata.normalize("NFKC", text).translate(_TRAD))), key=(None, "unsure", "now").index)
+
+
+def _danger(text: str) -> str | None:
     t = unicodedata.normalize("NFKC", text).translate(_TRAD)
     if re.fullmatch(r"\W*(?:help\W*!{2,}|救命啊?|救我|快來人|sos)\W*", t, re.I):
         return "now"
@@ -200,6 +211,13 @@ def danger(text: str) -> str | None:
         elif not (WHEN.match(after) or spoken):
             found.add("unsure")
     return "now" if "now" in found else "unsure" if found else None
+
+
+def warned(question: str, trace) -> bool:
+    """Whether the safety sentence goes first: the question may report an accident, or, where the model wrote it (turn.read), any
+    of the customer's own words it was made of does. `trace`: the reply's, as the record keeps it."""
+    read = (trace.get("turn") or {}) if isinstance(trace, dict) else {}
+    return danger(question) == "unsure" or any(danger(x) for x in read.get("heard") or ())
 
 
 def unreadable(text: str) -> bool:
@@ -298,7 +316,7 @@ def front(question: str) -> str | None:
         if ASSISTANT.fullmatch(bare):
             return "about"
     if not HUMAN_NOT.search(t) and only(HUMAN, t):
-        return "sales" if SALES.search(t) else "human"
+        return "sales" if SALES.search(t) and "投訴" not in t else "human"
     if (fact := confirmed(question)) and fact[1] and not fact[2]:
         return "confirmed"
     if only(TRANSLATE, t):
@@ -392,16 +410,16 @@ TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
            "WorkerUnavailable": ("系統啟動中", "the system is starting")}
 RETRY = {"zh": "請稍後按「重試」再問一次。", "en": "Try again in a moment (重試)."}
-# the ask-back for one detail: (答案, 下一步, the option); {m} the model as the question writes it
+# the ask-back for one detail: (答案, 下一步, the option); {m} the models as the question writes them (_ask_detail)
 DETAIL = {
-    "blink": {"zh": ("還不知道 {m} 出了什麼問題。請問警報燈閃幾下？", "請輸入次數，例如「閃 3 下」。", asked.NO_BLINK["zh"]),
-              "en": ("I do not know yet what is wrong with the {m}. How many times does the alarm LED blink?",
+    "blink": {"zh": ("還不知道{m}出了什麼問題。請問警報燈閃幾下？", "請輸入次數，例如「閃 3 下」。", asked.NO_BLINK["zh"]),
+              "en": ("I do not know yet what is wrong with {m}. How many times does the alarm LED blink?",
                      'Type the number, for example "blinks 3 times".', asked.NO_BLINK["en"])},
-    "item": {"zh": ("還不知道要查 {m} 的哪一項。", "請寫出一項，例如端子名稱、參數編號、警報碼，或電壓、尺寸等規格。", asked.NOT_SURE["zh"]),
-             "en": ("I do not know yet which item of the {m} to look up.",
+    "item": {"zh": ("還不知道要查{m}的哪一項。", "請寫出一項，例如端子名稱、參數編號、警報碼，或電壓、尺寸等規格。", asked.NOT_SURE["zh"]),
+             "en": ("I do not know yet which item of {m} to look up.",
                     "Type one, for example a terminal, a parameter number, an alarm code, or a rating such as voltage or size.", asked.NOT_SURE["en"])},
-    "situation": {"zh": ("請問 {m} 發生什麼情形，或您想完成什麼？", "請寫出一件事，例如「通電後馬上停」「要改通訊速率」。", asked.NOT_SURE["zh"]),
-                  "en": ("What does the {m} do, or what do you want to do with it?",
+    "situation": {"zh": ("請問{m}發生什麼情形，或您想完成什麼？", "請寫出一件事，例如「通電後馬上停」「要改通訊速率」。", asked.NOT_SURE["zh"]),
+                  "en": ("What does {m} do, or what do you want to do with it?",
                          'Describe one thing, for example "stops right after power-on" or "change the baud rate".', asked.NOT_SURE["en"])}}
 STILL_VAGUE = {"zh": "還看不出要查手冊的哪一項，需要由工程人員確認。",
                "en": "I still cannot tell what to look up in the manuals, so an engineer has to check it."}
@@ -500,8 +518,8 @@ NO_MODEL = re.compile(r"(?:CAN(?:BUS|OPEN)?|CIA\d*|DS\d+|RS\d+|IP\d*X?\d*|LED|MT
                       r"[A-Z]+\d+[HV]|HTTPS?|WIFI|OEM|ODM|MOQ|SOP|URL|API|SDK|FD|AND|THE|WHAT|HOW)", re.I)
 
 
-def models(text: str) -> list[str]:
-    """What the text writes as a model: the registry's names and series, and anything that looks like one."""
+def models(text: str, listed: bool = False) -> list[str]:
+    """What the text writes as a model: the registry's names and series, and, unless `listed`, anything that looks like one."""
     reg = json.loads(REGISTRY.read_text("utf-8"))["products"]
     known = {a.casefold() for k, e in reg.items() if k not in PROTOCOLS for a in e["aliases"]} | {c.casefold() for c in reg["canopen"]["product_chapters"]}
     t = unicodedata.normalize("NFKC", text)
@@ -511,7 +529,7 @@ def models(text: str) -> list[str]:
     shouted = not re.search(r"[a-z\u3400-\u9fff]", t) and len(re.findall(r"(?<![A-Za-z0-9-])[A-Z]{2,}(?![A-Za-z0-9-])", t)) > 1
     plain = lambda w: w.isalpha() and (shouted or w.isupper() and asked._ITEM.fullmatch(w))  # noqa: E731
     return [w for w in re.findall(r"(?<![A-Za-z0-9-])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*", t)
-            if w.casefold() in known or w.split("-")[0].casefold() in known or MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
+            if w.casefold() in known or w.split("-")[0].casefold() in known or not listed and MODELISH.fullmatch(w) and not NO_MODEL.fullmatch(w) and not plain(w)]
 
 
 # A product written as ours are and in no registry (PJI78, OMS3, OMS1E; not OMS 3台, PJI100Ah, PJI24.5V). PJI names are not read as
@@ -621,6 +639,18 @@ def tables(reply: dict) -> tuple[str, list, list]:
     return head, notes, sources
 
 
+def _with_attached(reply: dict, question: str, again: dict | bool | None) -> dict:
+    """An answer with the manual's tables under it (hr.apply, DEXRAG_HRANSWER): laid out as any answer, the tables whole among the notes."""
+    attached = reply["attached"]
+    out = _layout({k: v for k, v in reply.items() if k != "attached"} | {"reply": reply["reply"].removesuffix("".join("\n\n" + x for x in attached))}, question, again)
+    s = out["sections"]
+    sources = list(s["sources"])
+    for t in attached:
+        if (m := WHERE.match(t)) and all((x["title"], x["page"]) != (m[1], m[2]) for x in sources):
+            sources.append({"n": len(sources) + 1, "title": m[1], "page": m[2]})
+    return packed(out["desk"], out["lang"], s["answer"], s["notes"] + [{"text": t, "item": None} for t in attached], sources, s["next"], out["options"])
+
+
 def searched(reply: dict, lg: str) -> str:
     trace = reply.get("trace") or {}
     names = [_products()[f] for f in trace.get("route") or [] if f in _products()]
@@ -640,7 +670,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
     `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
-    lead = ((reply.get("trace") or {}).get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    trace = reply.get("trace") or {}
+    lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
+    read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
     if lead:
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     out = _layout(reply, question, again)
@@ -651,12 +683,12 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
-    if lead:  # in the first item, not one of its own: the page pairs the items with the claims
+    if lead or read:  # in the first item, not one of its own: the page pairs the items with the claims
         s = out["sections"]
         first = s["answer"][0]
-        out |= packed(out["desk"], out["lang"], [first | {"text": lead + "\n" + first["text"]}, *s["answer"][1:]], s["notes"], s["sources"],
+        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
                       s["next"], out["options"])
-    if danger(question) == "unsure":
+    if warned(question, trace):
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
     return out
@@ -678,13 +710,21 @@ def _ask_detail(detail: dict, question: str, again: dict | bool | None) -> dict:
     kind = ("situation" if asks_detail(again) or detail["kind"] == "trouble" and not detail["blink"] else
             "blink" if detail["kind"] == "trouble" else detail["kind"])
     said, nxt, option = DETAIL[kind][lg]
-    model = asked._models().search(asked.reading(asked.plain(question)))
-    said = said.replace("{m}", model[0]) if model else said.replace(" {m} ", "")
-    return packed("detail", lg, [said], nxt=[nxt], options=[option]) | {"state": {
+    # not asked._models: the web process has no DEXRAG_MVP, so there it reads the registry of the first index (OMJ1, OMS1, OMS2 only)
+    named: dict[str, str] = {}
+    for w in models(question, listed=True):
+        named.setdefault(w.casefold(), w)
+    if lg == "zh":
+        m = f" {'、'.join(named.values())} " if named else ""
+    else:
+        m = "the " + " and ".join(named.values()) if named else "your product"
+    return packed("detail", lg, [said.format(m=m)], nxt=[nxt], options=[option]) | {"state": {
         "pending": question, "candidates": [option] + ([asked.NONE_OF[lg]] if made or kind == "situation" else []), "inferred": False}}
 
 
 def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
+    if reply.get("attached"):
+        return _with_attached(reply, question, again)
     lg, zh = lang(question), lang(question) == "zh"
     status, text = reply.get("status"), reply.get("reply") or ""
     nxt = (reply.get("flow") or {}).get("next")
@@ -710,6 +750,8 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         return packed("answer", lg, *got, more + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
     if reply.get("route") == "hr_handoff":
         head, notes, sources = tables(reply)
+        if (reply.get("handoff") or {}).get("printed"):  # DEXRAG_HRANSWER: the tables are the reply; a person only when they do not settle it
+            return packed("table", lg, [head], notes, sources, [TICKET[lg]])
         if head.endswith(HANDED[lg]):
             head = head[:-len(HANDED[lg])]
         return packed("highrisk", lg, [CANNOT[lg] + head], notes, sources,
