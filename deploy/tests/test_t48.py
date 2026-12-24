@@ -672,6 +672,7 @@ class TestItem8Release(unittest.TestCase):
         server = type(sys)("demo.server")
         server.DemoEngine = lambda **kw: built.append(kw) or FakeEngine()
         server.resolve_followup_question, server.followup_handoff = fake_resolve, lambda q, state, engine: None
+        server.ask_word = lambda question, turn, state, engine, reply: reply
         hr = type(sys)("hr")
 
         def start(load, t48=None):
