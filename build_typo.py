@@ -5,13 +5,11 @@ common: Chinese words of two characters in everyday use; written, they are meant
   Copyright 2025 libchewing Core Team), those it counts COMMON times or more: 技術 2458, 未知 524; below it are words that are rather a
   typing error in a question about drives (街角 39 for 接腳).
 technical: the common words that belong to the manuals' subject: printed there often beside how common they are (電阻 89 times, 984).
-others: words of two characters that are right as typed though neither the manuals nor common have them: rare words of the list that
-  only nearly sound like a term (反例), and those found PROSE times or more in technical documents (致動, 顯式).
 simplified: Simplified character and its Traditional one, two by two (Windows' own table).
 looks: a character and one of a technical word it looks like, two by two (輪輸): the nearest five by their picture in two fonts.
 words: English words one slip away from a word of the manuals; written, they are meant.
 
-  DEXRAG_MVP=3 python build_typo.py [Unihan_Readings.txt.bz2] [--counts words.json] [--prose folder ...]
+  DEXRAG_MVP=3 python build_typo.py [Unihan_Readings.txt.bz2] [--counts words.json]
 A part whose source is not on the machine stays as typo.json has it: the dictionaries and the word list are the system's (wamerican,
 hunspell-en-us, libchewing; --counts is the list as {word: count}), the Simplified characters and the fonts those of Windows."""
 import argparse
@@ -26,7 +24,7 @@ import asked
 
 OUT = Path(__file__).resolve().parent / "typo.json"
 DICTIONARIES = (Path("/usr/share/dict/american-english"), Path("/usr/share/hunspell/en_US.dic"))
-KEYS = ("sounds", "common", "technical", "others", "simplified", "looks", "words")
+KEYS = ("sounds", "common", "technical", "simplified", "looks", "words")
 
 
 def common(c: str) -> bool:
@@ -85,19 +83,6 @@ def technical(counts: dict[str, int]) -> str:
                    and not asked._SMALL_WORDS & set(w) and not part(w))
 
 
-PROSE = 3
-
-
-def others(counts: dict[str, int], folders: list[str]) -> str:
-    """Needs typo.json without this part."""
-    m = asked._manual_words()
-    rare = {w for w, n in counts.items() if len(w) == 2 and n < COMMON and len(t := asked._alike(w)) == 1 and w not in t and t <= m.terms
-            and not asked._spelled(w, m.by_sound[0], asked._readings()[0])}
-    runs = {run for d in folders for f in sorted(Path(d).rglob("*.md")) for run in re.findall("[\u3400-\u9fff]{2,}", f.read_text("utf-8", "replace"))}
-    read = collections.Counter(typed for run in runs for typed, _ in asked.likely(run))
-    return "".join(sorted(rare | {w for w, n in read.items() if n >= PROSE and len(w) == 2 and w == w.translate(asked._scripts()[0])}))
-
-
 def simplified() -> str:
     """The Traditional character Windows itself gives comes first where one Simplified character stands for several (发: 發, 髮)."""
     import ctypes
@@ -144,7 +129,6 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("readings", nargs="?")
     p.add_argument("--counts")
-    p.add_argument("--prose", nargs="+")
     a = p.parse_args()
     data = {k: "" for k in KEYS} | json.loads(OUT.read_text("utf-8"))
 
@@ -165,9 +149,6 @@ def main() -> None:
         put("technical", technical(counts))
     if all(f.exists() for f in FONTS):
         put("looks", looks())
-    if counts and a.prose:
-        put("others", "")
-        put("others", others(counts, a.prose))
     if all(f.exists() for f in DICTIONARIES):
         put("words", " ".join(words()))
 

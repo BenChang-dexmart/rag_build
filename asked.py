@@ -900,8 +900,8 @@ def _two(key: str) -> list[str]:
 
 @functools.cache
 def _common_words() -> frozenset[str]:
-    """Chinese words of two characters that are correct, though no manual prints them: ordinary ones (技術, 未知), technical ones (正交)."""
-    return frozenset(_two("common") + _two("others"))
+    """Ordinary Chinese words of two characters (技術, 未知): correct, though no manual prints them."""
+    return frozenset(_two("common"))
 
 
 @functools.cache
@@ -949,22 +949,17 @@ _JOINED = (("ien", "in"), ("uen(?!g)", "un"), ("ven(?!g)", "vn"), ("(?<=[^v])uen
 
 
 def _latin(zhuyin: str) -> str:
-    out = functools.reduce(lambda x, rule: re.sub(*rule, x), _JOINED, "".join(map(_ZHUYIN.get, zhuyin)))
-    return out + ("-" if zhuyin in "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ" else "")
+    return functools.reduce(lambda x, rule: re.sub(*rule, x), _JOINED, "".join(map(_ZHUYIN.get, zhuyin)))
 
 
 @functools.cache
 def _in_letters() -> dict[str, set[str]]:
-    """The words with their last characters in letters: dianya, 電ya; the last one by its first sound alone (保h-, from 保ㄏ)."""
+    """The words whole in pinyin (dianya), and with their last characters in zhuyin (電ㄌㄧㄡ as 電liu)."""
     readings, out = _readings()[1], {}
     for t in _manual_words().every:
         for k in range(len(t)):
             for tail in itertools.product(*(readings.get(c, ()) for c in t[k:])):
-                keys = {t[:k] + "".join(tail).replace("u\u0308", "v")}
-                if k == len(t) - 1:
-                    keys.add(t[:k] + re.match("[zcs]h|.", tail[0])[0] + "-")
-                for key in keys:
-                    out.setdefault(key, set()).add(t)
+                out.setdefault(t[:k] + "".join(tail).replace("u\u0308", "v"), set()).add(t)
     return out
 
 
@@ -980,25 +975,31 @@ class _Manuals(NamedTuple):
     known: frozenset[str]  # the words customers ask with (_ITEM, terminology.json) and the technical ones of the text (電阻; typo.json)
     asked_with: frozenset[str]
     english: collections.Counter  # how often the manuals print each English word
+    cells: frozenset[str]  # what a table cell or a heading holds alone ten times or more
+    fours: collections.Counter  # how often they print each four characters
+    across: frozenset[str]  # pairs they print where the next word begins (時建, from 時建議)
 
 
 @functools.cache
 def _manual_words() -> _Manuals:
     import retrieve
     zh = "\u3400-\u9fff"
-    cells, pairs, english = collections.Counter(), collections.Counter(), collections.Counter()
+    cells, pairs, english, fours = (collections.Counter() for _ in range(4))
     for c in retrieve.load_chunks():
         text = "\n".join([c["text"], *(c.get("section_path") or [])])
         cells.update(re.findall(rf"(?<![{zh}A-Za-z0-9])[{zh}]{{2,4}}(?![{zh}A-Za-z0-9])", text))
         for run in re.findall(rf"[{zh}]+", text):
             pairs.update(run[i:i + 2] for i in range(len(run) - 1))
+            fours.update(run[i:i + 4] for i in range(len(run) - 3))
         english.update(w.casefold() for w in re.findall(r"[A-Za-z]{5,}", text))
     groups = json.loads((Path(__file__).resolve().parent / "terminology.json").read_text("utf-8"))["groups"].values()
     asked_with = {w for w in (*re.findall(rf"[{zh}]{{2,4}}", _ITEM.pattern), *(t for g in groups for t in g["terms"]), "幾伏")
                   if re.fullmatch(rf"[{zh}]{{2,4}}", w) and w == w.translate(_scripts()[0])}
     known = asked_with | set(_two("technical"))
-    terms = known | {t for t, n in cells.items() if n >= 10 and not _SMALL_WORDS & set(t)}
+    alone = {t for t, n in cells.items() if n >= 10 and not _SMALL_WORDS & set(t)}
+    terms = known | alone
     every = terms | {w for w in _common_words() if pairs[w]}
+    across = {f[1:3] for f in fours if f[2:] in every}
 
     def by_sound(readings) -> dict:
         out: dict[tuple, set] = {}
@@ -1006,13 +1007,13 @@ def _manual_words() -> _Manuals:
             for key in itertools.product(*(readings.get(c, ()) for c in t)):
                 out.setdefault(key, set()).add(t)
         return out
-    return _Manuals(tuple(map(by_sound, _readings())), frozenset(every), pairs, frozenset(terms), frozenset(known), frozenset(asked_with), english)
+    return _Manuals(tuple(map(by_sound, _readings())), frozenset(every), pairs, frozenset(terms), frozenset(known), frozenset(asked_with), english, frozenset(alone), fours, frozenset(across))
 
 
 def _misprint(pair: str) -> bool:
     """Whether the manuals print the pair as a typing error of their own: they print a term of the same sound a hundred times as often (轉素, 轉速)."""
     by_sound, _, pairs, terms, *_ = _manual_words()
-    if pair in terms or pair in _common_words() or not pairs[pair]:
+    if pair in terms or pair in _common_words() or not pairs[pair] or pair in _manual_words().across:
         return False
     same = _spelled(pair, by_sound[0], _readings()[0])
     return len(same) == 1 and pairs[next(iter(same))] >= 100 * pairs[pair]
@@ -1020,7 +1021,7 @@ def _misprint(pair: str) -> bool:
 
 def _often(words: set[str]) -> set[str]:
     """The words without those the manuals print twenty times less often than another of them; a word customers ask with stays (使能, 失能)."""
-    _, _, pairs, _, _, asked_with, _ = _manual_words()
+    _, _, pairs, _, _, asked_with, *_ = _manual_words()
     return {w for w in words if w in asked_with or 20 * pairs[w[:2]] >= max(pairs[o[:2]] for o in words)}
 
 
@@ -1028,7 +1029,7 @@ def _alike(word: str) -> set[str]:
     """What the word can be: the words of the manuals that sound the same; when there is none, those one character away that sound the
     same but for the tone, or nearly the same. A word of nearly the same sound printed ten times as often counts as well (轉樹: 轉數
     or 轉速), and so does the word as typed when it is a term and one more character (狀態值, not 狀態字)."""
-    by_sound, every, pairs, terms, known, asked_with, _ = _manual_words()
+    by_sound, every, pairs, terms, known, asked_with, *_ = _manual_words()
 
     def slips(words: set[str]) -> set[str]:
         return {t for t in words if sum(a != b for a, b in zip(word, t)) == 1}
@@ -1050,13 +1051,15 @@ def _as_typed(run: str, start: int, end: int, term: str) -> bool:
 
     def word(i: int) -> bool:
         return i >= 0 and (run[i:i + 2] in terms or run[i:i + 2] in _common_words())
-    if run[start] == term[0] and (word(start - 1) or run[max(0, start - 2):start + 1] in terms) or run[end - 1] == term[-1] and word(end - 1):
+    # 額定|力距, not 定力, and 意常|是, not 常是: the character beside is another word's own, or one itself
+    if (run[start] == term[0] and (word(start - 1) and not word(start - 2) and run[start - 1] not in _SMALL_WORDS or run[max(0, start - 2):start + 1] in terms)
+            or run[end - 1] == term[-1] and word(end - 1) and not word(end) and run[end] not in _SMALL_WORDS):
         return True
     for k in (k for k in range(start, end) if run[k] != term[k - start]):
         if run[k] in _SMALL_WORDS:
             return True
         for i in (k - 1, k):
-            if i < 0 or len(two := run[i:i + 2]) < 2 or not (pairs[two] and not _SMALL_WORDS & set(two) or word(i)) or _misprint(two) and start <= i < end - 1:
+            if i < 0 or len(two := run[i:i + 2]) < 2 or not (pairs[two] or word(i)) or _misprint(two) and start <= i < end - 1:
                 continue
             # 通迅速率: 迅速 leaves 通 and 率 alone, 通訊 and 速率 leave nothing
             if not pairs[two] and (i == end - 1 and pairs[run[end:end + 2]] >= 10 and word(end) and not word(start - 1) and not word(end + 1)
@@ -1064,6 +1067,16 @@ def _as_typed(run: str, start: int, end: int, term: str) -> bool:
                 continue
             return True
     return False
+
+
+def _sure(run: str, start: int, end: int, term: str) -> bool:
+    """Whether run[start:end] is the term mistyped, not a correct word nobody listed (常速, 鏈接, 静置): it is three characters or more; or it
+    sounds the same as a word customers ask with, or the same with its tones as one that stands alone in the tables; or the manuals
+    print the term with the word beside it time and again (終端電主: 終端電阻)."""
+    m, typed = _manual_words(), run[start:end]
+    exact, bare = (all(a == b or readings.get(a, frozenset()) & readings[b] for a, b in zip(typed, term)) for readings in _readings()[:2])
+    return (len(typed) > 2 or bare and term in m.asked_with or exact and term in m.cells
+            or max(m.fours[run[max(0, start - 2):start] + term], m.fours[term + run[end:end + 2]]) >= (10 if term in m.asked_with else 20))
 
 
 def _one_slip(word: str, known: frozenset[str]) -> list[str]:
@@ -1081,7 +1094,7 @@ def likely(question: str) -> tuple[tuple[str, str], ...]:
     """(as typed, the word it is likely to be) for the words of a question the manuals never print, or only as an error of their
     own, that sound like, look like, spell out (dianya) or are one letter away from exactly one word they do. The question itself stays as typed: the word is added to the search
     and told to the model as likely."""
-    _, _, pairs, terms, known, _, english = _manual_words()
+    _, _, pairs, terms, known, _, english, *_ = _manual_words()
     simplified = _scripts()[1]
     text, out = plain(question), []
     for m in re.finditer(r"[\u3400-\u9fff]{2,}", text):
@@ -1092,7 +1105,7 @@ def likely(question: str) -> tuple[tuple[str, str], ...]:
                 continue
             if len(alike := _alike(run[i:j])) > 1:
                 used |= set(range(i, j))
-            if len(alike) != 1 or (term := next(iter(alike))) not in terms or term.translate(simplified) == run[i:j].translate(simplified) or _as_typed(run, i, j, term):
+            if len(alike) != 1 or (term := next(iter(alike))) not in terms or term.translate(simplified) == run[i:j].translate(simplified) or _as_typed(run, i, j, term) or not _sure(run, i, j, term):
                 continue
             used |= set(range(i, j))
             for k in (0, 2) if size == 4 else ():  # 輸出電硫: 電流, not 輸出電流
@@ -1100,10 +1113,10 @@ def likely(question: str) -> tuple[tuple[str, str], ...]:
                     i, term = i + 2 - k, term[2 - k:4 - k]
                     break
             out.append((m[0][i:i + len(term)], term))
-    for m in re.finditer(r"([\u3400-\u9fff]{0,3})(?:([a-z]{2,})(?![A-Za-z0-9_\-])|([\u3105-\u3129]{1,3})[ˊˇˋ˙]?)", text):
-        if m[2] and (len(m[2]) < 4 and not m[1] or m[2] in english or m[2] in _typo_words() or re.search(r"[A-Za-z0-9_.\-]$", text[:m.start(2)])):
+    for m in re.finditer(r"(?<![A-Za-z0-9_.\-])([a-z]{4,})(?![A-Za-z0-9_\-])|([\u3400-\u9fff]{0,3})([\u3105-\u3129]{2,3})[ˊˇˋ˙]?", text):
+        if m[1] in english or m[1] in _typo_words():
             continue
-        letters, stem = m[2] or _latin(m[3]), m[1].translate(_scripts()[0])
+        letters, stem = m[1] or _latin(m[3]), (m[2] or "").translate(_scripts()[0])
         i, found = next(((i, f) for i in range(len(stem) + 1) if (f := _in_letters().get(stem[i:] + letters)) and f & known), (0, set()))
         if len(found := _often(found)) == 1 and found <= known:
             out.append((m[0][i:], *found))
@@ -1112,8 +1125,7 @@ def likely(question: str) -> tuple[tuple[str, str], ...]:
         if word in _english_words() or word in _typo_words():
             continue
         near = [w for w in _one_slip(word, _english_words()) if english[w] >= 100 * english[word]]
-        if len(near) == 2 and near[1] == near[0] + "s":  # inpust: input or inputs is one word
-            near = [w for w in near if len(w) == len(word)] or near[:1]
+        near = [w for w in near if sorted(w) == sorted(word)] or near  # inpust: inputs, every letter is there, not input
         if len(near) == 1 and near[0] not in (word + "s", word[:-1] if word.endswith("s") else ""):
             out.append((m[0], "CANopen" if near[0] == "canopen" else near[0]))
     return tuple(out[:4])
