@@ -150,7 +150,8 @@ class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply".
-    With `chat` in the request (DEXRAG_TURN) turn.read says the question first; hand-off and merge run only where it does not."""
+    With `chat` in the request (DEXRAG_TURN) turn.read says the question first, or that the message asks nothing; hand-off and
+    merge run only where it does neither."""
     mode = "t48"
     ask_word = staticmethod(lambda question, turn, state, engine, reply: reply)  # demo.server's with the engine's own resolve
 
@@ -180,7 +181,7 @@ class T48Pipeline:
 
     def run_request(self, req: dict) -> dict:
         try:
-            read = turn.read(req, self.engine)  # one model call at most, also when the engine is asked twice; never raises
+            read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}
                 _CAPTURE.set(cap)

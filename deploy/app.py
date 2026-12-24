@@ -511,16 +511,18 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     def chat_of(u: dict, talk: dict | None, q: str, st) -> dict | None:
         """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
         nothing was asked before, the turn may report an accident (it is looked up by itself), a model was picked under an
-        older reply of the page (it answers that question, not the last one), or the records cannot be read."""
+        older reply of the page (it answers that question, not the last one), or the records cannot be read. A redacted
+        record is left out, and so is `last` when it is that one's."""
         pending = (st or {}).get("pending")
         if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending) or desk.danger(q):
             return None
         try:
-            (ts, last), recs = talk["last"], conversations.records(store, talk, u, turn.ROUNDS)
-            if not recs or logstore.REDACTED in (last, *(r.get(k) for r in recs for k in ("question", "question_asked", "trace", "view"))):
-                return None
-            left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if r["ts_start"] == ts), {})
-            return None if pending and pending not in (last, left.get("pending")) else turn.chat(recs, last, st)
+            recs = [r for r in conversations.records(store, talk, u) if logstore.REDACTED not in (r.get(k) for k in ("question", "question_asked", "trace", "view"))]
+            ts, last = talk["last"]
+            left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if (r["ts_start"], r.get("question_asked")) == (ts, last)), None)
+            if left is None:
+                last, left = None, {}
+            return None if not recs or pending and pending not in (last, left.get("pending")) else turn.chat(recs, last, st)
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 
@@ -639,7 +641,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         "trace": reply.get("trace"), "truth": reply.get("truth")}
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
                         | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
-                if desk_c is not None:
+                if reply.get("status") == "desk":  # turn.read: the message asks nothing; the front door's reply, laid out already
+                    body = say(body)
+                elif desk_c is not None:
                     new = ((reply.get("trace") or {}).get("turn") or {}).get("other") == "new"  # turn.read: the question that waited is not this one
                     again = st if st and st.get("pending") and not new and resp["question"].strip() != raw_text.strip() else None
                     body |= say(desk.layout(reply, resp["question"], again=again))

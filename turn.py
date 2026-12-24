@@ -1,10 +1,11 @@
-"""What a customer's further message asks, read from the whole recent chat by the model in one call (DEXRAG_TURN=1;
+"""What a customer's further message asks, read from the whole chat by the model (DEXRAG_TURN=1;
 docs/briefs/2026-12-24/turn-spec.md). It takes the place of the rules that join a message to the question before it.
 
 chat(...): in the web process, what the worker is given of the conversation, from its own records. Loads no engine module.
-_put_in(...): in the worker, first of all: a chat with words the program puts into a question is not read here at all.
-read(...): in the worker, the one model call, then the question to look up, or the ask-back that waits once more, or neither.
-check(...): what the model may not guess. Its question is looked up as it is or not at all: the program never writes into it.
+_put_in(...): in the worker, first of all: a message that carries on the models of a series is not read here at all.
+read(...): in the worker, the model call, then the question to look up, or the reply to a message that asks nothing, or neither.
+check(...): what the model may not guess. A question that does not pass goes back to the model once, with the reason; it is looked up
+as the model writes it or not at all: the program never writes into it.
 Whatever is not used, for any reason, goes the way it goes without the switch (deploy/worker.py)."""
 from __future__ import annotations
 
@@ -19,17 +20,17 @@ import asked
 import desk
 
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["understood", "question", "other"],
-          "properties": {"understood": {"type": "boolean"}, "question": {"type": "string"}, "other": {"type": "string"}}}
-ROUNDS, REPLY_MAX = 3, 300  # rounds of the chat the model reads; characters of a reply of ours
-TIMEOUT_S, MAX_TOKENS = 10, 300
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["other", "understood", "question"],  # written in this order
+          "properties": {"other": {"type": "string", "enum": ["same", "new", "none"]}, "understood": {"type": "boolean"}, "question": {"type": "string"}}}
+CHARS = 16000  # of the chat the model reads (deploy/config.py MAX_MODEL_LEN); the oldest messages go first, whole
+TIMEOUT_S, MAX_TOKENS = 20, 300  # of one call; there are two at most
 CUSTOMER, SERVICE = "Customer", "Service"
 LINE = {"zh": "您要查的是：", "en": "Looking up: "}
 
 
 class Read(NamedTuple):
     question: str | None = None  # what is asked of the engine
-    reply: dict | None = None  # or the ask-back that waits, once more
+    reply: dict | None = None  # or the ask-back that waits, once more, or the short reply to a message that asks nothing
     state: dict | None = None  # the ask-back this question belongs to; None after a change of subject
     note: dict | None = None  # for the record's trace; None: no chat was given
 
@@ -37,12 +38,6 @@ class Read(NamedTuple):
 # --- the chat (web process) -------------------------------------------------------------------------------------------
 def _one_line(text: str) -> str:
     return " ".join(text.split())
-
-
-def _customer(question: str) -> list[str]:
-    """A question as the customer's lines: the question before it, which a short follow-up has beside it, gets a line of its own."""
-    later = asked.about(question)
-    return [_one_line(x) for x in ((later[1], later[0]) if later else (question,))]
 
 
 def _service(rec: dict) -> str:
@@ -57,7 +52,7 @@ def _service(rec: dict) -> str:
             text = text.replace(line, "", 1)
     if _asks(rec) and body.get("options"):
         text += " " + "、".join(body["options"])
-    return _one_line(text)[:REPLY_MAX]
+    return _one_line(text)
 
 
 def _asks(rec: dict) -> bool:
@@ -66,23 +61,21 @@ def _asks(rec: dict) -> bool:
 
 
 def chat(records: list[dict], last: str | None, state: dict | None) -> dict:
-    """`records`: the last rounds, the oldest first; `last`: the question looked up last; `state`: as the page sent it. A question
-    that is still open and in none of these rounds goes before them. `questions`: every one of them whole, for _put_in."""
-    rows = []
+    """`records`: the conversation's, the oldest first; `last`: the question looked up last; `state`: as the page sent it.
+    `rows`: what the model reads, the customer's lines as typed. `subjects`: for the program alone, the latest first: what was looked
+    up for each message (it has the product the customer agreed to or corrected; of a short one with the question beside it, first the
+    short one), then the message."""
+    rows, subjects = [], []
     for r in records:
-        rows += [[CUSTOMER, x] for x in _customer(r.get("question_asked") or r["question"])] + [[SERVICE, _service(r)]]
-    opened = [x for x in ((state or {}).get("pending"), last) if x]
-    for own in map(_customer, opened):
-        if [CUSTOMER, own[-1]] not in rows:
-            rows[:0] = [[CUSTOMER, x] for x in own]
-    return {"rows": rows, "last": last, "state": state, "asks": _asks(records[-1]),
-            "questions": [*opened, *(x for r in records for x in (r["question"], r.get("question_asked")) if x)]}
+        looked = r.get("question_asked") or ""
+        rows += [[CUSTOMER, _one_line(r["question"])], [SERVICE, _service(r)]]
+        subjects[:0] = [*(asked.about(looked) or [looked]), r["question"]]
+    while sum(len(text) for _, text in rows) > CHARS:
+        del rows[0]
+    return {"rows": rows, "subjects": subjects, "last": last, "state": state, "asks": _asks(records[-1])}
 
 
 # --- what this step leaves to the rules (worker) ------------------------------------------------------------------------
-_REPLY_IN = re.compile(r"（(?:請改?用|以)(?:英文|中文)回答）")  # as the program writes it, also where asked.language passes over it (版本（請用英文回答）)
-
-
 @functools.cache
 def _models_beside() -> re.Pattern:
     """（OMS1、OMS2）: product names alone in brackets, as demo/server.py _resolve puts in the models of a series."""
@@ -90,35 +83,48 @@ def _models_beside() -> re.Pattern:
     return re.compile(rf"（{name}(?:、{name})*）", re.I)
 
 
-def _put_in(questions: list[str], typed: str, state) -> str | None:
-    """What the program puts into a question beside the customer's own subject: the language of the reply and the models of a series.
-    With one of them in any question of the chat, or where the rules would put one into this message (`state`: the one they
-    get), the message is theirs: they carry it on, and the model neither reads it nor can lose it. Decided on the texts alone."""
+def _put_in(texts: tuple[str, ...], typed: str, state) -> str | None:
+    """The models of a series, which the program puts into a question beside the customer's own words. With them in one of `texts` (the
+    question that waits, the last one, this message), or where the rules would put them into this message (`state`: the one they
+    get), the message is theirs: they carry them on, and the model neither reads it nor can lose them. Decided on the texts alone."""
     import scope
     from demo import server
-    for x in (*questions, typed):
-        if _REPLY_IN.search(x) or asked.language(x)[0] or asked.language_alone(asked.half(x)):
-            return "left to the rules: a language of the reply"
-        if _models_beside().search(x):
-            return "left to the rules: the models of a series"
+    if any(_models_beside().search(x) for x in texts):
+        return "left to the rules: the models of a series"
     if server._series_followup(state) and scope.series_named(asked.names(asked.corrected(typed))):
         return "left to the rules: a series is chosen"
     return None
 
 
 # --- the check (worker) -----------------------------------------------------------------------------------------------
-def _products(text: str) -> set[str]:
-    return {m[0].casefold() for m in asked._models().finditer(asked.corrected(asked.half(text)))}
+@functools.cache
+def _whole() -> dict[str, frozenset[str]]:
+    """The names that stand for a whole product, by the registry: its first one, and those of the series (M0X: the M1; OMSX: the OMS1 and
+    the OMS2). Any other name is a model of its own (M1C is not every M1)."""
+    import scope
+    first = {k: v["aliases"][0].casefold() for k, v in asked._products().items() if k not in scope.PROTOCOL_FAMILIES}
+    return {name: frozenset({name}) for name in first.values()} | {
+        name.casefold(): frozenset(first[f] for f in families) for name, _, families in scope._chapters() if families}
 
 
-def _named(words: str, rows: list, state: dict) -> tuple[set[str], bool]:
-    """(the products of the customer's last line that names any, whether that line is this message); the one name we offered counts
+def _products(text: str) -> dict[str, frozenset[str]]:
+    """The product names of the text, as written -> what each stands for."""
+    found = (m[0] for m in asked._models().finditer(asked.corrected(asked.half(text))))
+    return {name: _whole().get(name.casefold(), frozenset({name.casefold()})) for name in found}
+
+
+def _meant(names: dict[str, frozenset[str]]) -> frozenset[str]:
+    return frozenset().union(*names.values())
+
+
+def _named(words: str, subjects: list[str], state: dict) -> tuple[dict[str, frozenset[str]], bool]:
+    """(the products of the customer's last message that names any, whether that is this one); the one name we offered counts
     as named by this message where it accepts it."""
     taken = desk.accepts(words, state) and not re.match(r"\W*(?:no\b|不)", words, re.I)
     for text in (words, *(state["candidates"] if taken else ())):
         if got := _products(text):
             return got, True
-    return next((got for who, x in reversed(rows) if who == CUSTOMER and (got := _products(x))), set()), False
+    return next((got for x in subjects if (got := _products(x))), {}), False
 
 
 _WORD = re.compile(r"[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*")
@@ -167,32 +173,63 @@ def _asks_the_same_name(question: str, state: dict) -> bool:
     return bool(again and again.ask and {w.casefold() for w in again.typed} & {w.casefold() for w in waits.typed})
 
 
-def check(question: str, other: str, words: str, rows: list, state: dict, before: str) -> str | None:
-    """Why the model's question may not be looked up, or None. `rows`: the chat without this message, `words`; `before`: the
-    question that waits, or the last one."""
+def _languages(words: str, rows: list, before: str) -> set[str]:
+    """What the question may be written in: the language the customer asked for last, and that of this message (of a code alone, of `before`)."""
+    typed = (words, *(x for who, x in reversed(rows) if who == CUSTOMER))
+    wished = next((want for x in typed if (want := asked.language(x)[0] or asked.language_alone(asked.half(x)))), None)
+    return {wished or "", desk.lang(before if asked.codes_only(words) else words)} - {""}
+
+
+NO_PRODUCT = "product: none"
+
+
+def check(question: str, other: str, words: str, rows: list, subjects: list[str], state: dict, before: str) -> str | None:
+    """Why the model's question may not be looked up, or None. `rows`, `subjects`: the chat without this message, `words`; `before`:
+    the question that waits, or the last one. A product that is only left out comes last: everything else is then in order."""
     if not question or len(question) > asked.LONGEST:
         return "empty" if not question else "too long"
-    if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in {desk._bare(x) for who, x in rows if who == CUSTOMER}:
+    if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in map(desk._bare, [*subjects, *(x for who, x in rows if who == CUSTOMER)]):
         return "an old question called new"
-    if desk.lang(question) != desk.lang(before if asked.codes_only(words) else words):
+    if desk.lang(question) not in _languages(words, rows, before):
         return "another language"
-    got, (named, now) = _products(question), _named(words, rows, state)
-    if got != named and not (now and got and got < named):  # which of two is meant only this message can say (不是 EV，是 DEV)
-        return f"product: {', '.join(sorted(got)) or 'none'}, not {', '.join(sorted(named)) or 'none'}"
-    if left := _not_said(question, [*rows, [CUSTOMER, words]]):
+    got, (named, now) = _products(question), _named(words, subjects, state)
+    # which of two is meant only this message can say (不是 EV，是 DEV)
+    chosen = _meant({name: what for name, what in named.items() if what <= _meant(got)}) if now else _meant(named)
+    if got and _meant(got) not in (_meant(named), chosen):
+        return f"product: {', '.join(sorted(got))}, not {', '.join(sorted(named)) or 'none'}"
+    if left := _not_said(asked._models().sub(" ", asked.half(question)), [*rows, [CUSTOMER, words]]):
         return f"not in the chat: {left}"
-    return "the same name asked for again" if _asks_the_same_name(question, state) else None
+    if _asks_the_same_name(question, state):
+        return "the same name asked for again"
+    return f"{NO_PRODUCT}, not {', '.join(sorted(named))}" if named and not got else None
+
+
+def _something_to_look_up(words: str) -> bool:
+    """The message has a product, a number or a code in it: never one that asks nothing."""
+    return bool(_products(words) or re.search(r"\d", asked.half(words))
+                or any(len(w) > 1 and w.isupper() and w.casefold() not in asked._GREETING for w in _pieces(words)[1]))
 
 
 # --- the step (worker) ------------------------------------------------------------------------------------------------
-def call(engine, rows: list, words: str) -> str:
-    text = "\n".join(f"{who}: {said}" for who, said in [*rows, [CUSTOMER, words]])
-    return engine.call_llm(words, [{"role": "system", "content": PROMPT.read_text("utf-8")}, {"role": "user", "content": text}],
-                           schema=SCHEMA, max_tokens=MAX_TOKENS, timeout=TIMEOUT_S)
+AGAIN = {  # what the model is told when its reply is not used, by the reason before the colon
+    "empty": "Write the question.", "too long": "Write one short question.",
+    "an old question called new": "It is an older question of the customer. Write what the last message asks.",
+    "another language": "Write it in the language the customer asked to be answered in, or else in that of the last message.",
+    "product": "Name the product the customer is speaking of, as the customer wrote it, all of them when there are several, and no other product or model. "
+               "Name none only when the last message asks about no particular product.",
+    "not in the chat": "Write each number, unit, code and name exactly as it stands in the chat and add none.",
+    "the same name asked for again": "The customer has replied about that name. Write the question as this reply leaves it.",
+    "not understood": "Read the whole chat once more: a short message usually leaves out what was spoken of just before.",
+    "none": "The last message has a product, a number or a code in it: there is something to look up."}
+
+
+def call(engine, words: str, messages: list[dict]) -> str:
+    return engine.call_llm(words, messages, schema=SCHEMA, max_tokens=MAX_TOKENS, timeout=TIMEOUT_S)
 
 
 def read(req: dict, engine) -> Read:
-    """`note` says what happened: used, or `why` not (a check in words, or the class of an exception)."""
+    """`note` says what happened: used, or `why` not (a check in words, or the class of an exception); `first`: the reply of the
+    model that did not pass, where it was asked twice."""
     if not req.get("chat"):
         return Read()
     note = {"used": False}
@@ -203,30 +240,46 @@ def read(req: dict, engine) -> Read:
 
 
 def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict) -> Read:
-    if why := _put_in(chat_["questions"], typed, sent):
-        return Read(note=note | {"why": why})
+    from demo import server
     state, rows, words = chat_["state"] or {}, chat_["rows"], _one_line(typed)
     waiting, last = state.get("pending") or "", chat_["last"] or ""
-    t0 = time.perf_counter()
-    try:
-        note["said"] = call(engine, rows, words)
-    finally:
-        note["s"] = round(time.perf_counter() - t0, 3)
-    got = json.loads(note["said"])
-    other, question = got["other"], _one_line(got["question"])
-    if other not in ("same", "new") or not isinstance(got["understood"], bool):
-        raise ValueError("not the form asked for")
-    if not got["understood"]:
-        if other == "same" and chat_["asks"] and desk.asks_made(state):
-            from demo import server
-            return Read(reply=server.asked_again(state, engine), note=note | {"used": True, "other": other})
-        why = "not understood"
-    else:
-        why = check(question, other, words, rows, state, waiting or last)
-    if why:
+    if why := _put_in((waiting, last, typed), typed, sent):
         return Read(note=note | {"why": why})
+    waits = chat_["asks"] and desk.asks_made(state)
+    messages = [{"role": "system", "content": PROMPT.read_text("utf-8")},
+                {"role": "user", "content": "\n".join(f"{who}: {said}" for who, said in [*rows, [CUSTOMER, words]])}]
+    while True:
+        t0 = time.perf_counter()
+        try:
+            note["said"] = call(engine, words, messages)
+        finally:
+            note["s"] = round(note.get("s", 0) + time.perf_counter() - t0, 3)
+        got = json.loads(note["said"])
+        other, question = got["other"], _one_line(got["question"])
+        if other not in ("same", "new", "none") or not isinstance(got["understood"], bool):
+            raise ValueError("not the form asked for")
+        before = (note.get("first") or {}).get("why")
+        if other == "none":
+            why = "none: there is something to look up" if _something_to_look_up(words) else None
+        elif not got["understood"]:
+            why = None if waits and other == "same" else "not understood"
+        else:
+            why = check(question, other, words, rows, chat_["subjects"], state, waiting or last)
+            # the model, told of it, still names no product: used where the rules would look up none either
+            if why and why == before and why.startswith(NO_PRODUCT) and not _products(server.resolve_followup_question(typed, sent, engine)):
+                why = None
+        if not why:
+            break
+        if before:
+            return Read(note=note | {"why": why})
+        note["first"] = {"said": note["said"], "why": why}
+        messages += [{"role": "assistant", "content": note["said"]},
+                     {"role": "user", "content": f"This cannot be used ({why}). {AGAIN[why.split(':')[0]]} Output the JSON object again."}]
+    note |= {"used": True, "other": other}
+    if other == "none" or not got["understood"]:
+        return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("thanks", words, None, {"last": last}), note=note)
     heard = [x for x in (typed, waiting, last if other == "same" else "", question) if x]  # what the safety sentence is decided on (desk.warned)
-    note = note | {"used": True, "other": other, "heard": list(dict.fromkeys(heard))}
+    note["heard"] = list(dict.fromkeys(heard))
     if desk._bare(question) != desk._bare(words):
         note["line"] = LINE[desk.lang(question)] + question
     return Read(question=question, state=state if other == "same" and state else None, note=note)
