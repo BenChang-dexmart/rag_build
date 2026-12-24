@@ -520,7 +520,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if not recs or logstore.REDACTED in (last, *(r.get(k) for r in recs for k in ("question", "question_asked", "trace", "view"))):
                 return None
             left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if r["ts_start"] == ts), {})
-            return None if pending and pending not in (last, left.get("pending")) else turn.chat(recs, last, st, q)
+            return None if pending and pending not in (last, left.get("pending")) else turn.chat(recs, last, st)
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 

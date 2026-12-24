@@ -215,16 +215,6 @@ def _resolve(question: str, state, engine) -> str:
     return f"{question}（{'、'.join(aliases)}） {pending}" if aliases else merged
 
 
-def with_series(question: str, state, given: bool, engine) -> str:
-    """The question turn.read made, with the models of the series it names before it, as _resolve adds them: after FT-3a's
-    ask-back, or `given`: the question it goes on with had them. A series one of whose models the question names gets none."""
-    if not (given or _series_followup(state)):
-        return question
-    route = set(engine.rule.route(question))
-    aliases = [a for _, fams in scope.series_named(asked.names(question)) if not route & {f.casefold() for f in fams} for a in fams]
-    return f"（{'、'.join(aliases)}） {question}" if aliases else question
-
-
 def _series_followup(state) -> bool:
     """The state of FT-3a's ask-back: not inferred, its candidates are the shared manual's series names. The pages keep
     only pending / candidates / inferred (demo/static/index.html setPending, deploy/app.py state_ok)."""

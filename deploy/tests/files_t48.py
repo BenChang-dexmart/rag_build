@@ -18,7 +18,8 @@ QUESTIONS = (("M1 的額定電流是多少？", None), ("EC550 的 CAN 鮑率怎
              ("報價多少", None), ("What is the PDO mapping of EC550?", None),
              ("M1", {"pending": "額定轉矩是多少？", "candidates": ["m1"], "inferred": True}),
              ("EC550", {"pending": "過電流保護怎麼設定？", "inferred": False}))
-CHAT = {"rows": [["Customer", "M1 的額定電流是多少？"], ["Service", "合成回覆"]], "last": "M1 的額定電流是多少？", "state": None, "asks": False}  # DEXRAG_TURN
+CHAT = {"rows": [["Customer", "M1 的額定電流是多少？"], ["Service", "合成回覆"]], "last": "M1 的額定電流是多少？", "state": None, "asks": False,
+        "questions": ["M1 的額定電流是多少？"]}  # DEXRAG_TURN
 
 
 def note(event: str, args: tuple) -> None:

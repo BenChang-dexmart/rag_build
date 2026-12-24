@@ -1203,7 +1203,6 @@ _CHANGE = re.compile(r"^\s*(?:換成|换成|換|换|改成|改用|如果是|如�
 _TAIL = re.compile(r"呢\s*[?？。.!！~～]*\s*$")
 _BEFORE = re.compile(r"^(.*?)\s*(?:（上一題：(.*)）|\(previous question: (.*)\))$", re.S)
 _IN = {"en": "英文", "zh": "中文"}
-_OUR_CHOICE = re.compile(r"（以..回答）$")  # the program's own choice of language for a question (a code alone), not the customer's
 
 
 def about(question: str) -> tuple[str, str] | None:
@@ -1249,7 +1248,7 @@ def follow_up(turn: str, last: str) -> str | None:
     import mvp_answer
     import scope
     wanted, text = (alone, "") if (alone := language_alone(turn)) else language(turn)
-    if not _OUR_CHOICE.search(last):
+    if not re.search(r"（以..回答）$", last):  # this function's own choice for `last`, not the customer's
         wanted = wanted or language(last)[0]
     last = plain(last)
     out = _joined(text.strip(), last, mvp_answer._FILLER, scope.PROTOCOL_FAMILIES) if text.strip() else last

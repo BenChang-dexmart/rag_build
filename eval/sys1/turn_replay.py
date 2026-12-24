@@ -33,7 +33,8 @@ def judge(row: dict) -> dict | None:
     try:
         said = json.loads(row["said"])
         question = " ".join(said["question"].split())
-        why = turn.check(question, said["other"], asked.language(words)[1] or words, rows, state, before) if said["understood"] else "not understood"
+        why = turn._put_in([x for who, x in rows if who == turn.CUSTOMER], words, state) or (
+            turn.check(question, said["other"], words, rows, state, before) if said["understood"] else "not understood")
     except Exception as e:  # noqa: BLE001 — as turn.read
         said, question, why = {}, None, type(e).__name__
     return {"key": row["key"], "why": why, "other": said.get("other"), "words": words, "question": question}
