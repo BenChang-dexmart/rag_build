@@ -684,5 +684,84 @@ class ComputedRelease(unittest.TestCase):
                 self.assertEqual(M.formulas(text), [])
 
 
+class RowUnit(unittest.TestCase):
+    """PM 2026-12-24 (W3): a stored value said without a unit gets the one its manual row prints."""
+    M1 = ('| 05-10 | 過電壓保護點 | 0509h | 4109h | OVP 警報觸發電壓（應設定高於過電壓恢<br>復） 。<br>1500～6300（0.01V）[中英版不一致：zh p4 = 1500～6300 (0.01V); '
+          'default 6300；en p4 = 1,500–63,000 (0.01V); default "63 00"] | 6300 | C | S/D/P |')
+    AFS = "| 02-02 | Analog input gain | Sets the speed command per 1 VDC of the analog input. | 0 ~ 10000 r/min perV | 813 |"
+    DEV = "| 03-06 | Duty No.1 | 0305h | 3F05h | 第一軸的 Duty<br>0 ~ 1000<br>(1=0.01%) | 100 | C | S/D |"
+    TWO = "| 02-05 | Analog / Pulse input gain | 0204h | 3E04h | A1: 0 ~ 10,000 r/min per V<br>PFM: 0 ~ 10,000 r/min per 200Hz | 708 | C | S |"
+
+    def answer(self, question, texts, *rows, doc="dev-com-zh", page=20, **kw):
+        """rows: one for every text, or one for all; the quote is the row."""
+        rows = rows * len(texts) if len(rows) == 1 else rows
+        out = {"status": "answer", "answer_type": "concise", "claims": [{"text": t, "passage": 1, "quote": r} for t, r in zip(texts, rows)]}
+        passage = {"doc_id": doc, "chunk_id": doc + ":x", "pages": [page, page], "section_title": "", "text": "\n".join(dict.fromkeys(rows))}
+        with patch.object(M, "cite_of", return_value=(doc, page, page)):
+            return M.answer({"question": question}, {"text": json.dumps(out)}, [passage], **kw)
+
+    def test_the_unit_of_the_row_is_added_after_the_number(self):
+        for question, text, row, doc, page, want in (
+                ("What's the default over-voltage protection point (05-10) on the M1 drive?", "The default value for 05-10 on the M1 drive is 6300.", self.M1,
+                 "m1-um-zh", 4, "The default value for 05-10 on the M1 drive is 6300 (unit printed in the same manual row: 0.01V)."),
+                ("AFS 的輸入增益（02-02）出廠值是多少？", "AFS 的輸入增益（參數 02-02）出廠值為 813。", self.AFS,
+                 "afs-ss-en", 14, "AFS 的輸入增益（參數 02-02）出廠值為 813（手冊同一列印的單位：r/min perV）。"),
+                ("DEV 的 Duty No.1（參數 03-06）出廠設定值是多少？", "DEV 的 Duty No.1（參數 03-06）出廠設定值為 100。", self.DEV,
+                 "dev-com-zh", 20, "DEV 的 Duty No.1（參數 03-06）出廠設定值為 100（手冊同一列印的單位：1=0.01%）。"),
+                ("DEV 02-03 預設多少", "參數 02-03 為保留參數，預設值 1000，模式為 C，生效為 S/D。", "| 02-03 | 調加/減速時間上限<br>(保留參數) | 0202h | 3E02h | 設定上限(單位 ms) | 1000 | C | S/D |",
+                 "dev-com-zh", 21, "參數 02-03 為保留參數，預設值 1000（手冊同一列印的單位：ms），模式為 C，生效為 S/D。"),
+                ("DEV 03-06 預設多少", "預設值為 100。設定範圍為 0 ~ 1000", self.DEV,
+                 "dev-com-zh", 20, "預設值為 100（手冊同一列印的單位：1=0.01%）。設定範圍為 0 ~ 1000")):
+            with self.subTest(text=text):
+                got = self.answer(question, [text], row, doc=doc, page=page)
+                self.assertEqual(got["claims"][0]["text"], want)
+                self.assertTrue(got["reply"].startswith(want + "（"), got["reply"])  # desk.split finds the claim in its line
+
+    def test_nothing_is_added(self):
+        x2, pin = "| 06-03 | X2 | 0: NC<br>1: FWD<br>8: ALM-RST | 8 |", "| 13 | STO1 | 馬達斷電 1(5~30VDC) |"
+        bits = next(x for x in (M.ROOT / "corpus_v3" / "src" / "dev-com-zh.md").read_text("utf-8").splitlines() if x.startswith("| 05-15 "))
+        for why, texts, row in (
+                ("the unit is said", ["預設值為 6300（0.01 V）。"], self.M1), ("the unit is said", ["預設值為 6300，單位為 0.01V。"], self.M1),
+                ("said in another sentence", ["05-10 的預設值為 6300。", "05-10 的單位是 0.01V。"], self.M1),
+                ("a number with a unit", ["出廠值為 813 r/min。"], self.AFS), ("a number with a unit", ["出廠值為 813 rpm。"], self.AFS),
+                ("two units", ["出廠值為 708。"], self.TWO), ("a list of codes", ["預設值為 8。"], x2), ("a pin", ["STO1 的腳位為 13。"], pin),
+                ("a range end, not the value", ["設定上限為 1000。"], self.DEV), ("the number of a parameter", ["參數為 05-10。"], self.M1),
+                ("the value is not said to be anything", ["最多 100 組。"], self.DEV),
+                ("full scale", ["預設值為 100。"], "| 01-01 | Duty (100%) | 100 | C |"), ("models", ["預設值為 5。"], "| 01-01 | 腳位 (A0X,A1X) | 5 | C |"),
+                ("a reading aid", ["預設值為 5。"], "| 01-01 | 增益 (類比最大電壓值=4.8VDC) | 5 | C |"),
+                ("a limit", ["預設值為 5。"], "| 01-01 | 逾時，Modbus標準最小為1.75ms | 5 | C |"),
+                ("two values after the unit", ["預設值為 5。"], "| 01-01 | 0 ~ 10 (0.1 s) | 5 | 7 |"),
+                ("two units in one cell", ["預設值為 5。"], "| 01-01 | A: 0 ~ 10 r/min/s, B: 0 ~ 10 r/min | 5 |"),
+                ("steps outside brackets", ["預設值為 10。"], "| 02-06 | 0 ~ 200<br>A1: 1=0.01VDC<br>PFM: 1=2Hz | 10 | C |"),
+                ("a code of the list", ["預設值為 0。"], "| 09-29 | 0: Off<br>1 ~ 65535: 1 ~ 65535ms | 0 | D |"),
+                ("a code of the list", ["預設值為 0。"], "| 02-09 | 0 : 0 ~ 5V<br>1 : 0 ~ 10V | 0 | D |"),
+                ("a set value", ["手冊建議參數 02-05 設定為 323。"], "| 02-05 | 0 ~ 10000 r/min | 323 |"),
+                ("a bit", ["參數 05-15 的 Bit0 設定為 0 時，代表持續額定輸出。"], bits), ("a bit", ["當 05-15 Bit1 設為 0 且 03-13 設為 0，持續輸出。"], bits),
+                ("the unit of 03-13", ["參數 05-15 的預設值為 0。"], bits), ("another parameter", ["參數 03-07 的預設值為 100。"], self.DEV),
+                ("the unit in another spelling", ["單位為 0.1 秒，預設值為 600。"], "| 03-15 | 0 ~ 65535 (0.1sec) | 600 | C |")):
+            with self.subTest(why=why, texts=texts):
+                got = self.answer("DEV 03-06、03-07 的預設值是多少？", texts, row)
+                self.assertEqual([c["text"] for c in got["claims"]], texts, got["dropped"])
+                self.assertNotIn("同一列印的單位", got["reply"])
+
+    def test_one_row_once_and_every_row_its_own(self):
+        other = self.DEV.replace("03-06", "03-07").replace("(1=0.01%)", "(1=0.1 s)").replace("| 100 |", "| 200 |")
+        got = self.answer("DEV 的預設值是多少？", ["03-06 的預設值為 100。", "Duty 的出廠值為 100。", "03-07 的預設值為 200。"], self.DEV, self.DEV, other)
+        self.assertEqual([c["text"] for c in got["claims"]], ["03-06 的預設值為 100（手冊同一列印的單位：1=0.01%）。", "Duty 的出廠值為 100。",
+                                                             "03-07 的預設值為 200（手冊同一列印的單位：1=0.1 s）。"])
+
+    def test_the_added_words_change_no_notice_and_no_comparison_of_series(self):
+        text = "The default value for 05-10 on the M1 drive is 6300."
+        got = self.answer("What is the default of 05-10?", [text], self.M1, doc="m1-um-zh", page=4)["claims"][0]
+        self.assertNotEqual(got["text"], text)
+        for lg in ("zh", "en"):
+            with patch.object(M, "notes", side_effect=lambda lg, cl, keys=None, **_: [cl["text"]]), \
+                    patch.object(M, "conflict_notes", side_effect=lambda lg, cl: [cl["text"]]):
+                self.assertEqual([n for _, n in M.claim_notices(lg, got)], [text, text])
+        for lg in ("zh", "en"):  # 02-10 prints r/min(100%) per V
+            self.assertEqual(M.UNIT_ADDED.sub("", "708" + M.UNIT_SAID[lg].format("r/min(100%) per V") + "."), "708.")
+        self.assertEqual(self.answer("05-10 預設多少", ["預設值為 6300。"], self.M1, route="s1")["claims"][0]["text"], "預設值為 6300。")
+
+
 if __name__ == "__main__":
     unittest.main()
