@@ -22,6 +22,7 @@ import operator
 import os
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import asked
@@ -934,13 +935,53 @@ def formula_check(f: dict, grounded: set) -> dict | str:
     return {"formula": f["span"], "value": v0}
 
 
+# Next to a number, one of these makes it a signed value, a limit, an end of a range or a part of a longer number or unit
+# (-500, 1500 ~ 9000, 1,085, 0.1A/s): the number does not stand alone
+JOINED_BEFORE = re.compile(r"(?:[-−–—~～〜∼±+/≤≥]|[<>]=?|\d,|\d\s?(?:" + UNITS + r")?\s*(?:至|到|to))\s*$", re.I)
+JOINED_AFTER = re.compile(r"\s*(?:[-−–—~～〜∼/·]|(?:至|到|to)\s*\d)|,\d|[A-Za-z]", re.I)
+
+
+def quantities(text: str) -> list[tuple[Decimal, str, bool, re.Match]]:
+    """The decimal numbers of text: value, unit as unit_key reads it ("" for none), whether it stands alone, the match."""
+    found = ((NUM_RX.match(m[0])[0], m) for m in NUM_UNIT_RX.finditer(text))
+    return [(Decimal(n), unit_key(m[0][len(n):]), not JOINED_BEFORE.search(text[:m.start()]) and not JOINED_AFTER.match(text, m.end()), m)
+            for n, m in found if not n.endswith("h")]
+
+
+def converted(claim: dict, number_text: str) -> tuple[list[dict], str]:
+    """2026-12-24: a unit conversion the claim says in words (預設值為 8500，單位為 0.01V，換算後為 85 V). A number of the
+    claim is good when it is exactly a stored value times the step, in the step's unit. The quote prints one step only (a
+    second one, also 10us or 0.1sec, may belong to another value); the stored value is a positive whole number on the
+    step's own line, never an end of a range there (9000 of 1500 ~ 9000); the claim writes the stored value and the step.
+    No percent, no unit prefix. Returns the conversions and number_text without their results."""
+    whole = lambda qs: {n for n, _, alone, m in qs if alone and re.fullmatch(r"[1-9]\d*", m[0])}
+    cells = lambda x: mvp_index.ws(retrieve.opened(x).replace("|", " ; "))  # the 10 of | 10 | A | is no 10 A
+    lines = [quantities(cells(x)) for x in re.split(r"\n|\\n", claim["quote"])]
+    steps = [(n, unit, alone, m[0], qs) for qs in lines for n, unit, alone, m in qs
+             if n.normalize().as_tuple().digits == (1,) and (n < 1 or unit not in ("", "%"))]
+    said = quantities(claim["text"])
+    if len(steps) != 1:
+        return [], number_text
+    step, unit, alone, printed_, line = steps[0]
+    if not alone or step >= 1 or unit in ("", "%") or (step, unit, True) not in {q[:3] for q in said}:
+        return [], number_text
+    stored, done, rest = whole(line) & whole(said), [], number_text
+    for n, u, alone, m in reversed(quantities(number_text)):
+        if alone and u == unit and n / step in stored:
+            done.insert(0, {"formula": f"{n / step:f} × {printed_} = {m[0]}", "value": calc_value(NUM_RX.match(m[0])[0])})
+            rest = rest[:m.start()] + " " + rest[m.end():]
+    return done, rest
+
+
 def computed_release(claim: dict, number_text: str, quote: str, question: str, keep) -> list[dict] | None:
     """c2 (Fable 2026-11-24): a claim number missing from the quote may be the result of a formula the claim writes out.
     Every formula in the claim must recompute; after removing them, every number left must still pass keep (the
-    ordinary quote / question rule). Operands come only from this claim's quote and the question."""
+    ordinary quote / question rule). Operands come only from this claim's quote and the question. A claim without a
+    formula may say a unit conversion in words (converted)."""
     fs = formulas(number_text)
     if not fs:
-        return None
+        done, rest = converted(claim, number_text)
+        return done if done and keep(rest) else None
     grounded = set()
     for src in (quote, question):
         for m in [*NUM_RX.finditer(src), *HEX_RX.finditer(src)]:
@@ -1083,7 +1124,8 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
                         claim["quote_extra"] = line
                         return d, min(a0, a1), max(b0, b1)
         # c2 (Fable 2026-11-24): a number the claim computes by a written formula from this quote's or the question's
-        # numbers, and that recomputes, is kept and marked; any other missing number still drops the claim
+        # numbers, and that recomputes, or by a unit conversion in words (converted), is kept and marked; any other
+        # missing number still drops the claim
         if computed := computed_release(claim, number_text, quote, question, lambda rest: not missing_of(rest)[1]):
             claim["computed"] = computed
             return cite_of(c, quote, claim["text"])

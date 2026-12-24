@@ -560,6 +560,68 @@ class ComputedRelease(unittest.TestCase):
                 result = M.check(claim, [{"doc_id": "canopen-zh", "pages": [7, 7], "text": passage}], self.Q)
                 self.assertEqual(result == ("manual", 7, 7), kept, result)
 
+    OVP = "05-10 | Over voltage | 0509h | 4109h | OVP alarm trigger voltage.<br>1500 ~ 9000 (0.01V) | 8500 | C | S/D/P"
+
+    def test_a_unit_conversion_in_words_is_kept_and_marked(self):
+        # host records 2026-12-23T23:32:50: the first sentence was dropped, its twin with 8500 × 0.01 V = 85 V was kept
+        time, amp = "03-14 | Limit time | 0 ~ 1000 (0.1 s) | 300 | C", "Tq limit | 0 ~ 5000 (0.01A) | 1250 | C"
+        for text, quote, formula in (
+                ("參數 05-10（過電壓保護）的預設值為 8500，單位為 0.01V，換算後為 85 V。", self.OVP, "8500 × 0.01V = 85 V"),
+                ("過電壓保護預設 85V（8500，單位 0.01 V）。", self.OVP, "8500 × 0.01V = 85V"),
+                ("預設值 8500（0.01V），即 85.0 VDC；設定範圍 1500 ~ 9000。", self.OVP, "8500 × 0.01V = 85.0 VDC"),
+                ("The default of 05-10 is 8500 in units of 0.01 V, which converts to 85 V.", self.OVP, "8500 × 0.01V = 85 V"),
+                ("Over voltage defaults to 85 V (stored value 8500, unit 0.01V).", self.OVP, "8500 × 0.01V = 85 V"),
+                ("預設值 300，單位 0.1 s，也就是 30 s。", time, "300 × 0.1 s = 30 s"),
+                ("預設值 25，單位 0.1 s，即 2.5 s。", "04-01 | Duty 0 到 100% 的時間 | 2 ~ 100 (1=0.1 s) | 25 | A", "25 × 0.1 s = 2.5 s"),  # 100% is no step
+                ("預設 1250，單位 0.01A，等於 12.5 A。", amp, "1250 × 0.01A = 12.5 A")):
+            with self.subTest(text=text):
+                result, claim = self.check(text, quote, "dev 過壓報警是幾伏")
+                self.assertEqual(result, ("manual", 7, 7))
+                self.assertEqual([x["formula"] for x in claim["computed"]], [formula])
+                self.assertEqual(claim["text"], text)
+
+    def test_other_unit_conversions_in_words_stay_dropped(self):
+        ovp, said = self.OVP, "預設值為 8500，單位為 0.01V，換算後為 85 V"
+        for why, text, quote in (
+                ("wrong product", said.replace("85 V", "850 V"), ovp),
+                ("wrong product", said.replace("85 V", "8.5 V"), ovp),
+                ("wrong product", "The default is 8500 in units of 0.01 V, which is 850 V.", ovp),
+                ("rounded", "預設值為 8512，單位為 0.01V，約 85.1 V。", ovp.replace("8500", "8512")),
+                ("step not in the quote", said, ovp.replace("0.01V", "")),
+                ("another step in the quote", said, ovp.replace("0.01V", "0.1V")),
+                ("stored value not in the quote", said, ovp.replace("8500", "7300")),
+                ("stored value of the question only", said, ovp.replace("8500", "")),
+                ("step not in the claim", "預設值為 8500，換算後為 85 V。", ovp),
+                ("stored value not in the claim", "預設值為 85 V（單位 0.01V）。", ovp),
+                ("another unit", said.replace("85 V", "85 A"), ovp),
+                ("another unit", said.replace("85 V", "85 VAC"), ovp),
+                ("unit prefix", said.replace("85 V", "85000 mV"), ovp),
+                ("the result has a rate unit", said.replace("85 V", "85 V/s"), ovp),
+                ("the step has a rate unit", said, ovp.replace("0.01V", "0.01V/s")),
+                ("two steps", said, "0.01V / 2Hz / 0.1% | 8500"),
+                ("two steps", said, "Analog: Unit 0.01V<br>Pulse Unit 10us | 8500"),
+                ("two steps", said, "limit time 0.1sec, level 0.01V | 8500"),
+                ("two rows with a step", said, ovp + "\n05-11 | Recover<br>1500 ~ 9000 (0.01V) | 7300"),
+                ("stored value of another row", said, "05-11 | 1500 ~ 9000 (0.01V) | 7300\n02-01 | Max speed | 8500"),
+                ("percent", "預設 100，單位 0.1%，即 10%。", "Duty | 0 ~ 1000 (0.1%) | 100 | C"),
+                ("range end as the default", "預設值為 9000，單位為 0.01V，換算後為 90 V。", ovp),
+                ("range end as the default", "The default is 1500 in units of 0.01V, that is 15 V.", ovp),
+                ("range end as the default", "預設值為 9000，單位為 0.01V，換算後為 90 V。", ovp.replace("~", "to")),
+                ("range end as the default", "預設值為 9000，單位為 0.01V，換算後為 90 V。", ovp.replace("~", "至")),
+                ("default as a range end", "範圍 1500 ~ 85 V，設定值 8500，單位 0.01V。", ovp),
+                ("the parameter number as a stored value", "參數 05-10，單位 0.01V，即 0.1 V。", ovp),
+                ("negative", "預設 -500，單位 0.01V，即 -5 V。", "Offset | (0.01V) | -500"),
+                ("negative", "預設 500，單位 0.01V，即 5 V。", "Offset | (0.01V) | -500"),
+                ("negative", said.replace("85 V", "-85 V"), ovp),
+                ("thousands separator", "預設 8500，單位 0.01V，即 1,085 V。", ovp),
+                ("correct, plus another number", said + "，上限 95 V。", ovp),
+                ("correct, plus a converted range end", said + "，最高 9000 即 90 V。", ovp),
+                ("correct, plus a wrong formula", said + "，8500 × 0.01V = 86 V。", ovp)):
+            with self.subTest(why=why, text=text):
+                result, claim = self.check(text, quote, "預設值 8500 是幾伏？")
+                self.assertTrue(isinstance(result, str) and result.startswith("numbers not in quote"), result)
+                self.assertNotIn("computed", claim)
+
     def test_formula_parsing_ignores_ranges_pins_and_parameter_numbers(self):
         for text in ("bit 0-1 設成 01", "A1 (Pin 12) 與 GND (Pin 7)", "參數 03-01 與 03-02", "24-48 VDC",
                      "05-03 = 2", "03-01=2"):
