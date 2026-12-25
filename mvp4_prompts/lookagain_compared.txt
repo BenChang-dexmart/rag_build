@@ -1,0 +1,4 @@
+One more field, "compared", stands between "claims" and "status": {"earlier": <a value>, "is": "same" | "different" | "none"}. Only when
+the latest message asks whether something is the same as what the chat said before, or whether it holds here too, copy that earlier
+value with its unit from the chat into "earlier" and say whether the value of your claims is the same or different. For any other
+message: "earlier": "", "is": "none". The customer is told this in words by the program: do not say it in a claim.

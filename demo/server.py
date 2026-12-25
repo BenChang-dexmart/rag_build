@@ -40,6 +40,7 @@ import asked  # noqa: E402
 import desk  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
+import look_again  # noqa: E402
 import mvp3_gpu  # noqa: E402
 import mvp4  # noqa: E402
 import retrieve  # noqa: E402
@@ -827,7 +828,7 @@ class DemoEngine:
             import series_check
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
-        llm_text = again = None
+        llm_text = again = looked = None
         q = {"id": "live", "question": question} | ({"said": chat.lends(question)} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
@@ -851,7 +852,10 @@ class DemoEngine:
             messages = mvp4.messages(question, passages, rows=mvp4.rownum_on(), cases=by_case)  # C (DEXRAG_ROWNUM): row tags
             within = {}
             if chat:  # CASES, AGAIN and ROWNUM are not released with it (deploy/config.py)
-                messages, within["max_tokens"], chat.note["left_out"] = chat.put_in(lambda text: mvp4.messages(question, passages, chat=text), mvp4.MAX_TOKENS)
+                compare = mvp4.complete_on()
+                messages, within["max_tokens"], chat.note["left_out"] = chat.put_in(lambda text: mvp4.messages(question, passages, chat=text, compare=compare), mvp4.MAX_TOKENS)
+                if compare:
+                    within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(x for said in chat.before for x in said)
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
             llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else
@@ -861,6 +865,11 @@ class DemoEngine:
             if mvp4.again_on():
                 ans, again = self.say_again(question, messages, llm_text, passages, ans)
                 llm_s += again["s"] if again else 0.0
+            if passages and look_again.wanted(llm_text):  # DEXRAG_LOOKAGAIN; not on route s1, where one group that answers brings an ask-back
+                second, raw, looked = look_again.run(self, q, passages, chat)
+                llm_s += looked.get("s", 0.0)
+                if second:  # else ans, llm_text and what was dropped stay those of the first reply
+                    ans, llm_text, looked["first"] = second, raw, llm_text
             if by_case and (listed := mvp4.raw_cases(llm_text)):
                 # a row of a hand-over table anywhere in the model's cases, also one the check, the question's condition or the
                 # older edition took out, or beside another status: hr.apply reads only the claims of an answer, or `dropped`
@@ -883,6 +892,10 @@ class DemoEngine:
             trace["llm_raw"] = llm_text
         if again:  # DEXRAG_AGAIN: the second reply, its seconds and the sentences it added (hr.citations reads their passages)
             trace["again"] = again
+        if looked:  # DEXRAG_LOOKAGAIN: the second reply, its seconds, and the first one where llm_raw is now the second
+            trace["lookagain"] = looked
+        if ans.get("completed"):  # DEXRAG_COMPLETE: the model's own words of each sentence the program added to (hr.citations)
+            trace["completed"] = ans["completed"]
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
             ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
         if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before

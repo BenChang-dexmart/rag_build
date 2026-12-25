@@ -28,6 +28,7 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
+import look_again  # noqa: E402  (no engine module either)
 import turn  # noqa: E402  (the chat, no engine module)
 from deploy.config import Config, apply_env, hr_on, sha256_file, t48_conf  # noqa: E402
 
@@ -184,6 +185,7 @@ class T48Pipeline:
         try:
             read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
             chat = turn.talk(req, read.note)
+            look_again.DEADLINE.set(req.get("deadline"))
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}
                 _CAPTURE.set(cap)

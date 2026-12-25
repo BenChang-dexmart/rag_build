@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -265,6 +266,9 @@ def check(question: str, other: str, about: list[str], words: str, chat_: dict, 
         return question, why
     if not searched_only and (left := _not_said(asked._models().sub(" ", asked.half(question)), [*customer, words], chat_["latest"])):
         return question, f"not in the chat: {left}"
+    if (os.environ.get("DEXRAG_COMPLETE") == "1" and other == "same" and asked.compares(before) and not asked.compares(full)
+            and names.now and not _meant(names.now) <= _meant(_products(before)) and asked.follow_up(words, before)):
+        return question, "comparison lost"  # and lost again, the rules put the message beside the question before it
     if _asks_the_same_name(question, state):
         return question, "the same name asked for again"
     if len(full) > asked.LONGEST:
@@ -393,6 +397,7 @@ AGAIN = {  # what the model is told when its reply is not used, by the reason be
     NOT_WISHED: "The customer has asked to be answered in the other language. Write the question in that one, unless the customer has taken this back.",
     "product": "Every product in \"question\" is one the customer has named and has not taken back, as the customer wrote it. "
                "\"about\" has the product the last message names, or else the one it goes on about, and \"question\" names the same.",
+    "comparison lost": "The question before compared products, and the last message brings in another one: write the whole comparison again, with every product.",
     "not in the chat": "Write each number, unit, code and name exactly as it stands in the customer's messages or in the latest reply of the service, and add none.",
     "the same name asked for again": "The customer has replied about that name. Write the question as this reply leaves it.",
     "not understood": "Read the whole chat once more: a short message usually leaves out what was spoken of just before.",

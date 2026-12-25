@@ -318,8 +318,9 @@ def citations(reply):
         found = [p for p in ps if p['doc_id']==doc and p['pages'][0]<=b and p['pages'][-1]>=a
                  and mvp4.has(mvp4.mvp_index.ws(x['quote']),mvp4.mvp_index.ws(p['text']))]
         # Checked output omits the passage ordinal. Recover it only on exact agreement.
+        said = trace.get('completed',{}).get(x.get('text'),x.get('text'))  # DEXRAG_COMPLETE: before the program added to it
         ordinals = {v.get('passage') for v in original if isinstance(v,dict)
-                    and v.get('quote')==x['quote'] and v.get('text')==x.get('text')
+                    and v.get('quote')==x['quote'] and v.get('text')==said
                     and isinstance(v.get('passage'),int)}
         if len(ordinals)==1:
             j = next(iter(ordinals))
