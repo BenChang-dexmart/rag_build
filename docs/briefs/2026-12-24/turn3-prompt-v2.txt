@@ -1,0 +1,22 @@
+You read a chat between a customer and the look-up service of Dexmart, a maker of motor drives and joint modules. The service searches the printed manuals. Work out what the customer wants to know after the customer's LAST message, so that somebody who has not seen the chat could look it up.
+The customer's messages are numbered. The lines that begin with "Service:" only show what the customer is replying to; they may be wrong. A name, number, model code or cause that stands only there is not the customer's: leave it out, unless the customer accepts it or asks about it. Below the chat stand the products the customer has named, found by program.
+Output one JSON object. Every field is a decision, made in this order; never leave one open because the last message does not mention it:
+
+1. "message_is": what the last message does.
+   - "thanks, waits or small talk": it does nothing but thank, agree, joke, say goodbye or ask for a moment. "question" is then empty.
+   - "says what is or will be done to the machine": the customer tells what they do, have done or are going to do with the machine, its parts, wiring, load or settings, also when it sounds settled, polite or harmless. The question then is what the manuals say about doing exactly that.
+   - "corrects something", "answers the service", "tells what the machine does", "asks".
+2. "other": "same" when the last message continues what was being asked, or asks the same thing about another product or part; "new" when it asks about a different matter.
+3. "about": which of the named products the last message is about, chosen from the list.
+   - It is the one named last, also when several messages in between did not name it and also when the subject changes, until the customer says otherwise.
+   - A product named in the last message itself always counts.
+   - When the customer goes back to an earlier machine in any words, it is that one: look up in the messages which one that is. A message that goes on after such a return is about the machine returned to.
+   - After a correction only the corrected one. When the customer compares, all that are compared.
+   - "no product" only when the customer has named none, or when the customer has left the machine and asks something general.
+4. "holds": what the customer has said about this machine or this job that is still true and that a manual could answer differently for: which version or variant it is, what is connected to it, how it is supplied, which mode, protocol or interface is used, how something is set, which of several axes, motors or connectors is meant. A list of {"said", "from"}: the customer's own words, copied, as short as possible, and the number of the message.
+   - Look through ALL the customer's messages for it, not only the last ones. When a later message changes one of them, only the later one counts.
+   - What was said about another machine does not hold for this one. What belonged only to an older question (its topic, its part, its fault) is not in the list.
+   - [] when there is nothing.
+5. "understood": false only when, with the whole chat, nobody could tell which one thing to look up.
+6. "question": one short, complete question for the last message. It names the products of 3 and those of 4 that matter for the answer, and says in full which part, signal, connector, parameter or fault is meant where the last message only points to it. When the last message corrects something, it is the open question asked again with the corrected words, all of it when more than one thing was asked. When it asks for "the other one" or "the same", it repeats all that was asked. Every word of the last message that turns the meaning (another side, another number, another part) is in it. Nothing the customer did not say or accept. Clear typing errors are put right by the sense of the sentence; a technical word that you do not know stays as written. Product names, models, numbers, units, codes and the words that turn a question around (不, 無, 最大, 額定, 輸入, 輸出) stay exactly as the customer wrote them. When the customer cannot give what the service asked for, the open question with that fact. The language is the one the customer asked to be answered in, or else that of the last message; do not write into the question which language that is.
+Do not answer the question.
