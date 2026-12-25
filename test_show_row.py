@@ -217,6 +217,54 @@ def test_an_english_customer_reads_english_around_the_manuals_words():
     assert out["lang"] == "en" and desk.TICKET["en"] in out["text"]
 
 
+# --- the place a row stands in ----------------------------------------------------------------------------------------------------------------
+CN4_ROW, CN5_ROW = "|3|RS232_RXD|驅動器 RS232 RXD|", "|3|X3|數位輸入信號 *|FREE|"
+
+
+@pytest.mark.parametrize("pin,title,other", [(CN4_ROW, "- 通訊信號連接 CN4", "CN5"), (CN5_ROW, "- IO 連接 CN5", "CN4")])
+def test_a_pin_stands_under_its_connector_however_far_above_the_table_it_is_printed(before, pin, title, other):
+    kw = {"passages": [chunk("ev-um", "- IO 連接 CN5\n")], "question": "EV 第 3 腳的名稱？"}
+    r = ask(pin, **kw)
+    assert r["status"] == "answer" and r["reply"].count(title + "\n") == 1 and r["reply"].index(title) < r["reply"].index("Pin No.：3")
+    # and is no answer about another one, whether the question names it or the sentence does; the number check speaks first there
+    raw = said(pin, text=f"{other} 第 3 腳，{ADDED}")
+    assert before(raw=raw, **kw)["trace"]["dropped"][0]["reason"].startswith("numbers ")
+    assert stays(before, raw=raw, **kw) and stays(before, pin, **kw | {"question": f"EV {other} 第 3 腳的名稱？"})
+
+
+def test_a_table_under_the_names_of_several_connectors_is_not_shown(before):
+    row = "| DC+ | Control power input (optional) |"  # CN1, CN2, CN 3 and CN 4 are named one after the other over it
+    assert stays(before, row, passages=[chunk("m1-um-en", row)], question="M1 的 DC+ 腳位？")
+
+
+@pytest.mark.parametrize("doc,row,question", [
+    ("bvp-com-zh", "| 9 | SLIGHT", "BVP 的馬達狀態 9？"), ("bvp-com-en", "| 9 | STO", "What is motor state 9 of the BVP?"),
+    ("dev-com-zh", "| 8 | SLIGHT", "DEV 的馬達狀態 8？"), ("ev-com-en", "| 9 [手冊疑似錯誤", "EV 的馬達狀態 9？"), ("ev-ss-zh", "| DC BUS 低電壓下限", "EV 的 DC BUS 低電壓下限？")])
+def test_a_listed_conflict_is_said_of_a_row_that_runs_over_several_lines(doc, row, question):
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == doc and any(row in x for x in c["text"].split("\n")))
+    line = next(x for x in c["text"].split("\n") if row in x)
+    r = ask(line, passages=[c], question=question)
+    claim, = r["claims"]
+    want = mvp4.conflict_notes(mvp4.lang(question), {"text": " ".join(claim["text"].split()), "quote": line, "cite": [doc, *claim["pages"]]})
+    assert want and all(n in r["reply"] for n in want)
+
+
+@pytest.mark.parametrize("doc,section,line,question", [
+    ("ev-um", "5.4.1.", "參數 08-01「控制模式」設為 0", "EV 用內部 VR 調速的參數？"), ("ev-um", "5.4.1.", "參數 02-10「轉速調整方法」設為 0", "EV 用內部 VR 調速的參數？"),
+    ("ev-um", "5.4.2.", "參數 02-10「轉速調整方法」設為 0", "EV 用外部類比調速的參數？"),
+    ("lc1-com", "2.3.2", "| 數位轉速 No.0 (上位) |", "LC1 寫入寄存器的例子？"), ("lc1-com", "2.3.3", "| 數位轉速 No.0 (上位) |", "LC1 寫入數個寄存器的例子？")])
+def test_words_that_two_sections_print_stand_under_the_heading_of_the_passage(doc, section, line, question):
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == doc and (c["section_title"] or "").startswith(section) and line in c["text"])
+    title = ask(next(x for x in c["text"].split("\n") if line in x), passages=[c], question=question)["reply"].split("\n")[1]
+    assert title.split(" > ")[-1].startswith(section)
+
+
+def test_a_table_drawn_again_under_the_next_heading_stays_under_its_own():
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == "omj1e-ss" and c["section_title"] == "UART" and "Y0 (DOUT)" in c["text"])
+    r = ask("| 1 | Y0 (DOUT) |", passages=[c], question="OMJ1E 的 Y0 在哪一腳？")
+    assert "Interface > IO\n" in r["reply"] and "Y0 (DOUT)" in r["reply"]
+
+
 # --- what the customer sees ---------------------------------------------------------------------------------------------------------------
 def test_it_is_an_answer_with_its_page_and_the_way_to_a_person():
     r = ask(ROW7, ROW8)

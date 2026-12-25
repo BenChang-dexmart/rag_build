@@ -14,6 +14,7 @@ import hr
 import lookup_v3
 import mvp4
 import retrieve
+import strict_check
 
 ROWS = 3  # shown in one reply
 WINDOW = 8  # the most lines a quote runs over
@@ -91,8 +92,15 @@ def found(quote: str, c: dict) -> list[tuple[int, int]]:
     return out
 
 
+def _home(c: dict, k: int, i: int) -> bool:
+    """Line i of the manual stands under the heading that line k of the passage stands under."""
+    near = next((x for x in reversed(c["text"].split("\n")[:k]) if x.startswith("#")), (c["section_title"] or "").split(" > ")[-1])
+    return hr.heading_path(mvp4.src_lines(c["doc_id"]), i)[-1:] == [mvp4.shown_section(ws(near.lstrip("# ")))]
+
+
 def _source(c: dict, k: int) -> int | None:
-    """The line of the manual that line k of the passage is: of several with the same words the one whose neighbours agree the furthest."""
+    """The line of the manual that line k of the passage is: of several with the same words the one under the passage's heading, then the one whose
+    neighbours agree the furthest."""
     sl, lines = mvp4.src_lines(c["doc_id"]), [(ws(x), x.startswith("|")) for x in c["text"].split("\n")]
     same = lambda kk, i: lines[kk] == (sl[i][1], sl[i][2].startswith("|"))  # noqa: E731
 
@@ -103,7 +111,7 @@ def _source(c: dict, k: int) -> int | None:
             while 0 <= kk < len(lines) and 0 <= ii < len(sl) and same(kk, ii):
                 n, kk, ii = n + 1, kk + d, ii + d
         return n
-    hits = {i: run(i) for i, x in enumerate(sl) if c["pages"][0] <= x[0] <= c["pages"][-1] and same(k, i)}
+    hits = {i: (_home(c, k, i), run(i)) for i, x in enumerate(sl) if c["pages"][0] <= x[0] <= c["pages"][-1] and same(k, i)}
     best = [i for i, n in hits.items() if n == max(hits.values())]
     return best[0] if len(best) == 1 else None
 
@@ -157,11 +165,17 @@ def _row(c: dict, k: int, lg: str) -> dict | None:
     written out from a wiring diagram: its columns are not on the page (hr.render)."""
     doc = c["doc_id"]
     sl, tables = mvp4.src_lines(doc), {r[0]: r[2] for r in mvp4.table_rows(doc)}
-    at = mvp4._line_rows(c)[k] or ((_source(c, k),))
+    at, i = mvp4._line_rows(c)[k], _source(c, k)
+    if not at or i is not None and not _home(c, k, at[0]) and _home(c, k, i) and not hr.figures(sl)[i]:  # a drawing's copy never goes before the text's
+        at = (i,)
     table = tables.get(at[0])
     if table is None or table in _alike(doc) or hr.picture(doc, table) == "wiring":
         return None
     tab, (path, above, below) = mvp4.row_tables(doc)[table], hr.surroundings(doc, table)
+    over = _paragraph(doc, above)
+    far = [x for x in strict_check._titles(doc, table) if mvp4.connectors(x) - mvp4.connectors(" ".join([*path, *over]))]
+    if len(far) > 1:  # several connectors are printed over it, and nothing says whose pins these are
+        return None
     cells = [functools.reduce(lookup_v3._cell, col) for col in zip(*(lookup_v3.cells(sl[i][2]) for i in at))]
     names = lookup_v3.cells(sl[tab["head_line"]][2]) if tab["kind"] == "header" else []
     second = [x for i in tab["rows"] if i < at[0] and lookup_v3.subheader(x := lookup_v3.cells(sl[i][2]))][-1:]  # a header row inside the table
@@ -175,7 +189,7 @@ def _row(c: dict, k: int, lg: str) -> dict | None:
     marks = {m[0] for x in [*names, *cells] for m in mvp4.FOOTNOTE.finditer(x)}
     notes = [(mvp4.FOOTNOTE.match(mvp4.NOTE_LABEL.sub("", x)), x) for x in (sl[i][2].strip() for i in below) if lookup_v3.NOTE_LINE.match(x)]
     under = [x for m, x in notes if m and m[0] in marks]
-    return {"text": text, "title": "\n".join([" > ".join(path), *map(say, _paragraph(doc, above))]), "under": [say(x) for x in under], "named": named,
+    return {"text": text, "title": "\n".join([" > ".join(path), *(say(x.lstrip("# ")) for x in far), *map(say, over)]), "under": [say(x) for x in under], "named": named,
             "quote": c["text"].split("\n")[k], "cite": [doc, sl[at[0]][0], sl[at[-1]][0]], "key": (doc, at),
             "row": {"doc": doc, "table": table, "lines": list(at), "title": "", "applies": "", "markers": [], "notes": under,
                     "pairs": [["", mvp4.row_cell(x)] for x in cells], "table_notes": [x for m, x in notes if not m and mvp4.NOTE_LABEL.sub("", x)]}}
@@ -234,6 +248,17 @@ def places(d: dict, chunks: list[dict], lg: str) -> list[dict]:
     return [x for x in out if x]
 
 
+def _elsewhere(said: str, x: dict) -> bool:
+    """`said` names a connector and the row stands under another one: strict_check's rule, which the check does not come to once a number was wrong."""
+    return any(strict_check._connector({"text": said, "quote": r["quote"]}, r["row"]["doc"], [(r["row"]["table"], i) for i in r["row"]["lines"]])
+               for r in x.get("rows", [x]) if "row" in r)
+
+
+def _flat(x: dict) -> dict:
+    """The claim with its words on one line, as the notices read a sentence."""
+    return x | {"text": " ".join(x["text"].split())}
+
+
 def reply(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict | None:
     """The answer (as mvp4.answer gives one, with `showrow`, its first line) in place of `ans`, whose sentences were all taken out; None when `ans`
     is something else, when no quote can be placed, or when a hand-over table is cited or would be shown (hr.apply sees to it then)."""
@@ -245,7 +270,7 @@ def reply(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict
         return None
     lg, kept, more = mvp4.lang(question), [], False
     for d in ans["dropped"]:
-        got = [] if NOT_FROM.match(d["reason"]) else places(d, chunks, lg)
+        got = [] if NOT_FROM.match(d["reason"]) else [x for x in places(d, chunks, lg) if not _elsewhere(question, x) and not _elsewhere(d.get("text") or "", x)]
         more |= not got
         for x in got:
             if all(x["key"] != k["key"] and (x["title"], x["text"]) != (k["title"], k["text"]) for k in kept):
@@ -259,14 +284,14 @@ def reply(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict
         new = [n for n in dict.fromkeys(x["under"]) if n not in under]
         x["text"] = "\n".join([*([x["title"]] if x["title"] != title else []), x["text"], *new])
         title, under = x["title"], under + new
-    kept, _ = mvp4.filter_revisions(kept, lg)
+    kept, _ = mvp4.filter_revisions([_flat(x) | {"shown": x["text"]} for x in kept], lg)
     notices, body = mvp4.Notices(lg), []
     for i, x in enumerate(kept, 1):
-        body.append((f"{i}. " if len(kept) > 1 else "") + f"{x['text']}（{mvp4.where(lg, *x['cite'])}）")
+        body.append((f"{i}. " if len(kept) > 1 else "") + f"{x['shown']}（{mvp4.where(lg, *x['cite'])}）")
         for row in x.get("rows", [x]):
-            body += [n for _, n in notices.of(row | {k: x[k] for k in ("revision_notices",) if k in x})]
+            body += [n for _, n in notices.of(_flat(row) | {k: x[k] for k in ("revision_notices",) if k in x})]
     line = hr.PRINTED[lg][1] if any(x.get("long") for x in kept) else LINE[lg]
     if lg == "en" and re.search("[一-鿿]", " ".join(x["text"] for x in kept)):
         line += " " + IN_CHINESE
     return ans | {"status": "answer", "reply": "\n".join([line, *body, *notices.last(), *([mvp4.LEFT_OUT[lg]] if more else [])]), "showrow": line,
-                  "claims": [{k: x[k] for k in ("text", "passage", "quote", "cite", "revision_notices") if k in x} for x in kept]}
+                  "claims": [{"text": x["shown"]} | {k: x[k] for k in ("passage", "quote", "cite", "revision_notices") if k in x} for x in kept]}
