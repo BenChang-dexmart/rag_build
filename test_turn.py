@@ -636,6 +636,8 @@ def test_the_reply_to_none_consents_to_nothing(site, first, typed):
     body = t.say(typed)
     zh = body["lang"] == "zh"
     assert zh == (desk.lang(first) == "zh") and ("沒有查手冊" if zh else "manuals were not searched") in body["sections"]["answer"][0]["text"]
+    first_step = body["sections"]["next"][0]
+    assert all(x in first_step for x in (("接線", "改設定", "動到機器", "寫成問題", "沒有查過的做法請先不要進行") if zh else ("wiring", "setting", "machine", "as a question", "do not do it before it has been looked up")))
     assert not any(x in body["text"].casefold() for x in (("好", "可以", "沒問題", "收到", "了解", "感謝") if zh else ("okay", "yes", "fine", "sure", "go ahead", "thank")))
 
 

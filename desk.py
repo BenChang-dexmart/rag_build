@@ -405,10 +405,15 @@ FRONT = {  # kind -> (答案, 下一步)
                      ["Type the product model and what you want to look up.", TICKET["en"]])},
     "thanks": {"zh": ("好的，感謝您的詢問。", ["還有其他問題，請直接輸入。"]),
                "en": ("Thank you for contacting us.", ["If you have another question, just type it."])},
-    # a message that asks nothing, by the model's reading (turn.py): in words that agree to nothing, should it have said what will be done
-    "nothing": {"zh": ("這一則訊息沒有要查的項目，所以沒有查手冊。", ["要查規格、參數、警報或接線，請直接輸入問題。"]),
+    # a message that asks nothing, by the model's reading (turn.py): in words that agree to nothing and say what to do first,
+    # should it have said what will be done to the machine
+    "nothing": {"zh": ("這一則訊息沒有要查的項目，所以沒有查手冊。",
+                       ["如果您正要接線、改設定或動到機器，請把要做的動作寫成問題，我會查手冊怎麼規定；沒有查過的做法請先不要進行。",
+                        "要查規格、參數、警報或接線，請直接輸入問題。"]),
                 "en": ("There was nothing to look up in this message, so the manuals were not searched.",
-                       ["To look up a specification, a parameter, an alarm or the wiring, just type the question."])},
+                       ["If you are about to do any wiring, change a setting or work on the machine, type what you want to do as a question and I will "
+                        "look up what the manuals say. Please do not do it before it has been looked up.",
+                        "To look up a specification, a parameter, an alarm or the wiring, just type the question."])},
     "complaint": {"zh": ("抱歉，這次的回覆沒有解決您的問題。", ["請指出哪一項不對，或補充產品型號與要查的項目，再問一次。", TICKET["zh"]]),
                   "en": ("Sorry, that did not solve your problem.",
                          ["Say which part is wrong, or add the product model and what you want to look up, and ask again.", TICKET["en"]])},
