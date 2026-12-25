@@ -1,7 +1,8 @@
 """DEXRAG_SHOWROW=1 (docs/briefs/2026-12-26/showrow-spec.md): the model answered from the manual and the check took every sentence away.
 Where a sentence's quote is printed in the passage it names, the reply is the place itself, in the manual's words and none of the model's: the
 title, each cell of the row under its column name, the page, and the notices any answer on that row has. A quote that is only a title stands for
-the table under it. No check is relaxed and no model is asked; without a quote that can be placed the reply stays "not found"."""
+the table under it. No check is relaxed and no model is asked; without a quote that can be placed the reply stays "not found".
+The DEV drives two motors: where the customer means one of them, a place printed for the other one is not shown (axis_meant, _for_axis)."""
 from __future__ import annotations
 
 import collections
@@ -10,11 +11,13 @@ import json
 import os
 import re
 
+import asked
 import hr
 import lookup_v3
 import mvp4
 import retrieve
 import strict_check
+import turn
 
 ROWS = 3  # shown in one reply
 WINDOW = 8  # the most lines a quote runs over
@@ -116,6 +119,93 @@ def _source(c: dict, k: int) -> int | None:
     return best[0] if len(best) == 1 else None
 
 
+# --- which of the two motors ---------------------------------------------------------------------------------------------------------
+
+_AXIS = re.compile(
+    r"(?<![A-Za-z0-9_])M([12])(?![A-Za-z0-9_]|\.\d|\s*(?:[x×*]\s*\d|螺))"
+    r"|第\s*([12一二])\s*(?:[個顆支隻台組]\s*)?(?:軸|馬達|電機|通道|axis|motor)|第\s*([12一二])\s*顆(?!\s*(?:LED|燈|螺|按|電[阻容池]))"
+    r"|(?<!\d)([12一二])\s*號\s*(?:軸|馬達|電機)"
+    r"|(?:軸|馬達|電機|通道)\s*([12])(?!\.?\d|\s*(?:[顆台個支隻組對極段圈次秒分度%]|k?[WVA](?![A-Za-z])|rpm|r/min))"
+    r"|(?:軸|馬達|電機|通道)\s*([一二])(?=$|[\s的呢嗎是跟和與、，。？?/])"
+    r"|(?<![A-Za-z])(?:axis|motor|channel|ch)\s*(?:no\.?\s*|#\s*)?([12]|one|two)(?![A-Za-z0-9]|\.\d|\s*(?:k?[WVA]|poles?|rpm)(?![A-Za-z]))"
+    r"|(?<![A-Za-z0-9])(first|second|1st|2nd)\s+(?:axis|motor|channel)(?![A-Za-z])", re.I)
+_OTHER = re.compile(r"另外?一?(?:[個顆支隻]|台(?=馬達|電機))?(?:軸|馬達|電機)|另外?一?顆|\bother (?:axis|motor|channel)\b", re.I)
+_AND = r"\s*(?:跟|和|與|及|或|還是|、|/|and|or|vs\.?|than)\s*"
+_M1_DRIVE = re.compile(rf"DEV{_AND}M1(?![A-Za-z0-9])|(?<![A-Za-z0-9])M1(?:{_AND}DEV|\s*(?:系列|驅動器|[這那]台|series|drives?\b(?!\s*enable)))|[這那]一?台\s*的?\s*M1", re.I)
+UNSURE = frozenset({0})  # one of the two is meant and nothing says which: a place that names one is not shown
+
+
+def axes(text: str) -> frozenset[int]:
+    """The motors a text names: 1, 2 (M1, 軸 1, 馬達 1, 第一顆馬達, channel 1, the first motor)."""
+    return frozenset(1 if next(filter(None, m.groups())).casefold() in ("1", "一", "one", "first", "1st") else 2 for m in _AXIS.finditer(asked.half(text)))
+
+
+def _read(text: str, dev: bool | None) -> tuple[frozenset[str], frozenset[int], bool]:
+    """(the products a text of the customer names, the motors, whether an M1 in it may be either). The M1 is a product too, with one motor: it is
+    a motor of the DEV beside the DEV's name or an M2; alone, after the DEV was named (`dev`), nobody can tell."""
+    names = turn._products(text)
+    names = turn._meant(names) | turn._wholes(names)
+    if "m1" not in names:
+        return names, axes(text), False
+    if not _M1_DRIVE.search(text) and ("dev" in names or 2 in axes(text)):
+        return names - {"m1"}, axes(text), False
+    return names, axes(re.sub(r"(?<![A-Za-z0-9])M1(?![A-Za-z0-9])", " ", text, flags=re.I)), bool(dev) and names == {"m1"} and not _M1_DRIVE.search(text)
+
+
+def axis_meant(question: str, said: list[str]) -> frozenset[int]:
+    """The motor of the DEV that is asked about, or nothing: neither is named, both are, or the question is about another product. `said`: the
+    customer's messages, the present one last. The last one that names a motor of the DEV holds; what is said of another product in
+    between is not about the DEV, and does not take its motor away when the chat comes back to it. Then the question as understood."""
+    asks, own, _ = _read(question, True)
+    dev, got, now = None, frozenset(), frozenset()
+    for n, text in enumerate(said, 1):
+        names, now, either = _read(text, dev)
+        if either and n == len(said):  # the understanding step has read this one
+            names, now = (frozenset(), frozenset({1})) if "dev" in asks else (names, now)
+        elif either:
+            names, now = frozenset(), UNSURE
+        if names := names or (asks if n == len(said) else names):
+            dev = "dev" in names
+        if dev is False:
+            now = frozenset()
+        elif not now and len(got) == 1 and _OTHER.search(text):
+            now = frozenset(3 - x if x else x for x in got)
+        got = now or got
+    if dev is False or len(now) == 1:
+        return now
+    if len(own) == 1:
+        return UNSURE if len(got) == 1 and got not in (own, UNSURE) and not now else own
+    return got if len(got) == 1 else frozenset()
+
+
+def _printed_for(text: str) -> frozenset[int]:
+    """The motors a text of the manual names, without the editors' marks. "M1/M2" is each of them alike (條件 (參數 M1/M2)) and names none."""
+    return axes(re.sub(r"M1\s*/\s*M2(?![A-Za-z0-9])", " ", hr.unmarked(text, "zh")))
+
+
+def _apart(cells: list[str]) -> bool:
+    """A row for both motors, its column names among `cells`, says which is whose: a cell or a column for each, or a line for each in the cell
+    that names them and then in every cell with a parameter number or an address too."""
+    cells = [hr.unmarked(x, "zh") for x in cells]
+    whole, lines = {_printed_for(x) for x in cells}, [[_printed_for(y) for y in x.split("<br>")] for x in cells]
+    if {len(a) for a in whole} <= {0, 1}:
+        return len(whole - {frozenset()}) == 2
+    return (any({len(a) for a in cell} == {1} and len(set(cell)) == 2 for cell in lines)
+            and all("<br>" in x for x in cells if mvp4.HEX_RX.search(x) or re.search(r"(?<![\d-])\d\d-\d\d(?![\d-])", x)))
+
+
+def _for_axis(x: dict, want: frozenset[int]) -> bool:
+    """The place is printed for this motor, or names none and holds for both. The nearest words that name one say it: the row with its columns,
+    the lines over the table from the last one up, the headings from the inner one out."""
+    if not want or retrieve.doc_products().get(x["cite"][0]) not in ("dev", "canopen"):
+        return True
+    for r in x.get("rows") or [x]:
+        named = next(filter(None, map(_printed_for, r["near"])), want)
+        if named != want and not r.get("apart"):
+            return False
+    return True
+
+
 # --- what is printed ---------------------------------------------------------------------------------------------------------------
 
 def _clean(text: str, lg: str) -> str:
@@ -186,10 +276,16 @@ def _row(c: dict, k: int, lg: str) -> dict | None:
         text = ("\n" if any("\n" in x for x in parts) or sum(map(len, parts)) > 100 else "｜").join(parts)
     else:  # no one name for each cell: the lines as they stand under each other
         text = "\n".join("｜".join(filter(None, map(say, x))) for x in [names, *second, cells] if any(x))
+    row = [*names, *(y for x in second for y in x), *cells]
     marks = {m[0] for x in [*names, *cells] for m in mvp4.FOOTNOTE.finditer(x)}
-    notes = [(mvp4.FOOTNOTE.match(mvp4.NOTE_LABEL.sub("", x)), x) for x in (sl[i][2].strip() for i in below) if lookup_v3.NOTE_LINE.match(x)]
+    own, fig, last = mvp4.connectors(" ".join([*path, *over, *far])), hr.figures(sl), hr.last_line(doc, table)
+    # from the title of the next connector on, the notes are its own
+    beyond = next((i for i in range(last + 1, max(below, default=last) + 1) if own and fig[i] == fig[last] and not lookup_v3.NOTE_LINE.match(sl[i][2].strip())
+                   and mvp4.connectors(sl[i][2]) - own), len(sl))
+    notes = [(mvp4.FOOTNOTE.match(mvp4.NOTE_LABEL.sub("", x)), x) for x in (sl[i][2].strip() for i in below if i < beyond) if lookup_v3.NOTE_LINE.match(x)]
     under = [x for m, x in notes if m and m[0] in marks]
     return {"text": text, "title": "\n".join([" > ".join(path), *(say(x.lstrip("# ")) for x in far), *map(say, over)]), "under": [say(x) for x in under], "named": named,
+            "near": [" | ".join(row), *over[::-1], *far, *path[::-1]], "apart": _apart(row),
             "quote": c["text"].split("\n")[k], "cite": [doc, sl[at[0]][0], sl[at[-1]][0]], "key": (doc, at),
             "row": {"doc": doc, "table": table, "lines": list(at), "title": "", "applies": "", "markers": [], "notes": under,
                     "pairs": [["", mvp4.row_cell(x)] for x in cells], "table_notes": [x for m, x in notes if not m and mvp4.NOTE_LABEL.sub("", x)]}}
@@ -202,7 +298,8 @@ def _text(c: dict, a: int, b: int, lg: str) -> dict | None:
         return None
     over = [] if lines[0].startswith("[圖]") else _paragraph(doc, range(max(0, i - ABOVE), i))
     sl = mvp4.src_lines(doc)
-    return {"text": "\n".join(filter(None, (_clean(x, lg) for x in [*over, *lines]))), "title": " > ".join(hr.heading_path(sl, i)), "under": [],
+    path = hr.heading_path(sl, i)
+    return {"text": "\n".join(filter(None, (_clean(x, lg) for x in [*over, *lines]))), "title": " > ".join(path), "under": [], "near": ["\n".join(lines), *over[::-1], *path[::-1]],
             "quote": "\n".join(lines), "cite": [doc, sl[i][0], sl[i][0]], "key": (doc, i)}
 
 
@@ -224,7 +321,8 @@ def _under(c: dict, k: int, lg: str) -> dict | None:
     return {"text": "｜".join(filter(None, (_clean(x, lg) for x in lookup_v3.cells(sl[tab["head_line"]][2])))) if long else
             ("\n\n" if any("\n" in x["text"] for x in rows) else "\n").join(x["text"] for x in rows),
             "title": rows[0]["title"], "under": [] if long else [n for x in rows for n in x["under"]], "quote": "\n".join(lines[k:at[-1] + 1]),
-            "cite": [doc, min(x["cite"][1] for x in rows), max(x["cite"][2] for x in rows)], "key": (doc, table, "table"), "rows": [] if long else rows, "long": long}
+            "cite": [doc, min(x["cite"][1] for x in rows), max(x["cite"][2] for x in rows)], "key": (doc, table, "table"), "rows": [] if long else rows, "long": long,
+            "near": [sl[tab["head_line"]][2], *rows[0]["near"][1:]]}
 
 
 def places(d: dict, chunks: list[dict], lg: str) -> list[dict]:
@@ -259,18 +357,19 @@ def _flat(x: dict) -> dict:
     return x | {"text": " ".join(x["text"].split())}
 
 
-def reply(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict | None:
+def reply(question: str, raw: str | None, ans: dict, chunks: list[dict], said: list[str] = ()) -> dict | None:
     """The answer (as mvp4.answer gives one, with `showrow`, its first line) in place of `ans`, whose sentences were all taken out; None when `ans`
-    is something else, when no quote can be placed, or when a hand-over table is cited or would be shown (hr.apply sees to it then)."""
+    is something else, when no quote can be placed or only one for the other motor, or when a hand-over table is cited or would be shown (hr.apply sees to it then).
+    `said`: the customer's messages behind the question, the present one last."""
     import infer_scope
     try:
         if ans["status"] != "abstain" or json.loads(raw)["status"] != "answer":
             return None
     except (ValueError, KeyError, TypeError):
         return None
-    lg, kept, more = mvp4.lang(question), [], False
+    lg, kept, more, want = mvp4.lang(question), [], False, axis_meant(question, list(said) or [question])
     for d in ans["dropped"]:
-        got = [] if NOT_FROM.match(d["reason"]) else [x for x in places(d, chunks, lg) if not _elsewhere(question, x) and not _elsewhere(d.get("text") or "", x)]
+        got = [] if NOT_FROM.match(d["reason"]) else [x for x in places(d, chunks, lg) if _for_axis(x, want) and not _elsewhere(question, x) and not _elsewhere(d.get("text") or "", x)]
         more |= not got
         for x in got:
             if all(x["key"] != k["key"] and (x["title"], x["text"]) != (k["title"], k["text"]) for k in kept):

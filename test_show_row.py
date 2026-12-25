@@ -265,6 +265,100 @@ def test_a_table_drawn_again_under_the_next_heading_stays_under_its_own():
     assert "Interface > IO\n" in r["reply"] and "Y0 (DOUT)" in r["reply"]
 
 
+# --- the two motors of the DEV ----------------------------------------------------------------------------------------------------------------
+CN7 = chunk("dev-ss", "|M1 SPD-OUT|")
+PIN1, PIN2, PIN0 = "|12|YH1|高速數位出 YH1|M1 SPD-OUT|", "|16|YH3|高速數位出 YH3|M2 SPD-OUT|", "|5|GND|信號地 GND|-|"
+FEEDS = chunk("dev-com-zh", "| 01-06<br>01-22 |")  # a line for each motor in the cells of one row
+OUTPUT = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-com-zh" and "| 06-20 |" in c["text"])
+LINE_PAIR, LINE_BOTH = (next(x for x in c["text"].split("\n") if k in x) for c, k in ((FEEDS, "| 01-06<br>01-22 |"), (OUTPUT, "| 06-20 |")))
+
+
+def in_chat(*messages, asks):
+    import turn
+    return turn.Talk({"before": [[x, "答"] for x in messages[:-1]], "latest": messages[-1]}, {}, asks)
+
+
+def pins(r):
+    return [n for n in ("12", "16") if f"Pin：{n}｜" in r["reply"] or f"Pin: {n}｜" in r["reply"]]
+
+
+@pytest.mark.parametrize("question,shown", [
+    ("DEV 第二軸的轉速輸出？", ["16"]), ("DEV 第 1 顆馬達的轉速輸出？", ["12"]), ("DEV 馬達2 的轉速輸出？", ["16"]), ("DEV 軸 1 的轉速輸出？", ["12"]), ("DEV 的 M2 轉速輸出？", ["16"]),
+    ("DEV M1 的轉速輸出？", ["12"]), ("Speed output of the second motor of the DEV?", ["16"]), ("Speed output of the DEV, axis 1?", ["12"]),
+    ("DEV M1 跟 M2 的轉速輸出？", ["12", "16"]), ("DEV 的轉速輸出？", ["12", "16"]), ("DEV 的馬達一直沒有轉速輸出？", ["12", "16"]), ("DEV 馬達 2 極的轉速輸出？", ["12", "16"])])
+def test_a_row_printed_for_the_other_motor_is_not_shown(question, shown):
+    assert pins(ask(PIN1, PIN2, passages=[CN7], question=question)) == shown
+
+
+def test_only_the_other_motor_is_not_found_and_a_row_for_both_is_as_before(before):
+    kw = {"passages": [CN7], "question": "DEV 第二軸的轉速輸出？"}
+    assert stays(before, PIN1, **kw)
+    ground = next(x for x in CN7["text"].split("\n") if "|GND|" in x)
+    assert "GND" in ask(ground, **kw)["reply"]
+
+
+@pytest.mark.parametrize("motor", ["第一軸", "第二軸"])
+def test_a_row_for_both_is_shown_where_it_says_which_is_whose(before, motor):
+    r = ask(LINE_PAIR, passages=[FEEDS], question=f"DEV {motor}的編碼器解析度？")
+    assert "01-06\n　01-22" in r["reply"] and "M2 編碼器解析度" in r["reply"]
+    assert stays(before, LINE_BOTH, passages=[OUTPUT], question=f"DEV {motor}的輸出 Y3 功能？")
+    assert ask(LINE_BOTH, passages=[OUTPUT], question="DEV 的輸出 Y3 功能？")["trace"].get("showrow")
+
+
+def test_a_row_with_one_address_for_two_motors_does_not_say_whose_it_is(before):
+    c = chunk("dev-um-en", "| 07-02<br>07-18 |")
+    row = next(x for x in c["text"].split("\n") if "| 07-02<br>07-18 |" in x)
+    assert stays(before, row, passages=[c], question="DEV 第二軸的 Kp 參數？") and ask(row, passages=[c], question="DEV 的 Kp 參數？")["status"] == "answer"
+
+
+def test_what_stands_beside_each_other_or_holds_for_each_alike_is_shown():
+    for doc, key, question in (("dev-um-en", "| U1 | Motor 1 Output U", "DEV 第二軸的 U 相端子？"), ("dev-com-zh", "| 2 | RUN | 速度或 Duty", "DEV 第二軸的馬達狀態 2？")):
+        c = chunk(doc, key)
+        assert ask(next(x for x in c["text"].split("\n") if key in x), passages=[c], question=question)["trace"].get("showrow")
+
+
+def test_the_heading_says_whose_a_row_is_that_names_no_motor(before):
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "馬達 1 速度控制" in (c["section_title"] or "") and "201h (200h+ID)" in c["text"])
+    row = next(x for x in c["text"].split("\n") if "201h (200h+ID)" in x)
+    assert "10.3" in ask(row, passages=[c], question="DEV 第一顆馬達用 PDO 控制速度？")["reply"]
+    assert stays(before, row, passages=[c], question="DEV 第二顆馬達用 PDO 控制速度？")
+
+
+@pytest.mark.parametrize("messages,asks,shown", [
+    (["DEV 第二顆馬達的端子？", "轉速輸出呢"], "DEV 的轉速輸出？", ["16"]),  # the chat says it, the question made of it does not
+    (["DEV 的端子？", "轉速輸出呢"], "DEV 第二軸的轉速輸出？", ["16"]),
+    (["DEV 第二顆馬達的端子？", "第一顆的轉速輸出呢"], "DEV 的轉速輸出？", ["12"]),
+    (["DEV 第一軸的端子？", "另一軸的轉速輸出呢"], "DEV 的轉速輸出？", ["16"]),
+    (["DEV 第一軸的端子？", "轉速輸出呢"], "DEV 第二軸的轉速輸出？", []),  # the chat and the reading of it say two things
+    (["DEV 第一軸弄好了，第二軸呢", "轉速輸出"], "DEV 第二軸的轉速輸出？", ["16"]),
+    (["DEV 第二軸的端子？", "BVP 的電壓？", "回到 DEV，轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
+    (["BVP 第二軸的電壓？", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["12", "16"]),  # said of another product
+    (["第二軸的端子？", "DEV", "轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
+    (["DEV 第二軸的端子？", "M1 驅動器的電壓？", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["16"]),  # the product
+    (["DEV 第二軸的端子？", "DEV 跟 M1 差在哪", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
+    (["DEV 第二軸的端子？", "那 M1 的呢", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", []),  # the product or the motor
+    (["DEV 第二軸的端子？", "M1 的轉速輸出呢"], "DEV M1 的轉速輸出？", ["12"])])
+def test_the_last_message_that_names_a_motor_of_the_dev_holds(messages, asks, shown):
+    r = ask(PIN1, PIN2, passages=[CN7], question=asks, chat=in_chat(*messages, asks=asks))
+    assert pins(r) == shown and (r["status"] == "answer") == bool(shown)
+
+
+def test_the_m1_is_a_product_of_its_own_and_other_products_have_one_motor():
+    c = chunk("m1-um-zh", "| 01-03 | M1 馬達極數")
+    row = next(x for x in c["text"].split("\n") if "| 01-03 |" in x)
+    for messages in (["M1 的馬達極數？"], ["DEV 第二軸的端子？", "M1 驅動器的馬達極數？"]):
+        assert "01-03" in ask(row, passages=[c], question="M1 的馬達極數？", chat=in_chat(*messages, asks="M1 的馬達極數？"))["reply"]
+    assert show_row.axis_meant("BVP 的 PDO？", ["DEV 第二軸的 PDO？", "BVP 的呢"]) == show_row.axis_meant("M1 的呢？", ["DEV 第二軸？", "M1 的呢"]) == frozenset()
+
+
+def test_the_notes_of_the_next_connector_are_not_printed_under_this_one():
+    c = chunk("ev-um", "- IO 連接 CN5\n")
+    cn4, = show_row.places({"passage": 1, "quote": CN4_ROW}, [c], "zh")
+    cn5, = show_row.places({"passage": 1, "quote": CN5_ROW}, [c], "zh")
+    assert not any("15 Pin" in x for x in cn4["row"]["table_notes"]) and "15 Pin" not in ask(CN4_ROW, passages=[c], question="EV CN4 第 3 腳的名稱？")["reply"]
+    assert "* 功能可使用參數設定。" in cn5["under"]
+
+
 # --- what the customer sees ---------------------------------------------------------------------------------------------------------------
 def test_it_is_an_answer_with_its_page_and_the_way_to_a_person():
     r = ask(ROW7, ROW8)
