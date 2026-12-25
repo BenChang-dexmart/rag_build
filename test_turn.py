@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 from types import SimpleNamespace
 from unittest import mock
@@ -157,7 +158,7 @@ def test_a_question_that_stands_in_the_chat_is_looked_up_as_it_is(pipe, kind):
         assert (out["question"], pipe.engine.asked[-1]) == (question, question)
         assert out["reply"]["trace"]["turn"]["used"] and out["reply"]["trace"]["turn"]["other"] == "same"
     (system, user), max_tokens, timeout = pipe.engine.chats[0]
-    assert (system["content"], max_tokens, timeout) == (turn.PROMPT.read_text("utf-8"), 500, 20)
+    assert (system["content"], max_tokens, timeout) == (turn.PROMPT.read_text("utf-8"), 500, 45)
     assert user["content"] == (f"Customer 1: {before}\nService: 合成回覆\nCustomer 2 (the LAST message): 再查一次\n\n"
                                "Products the customer has named: DEV (message 1). Named last: DEV.")
 
@@ -188,6 +189,28 @@ def test_whatever_fails_goes_the_way_it_goes_today(pipe, said):
         assert outcome(pipe, req) == as_today
         note = pipe.run_request(req)["reply"]["trace"]["turn"]
         assert note["used"] is False and note["why"] and "s" in note
+
+
+def test_the_second_call_has_the_time_the_answer_leaves(pipe):
+    before = f"DEV 的{ITEM}"
+    req = request("那外殼呢", before)
+    as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
+    for left, second in ((60, 45), (20, 20), (0, None), (-100, None)):  # beside the longest answer; -100: it waited long for its turn
+        pipe.engine.chats.clear()
+        pipe.engine.said = [{"question": f"DEV 的 77 {OTHER_ITEM}"}, {"question": f"DEV 的{OTHER_ITEM}"}]
+        late = req | {"deadline": time.time() + turn.ANSWER_S + left}
+        out = outcome(pipe, late)
+        timeouts = [t for *_, t in pipe.engine.chats]
+        assert timeouts[0] == turn.TIMEOUT_S and len(timeouts) == (2 if second else 1), left
+        assert out["question"] == f"DEV 的{OTHER_ITEM}" and second - 2 < timeouts[1] <= second if second else out == as_today, left
+    # a first question with only its language against it is used, without a second call
+    pipe.engine.chats.clear()
+    pipe.engine.said = {"question": f"DEV 的{OTHER_ITEM}"}
+    out = pipe.run_request({"question": "那外殼呢", "state": {"last": before}, "deadline": time.time() + turn.ANSWER_S,
+                            "chat": turn.chat([record(before), record("please answer in English")], before, None)})
+    assert (out["question"], out["reply"]["trace"]["turn"]["second"], len(pipe.engine.chats)) == (f"DEV 的{OTHER_ITEM}", "TimeoutError", 1)
+    # one whole call and the longest answer fit in the service's time; two do not
+    assert turn.TIMEOUT_S + turn.ANSWER_S <= T48["budget_s"]["auto"] < 2 * turn.TIMEOUT_S + turn.ANSWER_S
 
 
 def test_a_broken_chat_or_check_goes_the_way_it_goes_today(pipe, monkeypatch):

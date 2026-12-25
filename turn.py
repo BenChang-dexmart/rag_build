@@ -24,7 +24,8 @@ PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_syste
 KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", "says what is or will be done to the machine", "thanks, waits or small talk"]
 SMALL_TALK, NO_PRODUCT = KINDS[-1], "no product"
 CHARS = 16000  # of the chat the model reads (deploy/config.py MAX_MODEL_LEN); the oldest messages go first, whole
-TIMEOUT_S, MAX_TOKENS = 20, 500  # of one call; there are two at most
+TIMEOUT_S, MAX_TOKENS = 45, 500  # of one call; there are two at most. Beside other work: 10 s at the median, 24 s at 90 %, 45 s at most (227 calls, 2026-12-25)
+ANSWER_S = 175  # kept free for the answer: 171 s at most, 114 s at 99 % (4,293 replies of host run 7, without this step)
 CUSTOMER, SERVICE = "Customer", "Service"
 LINE = {"zh": "您要查的是：", "en": "Looking up: "}
 
@@ -335,8 +336,10 @@ def given(chat_: dict, words: str, names: Named) -> list[dict]:
     return [{"role": "system", "content": PROMPT.read_text("utf-8")}, {"role": "user", "content": "\n".join(lines)}]
 
 
-def call(engine, words: str, messages: list[dict], schema: dict) -> str:
-    return engine.call_llm(words, messages, schema=schema, max_tokens=MAX_TOKENS, timeout=TIMEOUT_S)
+def call(engine, words: str, messages: list[dict], schema: dict, timeout: float) -> str:
+    if timeout <= 0:
+        raise TimeoutError("no time left before the answer")
+    return engine.call_llm(words, messages, schema=schema, max_tokens=MAX_TOKENS, timeout=timeout)
 
 
 def read(req: dict, engine) -> Read:
@@ -346,12 +349,14 @@ def read(req: dict, engine) -> Read:
         return Read()
     note = {"used": False}
     try:
-        return _read(req["question"].strip(), req["chat"], req.get("state"), engine, note)
+        return _read(req["question"].strip(), req["chat"], req.get("state"), engine, note, req.get("deadline"))
     except Exception as e:  # noqa: BLE001 — whatever fails, the turn is read by the rules
         return Read(note=note | {"why": type(e).__name__})
 
 
-def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict) -> Read:
+def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadline: float | None = None) -> Read:
+    """`deadline`: the web side's, wall clock. Two whole calls and the longest answer do not fit in it (deploy/config.py budget_s),
+    so the second call has the time that is left."""
     from demo import server
     state, words = chat_["state"] or {}, _one_line(typed)
     waiting, last = state.get("pending") or "", chat_["last"] or ""
@@ -362,8 +367,9 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict) -> Rea
 
     def reply(first: Taken | None = None) -> Taken:
         t0 = time.perf_counter()
+        left = deadline - time.time() - ANSWER_S if first and deadline is not None else TIMEOUT_S
         try:
-            note["said"] = call(engine, words, messages, schema)
+            note["said"] = call(engine, words, messages, schema, min(TIMEOUT_S, left))
         finally:
             note["s"] = round(note.get("s", 0) + time.perf_counter() - t0, 3)
         return take(note["said"], words, chat_, names, first)
