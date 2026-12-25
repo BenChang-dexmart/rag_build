@@ -1124,20 +1124,39 @@ COMPARED = {"zh": {"same": "和前面說的 {} 一樣。", "different": "和前�
             "en": {"same": "This is the same as the {} given before. ", "different": "This is not the same as the {} given before. "}}
 
 
+# 24 ~ 60 VDC, 24 V 以上、60 V 以下. 24 和 60 V may be two values as well: taken for a range, the program then only says less
+_SPAN = re.compile(r"([-+]?\d+(?:\.\d+)?)\s?(" + _UNIT + r"(?![A-Za-z0-9]))?\s*(?:[~–—-]|以上[,、]?|[,、]\s*最[高大]為?|(?:以上)?[至到和與]|\bto\b|\band\b)\s*"
+                   r"([-+]?\d+(?:\.\d+)?)\s?(" + _UNIT + r"(?![A-Za-z0-9]))?")
+
+
+def _told(text: str) -> str:
+    import lookup_v3
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", text))
+    return lookup_v3.TOKEN.sub(" ", re.sub(r"\bdeg\s?C\b", "°C", re.sub(r"\brpm\b", "r/min", text, flags=re.I)))
+
+
 def told_values(text: str) -> set[tuple[str, Decimal]]:
     """The values of a text, each with its kind: the unit, or the letters before the number (CN5); '' for a number alone. Parameter
     numbers and addresses are none."""
-    import lookup_v3
-    text = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", text))
-    text = lookup_v3.TOKEN.sub(" ", re.sub(r"\bdeg\s?C\b", "°C", re.sub(r"\brpm\b", "r/min", text, flags=re.I)))
     kind = lambda m: unit_key(m[3]) if m[3] else re.sub(r"[-_]", "", m[1] or "").lower()  # noqa: E731
-    return {(kind(m), Decimal(m[2])) for m in _VALUE.finditer(text)}
+    return {(kind(m), Decimal(m[2])) for m in _VALUE.finditer(_told(text))}
+
+
+def in_a_range(value: tuple[str, Decimal], text: str) -> bool:
+    """The value, as told_values gives it (without its sign), lies in a range the text prints."""
+    kind, number = value
+    for m in _SPAN.finditer(re.sub(r"±\s?(\d+(?:\.\d+)?)", r";-\1 ~ \1", _told(text))):
+        ends = Decimal(m[1]), Decimal(m[3])
+        if kind in ("", unit_key(m[4] or m[2] or "")) and min(ends) <= number <= max(map(abs, ends)):
+            return True
+    return False
 
 
 def compared(o: dict, kept: list[dict], chat: str | None, lg: str) -> str:
     """The sentence that says whether the value is the one given earlier in the chat, or "". The model says which value it compared
-    with and what it found; it is printed only when the value stands in the chat and the values of the sentences agree: the same
-    one in each of them, or another one of the same kind and that one in none."""
+    with and what it found; it is printed only when the value stands in `chat`, our earlier replies, and the values of the sentences
+    agree: the same one in each of them, or another one of the same kind and that one in none. Never "not the same" for one value inside
+    a range of the answer, and what only the customer said is not compared with: 48 V is not 24 ~ 60 V, nor a limit of 60 V, and is right for both."""
     got = o.get("compared")
     earlier, found = (str(got.get("earlier") or "").strip(), got.get("is")) if chat and isinstance(got, dict) else ("", None)
     close = lambda x: re.sub(r"\s+", "", x)  # noqa: E731
@@ -1149,7 +1168,8 @@ def compared(o: dict, kept: list[dict], chat: str | None, lg: str) -> str:
     values = {v for v in values if v[0]} or values if found == "different" else values
     every = set().union(*now)
     if not values or (not all(values <= x for x in now) if found == "same" else
-                      values & every or not {k for k, _ in values} <= {k for k, _ in every}):
+                      values & every or not {k for k, _ in values} <= {k for k, _ in every} or
+                      not _SPAN.search(_told(earlier)) and any(in_a_range(v, cl["text"]) for v in values for cl in kept)):
         return ""
     return COMPARED[lg][found].format(earlier)
 
@@ -1746,7 +1766,7 @@ def with_more(q: dict, out: dict, chunks: list[dict], ans: dict, more: list[dict
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact", more: list[dict] = ()) -> dict:
     """more: checked sentences of said_again, printed behind the model's first ones; what the check took out stays in
     `dropped` and the reply still says so. S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
-    CASES_SCHEMA; its cases take the place of the claims in everything below. q["said"]: _checked's `said`; q["chat"]: the chat before the latest
+    CASES_SCHEMA; its cases take the place of the claims in everything below. q["said"]: _checked's `said`; q["chat"]: our replies before the latest
     message, for `compared`. `completed` (DEXRAG_COMPLETE): each sentence the program added to -> the model's own."""
     lg, own = lang(q["question"]), q.get("said")
     if chunks is None:

@@ -124,6 +124,28 @@ def test_same_or_different_is_said_only_when_the_values_agree_with_it(earlier, f
     assert line == (f"和前面說的 {earlier} {want}。" if want else "")
 
 
+@pytest.mark.parametrize("earlier,said,want", [
+    ("48 VDC", "電源輸入範圍為 24 ~ 60 VDC。", False), ("48 VDC", "可接 24 VDC 至 60 VDC。", False), ("48 VDC", "The supply is 24 to 60 VDC.", False), ("48 VDC", "It is between 24 and 60 VDC.", False),
+    ("48 VDC", "須為 24 V 以上、60 V 以下。", False), ("48 VDC", "最低 24 VDC，最高為 60 VDC。", False), ("60 VDC", "範圍為 24–60 VDC。", False), ("5 V", "輸入為 ±10 V。", False), ("10 ℃", "溫度為 -20 ~ -5 ℃。", False), ("1500", "範圍為 1 ~ 15,000 ms。", False),
+    ("72 VDC", "電源輸入範圍為 24 ~ 60 VDC。", True), ("12 ~ 70 VDC", "電源輸入範圍為 24 ~ 60 VDC。", True), ("48 VDC", "24 V 機種為 38 VDC，60 V 機種為 62 VDC。", True), ("48 VDC", "上限為 60 VDC（10 ~ 90 %RH）。", True), ("24 V", "電壓為 12 V ±10 %。", True), ("4 V", "參數 03-05 為 60 V。", True)])
+def test_a_value_inside_the_range_of_the_answer_is_not_called_another_one(earlier, said, want):
+    line = M.compared({"compared": {"earlier": earlier, "is": "different"}}, [{"text": said}], f"前面的值為 {earlier}。", "zh")
+    assert line == (f"和前面說的 {earlier} 不一樣。" if want else "")
+
+
+def test_a_value_only_the_customer_gave_is_not_compared_with(site, monkeypatch):  # noqa: F811
+    """48 V of the customer's own supply beside a limit of 60 V: not the same, and no trouble."""
+    monkeypatch.setenv("DEXRAG_COMPLETE", "1")
+    seen, real = [], M.answer
+    monkeypatch.setattr(M, "answer", lambda q, *a, **k: seen.append(q.get("chat")) or real(q, *a, **k))
+    svc = site(DEXRAG_COMPLETE="1")
+    t = Talk(svc)
+    shown = t.say("我的電源是 48 VDC，DEV 的繞線溫度上限")["text"]
+    svc.engine.said = {"question": "DEV 的外殼材質"}
+    t.say("那外殼材質呢")
+    assert seen[-1] == shown and "48 VDC" not in shown
+
+
 def test_the_line_opens_the_first_sentence_and_needs_a_chat():
     r = row(*RGN)
     text = "05-22（回生放電保護）的預設值為 2000。"

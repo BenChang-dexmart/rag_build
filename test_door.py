@@ -193,6 +193,15 @@ def test_what_cannot_be_looked_up_stays_an_accident(at_door):
     assert svc.ask({"question": UNKNOWN, "conversation_id": "00000000-0000-4000-8000-000000000000"})[0] == 404
 
 
+def test_a_person_is_offered_where_the_joined_question_is_too_long(at_door):
+    """Neither the message nor the question that waits is too long, both together are: the worker takes neither."""
+    svc = at_door()
+    waits = {"pending": "DEV 的" + "參數設定" * 100, "candidates": ["DEV", "LC1"]}
+    code, body, _ = svc.ask({"question": KNOWN + "，" + "請問接線方式" * 70, "state": waits})
+    assert code == 413 and body["desk"] == "rejected" and body["text"].startswith(IF_NOW + "\n\n")
+    assert body["ticket_offer"] == "engineering" and body["request_id"]
+
+
 # --- a person ---
 def test_a_person_is_wanted(at_door):
     svc = at_door()

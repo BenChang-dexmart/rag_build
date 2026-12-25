@@ -855,7 +855,7 @@ class DemoEngine:
                 compare = mvp4.complete_on()
                 messages, within["max_tokens"], chat.note["left_out"] = chat.put_in(lambda text: mvp4.messages(question, passages, chat=text, compare=compare), mvp4.MAX_TOKENS)
                 if compare:
-                    within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(x for said in chat.before for x in said)
+                    within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(shown for _, shown in chat.before)
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
             llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else

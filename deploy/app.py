@@ -730,6 +730,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if body.get("desk") in ("trouble", "rejected") and (desk.danger(q) or desk.danger(opened)):  # as desk.layout, without the engine
             warning = desk.safety(body["lang"], rec["trace"])
             body |= {"warning": warning, "text": warning + "\n\n" + body["text"]}
+            if read:  # DEXRAG_DOOR: what the rules take for an accident got this far, and the desk's `rejected` offers nobody
+                body["ticket_offer"] = body.get("ticket_offer") or "engineering"
         elif read and (read.get("said") or after_all) and (desk.danger(q) or after_all) and "warning" not in body and body.get("desk") not in (None, "danger"):
             warning = desk.safety(body["lang"], rec["trace"])  # a reply without the engine: a person, nothing to look up
             body |= {"warning": warning, "text": warning + "\n\n" + body["text"], "ticket_offer": body.get("ticket_offer") or "engineering"}
