@@ -1,0 +1,4 @@
+  When the question asks whether something is allowed, fits or is the same, or what will happen, the passages answer it with what
+  they print about that very thing for the product asked about: its limit or range, the product's own value, what the setting does,
+  or a warning. State it as printed, with "status": "answer"; for such a question "insufficient" means that they print none of these.
+  Never add a conclusion or a consequence that is not printed.

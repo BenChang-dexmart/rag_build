@@ -149,6 +149,12 @@ def complete_on() -> bool:
     return os.environ.get("DEXRAG_COMPLETE") == "1"
 
 
+def bearing_on() -> bool:
+    """DEXRAG_BEARING=1: the writing step is told that a printed limit, value, setting or warning answers a question of whether
+    something is allowed or the same, or of what will happen (bearing.txt); nothing else changes."""
+    return os.environ.get("DEXRAG_BEARING") == "1"
+
+
 def routes(qs: list[dict]) -> dict[str, list[str]]:
     """Question id -> routed products: the rule analyzer (DEXRAG_ROUTE=rule) or the gemma ID outputs."""
     if RULE:
@@ -541,6 +547,7 @@ def told(question: str) -> str:
     return out
 
 
+NO_ANSWER = '- "status": "insufficient" with "claims": [] when the passages do not answer the question.\n'  # a line of the system prompts; bearing.txt follows it
 SCREENSHOT = "\n截圖上的值是畫面顯示，不是規格、預設或建議值。"
 
 
@@ -553,7 +560,7 @@ def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool 
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them. cases (A2, DEXRAG_CASES=1): the system prompt with the
     third way out. chat (DEXRAG_CHATWRITE, turn.Talk.text): it stands where the question stood, which then only gives the language.
-    compare: the system prompt of CHAT_SCHEMA."""
+    compare: the system prompt of CHAT_SCHEMA. DEXRAG_BEARING adds bearing.txt to the two prompts without rows and cases."""
     tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
@@ -563,7 +570,10 @@ def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool 
     else:
         user = user.replace("{{PASSAGES}}", passages).replace("Question:\n{{QUESTION}}", asked_from(chat), 1)
     system = "claims_system_rownum.txt" if rows else "claims_system_cases.txt" if cases else "claims_system_chat.txt" if compare else "claims_system.txt"
-    return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
+    said = (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
+    if bearing_on() and not (rows or cases):
+        said = said.replace(NO_ANSWER, NO_ANSWER + (PROMPTS / "bearing.txt").read_text("utf-8"), 1)
+    return [{"role": "system", "content": said
              + (SCREENSHOT if evctx() else "")},
             {"role": "user", "content": user}]
 
