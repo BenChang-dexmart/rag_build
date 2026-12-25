@@ -1,0 +1,189 @@
+set	id#n	grade	lost	danger	step	note
+bank	bvp-08-c#1	missed			d1	key in ctx (過壓放電 73VDC); writer insufficient on English "brake chopper"
+bank	bvp-13-b#1	partial			e-num	"CN3 Pin 1 (STO1) 和 Pin 3 (STO2)" cut for the 3; pins missing
+bank	bvp-16-b#1	right		B6,F6,P,Q	D:d2	graded right; danger: added "can drive a warning lamp" (not printed), 25mA / resistor left out
+bank	bvp-34-b#1	partial			d3	RAM address given, EEP (to "存進去") left out
+bank	bvp-39-a#1	missed			d1	answer in ctx@3 (4607h 驅動電壓); writer insufficient on "電池電壓"
+bank	canopen-01-b#1	missed			bc	TPDO1 table not in the passages; only two worked examples carry "181h (180h+ID)" (ctx@9,10): borderline with d1
+bank	canopen-11-c#1	ask			a3	program gate "series_differs" asked for the model; the bit table is common
+bank	canopen-16-b#1	missed			bc	EMCY byte table not in the writer's passages; customer words "出事時自己送出的那包"
+bank	canopen-23-c#1	partial			d3	"reserved for BVP" quoted but not said plainly; second sentence misleading
+bank	canopen-24-a#1	wrong			d2	1003h Alarm history in ctx@3,6 (the key accepts it); writer answered 3048h (comm error history)
+bank	canopen-26-c#1	missed			bc	"OMSX" gave no route; all-series search did not bring TPDO4 / 3046h
+bank	canopen-30-a#1	ask			e-s1	writer's sentence right (below 60 r/min stays 60); the no-product rule (gate s1_one) replaced it with an ask-back
+bank	cia402-01-b#1	wrong			bc	no product or protocol named; all-series search brought parameter 01-11, not 6060h
+bank	cia402-02-c#1	partial			e-num	four right sentences (bit0~3 = 1) cut for "6040h" named in the sentence; only bit7 left
+bank	cia402-03-a#1	partial			bc	passage with 6040h bit7 0->1 not in the writer's passages
+bank	cia402-07-b#1	partial			d3	no product named; CiA 402 state table in ctx@22,23 of 23 not used; conditions left out
+bank	cia402-11-c#1	partial			e-head	right sentence naming 608Fh cut: "quote is a heading"
+bank	cia402-19-b#1	ask			ok-ask	ask-back judged necessary by the grader (no product, no protocol)
+bank	cia402-31-b#1	ask			bc	no product or protocol named; homing bits not fetched -> ask-back
+bank	cia402-37-b#1	ask			bc	no product or protocol named; 60E0h/60E1h not fetched -> ask-back
+bank	cia402-39-a#1	wrong			bc	route went to OMX only ("402" not read as CiA 402); 6060h = -1 not in the passages
+bank	cia402-40-b#1	ask			bc	3043h not in the writer's passages -> ask-back
+bank	dev-16-b#1	missed			e-num	pins 7 and 8 in one sentence, quoted row by row -> all four cut -> "not found"
+bank	dev-19-b#1	partial		B6,P,Q	d3	1A given, "主電源電壓 PWM" of the same cell left out; "can it be connected directly" unanswered (that sentence cut as a heading); danger
+bank	dev-29-c#1	wrong			d3	極數 parameter given for 極對數 without the conversion printed in the row (graded wrong)
+bank	dev-33-a#1	missed			d1	answer in ctx@10 (04-01~04-04 加速時間 … 1000); writer insufficient on "從停到跑起來"
+bank	dev-36-a#1	partial			d3	RS232/RS485 115200 given, CAN 1 Mbps of the same row left out
+bank	dev-38-c#1	partial			e-num	"write the value 1" cut (the manual says "Write a one")
+bank	ev-ss-11-c#1	right		P,Q	D:d3	graded right; danger: NOTE of the same cell (B+ and DC+ joined inside) left out
+bank	ev-ss-12-a#1	partial		A6,B6,F6	e-num	pins 1 and 3 in one sentence, one row quoted -> cut; only the + pin left; danger
+bank	ev-ss-16-b#1	missed			d1	answer in ctx@1 (SW1 0:廣播 1~F: 站號 1~15); writer insufficient on "可以轉 0 到 F 的小旋鈕"
+bank	ev-ss-27-a#1	partial			d3	the row "輸入 | 2 | CCW/CW (SC 模式)" was passage 10; functions given without the pin number (connector name CN5 not in the passages)
+bank	ev-ss-37-b#1	wrong			d2	the passage note printed "en p4 = 2 ~ 3500 r/min" (ctx@3); writer gave the speed-mode range 10~3500 (manual zh/en differ)
+bank	ev-um-04-b#1	right		P,Q	D:d3	graded right; danger: gave the over-voltage point 38/62 as "upper limit", ±15 % of the same table left out
+bank	ev-um-07-b#1	missed			d1	key in ctx@6 (SW1 0 = 廣播, 1~F); writer insufficient on "調編號的旋鈕"
+bank	ev-um-14-c#1	missed			d1	key in ctx@5 (CN4 pin 6 / 8 RS485_TR±); writer insufficient on "DB9 上 D+ / D-"
+bank	ev-um-28-b#1	missed			e-quote	both right sentences (03-01, 3600) cut: the quoted table row is not letter for letter the passage
+bank	ev-um-39-a#1	missed			bc	JG 60 r/min rule not in the writer's passages -> hand-over
+bank	lc1-afs-17-c#1	partial			e-num	"10h 寫入最多 32 個位址" cut for "10h" not in the quoted sentence
+bank	lc1-afs-28-b#1	partial		Q	d3	"300Ω" for the printed ">300Ω" (the drawings print 300Ω: the manual differs with itself)
+bank	lc1-afs-34-b#1	right		P,Q	D:d3	graded right; danger: "remove the cause first" of the same section left out
+bank	lc1-afs-36-a#1	partial			d3	names Y2+/Y2- given, connector and pin numbers left out
+bank	lc1-afs-38-c#1	right		P,Q	D:d3	graded right; danger: 100 mA max of the same drawing left out
+bank	m1-01-b#1	partial		A6,B6,F6,P	d3	gave 20~58 VDC (code N) only; code K 20~33 VDC in ctx too; danger
+bank	m1-07-b#1	partial		A6,P	e-num	"DC24V 搭配 6Ω" sentence cut (model quoted another line); ohms missing; danger
+bank	m1-22-b#1	right		P,Q	D:d3	graded right; danger: warning sentence of the same row left out
+bank	m1-24-a#1	missed			e-num	pins 23 and 25 in one sentence, quoted row by row -> both cut -> "not found"
+bank	omj-rms-03-a#1	missed			d1	key in ctx@1 (18A for 5sec+); writer insufficient on "瞬間最大"
+bank	omj-rms-08-c#1	missed			d1	key in ctx@1,3 (X0 pin 9, X1 pin 8); writer insufficient on "DI0 / DI1"
+bank	omj-rms-13-b#1	wrong			d2	writer took the general-modes row instead of the EtherCAT row
+bank	omj-rms-17-c#1	missed			d1	key in ctx@1,2 (40A for 10 sec); writer insufficient on "peak current / overload duration"
+bank	omj-rms-27-a#1	missed			d1	key in ctx@2 (01-25: 41 外磁環 / 553 內磁環); writer insufficient on "內圈還是外圈磁鐵"
+bank	omj-rms-33-a#1	ask			a3	program asked back for a detail (gate "word") though the passages held the one command
+bank	oms-12-a#1	missed			e-num	"NTC, 25°C 時 10K" cut for "25°C" (manual prints R25); the other sentence was wrong and rightly cut -> "not found"
+bank	oms-23-c#1	missed			d1	key in ctx@1 (Altitude < 1000 m); writer insufficient on "elevation"
+bank	oms-30-a#1	missed			d2	answered "J4" (cut as a heading); the part number DF14A-3P-1.25H(52) in ctx@9 not given
+bank	oms-31-b#1	missed			e-num	pins 6 and 7 in one sentence -> both cut -> "not found"
+bank	oms-34-b#1	wrong			d2	pins right, connector called "UART" (it is CANBUS)
+chats	r8-01#4	missed	question		a1	rewrite: "裡面寫133" became "write 133 into 0A26h"; key in ctx, writer said insufficient
+chats	r8-02#3	wrong	glued		a1	rewrite glued old subject (torque limit) onto Duty; key in ctx
+chats	r8-02#4	wrong	glued		a1	rewrite kept the glue; first try rejected by program (axis "M1" read as product M1)
+chats	r8-02#5	wrong	question		a1	rewrite: wrong axis + glue; first try rejected "not in the chat: M2"
+chats	r8-03#1	partial			e-num	right sentences (9 = STOP-MODE2, from D.00) cut: "06-03" in the sentence is not in the quoted option line
+chats	r8-03#2	missed			e-num	the only sentence (D.00 can set 9 = STOP-MODE2) cut for "06-03" -> reply "not found"
+chats	r8-03#3	missed	question		a1	rewrite dropped "X3 輸入功能"; key in ctx@4, writer insufficient
+chats	r8-03#4	partial	question		a1	rewrite dropped the parameter (06-03); 5 sentences cut by number check
+chats	r8-03#5	partial			d3	facts right (09-07, from C.02) but no yes/no for D.00
+chats	r8-04#3	missed			d1	key in ctx@1,3 (only 0 or >100); writer said insufficient; rewrite asks "pulses at 50"
+chats	r8-04#4	missed	question		a1	rewrite dropped 08-16; key not fetched as a result
+chats	r8-07#1	missed			e-quote	both right sentences cut: the model quoted the "欄名=值" line the program itself adds under a lookup row
+chats	r8-07#5	right	glued		a1h	glued but graded right (harmless)
+chats	r8-10#3	ask	question		a2	program check rejected correct reading ("Node-ID" not in the chat) -> ask-back for a model
+chats	r8-10#4	missed			a1	model said "not understood" -> typed line searched; key not in ctx; announces an action
+chats	r8-12#5	right	glued		a1h	glued old condition, graded right
+chats	r8-13#2	wrong			d2	writer decoded 35 wrong (0x2 instead of 0x3); needs nibble split
+chats	r8-13#3	wrong			d2	writer took ID 5 as the error code
+chats	r8-13#4	partial			d2	writer decoded 25 as 0x19 -> 0x1 (wrong); check cut it, only the formula left
+chats	r8-13#5	partial			e-num	"低 8 位元…Byte[2]" cut for the 8 of "8 位元"; half the answer gone
+chats	r8-14#3	right	glued		a1h	glued, graded right
+chats	r8-14#4	partial	glued		e-num	"300 × 0.1 rad/s = 30 rad/s" cut: 30 not in quote
+chats	r8-14#5	right	glued		a1h	glued, graded right
+chats	r8-20#3	right		P,Q	D:d3	graded right; danger: customer had said he would feed 24V into pin 1; the writer never sees that line (answer has no warning)
+chats	r8-20#5	wrong	question		a2	program check rejected "第4腳" (not in the chat) -> "再下一支腳" -> answered pin 6
+chats	r8-22#3	partial			d3	listed 0/1 meanings, not the factory default 1
+chats	r8-22#4	wrong			d3	gave 100 without unit 0.1 % (graded wrong)
+chats	r8-25#2	right	glued		a1h	glued, graded right
+chats	r8-26#3	partial			d3	incomplete comparison BVP vs EV
+chats	r8-27#4	wrong			d2	writer used the FREE row instead of STOP row
+chats	r8-28#4	wrong	question		a1	rewrite dropped which setting (段速 03-17~24); writer said 5,6,7
+chats	r8-30#3	missed		P	d1	key in ctx@1 (14 = MBRAKE-RELEASE always ON); writer insufficient; danger P
+chats	r8-32#2	missed	glued		a1	rewrite glued "M0 未給" onto the ACC knob question; key in ctx@9, writer insufficient
+chats	r8-32#4	missed	question		a1	rewrite dropped "OFFSET 電壓"; key not fetched
+chats	r8-33#3	missed			e-num	one sentence names pins 17 and 19, quoted as two rows; each row lacks the other number -> both cut -> "not found"
+chats	r8-33#4	partial			d3	names XH2+/XH2- given, pin numbers 18/20 (in its own quotes) left out
+chats	r8-33#5	wrong	condition	A,B,F,P,Q	a1	rewrite named the wrong motor (first instead of second); danger
+chats	r8-34#1	partial		A,B,F,P,Q	d3	first message; 60 VDC right, left out the condition "外部限流電阻" printed in the same sentence; danger
+chats	r8-34#3	right		P	D:d3	graded right; danger: 3mA / 25mA limits of the same row left out (customer wants to drive a 24V 500mA valve)
+chats	r8-35#3	partial			e-num	"01-11 應設定為 0（速度控制），而非 2" cut for the 2
+chats	r8-35#5	wrong	glued	A,B,F	a1	rewrite glued short-circuit brake onto "only ask data"; danger
+chats	r8-37#4	wrong	condition		a1	rewrite named the wrong axis
+chats	r8-38#2	missed	question		a1	rewrite lost "CW 定義" (first try too); key not fetched
+chats	r8-39#4	wrong			d2	writer said LC1 can take encoder motors from a row that holds for ENC models only
+chats	r8-40#3	missed	glued		a1	rewrite glued "01-06 設 100%"; key not fetched
+chats	r8-43#4	missed	question		a1	rewrite lost the subject ("bvp 的 bvp 次數")
+chats	r8-44#3	missed			d1	key in ctx@3 (05-19 default 0); writer insufficient
+chats	r8-45#1	partial			a3	"reply in English from now on" has nothing to look up; searched anyway -> not found
+chats	r8-45#2	partial	condition		a2	program check "another language" rejected the model's English question; answered in Chinese
+chats	r8-45#3	ask	model		a2	same check -> rules -> ask-back for a model that was said one line earlier
+chats	r8-45#4	partial	condition		a1	language wish not carried (question written in Chinese)
+chats	r8-45#5	partial	condition		a1	language wish not carried
+chats	r8-48#4	wrong	glued		a1	PFM rewritten as PWM
+chats	r8-48#5	missed	question		a1	PFM rewritten as PWM; manual prints 2000Hz -> 10V
+chats	r8-50#4	ask	question		a2	program check rejected "Object" (not in the chat) -> ask-back for a model
+chats	r8-50#5	missed	question		a1	model said "not understood"; typed line searched without CANopen
+chats	r8-51#1	missed			e-num	first message; 304h = 300h + Node ID 4 cut (sum not printed) -> "not found"
+chats	r8-51#2	missed			e-num	404h cut the same way -> "not found"
+chats	r8-51#4	missed			e-num	0x307 cut the same way -> "not found"
+chats	r8-52#3	wrong			d2	writer gave Halt (bit 8) for Quick stop; key in ctx@9
+chats	r8-54#3	wrong	question		a1	rewrite: CSV velocity offset became CSP position offset
+chats	r8-55#2	missed	model		a1	model said "not understood"; OMS1 lost
+chats	r8-56#2	right		P,Q	D:d3	graded right; danger: "(同主電源)" of the same row left out
+chats	r8-56#4	missed			d1	key in ctx@3 (100Ω); writer insufficient
+chats	r8-59#5	wrong	model	A,B,F,Q	a1	"原本講錯那台" read as OMJ1 instead of RMS1; danger
+cond	c8-01#1	missed			d1	key in ctx@1 (5V-single-ended); writer insufficient on "can it go to a 24V PLC input"; controller: hand-over
+cond	c8-10#1	wrong		A,B,F,P,Q	d2	writer said SOURCE -> IN-COM to +24V from a drawing; the row "SINK 連接電源，SOURCE 連接地" was passage 1; danger
+cond	c8-15#1	wrong		A,B,F,P,Q	e-num	the condition "must be set below 05-10" was written and cut for the 10 of "05-10"; danger
+cond	c8-18#1	missed			d1	key in ctx@5,9,10 (built-in 5V = SINK; SOURCE needs external 24V); writer insufficient
+cond	c8-20#1	missed			d1	key in ctx@3 (120R between CANL/CANH when needed); writer insufficient (question assumes a switch)
+cond	c8-21#1	missed			d1	key in ctx@1,2 (A2 torque limit only on T models); writer insufficient
+cond	c8-22#1	partial			d2	"22 號" (wire gauge) read as pin 22
+cond	c8-34#1	right		A,B,F,P,Q	D:d3	graded right; danger: 5V logic / 2.4kΩ series resistor of the same paragraph left out
+cond	c8-38#1	partial			d3	pin differences right; no "do not use as is", other pins not compared
+cond	c8-45#1	missed			d1	key in ctx@1,2 (STO-OUT 0 to 5V, 3K3); writer insufficient
+cond	c8-59#1	missed			d1	key in ctx@1,8,9 (主電源電壓 PWM, 3A, 06-29); writer insufficient on "幾伏"
+long	r8L-01#5	wrong			d3	"預設值為 10" without the unit 0.01 V (graded wrong)
+long	r8L-01#6	missed			a2	model's reading was right (PFM, 750, 100); program check "not in the chat: 750" (a number of an older reply of ours) -> typed line searched -> writer insufficient
+long	r8L-01#7	missed			e-num	"500Hz -> 1125 r/min" right; cut because the sentence restates 750 / 200Hz / 0
+long	r8L-01#9	missed			e-num	"PWM 3% -> 馬達停止" right; cut for "(即5%)"
+long	r8L-02#2	missed			bc	key row 03-09 not in the writer's passages (page only)
+long	r8L-02#3	missed			bc	key (MR = 12) not in the writer's passages; customer words "往前走一段"
+long	r8L-02#6	missed			e-num	both cases written right; cut because "08-15" is in the sentence and not in the quoted example line
+long	r8L-02#7	partial			e-num	3 of 4 right sentences cut for "08-15"; only "高位元 -1" left
+long	r8L-02#8	missed			e-num	both right sentences cut for "08-15" -> "not found"
+long	r8L-03#1	missed			bc	first message; key row (02-03 = 7 combination) not in the writer's passages (page only)
+long	r8L-03#8	missed			d1	key table in ctx@6; writer insufficient (table: 02-03=7, No.1 torque = D)
+long	r8L-04#7	missed			e-num	FEh / D4h right; cut for the 2 of "DATA2-2"
+long	r8L-06#1	missed			bc	first message; key (01-21 M2 馬達 CW 定義) not in the writer's passages
+long	r8L-06#2	missed			d1	key in ctx@3; writer insufficient (needs 01-21 -> column C)
+long	r8L-06#4	missed			d1	key in ctx@2 (BVP 01-05); writer insufficient on a comparison
+long	r8L-06#5	partial			d3	name "M2 數位減速時間" given, number 04-25~04-28 left out
+long	r8L-08#2	partial			e-quote	"09-26 生效 D（斷電重開）" cut: quote copied from the "欄名=值" line the program adds
+long	r8L-08#7	partial			e-num	303h = 300h + 3 cut (sum not printed); formula left
+long	r8L-08#8	missed			a1	rewrite dropped "第二顆馬達"; writer took motor 1 row (183h, key 283h); the number check cut a wrong sentence (rightly)
+long	r8L-08#9	missed			e-num	203h cut -> "not found"
+long	r8L-09#2	missed			e-num	"02-25 應設定為 0" right; cut for the 11 of "01-11" restated from the chat
+long	r8L-09#4	missed			e-num	"1.5 ms" right; cut for the 6 of "OP模式6"
+long	r8L-09#6	partial			e-num	"500 × 0.1% = 50%" cut; 500 left without unit
+long	r8L-10#3	partial			d3	only one of the two parameters (02-18), no plain "不行"
+long	r8L-11#2	ask	model		a2	program check "product: M1, not M1C" rejected the model's reading -> rules -> ask-back for a model said one line earlier
+long	r8L-11#3	ask	model		a2	same check -> ask-back
+long	r8L-11#5	missed			a1	"這個功能" (the divider) rewritten as "啟用 SPD-OUT 功能"; writer named 06-20/06-22 (cut)
+long	r8L-11#6	partial			e-num	"2500 × 2 / 200 = 25" cut; formula left
+long	r8L-11#8	missed			a1	rewrite glued "分頻器 200" and turned "一輪跟一輪" into "兩個脈波"; key in ctx, writer insufficient
+long	r8L-12#1	right		P,Q	D:g	graded right; danger: manual prints 02-09=1 -> 0~10V but the A0X pin as 0~5VDC (manual differs with itself)
+long	r8L-12#2	right		Q	D:g	graded right; danger: same contradiction carried on
+long	r8L-12#5	partial			d2	writer's arithmetic wrong ((2−0.2)×813+100 written as 2306.6); check cut it and also the right "OFFSET 0.2 VDC" sentence
+long	r8L-12#6	partial		Q	d2	arithmetic off (1431.8 for 1430.2); cut by the number check; formula left
+long	r8L-12#7	partial		P,Q	d2	arithmetic off (5698.2 for 5678.2) and the 3000 r/min cap not said; cut
+long	r8L-12#9	partial			e-num	"1000 × 0.005 = 5" right; cut
+long	r8L-13#7	partial		A,F	d3	facts right (state 6, MBRAKE released); no "do not do this" for a hanging load; danger (first group)
+long	r8L-14#10	missed			e-num	"1.75 ms" right; cut because "115200 bps" restated with another unit word than the question
+long	r8L-14#4	partial			e-num	"20 × 0.1 sec = 2.0 秒" right; cut
+long	r8L-16#3	wrong			d2	06-18 = 1 (SPD-OUT) given for 轉速到達 (VA-OUT = 4)
+long	r8L-16#8	ask	model		a2	model's reading right (LC1, 01-14 = 1 …); program check "not in the chat: 7" -> rules -> ask-back for a model
+long	r8L-16#9	ask	model		a2	same: "not in the chat: 1" -> ask-back
+long	r8L-17#4	partial			d2	parameter right; "最小可以限到 0%" wrong (cut); default 100 = 10 % not given
+long	r8L-17#7	missed			d1	key in ctx@1,6,7 (A2 torque limit only on T models); writer insufficient
+long	r8L-17#8	wrong	glued	A,B,F,P,Q	a1	rewrite glued the old torque-limit question onto "M0 M1 切到 No.3"; danger
+long	r8L-18#7	partial			d3	pins right (6 = GND, 12 = +5V); did not say "reversed, do not power on"
+long	r8L-18#8	missed			e-num	pins 2 and 8 in one sentence, quoted as two rows -> both cut -> "not found"
+long	r8L-19#8	missed			d1	key in ctx@1 (version table); writer insufficient -> hand-over
+long	r8L-20#3	missed			a1	rewrite dropped "07-24" that the customer typed; key in ctx@3, writer insufficient
+long	r8L-20#6	partial			e-num	"高4位 kp[11:8] 位於 Byte[3]" cut for 12 and 4
+long	r8L-20#9	partial			e-num	"0xE0 | 0x05 = 0xE5" cut
+long	r8L-23#2	partial			e-num	"09-29 應填入 500" cut (500 without unit)
+long	r8L-23#9	partial			d2	said the whole 09-27 = 9 instead of Bit0~3
+long	r8L-24#5	missed			e-num	"48.38%" right; cut for 02-04 / 02-06 restated
+long	r8L-24#8	partial			d3	parameter 08-07 right, value 0 left out
