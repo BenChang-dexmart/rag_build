@@ -263,6 +263,22 @@ const FAKE = {
     v = await view(p);
     assert.deepStrictEqual(v.replies.map((x) => x.text.includes("合成回答")), [true, false, true]);  // one bad turn, two shown
   },
+  async an_accident_that_is_none({ p, S }) {  // its button is one like the others, live and after a reload; typed text goes with the same state
+    const reply = SPEC.accident, button = reply.options[0], q = reply.state.pending;
+    const press = async () => { await p.locator(".message.assistant").first().getByRole("button", { name: button }).click(); await sleep(50); await settled(p); };
+    S.ask = (b) => ({ body: Object.assign({ conversation_id: "c1" }, b.question === q ? reply : OK) });
+    const v = await send(p, q);
+    assert(v.last.text.includes(reply.sections.answer[0].text), v.last.text);
+    await press();
+    S.conv = () => ({ body: { id: "c1", title: "t", turns: [{ question: q, state: null, code: 200, reply, ticket: null, rating: null }] } });
+    await p.reload();
+    await p.waitForFunction(() => document.querySelectorAll(".message.assistant").length === 1, null, { timeout: 5000 });
+    await press();
+    await p.reload();
+    await p.waitForFunction(() => document.querySelectorAll(".message.assistant").length === 1, null, { timeout: 5000 });
+    await send(p, "LC1");
+    assert.deepStrictEqual(S.asked.slice(1).map((x) => [x.question, x.state, x.conversation_id]), [[button, reply.state, "c1"], [button, reply.state, "c1"], ["LC1", reply.state, "c1"]]);
+  },
   async page_moved_on({ p, S, front }) {
     let go; const gate = new Promise((r) => { go = r; });
     S.ask = async () => { await gate; return { cut: true }; };

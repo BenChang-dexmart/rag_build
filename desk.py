@@ -214,10 +214,11 @@ def _danger(text: str) -> str | None:
 
 
 def warned(question: str, trace) -> bool:
-    """Whether the safety sentence goes first: the question may report an accident, or, where the model wrote it (turn.read), any
-    of the customer's own words it was made of does. `trace`: the reply's, as the record keeps it."""
+    """Whether the safety sentence goes first: the question may report an accident (one that does was looked up because the customer
+    said that it is none, NO_ACCIDENT), or, where the model wrote it (turn.read), any of the customer's own words it was made of
+    does. `trace`: the reply's, as the record keeps it."""
     read = (trace.get("turn") or {}) if isinstance(trace, dict) else {}
-    return danger(question) == "unsure" or any(danger(x) for x in read.get("heard") or ())
+    return any(danger(x) for x in (question, *(read.get("heard") or ())))
 
 
 def unreadable(text: str) -> bool:
@@ -326,6 +327,31 @@ def front(question: str) -> str | None:
     if not bare:
         return "hello" if "👋" in t else "thanks" if re.search("[👍🙏👌❤🙂😊]", t) else "unclear"
     return "unclear" if unreadable(question) else None
+
+
+# --- an accident that is none: the one button under the reply to it -----------------------------------------------------
+NO_ACCIDENT = {"zh": "不是事故，請查手冊", "en": "Not an accident, look it up"}
+
+
+def not_an_accident(question: str, before: dict | None) -> dict:
+    """What the reply to an accident gets beside its own words: the button, and the state that comes back with it or with whatever
+    is typed instead. `pending`: the message, looked up only when the button is pressed. `before`: the state the message came
+    with; a question that waited in it is kept behind the button, with its own options."""
+    waits = before if before and before.get("pending") else {}
+    button = NO_ACCIDENT[lang(question)]
+    return {"options": [button], "state": {
+        "pending": question, "inferred": bool(waits.get("inferred")),
+        "candidates": [button, *([waits["pending"], *waits.get("candidates", ())] if waits else ())]}}
+
+
+def after_accident(turn, state: dict | None) -> tuple[str | None, dict | None]:
+    """(the message to look up after all, when `turn` is the button; the state as it was before that message). Of any other state:
+    (None, the state itself)."""
+    kept = (state or {}).get("candidates") or [""]
+    if not (state or {}).get("pending") or kept[0] not in NO_ACCIDENT.values():
+        return None, state
+    before = {"pending": kept[1], "candidates": kept[2:], "inferred": state.get("inferred", False)} if len(kept) > 1 else None
+    return state["pending"] if isinstance(turn, str) and _bare(turn) == _bare(kept[0]) else None, before
 
 
 def asks_detail(state: dict | None) -> bool:

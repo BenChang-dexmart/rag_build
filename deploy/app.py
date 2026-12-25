@@ -528,6 +528,14 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 
+    def newest(u: dict, talk: dict | None, st) -> bool:
+        """The state came back from the last reply of the conversation, not from an older one of the page."""
+        try:
+            recs = conversations.records(store, talk, u, 1) if talk else []
+            return bool(recs) and recs[-1]["view"]["body"].get("state") == st
+        except Exception:  # noqa: BLE001 — as chat_of: the records cannot be read
+            return False
+
     def handle_t48(u: dict, data, client_ip: str, login: str) -> tuple[int, dict, dict]:
         """Prod-1 items 2-6: checks here, the follow-up merge and the engine in the worker. The raw question goes to
         the worker (it applies .strip() like demo/server.py); clean / NFKC serve the checks and the log only."""
@@ -548,6 +556,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         raw, st = data.get("question"), data.get("state")
         mode = "auto" if data.get("mode") is None else data["mode"]  # Flow-1 item 7: absent = auto (engine.ask(q, None))
         enc_ok = inputs.utf8_ok([raw, mode, st])  # review fix 2: lone surrogates cannot be logged or sent on
+        typed, sent, after_all = raw, st, None  # what the page sent, for the record
+        if desk_c is not None and enc_ok and state_ok(st):  # after the reply to an accident: the state before it; its button: that message
+            after_all, st = desk.after_accident(raw, st)
+            raw = after_all or raw
         raw_text = (raw if enc_ok else inputs.utf8_safe(raw)) if isinstance(raw, str) else ""
         q = inputs.clean(raw_text)
         n = inputs.nfkc(q)
@@ -557,7 +569,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                else "mode" if mode not in modes else "state" if not state_ok(st) else None)
         opened = st["pending"] if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else ""  # an ask-back's question
         ask_lang = f"{n[:mx]} {opened}" if opened else n[:mx]
-        taken = desk.front(q) if desk_c is not None and why in (None, "chars") else None
+        taken = desk.front(q) if desk_c is not None and why in (None, "chars") and not after_all else None
         if taken == "thanks" and desk.accepts(q, st):  # 好 after 您是指 DEV 嗎
             taken = None
         if taken == "danger":
@@ -575,17 +587,25 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                       "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log, "release_id": release["release_id"]})
         # item 5, schema 3. Text fields (redactable whole): question, question_nfkc, question_asked, state, reply, claims,
         # flow (Flow-1: {"next", "reason"}; reason is model-written text about the question).
+        shown_q = inputs.clean(typed) if after_all else q
+        shown_n = inputs.nfkc(shown_q)
         rec = {"kind": "request", "request_id": rid, "schema_version": T48_SCHEMA, "user": who, "user_level": lv,
                "role": u["role"], "client_ip": client_ip, "ts_start": iso(t0), "mode": mode_log,
-               "release_id": release["release_id"], "record_level": lv, "question": q[:mx], "question_nfkc": n[:mx],
-               "question_truncated": True if len(q) > mx else None, "pii_flag": inputs.pii_flag(n[:mx]),
-               "state": st if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
+               "release_id": release["release_id"], "record_level": lv, "question": shown_q[:mx], "question_nfkc": shown_n[:mx],
+               "question_truncated": True if len(shown_q) > mx else None, "pii_flag": inputs.pii_flag(n[:mx]),
+               "state": sent if why is None else None, "question_asked": None, "route_kind": None, "outcome": None,
                "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
         code, body, hdr = 200, dict(base), {}
         if taken == "danger":
             body = front_door(rec, taken, q, None)
+            before = st if enc_ok and state_ok(st) else None
+            offer = desk.not_an_accident(q, before)
+            if len(q) <= mx and state_ok(offer["state"]):
+                body |= offer
+            elif before and before.get("pending"):  # too long to be looked up, or for the state: only the question that waited is kept
+                body["state"] = before
         elif why:
             rec |= {"status": "rejected_input", "error_class": why}
             code = 413 if why == "chars" else 400
@@ -653,6 +673,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away
                         body["ticket_offer"] = "engineering"
+                    if after_all and st and not st["inferred"] and not (body.get("state") or {}).get("pending") and newest(u, talk, sent):
+                        body["state"] = st  # the question that waited before that message still does
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
                 code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
                 body |= desk.rejected("chars", ask_lang, mx) if desk_c is not None else {}
