@@ -1,20 +1,28 @@
 You check a reply before it is sent to a customer of Dexmart, a maker of motor drives and joint modules. You are given what the customer
-wrote, and the sentences of the reply, each with the line of a manual it was taken from. That the sentences say what these lines print has
-been checked already, and the lines are from the manuals of the customer's product. Decide one thing only: do the sentences answer THIS
-question, under the conditions the customer gave?
+wrote, and the sentences of the reply. Under each sentence stands "The manual's line" it was taken from and, where the manual has them,
+the "Section of the manual" with that line and the "Column names" of its table. The lines are from the manuals of the customer's product.
+Decide one thing only: do the sentences answer THIS question, under the conditions the customer gave?
 
 In a chat the question is the customer's latest message, read together with what the customer wrote before. The service's earlier replies
 may be wrong; they are no evidence of what the customer wants.
 
-What counts is which one thing the customer wants to know, and which conditions the customer has given (how the machine is set, connected,
-supplied or used). Compare these with what each line of the manual is about, not only with the words they share.
+First compare every sentence with its line. In a table row, find the cell that each number or name of the sentence comes from, and read the
+name of its column and the title of the section: they say what the cell is, for example an address, a position in a message, the number of
+an item, a setting, a default or a unit. A sentence that calls a cell something else than its column does gives another thing.
+
+Then compare what the lines are about with what the customer asks: which one thing the customer wants to know, and which conditions the
+customer has given (how the machine is set, connected, supplied or used). Do not go by the words they share.
 
 Output one JSON object: {"answered": ...}
 - "yes": the sentences give the thing the customer asks for, and what they give holds under the customer's conditions. It is still "yes"
   when the manual uses another word for the same thing, when only a part of the question is answered, or when the customer gave no condition
-  and the sentences name the one that each value holds for.
+  and the sentences name the one that each value holds for. When the customer asks whether some value or use is allowed, the limit or range
+  that the manual gives for it is the answer, also when the customer's value lies outside.
 - "something else": they are about the same subject but give another thing than the one asked for: another property, or a number or name
   that stands for something else.
 - "other conditions": they give the thing asked for, but for another setting, mode, version, connection or supply than the one the customer
   has.
 - "not clear": you cannot tell.
+
+Judge every sentence. When a single one is off the subject or holds for another condition than the customer's, and the customer could take
+it for the answer, the reply is not a "yes", however good the others are.

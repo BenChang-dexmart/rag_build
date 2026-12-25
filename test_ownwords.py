@@ -127,6 +127,16 @@ def test_words_that_are_not_there_cost_no_second_call_and_the_question_is_used(o
     assert f"message of the customer: {FIRST}\nAnswer" in written(svc)
 
 
+def test_a_message_it_calls_new_goes_on_from_none(own):
+    seen = []
+    for carries in (SAID["carries_on"], {"message": 0, "words": ""}):
+        svc = own([(11.0, MORE[0])])
+        talk(svc, SAID | {"other": "new", "carries_on": carries})
+        assert note(svc)["used"] and note(svc)["other"] == "new" and "carries_on" not in note(svc)
+        seen.append((written(svc), svc.engine.searched, svc.engine.looked, svc.records()[-1]["trace"]["chunk_ids"]))
+    assert seen[0] == seen[1] and turn.READING.format(SAID["question"]) in seen[0][0] and seen[0][2] == []
+
+
 # --- 2: the second search ---
 def test_the_customers_own_words_are_searched_with_and_what_they_find_stands_behind(own):
     hits = [(11.0, CHUNK), (10.9, MORE[0]), (10.5, MORE[1]), (9.9, MORE[2])]
@@ -147,7 +157,7 @@ def test_at_most_four_and_none_that_is_weak(own, scores, added):
 
 
 def test_no_second_search_for_a_new_question_or_a_reading_that_is_not_used(own):
-    for said in (SAID | {"carries_on": {"message": 0, "words": ""}}, SAID | {"question": f"BVP 的{OTHER_ITEM}"}, TimeoutError()):
+    for said in (SAID | {"carries_on": {"message": 0, "words": ""}}, SAID | {"other": "new"}, SAID | {"question": f"BVP 的{OTHER_ITEM}"}, TimeoutError()):
         svc = own([(11.0, MORE[0])])
         talk(svc, said)
         assert not svc.engine.looked and svc.records()[-1]["trace"]["chunk_ids"] == [CHUNK["chunk_id"]] and "It goes on from" not in written(svc)

@@ -305,7 +305,8 @@ def _shown(chat_: dict) -> list[int]:
 
 def _carried(got, chat_: dict) -> dict:
     """{"message": the number of the customer's message the last one goes on from, "words": what is asked there, "" where these are not words of
-    that message}; {} for a new question. Whatever the model says here, its question is used or not as without it."""
+    that message}; {} for a new question, in `take` also when the model calls the last one new and chooses one all the same. Whatever it
+    says here, its question is used or not as without it."""
     number = got.get("message") if isinstance(got, dict) else None
     if type(number) is not int or number not in _shown(chat_):
         return {}
@@ -332,7 +333,7 @@ def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = 
     if (kind not in KINDS or other not in ("same", "new") or not isinstance(got["understood"], bool) or not isinstance(got["holds"], list)
             or not isinstance(about, list) or not about or not set(about) <= {*names.at, NO_PRODUCT}):
         raise ValueError("not the form asked for")
-    out = Taken(kind, other, about, got["holds"], carries=_carried(got.get("carries_on"), chat_) if own_on(chat_) else {})
+    out = Taken(kind, other, about, got["holds"], carries=_carried(got.get("carries_on"), chat_) if own_on(chat_) and other == "same" else {})
     if kind == SMALL_TALK:
         why = None
         if question or first and first.question or _something_to_look_up(words, names):  # not of a message it has written a question for

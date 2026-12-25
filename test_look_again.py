@@ -17,7 +17,7 @@ import mvp4  # noqa: E402
 import turn  # noqa: E402
 from deploy import release, worker  # noqa: E402
 from deploy.config import ENGINE_ENV_ABSENT, MAX_MODEL_LEN, T48  # noqa: E402
-from test_answer1 import chunk, engine  # noqa: E402
+from test_answer1 import CHUNKS, chunk, engine  # noqa: E402
 
 Q = "M1 的 UART 收發兩條線在 CN6 的哪裡？"
 IO = chunk("m1-ss", "| 27 | TXD |")
@@ -151,11 +151,42 @@ def test_the_short_call_sees_what_the_customer_wrote_and_the_sentences_with_thei
     asks = []
     got, _ = ask(NOTHING, second((TX_ONLY, TX), (RX_ONLY, RX), ("CN6 的第 72 腳是 TXD。", TX)), confirms=asks)
     (messages, kw), = asks
-    assert messages[1]["content"] == (f"Question:\n{Q}\n\nSentences of the reply:\n1. {TX_ONLY}\n   The manual's line: {TX}\n\n"
-                                      f"2. {RX_ONLY}\n   The manual's line: {RX}\n")  # as they go out: not the one the check has left out
+    where = "   Section of the manual: 1.4.5. CN6 I/O CN (IO 連接器)\n   Column names: | Pin | 名稱 | 說明 [預設功能] |\n"
+    assert messages[1]["content"] == (f"Question:\n{Q}\n\nSentences of the reply:\n1. {TX_ONLY}\n{where}   The manual's line: {TX}\n\n"
+                                      f"2. {RX_ONLY}\n{where}   The manual's line: {RX}\n")  # as they go out: not the one the check has left out
     assert kw == {"schema": look_again.CONFIRM, "max_tokens": look_again.CONFIRM_TOKENS, "timeout": look_again.CONFIRM_S}
     assert "{{" not in messages[0]["content"] and all(f'"{x}"' in messages[0]["content"] for x in kw["schema"]["properties"]["answered"]["enum"])
     assert got["status"] == "answer" and got["trace"]["lookagain"]["confirm"]["said"] == "yes" and got["trace"]["lookagain"]["used"]
+
+
+PASSAGE = {"chunk_id": "x", "section_title": "2.3 2.3. 某節", "text": "\n".join([
+    "## 2.3. 某節", "", "先看一句說明 9h。", "", "| 欄甲 | 欄乙 |", "|---|---|", "| 1 | 某值 5h |", "| 2 | 共有的 7h |", "", "| 欄丙 | 欄丁 |", "|---|---|",
+    "| 4061h[原印 4601h，依他頁修正] | 某項<br>說明 |", "| 6 | 共有的 7h |", "", "|---|---|", "| 8 | 沒有欄名 |"])}
+SECTION = "Section of the manual: 2.3 某節"
+
+
+@pytest.mark.parametrize("quote,want", [
+    ("| 1 | 某值 5h |", [SECTION, "Column names: | 欄甲 | 欄乙 |", "The manual's line: | 1 | 某值 5h |"]),
+    ("某值 5h", [SECTION, "Column names: | 欄甲 | 欄乙 |", "The manual's line: | 1 | 某值 5h |"]),  # a part of a row: the whole row, to be read under its columns
+    ("4601h | 某項 說明", [SECTION, "Column names: | 欄丙 | 欄丁 |", "The manual's line: | 4061h[原印 4601h，依他頁修正] | 某項<br>說明 |"]),  # as printed
+    ("| 1 | 某值 5h |\n| 2 | 共有的 7h |", [SECTION, "Column names: | 欄甲 | 欄乙 |", "The manual's line: | 1 | 某值 5h |\n| 2 | 共有的 7h |"]),
+    ("共有的 7h", [SECTION, "The manual's line: 共有的 7h"]),  # in two tables: nobody can say under which columns
+    ("先看一句說明 9h。", [SECTION, "The manual's line: 先看一句說明 9h。"]), ("| 8 | 沒有欄名 |", [SECTION, "The manual's line: | 8 | 沒有欄名 |"]),
+    ("| 欄甲 | 欄乙 |", [SECTION, "The manual's line: | 欄甲 | 欄乙 |"]), ("|", [SECTION, "The manual's line: |"])], ids=str)
+def test_a_quoted_row_is_shown_under_the_columns_of_its_own_table(quote, want):
+    assert look_again.placed({"quote": quote}, PASSAGE) == want
+    assert look_again.placed({"quote": quote}, PASSAGE | {"section_title": None}) == want[1:]
+
+
+def test_a_row_of_the_look_up_table_has_its_columns_too():
+    c = mvp4.passage("L00011", CHUNKS)
+    *head, row = c["text"].split("\n")
+    assert len(head) == 2 and look_again.placed({"quote": row}, c)[1:] == [*(f"Column names: {x}" for x in head), f"The manual's line: {row}"]
+
+
+def test_the_prompt_names_what_is_shown_and_vouches_for_nothing():
+    said = (mvp4.PROMPTS / "lookagain_confirm.txt").read_text("utf-8")
+    assert "\"Section of the manual\"" in said and "\"Column names\"" in said and "been checked" not in " ".join(said.split())
 
 
 @pytest.mark.parametrize("said", ["something else", "other conditions", "not clear", "Yes.", "{}", "null", '{"answered": "maybe"}', None, TimeoutError(), OSError()], ids=lambda x: str(x)[:20] or "error")

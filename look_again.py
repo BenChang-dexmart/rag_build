@@ -85,12 +85,43 @@ def listed(raw: str) -> tuple[str, int]:
     return (json.dumps(said | {"claims": own}, ensure_ascii=False) if gone else raw), gone
 
 
-def confirm_request(question: str, claims: list[dict], chat=None) -> dict:
-    """The short call: what the customer wrote (the chat without our reading of it), and the sentences as they would go out, with their quotes."""
+def placed(claim: dict, chunk: dict) -> list[str]:
+    """What stands under a sentence: the title of its section, the header row of the table the quote is from, where its passage has them, and the
+    quote, or the whole row it is a part of. A quote that stands under more than one header, or in a table and outside one, gets none."""
+    import re
+
+    import mvp4
+    import retrieve
+    ws, lines, head, rows = mvp4.mvp_index.ws, chunk["text"].split("\n"), [], []  # rows: (the header lines over it, the line, its readings)
+    if chunk["chunk_id"].startswith("L"):  # mvp4.passage: the header, a second one of some, the row; no line of dashes
+        *head, row = [x for x in lines if x.startswith("|")]
+        rows = [(head, row)]
+    else:
+        for line, below in zip(lines, [*lines[1:], ""]):
+            if not line.startswith("|"):
+                head = []
+            elif mvp4.TABLE_SEPARATOR.match(line):
+                continue
+            elif mvp4.TABLE_SEPARATOR.match(below):
+                head = [line]
+                continue
+            rows.append((head, line))
+    found = []
+    for part in filter(None, map(ws, re.split(r"\n|\\n", retrieve.opened(claim["quote"])))):
+        found += [x for x in rows if any(mvp4._bounded(part, ws(r)) for r in retrieve.with_printed(x[1]).split(retrieve.READING_SEP))]
+    head = found[0][0] if len({tuple(h) for h, _ in found}) == 1 else []
+    line = found[0][1] if head and len({x for _, x in found}) == 1 else claim["quote"]
+    title = mvp4.shown_section(chunk.get("section_title") or "")
+    return [*([f"Section of the manual: {title}"] if title else []), *(f"Column names: {h}" for h in head), f"The manual's line: {line}"]
+
+
+def confirm_request(question: str, claims: list[dict], chunks: list[dict], chat=None) -> dict:
+    """The short call: what the customer wrote (the chat without our reading of it), and the sentences as they would go out, with their quotes and
+    where these stand."""
     import asked
     import mvp4
     system = (mvp4.PROMPTS / "lookagain_confirm.txt").read_text("utf-8")
-    sentences = "\n\n".join(f"{i}. {c['text']}\n   The manual's line: {c['quote']}" for i, c in enumerate(claims, 1))
+    sentences = "\n\n".join("\n   ".join([f"{i}. {c['text']}", *placed(c, chunks[c["passage"] - 1])]) for i, c in enumerate(claims, 1))
 
     def make(asks: str) -> list[dict]:
         return [{"role": "system", "content": system}, {"role": "user", "content": f"{asks}\n\nSentences of the reply:\n{sentences}\n"}]
@@ -98,14 +129,14 @@ def confirm_request(question: str, claims: list[dict], chat=None) -> dict:
             "schema": CONFIRM, "max_tokens": CONFIRM_TOKENS}
 
 
-def confirm(engine, question: str, claims: list[dict], chat=None) -> dict:
+def confirm(engine, question: str, claims: list[dict], chunks: list[dict], chat=None) -> dict:
     """{"said": the choice of the model, or None with `why`; "s"}, for the record."""
     t0, end, note = time.perf_counter(), DEADLINE.get(), {"said": None}
     try:
         timeout = CONFIRM_S if end is None else min(CONFIRM_S, end - time.time() - AFTER_S)
         if timeout <= 0:
             raise TimeoutError("no time left")
-        note["said"] = json.loads(engine.call_llm(question, **confirm_request(question, claims, chat), timeout=timeout))["answered"]
+        note["said"] = json.loads(engine.call_llm(question, **confirm_request(question, claims, chunks, chat), timeout=timeout))["answered"]
     except Exception as exc:  # noqa: BLE001 — not confirmed
         note["why"] = type(exc).__name__
     return note | {"s": round(time.perf_counter() - t0, 4)}
@@ -128,7 +159,7 @@ def run(engine, q: dict, chunks: list[dict], chat=None) -> tuple[dict | None, st
             note["not in its lines"] = gone
         ans = mvp4.answer(q, {"text": raw}, chunks)
         if ans["status"] == "answer":
-            note["confirm"] = confirm(engine, q["question"], ans["claims"], chat)
+            note["confirm"] = confirm(engine, q["question"], ans["claims"], chunks, chat)
             note["used"] = note["confirm"]["said"] == YES
             if note["used"] and chat is not None:
                 chat.note["left_out"] = left_out
