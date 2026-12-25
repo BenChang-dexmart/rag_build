@@ -6,6 +6,7 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -29,6 +30,13 @@ from test_detail import Engine as Fact, Talk  # noqa: E402
 PRODUCTS = ("DEV", "EV", "BVP", "M1", "LC1", "OMS2")
 ITEM, OTHER_ITEM = "繞線溫度上限", "外殼材質"
 C, S = turn.CUSTOMER, turn.SERVICE
+NONE = {"message_is": turn.SMALL_TALK, "question": ""}
+
+
+def filled(said, names):
+    """The model's whole reply where the test says only a part of it: about the products its question names, else the one named last."""
+    about = [x for x in names if re.search(rf"(?<![A-Za-z0-9]){x}(?![A-Za-z0-9])", str(said.get("question")), re.I)] or [*names][-1:] or [turn.NO_PRODUCT]
+    return {"message_is": "asks", "other": "same", "about": about, "holds": [], "understood": True} | said
 
 
 class Engine(Fact):
@@ -46,13 +54,14 @@ class Engine(Fact):
         return out
 
     def call_llm(self, question, messages, schema=None, max_tokens=None, timeout=180):
-        if schema is not turn.SCHEMA:
+        if "message_is" not in ((schema or {}).get("properties") or {}):
             return super().call_llm(question, messages, schema, max_tokens, timeout)
         self.chats.append((list(messages), max_tokens, timeout))
         said = self.said.pop(0) if isinstance(self.said, list) else self.said
         if isinstance(said, Exception):
             raise said
-        return said if isinstance(said, str) else json.dumps({"other": "same", "understood": True} | said, ensure_ascii=False)
+        names = schema["properties"]["about"]["items"]["enum"][:-1]
+        return said if isinstance(said, str) else json.dumps(filled(said, names), ensure_ascii=False)
 
 
 @pytest.fixture
@@ -148,8 +157,9 @@ def test_a_question_that_stands_in_the_chat_is_looked_up_as_it_is(pipe, kind):
         assert (out["question"], pipe.engine.asked[-1]) == (question, question)
         assert out["reply"]["trace"]["turn"]["used"] and out["reply"]["trace"]["turn"]["other"] == "same"
     (system, user), max_tokens, timeout = pipe.engine.chats[0]
-    assert (system["content"], max_tokens, timeout) == (turn.PROMPT.read_text("utf-8"), 300, 20)
-    assert user["content"] == f"Customer: {before}\nService: 合成回覆\nCustomer: 再查一次"
+    assert (system["content"], max_tokens, timeout) == (turn.PROMPT.read_text("utf-8"), 500, 20)
+    assert user["content"] == (f"Customer 1: {before}\nService: 合成回覆\nCustomer 2 (the LAST message): 再查一次\n\n"
+                               "Products the customer has named: DEV (message 1). Named last: DEV.")
 
 
 GUESSED = [f"{p} 的" for p in PRODUCTS[1:]] + ["77 ", "48 A ", "48 rpm ", "五", "04-07 ", "CN9 ", "6040h ", "PWM ", "EVDR-K045CQE "]
@@ -167,7 +177,8 @@ def test_what_the_chat_does_not_say_is_never_looked_up(pipe, kind):
 
 @pytest.mark.parametrize("said", [TimeoutError(), urllib.error.URLError(ConnectionRefusedError()), OSError(), KeyError("x"), "", "no json", "[]", "{}", "null",
                                   {"question": ""}, {"question": " \n"}, {"question": 5}, {"question": "長" * 501}, {"question": f"DEV 的{ITEM}", "other": "maybe"},
-                                  {"question": f"DEV 的{ITEM}", "understood": "yes"}, {"question": f"DEV 的{ITEM}", "understood": False}])
+                                  {"question": f"DEV 的{ITEM}", "message_is": "none"}, {"question": f"DEV 的{ITEM}", "about": []}, {"question": f"DEV 的{ITEM}", "about": ["LC1"]},
+                                  {"question": f"DEV 的{ITEM}", "about": "DEV"}, {"question": f"DEV 的{ITEM}", "holds": None}, {"question": f"DEV 的{ITEM}", "understood": "yes"}, {"question": f"DEV 的{ITEM}", "understood": False}])
 def test_whatever_fails_goes_the_way_it_goes_today(pipe, said):
     before = f"DEV 的{ITEM}"
     for typed in ("換成 EV 呢", "再查一次"):
@@ -184,47 +195,95 @@ def test_a_broken_chat_or_check_goes_the_way_it_goes_today(pipe, monkeypatch):
     as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
     pipe.engine.said = {"question": f"EV 的{ITEM}"}
     good = req["chat"]
-    for bad in (*({k: v for k, v in good.items() if k != gone} for gone in good), *(good | {k: 7} for k in ("rows", "last", "state", "subjects")), good | {"rows": [[1]]}, [1], "x", 5):
+    for bad in (*({k: v for k, v in good.items() if k != gone} for gone in good), *(good | {k: 7} for k in ("rows", "last", "state", "said")), good | {"rows": [[1]]}, [1], "x", 5):
         out = pipe.run_request(req | {"chat": bad})
         assert out["question"] == as_today["question"] and out["reply"]["reply"] == as_today["reply"]["reply"], bad
     monkeypatch.setattr(turn, "check", mock.Mock(side_effect=RuntimeError()))
     assert outcome(pipe, req) == as_today
 
 
-def checked(question, words, rows, state=None, other="same", before=""):
-    latest = next((x for who, x in reversed(rows) if who == S), "")
-    return turn.check(question, other, words, rows, latest, [x for who, x in reversed(rows) if who == C], state or {}, before)
+def looked_up(question, words, rows, state=None, other="same", before="", about=None, said=None):
+    """(the question to look up, why not) of a reply; `rows`: the chat before `words`."""
+    said = said or [[x] for who, x in rows if who == C]
+    names = turn.named(said, words, state or {})
+    chat = {"rows": rows, "latest": next((x for who, x in reversed(rows) if who == S), ""), "said": said}
+    return turn.check(question, other, about or filled({"question": question}, names.at)["about"], words, chat, names, state or {}, before)
 
 
-def test_the_product_is_the_one_the_customer_named_last():
+def checked(*a, **k):
+    return looked_up(*a, **k)[1]
+
+
+def test_the_model_says_which_product_and_the_program_keeps_to_it():
+    """Whichever was named last: a customer goes back to the first machine in words the program need not know."""
     for p, q in itertools.permutations(PRODUCTS, 2):
-        older, newer = [C, f"{q} 的{ITEM}"], [C, f"{p} 的{ITEM}"]
-        for words, rows in ((f"那 {p} 呢", [older]), ("那低溫呢", [older, newer]), ("那低溫呢", [older, newer, [S, f"另有 {q}"]])):
-            assert checked(f"{p} 的{ITEM}", words, rows) is None
-            for wrong in (f"{q} 的{ITEM}", f"{p} 跟 {q} 的{ITEM}", ITEM):
-                assert checked(wrong, words, rows).startswith("product"), (wrong, words)
-        asked_for = [[C, ITEM], [S, f"請問是 {p} 還是 {q}"]]  # only we have named them
-        assert checked(f"{p} 的{ITEM}", "不曉得", asked_for).startswith("product") and checked(ITEM, "不曉得", asked_for) is None
+        rows = [[C, f"{q} 的{ITEM}"], [C, f"{p} 的{ITEM}"], [S, "合成回覆"]]
+        for one in (p, q):
+            assert looked_up(f"{one} 的{OTHER_ITEM}", "那外殼呢", rows, about=[one]) == (f"{one} 的{OTHER_ITEM}", None)
+            assert looked_up(OTHER_ITEM, "那外殼呢", rows, about=[one]) == (f"{OTHER_ITEM} ({one})", None)  # it left the name out
+        assert looked_up(f"{q} 的{OTHER_ITEM}", "那外殼呢", rows, about=[p])[1] == f"product: {q}, not {p}"  # it says one and writes the other
+        assert looked_up(f"可以跟 {q} 一樣嗎", f"可以跟 {q} 一樣嗎", rows, about=[p]) == (f"可以跟 {q} 一樣嗎 ({p})", None)
+        assert looked_up(OTHER_ITEM, "哪些機種有", rows, about=[turn.NO_PRODUCT]) == (OTHER_ITEM, None)
+        for about in ([q], [turn.NO_PRODUCT]):  # what this message names always counts
+            assert looked_up(OTHER_ITEM, f"那 {p} 呢", rows, about=about)[1].endswith(f"not {p}"), (p, about)
+
+
+def test_a_product_nobody_named_is_refused():
+    for p, q in itertools.permutations(PRODUCTS, 2):
+        for rows in ([[C, f"{p} 的{ITEM}"], [S, f"另有 {q}"]], [[C, ITEM], [S, f"請問是 {p} 還是 {q}"]]):
+            assert checked(f"{q} 的{ITEM}", "不曉得", rows).startswith(f"product: {q}, not ")
+        assert checked(f"{p} 跟 {q} 的{ITEM}", "不曉得", [[C, f"{p} 的{ITEM}"]]).startswith(f"product: {q}, not ")
+        assert checked(ITEM, "不曉得", [[C, ITEM], [S, f"請問是 {p} 還是 {q}"]]) is None
+
+
+def test_a_product_the_customer_took_back_is_not_the_subject_again():
+    for p, q in itertools.permutations(PRODUCTS, 2):
+        for words in (f"不是 {q}，是 {p}", f"是 {p} 不是 {q}", f"not the {q}, the {p}"):
+            names = turn.named([[f"{q} 的{ITEM}"]], words, {})
+            assert ([*names.at][-1], [*names.holds], [*names.now]) == (p, [p], [p]), words
+            for rows, typed in (([[C, f"{q} 的{ITEM}"]], words), ([[C, f"{q} 的{ITEM}"], [C, words]], "那外殼呢")):
+                before = f"DEV 的{ITEM}"
+                assert looked_up(f"{p} 的{OTHER_ITEM}", "外殼呢" if typed is not words else typed, rows, before=before, about=[q, p])[1] in (None, "another language")
+                for question in (f"{q} 的{OTHER_ITEM}", f"{p} 跟 {q} 的{OTHER_ITEM}", OTHER_ITEM):
+                    if desk.lang(typed) == "zh":
+                        assert checked(question, typed, rows, about=[q]).startswith("product: "), (question, typed)
+        again = [[C, f"{q} 的{ITEM}"], [C, f"不是 {q}，是 {p}"]]
+        assert checked(f"{q} 的{OTHER_ITEM}", f"那 {q} 呢", again) is None  # until it is named again
+    assert [*turn.named([["EV 的燈"]], "EV 不對，沒反應", {}).holds] == ["EV"]  # no other one is put in its place
 
 
 def test_two_names_of_one_product_are_the_same_and_a_model_of_it_is_not():
     for one, other in (("M0X", "M1"), ("m1", "M0X"), ("OMSX", "OMS2 跟 OMS1")):
         for words, rows in ((f"{one} 的", [[C, ITEM]]), ("那低溫呢", [[C, f"{one} 的{ITEM}"]])):
-            assert checked(f"{other} 的{ITEM}", words, rows) is None, (one, other)
+            assert looked_up(f"{other} 的{ITEM}", words, rows, about=[one]) == (f"{other} 的{ITEM}", None), (one, other)
     for named, wrong in (("M1", "M1C"), ("M1C", "M1E"), ("M1C", "M0X"), ("OMSX", "OMS1"), ("EV", "EVDR-K045CQ"), ("EVDR-N045CQ", "EVDR-K045CQ")):
         for words, rows in ((f"{named} 的", [[C, ITEM], [S, wrong]]), ("那低溫呢", [[C, f"{named} 的{ITEM}"], [S, wrong]])):
             assert (checked(f"{wrong} 的{ITEM}", words, rows) or "").startswith("product"), (named, wrong)
+    rows = [[C, f"EV 的{ITEM}"], [C, "EVDR-K045CQ"]]
+    assert looked_up(f"EVDR-K045CQ 的{OTHER_ITEM}", "那外殼呢", rows, about=["EV"])[0] == f"EVDR-K045CQ 的{OTHER_ITEM}"  # a model of it says enough
+    assert looked_up(f"EV 的{OTHER_ITEM}", "那外殼呢", rows, about=["EVDR-K045CQ"])[0] == f"EV 的{OTHER_ITEM} (EVDR-K045CQ)"  # and it not of the model
 
 
-def test_two_products_named_before_are_both_asked_about():
+def test_two_products_the_message_is_about_are_both_asked_about():
     for p, q in itertools.permutations(PRODUCTS, 2):
         both = [[C, f"{p} 跟 {q} 的{ITEM}"], [S, "合成回覆"]]
-        assert checked(f"{q} 跟 {p} 的{OTHER_ITEM}", f"那{OTHER_ITEM}呢", both) is None
+        for question, looked in ((f"{q} 跟 {p} 的{OTHER_ITEM}",) * 2, (f"{p} 的{OTHER_ITEM}", f"{p} 的{OTHER_ITEM} ({q})"), (OTHER_ITEM, f"{OTHER_ITEM} ({p}、{q})")):
+            assert looked_up(question, f"那{OTHER_ITEM}呢", both, about=[p, q]) == (looked, None)
         for one in (p, q):
-            assert checked(f"{one} 的{OTHER_ITEM}", f"那{OTHER_ITEM}呢", both).startswith("product")
-            assert checked(f"{one} 的{ITEM}", f"那 {one} 呢", both) is None
-        assert checked(f"{p} 的{ITEM}", f"不是 {q}，是 {p}", [[C, ITEM]]) is None  # only this message can choose
-        assert checked(ITEM, f"{p} 跟 {q}", [[C, ITEM]]).startswith("product")
+            assert looked_up(f"{one} 的{ITEM}", f"那 {one} 呢", both) == (f"{one} 的{ITEM}", None)
+    assert looked_up("Is the housing sealed?", "and is it sealed", [[C, "DEV and EV"]], about=["DEV", "EV"])[0] == "Is the housing sealed? (DEV, EV)"
+
+
+def test_no_name_is_put_beside_one_that_may_be_another_product():
+    """A mistyped or an unknown name is for the engine to ask about; with the older machine beside it, it would be answered for that one."""
+    for name in ("DVE", "PJI78", "OMS3"):
+        assert looked_up(f"{name} 的{ITEM}", f"那 {name} 呢", [[C, f"LC1 的{ITEM}"]], about=["LC1"]) == (f"{name} 的{ITEM}", None), name
+
+
+def test_the_brackets_are_not_those_of_a_series(pipe):
+    pipe.engine.said = {"question": OTHER_ITEM}
+    out = pipe.run_request(request("那外殼呢", f"DEV 跟 EV 的{ITEM}"))
+    assert out["question"] == f"{OTHER_ITEM} (EV)" and turn._put_in((out["question"],), "那低溫呢", None) is None
 
 
 def test_two_products_stay_both_over_further_messages(site):
@@ -232,11 +291,10 @@ def test_two_products_stay_both_over_further_messages(site):
     svc.engine.answers = PRODUCTS
     t = Talk(svc)
     t.say(f"DEV 跟 EV 的{ITEM}")
-    svc.engine.said = {"question": f"DEV 的{OTHER_ITEM}"}  # one is lost: not used
-    t.say(f"那{OTHER_ITEM}呢")
-    assert svc.records()[-1]["trace"]["turn"]["why"].startswith("product") and svc.engine.asked[-1] != f"DEV 的{OTHER_ITEM}"
-    for typed, question in (("那低溫呢", "DEV 跟 EV 的低溫"), ("那重量呢", "DEV 跟 EV 的重量"), ("只看 EV", "EV 的重量"), ("那低溫呢", "EV 的低溫")):
-        svc.engine.said = {"question": question}
+    for typed, said, question in ((f"那{OTHER_ITEM}呢", {"question": f"DEV 的{OTHER_ITEM}", "about": ["DEV", "EV"]}, f"DEV 的{OTHER_ITEM} (EV)"),  # one is left out
+                                  ("那低溫呢", {"question": "DEV 跟 EV 的低溫"}, "DEV 跟 EV 的低溫"), ("只看 EV", {"question": "EV 的低溫"}, "EV 的低溫"),
+                                  ("那重量呢", {"question": "EV 的重量"}, "EV 的重量"), ("前一台呢", {"question": "DEV 的重量"}, "DEV 的重量")):
+        svc.engine.said = said
         t.say(typed)
         assert svc.engine.asked[-1] == question and svc.records()[-1]["trace"]["turn"]["used"], typed
 
@@ -251,6 +309,18 @@ def test_the_one_name_offered_counts_once_it_is_accepted():
             assert checked(pending, no, rows, state), no  # the same question about the same word would come back
     two = {"pending": pending, "candidates": ["DEV", "EV"], "inferred": False}
     assert checked(f"DEV 的{ITEM}", "對", rows, two).startswith("product")
+    names = turn.named([[pending]], "對", {"pending": pending, "candidates": ["DEV"], "inferred": False})
+    assert names.at == {"DEV": [2]}
+
+
+def test_a_yes_to_the_name_we_offered_is_no_small_talk(site):
+    svc = site()
+    t = Talk(svc)
+    t.say(f"DVE 的{ITEM}")
+    svc.engine.said = NONE
+    t.say("好")
+    note = svc.records()[-1]["trace"]["turn"]
+    assert note["first"]["why"].startswith("none") and not note["used"] and svc.engine.asked[-1] == f"DEV 的{ITEM}"  # by the rules
 
 
 def test_numbers_units_and_codes():
@@ -282,7 +352,7 @@ def test_a_value_of_an_older_reply_is_not_looked_up_and_the_model_still_reads_th
     req = {"question": f"那{OTHER_ITEM}呢", "state": {"last": chat["last"]}, "chat": chat}
     as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
     pipe.engine.said = {"question": f"DEV 在 36 V 的{OTHER_ITEM}"}
-    assert outcome(pipe, req) == as_today and "Service: 36 V" in pipe.engine.chats[-1][0][1]["content"]
+    assert outcome(pipe, req) == as_today and "\nService: 36 V\n" in pipe.engine.chats[-1][0][1]["content"]
 
 
 @pytest.mark.parametrize("between", [["謝謝"], ["您好"], ["我去看標籤"], ["謝謝", "我去看標籤", "您好"]], ids="+".join)
@@ -295,7 +365,7 @@ def test_a_courtesy_between_leaves_our_latest_reply_the_latest(site, between):
     assert code not in t.say(f"DEV 的{OTHER_ITEM}")["text"]
     svc.store.read_at = lambda at, real=svc.store.read_at: [with_text(r, code) if r["question"] == f"DEV 的{OTHER_ITEM}" else r for r in real(at)]
     for courtesy in between:
-        svc.engine.said = {"other": "none", "question": ""}
+        svc.engine.said = NONE
         assert t.say(courtesy)["status"] == "desk", courtesy
     svc.engine.said = {"question": f"DEV {code} 的重量"}
     t.say("那重量呢")
@@ -339,15 +409,35 @@ def test_the_customers_lines_are_what_the_customer_typed():
         assert [x for who, x in got["rows"] if who == C] == [f"DEV 的 {ITEM}", "換成 EV 呢"]
 
 
-def test_the_product_the_customer_agreed_to_or_corrected_is_the_one_that_was_looked_up():
-    """The program knows it from the question looked up; the lines alone say 對, or name two."""
-    for typed, said in (("對", f"DVE 的{ITEM}"), ("啊不是 DEV，是 EV", ITEM)):
-        name = "DEV" if typed == "對" else "EV"
-        got = turn.chat([record(said), record(typed, question_asked=f"{name} 的{ITEM}")], None, None)
-        for question, ok in ((f"{name} 的{OTHER_ITEM}", True), (f"DEV 跟 EV 的{OTHER_ITEM}", False), (f"BVP 的{OTHER_ITEM}", False)):
-            assert (turn.check(question, "same", f"那{OTHER_ITEM}呢", got["rows"], got["latest"], got["subjects"], {}, "") is None) is ok, (typed, question)
-    beside = turn.chat([record("換成 EV 呢", question_asked=f"換成 EV 呢（上一題：DEV 的{ITEM}）")], None, None)
-    assert turn.check(f"EV 的{OTHER_ITEM}", "same", f"那{OTHER_ITEM}呢", beside["rows"], beside["latest"], beside["subjects"], {}, "") is None
+def test_the_product_the_customer_agreed_to_is_one_the_customer_has_named():
+    """The program knows it from the question looked up; the line alone says 對."""
+    got = turn.chat([record(f"DVE 的{ITEM}"), record("對", question_asked=f"DEV 的{ITEM}"), record("謝謝")], None, None)
+    assert turn.named(got["said"], "那低溫呢", {}).at == {"DEV": [2]}
+    for name, ok in (("DEV", True), ("BVP", False)):
+        assert (checked(f"{name} 的{OTHER_ITEM}", f"那{OTHER_ITEM}呢", got["rows"], said=got["said"]) is None) is ok
+    # one named before, and then agreed to, is the one named last
+    said = [[f"DEV 的{ITEM}"] * 2, [f"EV 的{ITEM}"] * 2, [f"DVE 的{ITEM}"] * 2]
+    for chat, words, state in (([*said, ["對", f"DEV 的{ITEM}"], ["那低溫呢", "DEV 的低溫"]], "那重量呢", {}), (said, "對", {"pending": f"DVE 的{ITEM}", "candidates": ["DEV"], "inferred": False})):
+        assert turn.named(chat, words, state).at == {"EV": [2], "DEV": [1, 4]}
+    # what the program or a comparison adds to a name the customer wrote is no other product
+    for typed, looked in (("OMSX", f"OMSX（OMS1、OMS2） {ITEM}"), ("換成 EV 呢", f"換成 EV 呢（上一題：EV 的{ITEM}）"), ("OMS2E", f"OMS2 的{ITEM}")):
+        names = turn.named([[typed, *(asked.about(looked) or [looked])]], "那低溫呢", {})
+        assert len(names.at) == 1, looked
+
+
+def test_the_products_are_listed_with_their_messages_the_one_named_last_at_the_end():
+    said = [["您好"], ["ev 的重量"], ["那 DEV 呢"], ["EV 跟 DEV 的高度"], ["不是 DEV，是 LC1"]]
+    names = turn.named(said, "那寬度呢", {})
+    assert names.at == {"ev": [2, 4], "DEV": [3, 4, 5], "LC1": [5]} and [*names.at] == ["ev", "DEV", "LC1"]
+    chat = {"rows": [[S, "x"], [C, "不是 DEV，是 LC1"], [S, "y"]], "said": said}  # the older lines are too long to be shown
+    text = turn.given(chat, "那寬度呢", names)[1]["content"]
+    assert text == ("Service: x\nCustomer 5: 不是 DEV，是 LC1\nService: y\nCustomer 6 (the LAST message): 那寬度呢\n\n"
+                    "Products the customer has named: ev (message 2, 4); DEV (message 3, 4, 5); LC1 (message 5). Named last: LC1.")
+    fields = turn.shape(names)["properties"]
+    assert list(fields) == ["message_is", "other", "about", "holds", "understood", "question"] and fields["about"]["items"]["enum"] == ["ev", "DEV", "LC1", "no product"]
+    none = turn.named([["您好"]], "重量呢", {})
+    assert turn.given({"rows": [[C, "您好"]], "said": [["您好"]]}, "重量呢", none)[1]["content"].endswith("\nProducts the customer has named: none.")
+    assert turn.shape(none)["properties"]["about"]["items"]["enum"] == ["no product"]
 
 
 def test_the_whole_chat_is_given_and_the_oldest_messages_go_first():
@@ -379,7 +469,7 @@ def test_the_question_that_is_still_open_is_always_in_the_chat(site):
         assert t.say("你好")["desk"] == "hello"
     svc.engine.said = {"question": f"EV 的{ITEM}"}
     t.say("換成 EV 呢")
-    assert svc.engine.chats[-1][0][1]["content"].startswith(f"Customer: DEV 的{ITEM}\nService: ") and svc.engine.asked[-1] == f"EV 的{ITEM}"
+    assert svc.engine.chats[-1][0][1]["content"].startswith(f"Customer 1: DEV 的{ITEM}\nService: ") and svc.engine.asked[-1] == f"EV 的{ITEM}"
 
 
 def test_a_model_picked_under_an_older_reply_answers_that_one(site):
@@ -444,16 +534,16 @@ def test_the_web_process_needs_no_engine_module():
 
 # --- a reply that does not pass goes back once, with the reason ---
 GOOD = f"EV 的{OTHER_ITEM}"
-NOT_USED = [({"question": f"DEV 跟 EV 的{OTHER_ITEM}"}, "product: "), ({"question": OTHER_ITEM}, "product: none"), ({"question": f"EV 的 77 {OTHER_ITEM}"}, "not in the chat: 77"),
+NOT_USED = [({"question": f"DEV 跟 EV 的{OTHER_ITEM}"}, "product: "), ({"question": f"EV 的 77 {OTHER_ITEM}"}, "not in the chat: 77"),
             ({"question": "What is the EV housing made of?"}, "another language"), ({"question": f"EV 的{ITEM}", "other": "new"}, "an old question called new"),
             ({"question": ""}, "empty"), ({"question": "長" * 501}, "too long"), ({"understood": False, "question": "x", "other": "new"}, "not understood"),
-            ({"other": "none", "question": ""}, "none: ")]
+            (NONE, "none: "), (NONE, turn.IN_A_LANGUAGE)]
 
 
 @pytest.mark.parametrize("first,why", NOT_USED, ids=[w for _, w in NOT_USED])
 def test_the_model_is_told_why_and_asked_once_more(pipe, first, why):
-    typed = f"那 04-01 的{OTHER_ITEM}呢" if first.get("other") == "none" else f"那{OTHER_ITEM}呢"
-    good = {"question": f"EV 04-01 的{OTHER_ITEM}" if first.get("other") == "none" else GOOD}
+    typed, good = {"none: ": (f"那 04-01 的{OTHER_ITEM}呢", f"EV 04-01 的{OTHER_ITEM}"), turn.IN_A_LANGUAGE: ("請用英文回答", "What is the EV winding limit?")}.get(why, (f"那{OTHER_ITEM}呢", GOOD))
+    good = {"question": good}
     req = request(typed, f"EV 的{ITEM}")
     pipe.engine.said = [first, good]
     out = pipe.run_request(req)
@@ -474,18 +564,13 @@ def test_every_reason_has_its_words_for_the_model():
     assert {w.split(":")[0].strip() for _, w in NOT_USED} | {"the same name asked for again", turn.NOT_WISHED} == set(turn.AGAIN)
 
 
-def test_a_question_about_no_product_is_used_when_the_model_stays_with_it(pipe):
-    """Only where the rules would look up no product either: what the customer spoke of is never lost by it."""
-    pipe.engine.said = {"question": "你們有哪些機種具備這種外殼", "other": "new"}
+def test_a_question_about_no_product_is_used_when_the_model_says_so(pipe):
+    pipe.engine.said = {"question": "你們有哪些機種具備這種外殼", "other": "new", "about": [turn.NO_PRODUCT]}
     out = pipe.run_request(request("你們哪些機種有這種外殼", f"DEV 的{ITEM}"))
-    assert out["question"] == "你們有哪些機種具備這種外殼" and out["reply"]["trace"]["turn"]["used"] and len(pipe.engine.chats) == 2
-    for typed in (f"那{OTHER_ITEM}呢", f"DEV 的{OTHER_ITEM}"):
-        req = request(typed, f"DEV 的{ITEM}")
-        pipe.engine.said = {"question": OTHER_ITEM}
-        out = pipe.run_request(req)
-        assert "DEV" in out["question"] and not out["reply"]["trace"]["turn"]["used"], typed
-    pipe.engine.said = {"question": f"77 {OTHER_ITEM}"}  # and nothing else may be wrong with it
-    assert not pipe.run_request(request("你們哪些機種有這種外殼", f"DEV 的{ITEM}"))["reply"]["trace"]["turn"]["used"]
+    assert out["question"] == "你們有哪些機種具備這種外殼" and out["reply"]["trace"]["turn"]["used"] and len(pipe.engine.chats) == 1
+    pipe.engine.said = {"question": OTHER_ITEM, "about": [turn.NO_PRODUCT]}  # but never of a message that names one
+    out = pipe.run_request(request(f"DEV 的{OTHER_ITEM}", f"DEV 的{ITEM}"))
+    assert "DEV" in out["question"] and not out["reply"]["trace"]["turn"]["used"]
 
 
 # --- a message that asks nothing ---
@@ -495,12 +580,13 @@ def test_a_message_that_asks_nothing_is_not_looked_up(site):
     t = Talk(svc)
     t.say(f"DEV 的{ITEM}")
     n = len(svc.engine.asked)
-    svc.engine.said = {"other": "none", "question": ""}
+    svc.engine.said = NONE
     body = t.say("我去看標籤")
     assert (body["desk"], body["status"], body["text"]) == ("nothing", "desk", desk.front_reply("nothing", "我去看標籤")["text"]) and "trace" not in body
     assert len(svc.engine.asked) == n and len(svc.engine.chats) == 1
     rec = svc.records()[-1]
     assert (rec["question_asked"], rec["route_kind"], rec["outcome"], rec["trace"]["turn"]["other"]) == ("我去看標籤", "desk_nothing", "desk", "none")
+    assert rec["trace"]["turn"]["message_is"] == turn.SMALL_TALK
     svc.engine.said = {"question": f"DEV 的{OTHER_ITEM}"}  # what was spoken of before it still is
     t.say(f"那{OTHER_ITEM}呢")
     assert svc.sent[-1]["chat"]["last"] == f"DEV 的{ITEM}" and svc.engine.asked[-1] == f"DEV 的{OTHER_ITEM}"
@@ -509,7 +595,7 @@ def test_a_message_that_asks_nothing_is_not_looked_up(site):
 def test_a_message_with_a_product_a_number_or_a_code_always_asks_something(pipe):
     for typed in ("EV 呢", "7", "第 3 腳", "STO", "CN3", "ＣＮ３"):
         req = request(typed, f"DEV 的{ITEM}")
-        pipe.engine.said = {"other": "none", "question": ""}
+        pipe.engine.said = NONE
         out = pipe.run_request(req)
         assert out["reply"]["trace"]["turn"]["why"].startswith("none") and pipe.engine.asked[-1] == out["question"], typed
     for typed in ("好的 我先看一下", "OK 我先看一下", "one moment please"):
@@ -523,7 +609,7 @@ def test_the_reply_to_none_consents_to_nothing(site, first, typed):
     svc.engine.answers = ("DEV",)
     t = Talk(svc)
     t.say(first)
-    svc.engine.said = {"other": "none", "question": ""}
+    svc.engine.said = NONE
     body = t.say(typed)
     zh = body["lang"] == "zh"
     assert zh == (desk.lang(first) == "zh") and ("沒有查手冊" if zh else "manuals were not searched") in body["sections"]["answer"][0]["text"]
@@ -551,7 +637,23 @@ def test_a_wish_for_a_language_is_read_by_the_model_too(site):
         body = t.say(typed)
         assert svc.engine.asked[-1] == question and body["lang"] == ("en" if question.startswith("What") else "zh"), typed
     lines = svc.engine.chats[-1][0][1]["content"].split("\n")
-    assert "Customer: 請用英文回答" in lines and not any("（" in x for x in lines if x.startswith("Customer"))
+    assert "Customer 2: 請用英文回答" in lines and not any("（" in x for x in lines if x.startswith("Customer"))
+
+
+def test_a_wish_for_a_language_is_no_small_talk(site):
+    """Taken for one, it goes back once; the open question is then asked in that language, by the model or else by the rules."""
+    for second, looked in (({"question": "What is the DEV winding limit?"}, "What is the DEV winding limit?"), (NONE, f"DEV 的{ITEM}（請用英文回答）")):
+        svc = site()
+        svc.engine.answers = PRODUCTS
+        t = Talk(svc)
+        t.say(f"DEV 的{ITEM}")
+        svc.engine.said = [NONE, second]
+        body = t.say("請用英文回答")
+        note = svc.records()[-1]["trace"]["turn"]
+        assert (svc.engine.asked[-1], note["first"]["why"], body["desk"]) == (looked, turn.IN_A_LANGUAGE, "answer")
+    # a language no rule reads as a wish: the model is asked once more, and may stay with it
+    svc.engine.said = [NONE, NONE]
+    assert t.say("中文字很清楚 辛苦了")["desk"] == "nothing" and svc.records()[-1]["trace"]["turn"]["first"]["why"] == turn.IN_A_LANGUAGE
 
 
 @pytest.mark.parametrize("asks,wrong,right", [("please answer in English", f"DEV 的{OTHER_ITEM}", "What is the DEV housing made of?"), ("請用中文回答", "What is the DEV housing made of?", f"DEV 的{OTHER_ITEM}")])
@@ -571,11 +673,8 @@ def test_a_question_in_another_language_than_the_one_asked_for_goes_back_once(pi
     assert not pipe.run_request(req)["reply"]["trace"]["turn"]["used"]
 
 
-NONE = {"other": "none", "question": ""}
-
-
 @pytest.mark.parametrize("second,why", [(NONE, "none"), ({"understood": False, "question": "x"}, "not understood"), (TimeoutError(), "TimeoutError"), ("no json", "JSONDecodeError"),
-                                        ({"question": OTHER_ITEM}, "product: none"), ({"question": f"BVP 的{OTHER_ITEM}"}, "product: BVP"),
+                                        ({"question": f"BVP 的{OTHER_ITEM}"}, "product: BVP"),
                                         ({"question": f"DEV 77 {OTHER_ITEM}"}, "not in the chat: 77")], ids=lambda x: x if isinstance(x, str) else "")
 @pytest.mark.parametrize("kind", ["answered", "model"])
 def test_a_question_with_only_its_language_against_it_outlives_a_worse_second_reply(pipe, second, why, kind):
@@ -595,7 +694,7 @@ def test_none_is_not_accepted_after_a_question_was_written(pipe, kind):
     before = f"DEV 的{ITEM}"
     req = request(f"那{OTHER_ITEM}呢", before, *states(before)[kind])
     as_today = outcome(pipe, {k: v for k, v in req.items() if k != "chat"})
-    for first in ({"question": f"BVP 的{OTHER_ITEM}"}, {"question": f"DEV 77 {OTHER_ITEM}"}, {"question": OTHER_ITEM}, {"question": "What is the DEV housing made of?"}):
+    for first in ({"question": f"BVP 的{OTHER_ITEM}"}, {"question": f"DEV 77 {OTHER_ITEM}"}, {"question": "What is the DEV housing made of?"}):
         pipe.engine.said = [first, NONE]
         assert outcome(pipe, req) == as_today, first
         pipe.engine.said = [first, NONE]
@@ -613,7 +712,7 @@ def test_a_customer_who_needs_a_moment_is_asked_the_same_again(site, first, repl
     t = Talk(svc)
     asks = t.say(first)
     n = len(svc.engine.asked)
-    for said in ({"understood": False, "question": "我去看標籤"}, {"other": "none", "question": ""}, {"other": "none", "understood": False, "question": ""}):
+    for said in ({"understood": False, "question": "我去看標籤"}, NONE, NONE | {"understood": False}):
         svc.engine.said = said
         again = t.say("我去看標籤")
         assert (again["desk"], again["text"], again["options"], again["state"], again["question"]) == ("model", asks["text"], asks["options"], asks["state"], first)
@@ -792,9 +891,11 @@ def test_the_record_says_what_was_made_of_it_and_the_customer_is_not_told(site):
     t = Talk(svc)
     t.say(f"DEV 的{ITEM}")
     for question, used in ((f"EV 的{ITEM}", True), (f"BVP 的{ITEM}", False)):
-        svc.engine.said = {"question": question}
+        svc.engine.said = {"question": question, "holds": [{"said": "沒有寫進題目的", "from": 1}]}
         body = t.say("換成 EV 呢")
         note = svc.records()[-1]["trace"]["turn"]
+        assert not used or (note["message_is"], note["about"], note["holds"][0]["said"]) == ("asks", ["EV"], "沒有寫進題目的")
+        assert "沒有寫進題目的" not in json.dumps(body, ensure_ascii=False) + svc.engine.asked[-1]
         assert note["used"] is used and question in note["said"] and note["s"] >= 0 and ("why" in note) is not used
         assert "trace" not in body and '"understood"' not in json.dumps(body)
 
@@ -849,8 +950,7 @@ def test_the_model_may_compare_the_new_product_with_those_before(site, names, ri
     ("OMS2E 和 OMS2C 差在哪", "那 OMS1 呢", {"question": "OMS1 和 EV 差在哪"}),  # in no message
     ("OMS2E 和 OMS2C 差在哪", "那 OMS1 呢", {"question": "OMS2E 和 OMS2C 差在哪"}),  # the one just named is not in it
     ("OMS2E 和 OMS2C 差在哪", f"那 OMS1 的{ITEM}呢", {"question": f"OMS1 和 OMS2 的{ITEM}", "other": "new"}),  # another matter
-    (f"EV 的{ITEM}", "那 OMS1 呢", {"question": f"OMS1 和 EV 的{ITEM}"}),  # a question about one product
-    (f"EV 的 EVDR-K045CQ {ITEM}", "那 OMS1 呢", {"question": f"OMS1 和 EV 的{ITEM}"})])
+    (f"EV 的{ITEM}", "那 OMS1 呢", {"question": f"EV 的{ITEM}"})])
 def test_a_stray_product_is_refused_as_before(pipe, last, typed, said):
     pipe.engine.said = said
     note = pipe.run_request(request(typed, last))["reply"]["trace"]["turn"]
