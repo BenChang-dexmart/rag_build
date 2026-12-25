@@ -3,6 +3,7 @@ wish for one of our people or something for the manuals, is read from the whole 
 service: /api/ask, the records, the worker's pipeline, the engine's entry, the desk (test_turn.py, test_detail.py)."""
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import threading
@@ -32,7 +33,8 @@ MEETING = "後天早上在廠裡等"
 
 @pytest.fixture
 def at_door(site, monkeypatch):  # noqa: F811
-    """make(...): a service with the switch on; `svc.says`: the model's label, a raw reply or an exception; `svc.given`: what it was given."""
+    """make(...): a service with the switch on; `svc.says`: the model's label, a raw reply, an exception, or a function that gives one of them;
+    `svc.given`: what it was given."""
     def make(on=True, accounts=(("u0", "staff", "L3"),), **env):
         service = H.T48Service
         monkeypatch.setattr(H, "T48Service", lambda engine, t48: service(engine, t48={"env": t48["env"] | ({"DEXRAG_DOOR": "1"} if on else {}) | env}, accounts=accounts))
@@ -42,9 +44,10 @@ def at_door(site, monkeypatch):  # noqa: F811
 
         def call(model, messages, timeout):
             svc.given.append((messages, timeout))
-            if isinstance(svc.says, Exception):
-                raise svc.says
-            return svc.says if svc.says not in door.KINDS else json.dumps({"is": svc.says})
+            says = svc.says() if callable(svc.says) else svc.says
+            if isinstance(says, Exception):
+                raise says
+            return says if says not in door.KINDS else json.dumps({"is": says})
         monkeypatch.setattr(door, "call", call)
         return svc
     return make
@@ -109,7 +112,7 @@ def test_no_hazard_word_and_the_model_says_accident(at_door):
     for q in (UNKNOWN, "請工程師馬上來", "smells funny and it hums"):  # the second one is a wish for a person by the rules
         assert desk.danger(q) is None
         is_the_accident_reply(Talk(svc).say(q), q)
-    assert not svc.engine.asked and svc.given[0][1] <= door.CALM_S
+    assert not svc.engine.asked and svc.given[0][1] <= door.LATE_S
 
 
 def test_the_button_after_an_accident_only_the_model_saw(at_door):
@@ -134,6 +137,138 @@ def test_no_answer_of_the_model_and_no_hazard_word_is_as_without_the_switch(at_d
         bodies = [t.say(q) for q in (f"DEV 的{ITEM}", MAYBE, "請幫我轉真人", "你好", "你答錯了")]
         seen.append([{k: v for k, v in b.items() if k not in ("request_id", "conversation_id", "timings")} for b in bodies])
     assert seen[0] == seen[1] and seen[1][1]["warning"] == DANGER
+
+
+# --- a label that comes after the wait ---
+@pytest.fixture
+def goes_late(monkeypatch):
+    """goes_late(svc, says, comes): from now on the model says `says` after the wait: while the message is looked up, or with comes=False only
+    when the reply has been sent. `instead`: takes the place of the worker."""
+    gates = []
+
+    def go(svc, says, comes=True, instead=None):
+        gate, jobs, start, look_up = threading.Event(), [], door.ask, instead or worker.ask
+        gates.append(gate)
+
+        def ask(*a, **k):
+            try:
+                return look_up(*a, **k)
+            finally:
+                if comes:
+                    gate.set()
+                    concurrent.futures.wait(jobs, 20)
+        svc.says = lambda: gate.wait(20) and says
+        monkeypatch.setattr(door, "CALM_S", .05)
+        monkeypatch.setattr(door, "HURRY_S", .05)
+        monkeypatch.setattr(door, "ask", lambda *a: jobs.append(start(*a)) or jobs[-1])
+        monkeypatch.setattr(worker, "ask", ask)
+    yield go
+    for gate in gates:
+        gate.set()
+
+
+def bare(x):
+    """A reply or a record without what differs between two services and two moments."""
+    x = {k: v for k, v in x.items() if k not in ("request_id", "conversation_id", "timings", "latency_ms", "ts_start", "ts_end", "seq", "release_id", "nonce", "sha256", "prev_sha256")}
+    return x | ({"trace": {k: v for k, v in (x["trace"] or {}).items() if k != "door"}} if "trace" in x else {}) | (
+        {"view": x["view"] | {"body": bare(x["view"]["body"])}} if "view" in x else {})
+
+
+def busy(*_a, **_k):
+    return {"status": "rejected_busy"}
+
+
+def down(*_a, **_k):
+    raise ConnectionError("no worker")
+
+
+@pytest.mark.parametrize("instead", [None, busy, down])
+@pytest.mark.parametrize("first,q", [(None, UNKNOWN), (f"DEV 的{ITEM}", UNKNOWN), (f"DEV 的{ITEM}", MAYBE), (None, "smells funny, my DEV")])
+def test_a_late_accident_is_answered_and_kept_as_one_in_time(at_door, goes_late, first, q, instead):
+    seen = []
+    for is_late in (False, True):
+        svc = at_door()
+        t = Talk(svc)
+        if first:
+            t.say(first)
+        svc.says = "accident"
+        if is_late:
+            goes_late(svc, "accident", instead=instead)
+        body, rec = t.say(q), svc.records()[-1]
+        is_the_accident_reply(body, q)
+        seen.append((bare(body), bare(rec), svc.app.state.conversations.c[t.cid]["last"][1]))
+    assert seen[0] == seen[1] and "合成答案" not in json.dumps([body, rec], ensure_ascii=False)  # nothing of what was looked up
+    got = note(svc)
+    assert got["said"] is None and got["why"] == "TimeoutError" and got["late"]["said"] == "accident" and got["late"]["used"] is True and got["late"]["s"] >= got["s"]
+    assert svc.given[-1][1] > 30  # the wait is over after CALM_S, the call is not
+    if not instead:
+        assert svc.engine.asked[-1] == q  # it had been looked up
+        lg = desk.lang(q)
+        assert t.say(desk.NO_ACCIDENT[lg])["warning"] == desk.SAFETY[lg] and svc.engine.asked[-2:] == [q, q]  # the button does what it does after one in time
+
+
+@pytest.mark.parametrize("says", ["lookup", "person", TimeoutError(), "yes", None], ids=str)
+@pytest.mark.parametrize("q", [UNKNOWN, MAYBE, f"DEV 的{ITEM}"])
+def test_any_other_late_label_changes_nothing(at_door, goes_late, says, q):
+    without = bare(Talk(at_door(on=False)).say(q))
+    svc = at_door()
+    goes_late(svc, says or "accident", comes=says is not None)  # None: it has not come when the reply is sent
+    assert bare(Talk(svc).say(q)) == without and svc.engine.asked == [q]
+    got = note(svc)
+    label = says if says in door.KINDS else None
+    assert got["said"] is None and (got["late"]["used"], got["late"]["said"]) == (False, label) and ("why" in got["late"]) is (label is None)
+
+
+def test_a_label_in_time_or_a_call_that_failed_leaves_no_late_one(at_door):
+    svc = at_door()
+    for svc.says in ("lookup", OSError("refused")):
+        Talk(svc).say(UNKNOWN)
+        assert "late" not in note(svc)
+
+
+def test_a_hazard_word_waits_for_no_late_label(at_door, goes_late):
+    svc = at_door()
+    goes_late(svc, "lookup")
+    is_the_accident_reply(Talk(svc).say(KNOWN), KNOWN)
+    assert "late" not in note(svc) and svc.given[0][1] <= door.HURRY_S  # the call ends with the wait
+
+
+def test_four_slow_calls_hold_up_nobody_else(at_door, monkeypatch):
+    """Four customers whose calls go on after the wait, looked up meanwhile; a fifth one's label comes in time."""
+    svc, gate, slow = at_door(), threading.Event(), threading.Semaphore(4)
+    svc.says = lambda: "person" if not slow.acquire(blocking=False) else gate.wait(20) and "lookup"
+    monkeypatch.setattr(door, "CALM_S", .2)
+    reached, look_up = threading.Barrier(5), worker.ask
+
+    def ask(*a, **k):
+        reached.wait(20)
+        gate.wait(20)
+        return look_up(*a, **k)
+    monkeypatch.setattr(worker, "ask", ask)
+    clients = [svc.client("u0") for _ in range(4)]  # four logins: one alone may not hold them
+    with concurrent.futures.ThreadPoolExecutor(4) as customers:
+        jobs = [customers.submit(svc.ask, {"question": UNKNOWN}, c) for c in clients]
+        try:
+            reached.wait(20)
+            monkeypatch.setattr(door, "CALM_S", 8)
+            t0 = time.perf_counter()
+            assert Talk(svc).say(MEETING)["desk"] == "human" and time.perf_counter() - t0 < 4
+        finally:
+            gate.set()
+        assert [j.result()[0] for j in jobs] == [200] * 4
+
+
+def test_a_call_has_a_limit_of_its_own_with_the_wait_for_a_place_in_it(monkeypatch):
+    gate, made = threading.Event(), []
+    monkeypatch.setattr(door, "_CALLS", concurrent.futures.ThreadPoolExecutor(1))
+    monkeypatch.setattr(door, "call", lambda _m, _g, timeout: made.append(timeout) or gate.wait(20) and '{"is": "lookup"}')
+    jobs = [door.ask("m", [], UNKNOWN, limit) for limit in (5, .1, 5)]
+    assert [door.read(j, 0) for j in jobs] == [None] * 3
+    time.sleep(.15)
+    gate.set()
+    first, second, third = (door.read(j, 20) for j in jobs)
+    assert first["said"] == third["said"] == "lookup" and second["said"] is None and second["why"] == "TimeoutError" and second["s"] >= .1
+    assert len(made) == 2 and all(0 < x <= 5 for x in made) and made[1] < made[0]  # the second one's time was over: it is not made
 
 
 # --- a hazard word, and no accident ---
@@ -320,7 +455,7 @@ def port(monkeypatch):
 
 
 def test_one_short_reply_is_asked_for(port):
-    got = door.read("the model", [], UNKNOWN, 5)
+    got = door.read(door.ask("the model", [], UNKNOWN, 5), 5)
     assert got["said"] == "person" and got["s"] < 5
     (sent,) = port.got
     assert (sent["model"], sent["temperature"], sent["chat_template_kwargs"]) == ("the model", 0, door.TEMPLATE) and sent["max_tokens"] <= 20
@@ -330,10 +465,9 @@ def test_one_short_reply_is_asked_for(port):
 def test_the_time_limit_is_for_the_whole_call(port, monkeypatch):
     port.does = 5.0
     t0 = time.perf_counter()
-    got = door.read("m", [], UNKNOWN, .5)
-    assert got["said"] is None and got["why"] == "TimeoutError" and time.perf_counter() - t0 < 1.5
+    assert door.read(door.ask("m", [], UNKNOWN, .5), .5) is None and time.perf_counter() - t0 < 1.5
     monkeypatch.setenv("DEMO_LLM_URL", "http://127.0.0.1:1")
-    assert door.read("m", [], UNKNOWN, 5)["said"] is None
+    assert door.read(door.ask("m", [], UNKNOWN, 5), 5)["said"] is None
 
 
 def test_the_answer_has_the_time_that_is_left(at_door, monkeypatch):

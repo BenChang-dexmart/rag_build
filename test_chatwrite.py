@@ -127,12 +127,41 @@ def test_the_writing_step_reads_the_chat_and_not_the_question_that_was_searched_
     passages = alone[1]["content"].removeprefix("Question:\n題目")
     assert messages[0] == alone[0] and limit == mvp4.MAX_TOKENS
     assert messages[1]["content"] == (f"Chat so far:\n\nCustomer:\nDEV 的{ITEM}\n\nService:\n{first['text']}\n\nQuestion (the customer's latest message):\n"
-                                      f"那  {OTHER_ITEM} 呢\n\n{ASKED_FOR}{passages}")
+                                      f"那  {OTHER_ITEM} 呢\n\n{turn.READING.format(f'DEV 的{OTHER_ITEM}')}\n\n{ASKED_FOR}{passages}")
     assert svc.engine.searched[-1] == second["question"] == f"DEV 的{OTHER_ITEM}"
     # the rules say the question where the model's reading is not used: the answer is written from the chat all the same
     svc.engine.said = TimeoutError()
     t.say("換成 EV 呢")
-    assert note(svc)["used"] is False and svc.engine.calls[-1][0][1]["content"].count("Customer:\n") == 2
+    said = svc.engine.calls[-1][0][1]["content"]
+    assert note(svc)["used"] is False and said.count("Customer:\n") == 2 and f"message):\n換成 EV 呢\n\n{ASKED_FOR}" in said  # and no reading of ours
+
+
+def test_what_was_understood_is_given_as_our_reading_and_only_where_it_was_used(site, monkeypatch):
+    """The first request and the second look have the same; the controller, which writes no answer, reads the chat as before."""
+    monkeypatch.setenv("DEXRAG_LOOKAGAIN", "1")
+    ours = turn.READING.split("{}")[0]
+    for said, reading in ((f"DEV 在 77 V 的{OTHER_ITEM}", True), (f"BVP 的{OTHER_ITEM}", False), (TimeoutError(), False)):  # the second one is refused: not the product
+        svc = site()
+        t = Talk(svc)
+        t.say(f"DEV 的{ITEM}")
+        svc.engine.said, svc.engine.written = said if isinstance(said, Exception) else {"question": said}, FOUND
+        looks = []
+        with monkeypatch.context() as m:
+            m.setattr(svc.engine, "call_llm", lambda q, messages, schema=None, **k: looks.append(messages) or FOUND
+                      if "lines" in ((schema or {}).get("properties") or {}) else Engine.call_llm(svc.engine, q, messages, schema, **k))  # noqa: B023
+            t.say(f"那{OTHER_ITEM}呢")
+        assert note(svc)["used"] is reading and len(looks) == 1
+        for messages in (svc.engine.calls[-1][0], looks[0]):
+            text = messages[1]["content"]
+            assert text.count(ours) == reading and (not reading or f"message):\n那{OTHER_ITEM}呢\n\n{turn.READING.format(said)}\n\n{ASKED_FOR}" in text)
+        assert ours not in svc.engine.requests[-1][0][1]["content"]
+
+
+def test_a_number_that_only_our_reading_has_is_still_not_the_customers():
+    whole = {"before": [["DEV 的電壓", "覆"]], "latest": "那電流呢"}
+    q = "DEV 在 77 V 的電流"
+    given, plain = turn.Talk(whole, {}, q), turn.Talk(whole, {})
+    assert "77 V" in given.text(1e6)[0] and given.lends(q) == plain.lends(q) and "77" not in given.lends(q)
 
 
 def test_the_chat_as_typed_cannot_take_the_place_of_the_passages(site):
@@ -308,7 +337,7 @@ def test_the_longest_chat_and_the_longest_passages_fit_the_window():
     before = [["長" * 500, "覆" * 6000]] * 300
     for used in (1000, 12000, 20400):  # 20,400: the longest request of host run 8 by this measure
         fill = "手" * int(used / 0.85)
-        messages, limit, left = talk(before, "問" * 500).put_in(lambda text: [{"content": fill}, {"content": text}], 4000)
+        messages, limit, left = turn.Talk({"before": before, "latest": "問" * 500}, {}, "題" * asked.LONGEST).put_in(lambda text: [{"content": fill}, {"content": text}], 4000)
         assert sum(turn.tokens(m["content"]) for m in messages) + limit <= MAX_MODEL_LEN and limit >= turn.LEAST_REPLY and "問" * 500 in messages[1]["content"]
         assert left["messages"] < 300
 

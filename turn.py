@@ -4,7 +4,8 @@ docs/briefs/2026-12-24/turn-spec.md). It takes the place of the rules that join 
 chat(...): in the web process, what the worker is given of the conversation, from its own records. Loads no engine module.
 _put_in(...): in the worker, first of all: a message that carries on the models of a series is not read here at all.
 read(...): in the worker, the model call, then the question to look up, or the reply to a message that asks nothing, or neither.
-Talk: with DEXRAG_CHATWRITE=1 the writing step reads the chat itself, as the customer saw it, and the question made here is only searched with.
+Talk: with DEXRAG_CHATWRITE=1 the writing step reads the chat itself, as the customer saw it; the question made here is searched with, and stands
+under the chat as our reading of it.
 take(...): one reply of the model, read and checked: what it may not guess. A question that does not pass goes back to the model once,
 with the reason; it is looked up as the model writes it or not at all. Only the names of the products it says the message is about are
 put behind it by the program, where the model left them out.
@@ -31,6 +32,8 @@ TIMEOUT_S, MAX_TOKENS = 45, 500  # of one call; there are two at most. Beside ot
 ANSWER_S = 175  # kept free for the answer: 171 s at most, 114 s at 99 % (4,293 replies of host run 7, without this step)
 CUSTOMER, SERVICE = "Customer", "Service"
 LINE = {"zh": "您要查的是：", "en": "Looking up: "}
+READING = ("Our reading of this message, made from the whole chat (our words, not the customer's): {}\n"
+           "Answer the question as this reading has it. Where it contradicts what the customer has typed, what the customer typed counts.")
 
 
 class Read(NamedTuple):
@@ -327,11 +330,13 @@ def tokens(text: str) -> float:
 
 
 class Talk:
-    """The chat behind an answer: the model is given what the customer saw. `note`: the record's, turn.read."""
+    """The chat behind an answer: the model is given what the customer saw. `note`: the record's, turn.read; `asks`: the question it made
+    of the chat, None where that is not used."""
 
-    def __init__(self, whole_: dict, note: dict):
+    def __init__(self, whole_: dict, note: dict, asks: str | None = None):
         self.before = [(str(typed), str(shown)) for typed, shown in whole_["before"]]
         self.latest, self.note = str(whole_["latest"]), note
+        self.reading = "\n\n" + READING.format(asks) if asks else ""
 
     def lends(self, question: str) -> str:
         """Where a number or a name of the answer to `question` may come from beside its quote: the latest message, and the question that was
@@ -341,12 +346,13 @@ class Talk:
         typed = "\n\n".join([*(typed for typed, _ in self.before), self.latest])  # two line ends: no number takes its unit from the next message
         return self.latest + "\n\n" + mvp4.also_in(question, typed)
 
-    def text(self, room: float) -> tuple[str, dict]:
+    def text(self, room: float, reading: bool = True) -> tuple[str, dict]:
         """(the chat in `room` tokens, {"replies", "messages"}: how many were left out). Our own replies go first, the oldest before the others; a
         message of the customer is whole or, when all of them together are too long, left out with the older ones, and the reply says so (desk.layout)."""
         no_reply, blocks, first = "(This reply is left out here.)", [], 0
         say = lambda typed, shown: f"Customer:\n{typed}\n\nService:\n{shown}"  # noqa: E731
-        room -= tokens(self.latest) + 60  # the lines around it
+        last = self.latest + (self.reading if reading else "")
+        room -= tokens(last) + 60  # the lines around it
         sizes = [tokens(say(typed, no_reply) + "\n\n") for typed, _ in self.before]
         while first < len(sizes) and sum(sizes[first:]) > room:
             first += 1
@@ -356,19 +362,20 @@ class Talk:
             room = room - tokens(shown) if fits else 0  # none older than one that is left out
             blocks.insert(0, say(typed, shown if fits else no_reply))
         gone = [f"(The first {first} messages of this chat are left out here.)"] if first else []
-        return ("Chat so far:\n\n" + "\n\n".join(gone + blocks) + f"\n\nQuestion (the customer's latest message):\n{self.latest}",
+        return ("Chat so far:\n\n" + "\n\n".join(gone + blocks) + f"\n\nQuestion (the customer's latest message):\n{last}",
                 {"replies": sum(b.endswith("\n" + no_reply) for b in blocks), "messages": first})
 
-    def put_in(self, make, limit: int) -> tuple[list[dict], int, dict]:
-        """(the request `make` builds around the chat, the tokens its reply may have, what was left out), all of it within the model's window."""
+    def put_in(self, make, limit: int, reading: bool = True) -> tuple[list[dict], int, dict]:
+        """(the request `make` builds around the chat, the tokens its reply may have, what was left out), all of it within the model's window.
+        `reading`: with ours under it, for whoever writes the answer."""
         room = MAX_MODEL_LEN - sum(tokens(m["content"]) for m in make(""))
-        text, left = self.text((room - LEAST_REPLY) / SPARE)
+        text, left = self.text((room - LEAST_REPLY) / SPARE, reading)
         return make(text), max(LEAST_REPLY, min(limit, int(room - SPARE * tokens(text)))), left
 
 
-def talk(req: dict, note: dict | None) -> Talk | None:
+def talk(req: dict, note: dict | None, asks: str | None = None) -> Talk | None:
     try:
-        return Talk(req["chat"]["whole"], note) if note is not None and "whole" in req["chat"] else None
+        return Talk(req["chat"]["whole"], note, asks) if note is not None and "whole" in req["chat"] else None
     except Exception:  # noqa: BLE001 — as read: a chat that cannot be read is none
         return None
 

@@ -143,7 +143,7 @@ def turn_on(conf: dict) -> bool:
 
 
 def chatwrite_on(conf: dict) -> bool:
-    """An answer to a further message is written from the whole chat; what turn.py makes of it is only searched with (turn.Talk)."""
+    """An answer to a further message is written from the whole chat, with what turn.py makes of it as our reading beside it (turn.Talk)."""
     return turn_on(conf) and conf["env"].get("DEXRAG_CHATWRITE") == "1"
 
 

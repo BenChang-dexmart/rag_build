@@ -131,7 +131,7 @@ def control(engine, question: str, fact: dict, prompt: Path = PROMPT, detail: bo
         def request(text=None):
             system, user = messages(question, fact, prompt, text)
             return [system | {"content": system["content"] + "\n" + PROMPT_DETAIL.read_text("utf-8")} if detail else system, user]
-        return parse(reason.endpoint_llm(chat.put_in(request, 0)[0] if chat else request(), SCHEMA_DETAIL if detail else SCHEMA,
+        return parse(reason.endpoint_llm(chat.put_in(request, 0, reading=False)[0] if chat else request(), SCHEMA_DETAIL if detail else SCHEMA,
                                          engine.llm_url, engine.llm_model, template))
     except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
         # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)

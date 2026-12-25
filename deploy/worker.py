@@ -184,7 +184,7 @@ class T48Pipeline:
     def run_request(self, req: dict) -> dict:
         try:
             read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
-            chat = turn.talk(req, read.note)
+            chat = turn.talk(req, read.note, read.question)
             look_again.DEADLINE.set(req.get("deadline"))
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}

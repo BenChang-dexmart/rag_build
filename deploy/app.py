@@ -512,17 +512,30 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
             "question": q, "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])}
 
+    def accident(rec: dict, q: str, st) -> dict:
+        """The reply to an accident, recorded, with the button that says it is none; `st`: the state before it."""
+        body = front_door(rec, "danger", q, None)
+        offer = desk.not_an_accident(q, st)
+        if len(q) <= t48c["max_chars"] and state_ok(offer["state"]):
+            body |= offer
+        elif st and st.get("pending"):  # too long to be looked up, or for the state: only the question that waited is kept
+            body["state"] = st
+        return body
+
     def told(u: dict, talk: dict | None) -> list[dict]:
         """The records of the conversation, the redacted ones left out."""
         return [r for r in conversations.records(store, talk, u) if logstore.REDACTED not in (r.get(k) for k in ("question", "question_asked", "trace", "view"))] if talk else []
 
-    def at_the_door(u: dict, talk: dict | None, q: str) -> dict:
-        """DEXRAG_DOOR: what the model says the message is (door.read), for the record too."""
+    def at_the_door(u: dict, talk: dict | None, q: str, hazard: bool) -> tuple[dict, object]:
+        """DEXRAG_DOOR: (what the model says the message is, for the record too; the call where it is still running after the wait, else None).
+        `hazard`: an accident by the rules, answered as one when the wait is over: its call ends with the wait."""
+        wait = door.HURRY_S if desk.danger(q) else door.CALM_S
         try:
-            recs = told(u, talk)
+            call = door.ask(t48c["llm_model"], told(u, talk), q, wait if hazard else door.LATE_S)
         except Exception as e:  # noqa: BLE001 — read without the chat, a report that goes on could pass for a question
-            return {"said": None, "why": type(e).__name__, "s": 0}
-        return door.read(t48c["llm_model"], recs, q, door.HURRY_S if desk.danger(q) else door.CALM_S)
+            return {"said": None, "why": type(e).__name__, "s": 0}, None
+        said = door.read(call, wait)
+        return (said, None) if said else ({"said": None, "why": "TimeoutError", "s": wait}, None if hazard else call)
 
     def chat_of(u: dict, talk: dict | None, q: str, st, hurt: bool) -> dict | None:
         """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
@@ -591,9 +604,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             taken = None
         cid = data.get("conversation_id") if talks is not None else None
         talk = talks.mine(u, cid) if cid is not None else None
-        read, person, asks_person = {"after_all": True} if doors and after_all else None, False, False
+        read, call, person, asks_person = {"after_all": True} if doors and after_all else None, None, False, False
         if doors and not after_all and not fixed and why in (None, "chars"):  # before the 404, the limits and the worker's queue: an accident waits for none of them
-            read = at_the_door(u, talk, q)
+            read, call = at_the_door(u, talk, q, taken == "danger")
             if read["said"] == "accident":
                 taken = "danger"
             elif read["said"] and taken == "danger" and why is None and (cid is None or talk) and level_rank(lv) >= level_rank("L3"):
@@ -631,14 +644,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             rec["trace"] = {"door": read}
             lat |= {"door_ms": round(waited * 1000, 1)} if "s" in read else {}
         code, body, hdr = 200, dict(base), {}
+        before, unanswered = st if enc_ok and state_ok(st) else None, rec | {"state": sent}
         if taken == "danger":
-            body = front_door(rec, taken, q, None)
-            before = st if enc_ok and state_ok(st) else None
-            offer = desk.not_an_accident(q, before)
-            if len(q) <= mx and state_ok(offer["state"]):
-                body |= offer
-            elif before and before.get("pending"):  # too long to be looked up, or for the state: only the question that waited is kept
-                body["state"] = before
+            body = accident(rec, q, before)
         elif why:
             rec |= {"status": "rejected_input", "error_class": why}
             code = 413 if why == "chars" else 400
@@ -725,6 +733,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
                 if cls == "WorkerUnavailable":
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
+        if call:  # DEXRAG_DOOR: the label had not come when the wait was over; this is the last look at it
+            late = door.read(call, 0) or {"said": None, "why": "TimeoutError"}
+            read["late"] = late | {"used": late["said"] == "accident"}
+            call.cancel()  # one that has not begun
+            if read["late"]["used"]:  # answered and recorded as one in time: what was looked up is neither shown nor kept
+                rec = unanswered
+                code, body, hdr = 200, accident(rec, q, before), {}
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
             body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
         if body.get("desk") in ("trouble", "rejected") and (desk.danger(q) or desk.danger(opened)):  # as desk.layout, without the engine
