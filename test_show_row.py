@@ -108,7 +108,7 @@ def test_a_title_stands_for_the_table_under_it():
 
 
 def test_of_a_long_table_the_column_names_stand_and_the_page():
-    c, ask_for = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-com-zh" and "I/O參數" in c["text"].split("\n")[0]), "DEV 有哪些 I/O 參數？"
+    c, ask_for = next(c for c in CHUNKS.values() if c["doc_id"] == "bvp-com-zh" and "I/O 參數" in c["text"].split("\n")[0]), "BVP 有哪些 I/O 參數？"
     r = ask(c["text"].split("\n")[0], passages=[c], question=ask_for)
     assert r["trace"]["showrow"] == hr.PRINTED["zh"][1] and "ID 號｜名稱" in r["reply"] and len(r["claims"]) == 1
     row = next(x for x in c["text"].split("\n") if x.startswith("| 0"))
@@ -182,7 +182,7 @@ def test_the_family_that_was_only_guessed_is_the_question_which_model(before):
     from test_oneseries import DEV, ROW, Q as KEY  # the key stands in one family's manuals only
     kw = {"passages": [DEV], "question": KEY}
     assert before(ROW, **kw)["trace"]["gate"] == "one_series" and stays(before, ROW, **kw)
-    assert ask(ROW, passages=[DEV], question="DEV " + KEY)["trace"]["showrow"] == show_row.LINE["zh"]
+    assert ask(ROW, passages=[DEV], question="DEV 第二軸的" + KEY)["trace"]["showrow"] == show_row.LINE["zh"]
 
 
 # --- notices, marks and languages -----------------------------------------------------------------------------------------------------------
@@ -273,82 +273,83 @@ OUTPUT = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-com-zh" and "| 0
 LINE_PAIR, LINE_BOTH = (next(x for x in c["text"].split("\n") if k in x) for c, k in ((FEEDS, "| 01-06<br>01-22 |"), (OUTPUT, "| 06-20 |")))
 
 
-def in_chat(*messages, asks):
-    import turn
-    return turn.Talk({"before": [[x, "答"] for x in messages[:-1]], "latest": messages[-1]}, {}, asks)
-
-
 def pins(r):
     return [n for n in ("12", "16") if f"Pin：{n}｜" in r["reply"] or f"Pin: {n}｜" in r["reply"]]
 
 
 @pytest.mark.parametrize("question,shown", [
     ("DEV 第二軸的轉速輸出？", ["16"]), ("DEV 第 1 顆馬達的轉速輸出？", ["12"]), ("DEV 馬達2 的轉速輸出？", ["16"]), ("DEV 軸 1 的轉速輸出？", ["12"]), ("DEV 的 M2 轉速輸出？", ["16"]),
-    ("DEV M1 的轉速輸出？", ["12"]), ("Speed output of the second motor of the DEV?", ["16"]), ("Speed output of the DEV, axis 1?", ["12"]),
-    ("DEV M1 跟 M2 的轉速輸出？", ["12", "16"]), ("DEV 的轉速輸出？", ["12", "16"]), ("DEV 的馬達一直沒有轉速輸出？", ["12", "16"]), ("DEV 馬達 2 極的轉速輸出？", ["12", "16"])])
-def test_a_row_printed_for_the_other_motor_is_not_shown(question, shown):
-    assert pins(ask(PIN1, PIN2, passages=[CN7], question=question)) == shown
+    ("DEV M1 的轉速輸出？", ["12"]), ("Speed output of the second motor of the DEV?", ["16"]), ("Speed output of the DEV, axis 1?", ["12"]), ("DEV 是不是第二軸才有轉速輸出？", ["16"]),
+    # none is named
+    ("DEV 的轉速輸出？", []), ("DEV 的馬達一直沒有轉速輸出？", []), ("DEV 馬達 2 極的轉速輸出？", []), ("DEV 第一個轉速輸出？", []),
+    # both are
+    ("DEV M1 跟 M2 的轉速輸出？", []), ("DEV M1/M2 的轉速輸出？", []), ("DEV 第一、第二軸的轉速輸出？", []), ("DEV 軸 1 和 2 的轉速輸出？", []), ("DEV 第一軸有轉速輸出，第二個沒有？", []),
+    ("Speed output of the first and second motor of the DEV?", []), ("DEV: axis 1 has a speed output, the second one has none?", []),
+    # the other one
+    ("DEV 第一軸有轉速輸出，另一軸沒有？", []), ("DEV 另一顆馬達的轉速輸出？", []), ("DEV 第一軸有轉速輸出，剩下那顆呢？", []), ("DEV 除了第一軸，轉速輸出？", []), ("DEV 不是 M1 的轉速輸出？", []),
+    ("DEV: axis 1 has a speed output, the other one has none?", []),
+    # the product M1, or the input beside M0
+    ("DEV 的 M0、M1 轉速輸出？", []), ("DEV 跟 M1 的轉速輸出？", []), ("M1 的轉速輸出？", []), ("DEV 跟 M1 驅動器的轉速輸出？", [])])
+def test_a_row_printed_for_one_motor_is_shown_to_the_question_that_names_that_one(question, shown):
+    r = ask(PIN1, PIN2, passages=[CN7], question=question)
+    assert pins(r) == shown and (r["status"] == "answer") == bool(shown)
 
 
-def test_only_the_other_motor_is_not_found_and_a_row_for_both_is_as_before(before):
-    kw = {"passages": [CN7], "question": "DEV 第二軸的轉速輸出？"}
+@pytest.mark.parametrize("question", ["DEV 的轉速輸出？", "DEV 第一軸的轉速輸出？"])
+def test_the_question_as_understood_says_the_motor_and_the_chat_does_not(question):
+    import turn
+    chat = turn.Talk({"before": [["DEV 第二顆馬達的端子？", "答"]], "latest": "第二軸的轉速輸出"}, {}, question)
+    assert pins(ask(PIN1, PIN2, passages=[CN7], question=question, chat=chat)) == (["12"] if "第一軸" in question else [])
+
+
+@pytest.mark.parametrize("question", ["DEV 第二軸的轉速輸出？", "DEV 的轉速輸出？", "DEV 另一軸的轉速輸出？"])
+def test_a_row_that_names_no_motor_is_as_before(before, question):
+    kw = {"passages": [CN7], "question": question}
     assert stays(before, PIN1, **kw)
-    ground = next(x for x in CN7["text"].split("\n") if "|GND|" in x)
-    assert "GND" in ask(ground, **kw)["reply"]
+    assert "GND" in ask(next(x for x in CN7["text"].split("\n") if "|GND|" in x), **kw)["reply"]
+    c = chunk("dev-com-zh", "| 2 | RUN | 速度或 Duty")  # M1/M2: each alike
+    assert ask(next(x for x in c["text"].split("\n") if "| 2 | RUN | 速度或 Duty" in x), passages=[c], question=question)["trace"].get("showrow")
 
 
-@pytest.mark.parametrize("motor", ["第一軸", "第二軸"])
+@pytest.mark.parametrize("motor", ["第一軸", "第二軸", "", "第一軸和第二軸", "另一軸"])
 def test_a_row_for_both_is_shown_where_it_says_which_is_whose(before, motor):
-    r = ask(LINE_PAIR, passages=[FEEDS], question=f"DEV {motor}的編碼器解析度？")
-    assert "01-06\n　01-22" in r["reply"] and "M2 編碼器解析度" in r["reply"]
+    kw = {"passages": [FEEDS], "question": f"DEV {motor}的編碼器解析度？"}
+    if motor in ("第一軸", "第二軸"):
+        r = ask(LINE_PAIR, **kw)
+        assert "01-06\n　01-22" in r["reply"] and "M2 編碼器解析度" in r["reply"]
+    else:
+        assert stays(before, LINE_PAIR, **kw)
     assert stays(before, LINE_BOTH, passages=[OUTPUT], question=f"DEV {motor}的輸出 Y3 功能？")
-    assert ask(LINE_BOTH, passages=[OUTPUT], question="DEV 的輸出 Y3 功能？")["trace"].get("showrow")
 
 
 def test_a_row_with_one_address_for_two_motors_does_not_say_whose_it_is(before):
     c = chunk("dev-um-en", "| 07-02<br>07-18 |")
     row = next(x for x in c["text"].split("\n") if "| 07-02<br>07-18 |" in x)
-    assert stays(before, row, passages=[c], question="DEV 第二軸的 Kp 參數？") and ask(row, passages=[c], question="DEV 的 Kp 參數？")["status"] == "answer"
+    assert stays(before, row, passages=[c], question="DEV 第二軸的 Kp 參數？")
 
 
-def test_what_stands_beside_each_other_or_holds_for_each_alike_is_shown():
-    for doc, key, question in (("dev-um-en", "| U1 | Motor 1 Output U", "DEV 第二軸的 U 相端子？"), ("dev-com-zh", "| 2 | RUN | 速度或 Duty", "DEV 第二軸的馬達狀態 2？")):
-        c = chunk(doc, key)
-        assert ask(next(x for x in c["text"].split("\n") if key in x), passages=[c], question=question)["trace"].get("showrow")
+def test_terminals_beside_each_other_say_whose_they_are():
+    c = chunk("dev-um-en", "| U1 | Motor 1 Output U")
+    assert ask(next(x for x in c["text"].split("\n") if "| U1 | Motor 1 Output U" in x), passages=[c], question="DEV 第二軸的 U 相端子？")["trace"].get("showrow")
 
 
 def test_the_heading_says_whose_a_row_is_that_names_no_motor(before):
     c = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and "馬達 1 速度控制" in (c["section_title"] or "") and "201h (200h+ID)" in c["text"])
     row = next(x for x in c["text"].split("\n") if "201h (200h+ID)" in x)
     assert "10.3" in ask(row, passages=[c], question="DEV 第一顆馬達用 PDO 控制速度？")["reply"]
-    assert stays(before, row, passages=[c], question="DEV 第二顆馬達用 PDO 控制速度？")
+    assert all(stays(before, row, passages=[c], question=q) for q in ("DEV 第二顆馬達用 PDO 控制速度？", "DEV 用 PDO 控制速度？", "用 PDO 控制速度？"))
 
 
-@pytest.mark.parametrize("messages,asks,shown", [
-    (["DEV 第二顆馬達的端子？", "轉速輸出呢"], "DEV 的轉速輸出？", ["16"]),  # the chat says it, the question made of it does not
-    (["DEV 的端子？", "轉速輸出呢"], "DEV 第二軸的轉速輸出？", ["16"]),
-    (["DEV 第二顆馬達的端子？", "第一顆的轉速輸出呢"], "DEV 的轉速輸出？", ["12"]),
-    (["DEV 第一軸的端子？", "另一軸的轉速輸出呢"], "DEV 的轉速輸出？", ["16"]),
-    (["DEV 第一軸的端子？", "轉速輸出呢"], "DEV 第二軸的轉速輸出？", []),  # the chat and the reading of it say two things
-    (["DEV 第一軸弄好了，第二軸呢", "轉速輸出"], "DEV 第二軸的轉速輸出？", ["16"]),
-    (["DEV 第二軸的端子？", "BVP 的電壓？", "回到 DEV，轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
-    (["BVP 第二軸的電壓？", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["12", "16"]),  # said of another product
-    (["第二軸的端子？", "DEV", "轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
-    (["DEV 第二軸的端子？", "M1 驅動器的電壓？", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["16"]),  # the product
-    (["DEV 第二軸的端子？", "DEV 跟 M1 差在哪", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", ["16"]),
-    (["DEV 第二軸的端子？", "那 M1 的呢", "DEV 的轉速輸出？"], "DEV 的轉速輸出？", []),  # the product or the motor
-    (["DEV 第二軸的端子？", "M1 的轉速輸出呢"], "DEV M1 的轉速輸出？", ["12"])])
-def test_the_last_message_that_names_a_motor_of_the_dev_holds(messages, asks, shown):
-    r = ask(PIN1, PIN2, passages=[CN7], question=asks, chat=in_chat(*messages, asks=asks))
-    assert pins(r) == shown and (r["status"] == "answer") == bool(shown)
-
-
-def test_the_m1_is_a_product_of_its_own_and_other_products_have_one_motor():
+def test_the_other_products_have_one_motor_and_the_m1_is_one_of_them(before):
     c = chunk("m1-um-zh", "| 01-03 | M1 馬達極數")
-    row = next(x for x in c["text"].split("\n") if "| 01-03 |" in x)
-    for messages in (["M1 的馬達極數？"], ["DEV 第二軸的端子？", "M1 驅動器的馬達極數？"]):
-        assert "01-03" in ask(row, passages=[c], question="M1 的馬達極數？", chat=in_chat(*messages, asks="M1 的馬達極數？"))["reply"]
-    assert show_row.axis_meant("BVP 的 PDO？", ["DEV 第二軸的 PDO？", "BVP 的呢"]) == show_row.axis_meant("M1 的呢？", ["DEV 第二軸？", "M1 的呢"]) == frozenset()
+    assert "01-03" in ask(next(x for x in c["text"].split("\n") if "| 01-03 |" in x), passages=[c], question="M1 的馬達極數？")["reply"]
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and (c["section_title"] or "").startswith("13.2.2.1") and "M1: Shunt I" in c["text"])
+    row = next(x for x in c["text"].split("\n") if "M1: Shunt I" in x)  # the part of the BVP
+    assert ask(row, passages=[c], question="BVP 的 TPDO 電流？")["trace"].get("showrow")
+    c = next(c for c in CHUNKS.values() if c["doc_id"] == "canopen-zh" and (c["section_title"] or "").startswith("16.1") and "M1: Shunt I" in c["text"])
+    row = next(x for x in c["text"].split("\n") if "M1: Shunt I" in x)  # for every product
+    assert [bool(ask(row, passages=[c], question=q)["trace"].get("showrow")) for q in ("BVP 的 TPDO 電流？", "BVP 另外的 TPDO 電流？", "M1 的 TPDO 電流？", "DEV 第一軸的 TPDO 電流？", "DEV 的 TPDO 電流？", "第二軸的 TPDO 電流？")] \
+        == [True, True, True, True, False, False]
 
 
 def test_the_notes_of_the_next_connector_are_not_printed_under_this_one():

@@ -2,7 +2,7 @@
 Where a sentence's quote is printed in the passage it names, the reply is the place itself, in the manual's words and none of the model's: the
 title, each cell of the row under its column name, the page, and the notices any answer on that row has. A quote that is only a title stands for
 the table under it. No check is relaxed and no model is asked; without a quote that can be placed the reply stays "not found".
-The DEV drives two motors: where the customer means one of them, a place printed for the other one is not shown (axis_meant, _for_axis)."""
+The DEV drives two motors: a place that names one is shown only to a question that names that one and no other (_for_motor)."""
 from __future__ import annotations
 
 import collections
@@ -17,7 +17,6 @@ import lookup_v3
 import mvp4
 import retrieve
 import strict_check
-import turn
 
 ROWS = 3  # shown in one reply
 WINDOW = 8  # the most lines a quote runs over
@@ -129,58 +128,33 @@ _AXIS = re.compile(
     r"|(?:軸|馬達|電機|通道)\s*([一二])(?=$|[\s的呢嗎是跟和與、，。？?/])"
     r"|(?<![A-Za-z])(?:axis|motor|channel|ch)\s*(?:no\.?\s*|#\s*)?([12]|one|two)(?![A-Za-z0-9]|\.\d|\s*(?:k?[WVA]|poles?|rpm)(?![A-Za-z]))"
     r"|(?<![A-Za-z0-9])(first|second|1st|2nd)\s+(?:axis|motor|channel)(?![A-Za-z])", re.I)
-_OTHER = re.compile(r"另外?一?(?:[個顆支隻]|台(?=馬達|電機))?(?:軸|馬達|電機)|另外?一?顆|\bother (?:axis|motor|channel)\b", re.I)
-_AND = r"\s*(?:跟|和|與|及|或|還是|、|/|and|or|vs\.?|than)\s*"
-_M1_DRIVE = re.compile(rf"DEV{_AND}M1(?![A-Za-z0-9])|(?<![A-Za-z0-9])M1(?:{_AND}DEV|\s*(?:系列|驅動器|[這那]台|series|drives?\b(?!\s*enable)))|[這那]一?台\s*的?\s*M1", re.I)
-UNSURE = frozenset({0})  # one of the two is meant and nothing says which: a place that names one is not shown
+_AND = r"\s*(?:[跟和與及或、/,&]|還是|\b(?:and|or|vs\.?|than)\b)\s*"
+_MORE = re.compile(  # beside a motor that is named, the second one without its noun: 第一、第二軸; axis 1 and 2; axis 1 works, the second one
+    rf"第\s*([12一二])|([12一二])\s*(?:軸|馬達|電機)|{_AND}([12]|one|two)(?![A-Za-z0-9]|[.-]\d)|(?<!per )(?<!\d )\b(first|second|1st|2nd)\b", re.I)
+_OTHER = re.compile(  # one of the two by what it is not: 另一軸, 剩下那顆, 除了第一軸, the other one, not M1
+    r"另|剩|其餘|別的?[軸顆個台]|其[他它]的?(?:軸|馬達|電機|[顆個台])|\b(?:(?:an)?other|remaining|rest)\b"
+    rf"|(?:除了?|(?<!是)不是|\b(?:not|except)\b)\s*(?:the\s+|for\s+)*(?:{_AXIS.pattern})", re.I)
+_DEV, _M1 = re.compile(r"(?<![A-Za-z])DEV(?![A-Za-z])", re.I), r"(?<![A-Za-z0-9])M1(?![A-Za-z0-9])"
+_M1_DRIVE = re.compile(rf"(?<![A-Za-z0-9])M0|DEV{_AND}{_M1}|{_M1}(?:{_AND}DEV|\s*(?:系列|驅動器|series|drives?\b))", re.I)
 
 
-def axes(text: str) -> frozenset[int]:
+def _motors(text: str, rx: re.Pattern = _AXIS) -> frozenset[int]:
     """The motors a text names: 1, 2 (M1, 軸 1, 馬達 1, 第一顆馬達, channel 1, the first motor)."""
-    return frozenset(1 if next(filter(None, m.groups())).casefold() in ("1", "一", "one", "first", "1st") else 2 for m in _AXIS.finditer(asked.half(text)))
+    return frozenset(1 if next(filter(None, m.groups())).casefold() in ("1", "一", "one", "first", "1st") else 2 for m in rx.finditer(asked.half(text)))
 
 
-def _read(text: str, dev: bool | None) -> tuple[frozenset[str], frozenset[int], bool]:
-    """(the products a text of the customer names, the motors, whether an M1 in it may be either). The M1 is a product too, with one motor: it is
-    a motor of the DEV beside the DEV's name or an M2; alone, after the DEV was named (`dev`), nobody can tell."""
-    names = turn._products(text)
-    names = turn._meant(names) | turn._wholes(names)
-    if "m1" not in names:
-        return names, axes(text), False
-    if not _M1_DRIVE.search(text) and ("dev" in names or 2 in axes(text)):
-        return names - {"m1"}, axes(text), False
-    return names, axes(re.sub(r"(?<![A-Za-z0-9])M1(?![A-Za-z0-9])", " ", text, flags=re.I)), bool(dev) and names == {"m1"} and not _M1_DRIVE.search(text)
-
-
-def axis_meant(question: str, said: list[str]) -> frozenset[int]:
-    """The motor of the DEV that is asked about, or nothing: neither is named, both are, or the question is about another product. `said`: the
-    customer's messages, the present one last. The last one that names a motor of the DEV holds; what is said of another product in
-    between is not about the DEV, and does not take its motor away when the chat comes back to it. Then the question as understood."""
-    asks, own, _ = _read(question, True)
-    dev, got, now = None, frozenset(), frozenset()
-    for n, text in enumerate(said, 1):
-        names, now, either = _read(text, dev)
-        if either and n == len(said):  # the understanding step has read this one
-            names, now = (frozenset(), frozenset({1})) if "dev" in asks else (names, now)
-        elif either:
-            names, now = frozenset(), UNSURE
-        if names := names or (asks if n == len(said) else names):
-            dev = "dev" in names
-        if dev is False:
-            now = frozenset()
-        elif not now and len(got) == 1 and _OTHER.search(text):
-            now = frozenset(3 - x if x else x for x in got)
-        got = now or got
-    if dev is False or len(now) == 1:
-        return now
-    if len(own) == 1:
-        return UNSURE if len(got) == 1 and got not in (own, UNSURE) and not now else own
-    return got if len(got) == 1 else frozenset()
+def _asked_for(question: str) -> frozenset[int]:
+    """The motors a question names; both when it also says "the other one". None where M1 is, or may be, the product or the input beside M0."""
+    text = asked.half(question)
+    if re.search(_M1, text, re.I) and (_M1_DRIVE.search(text) or not _DEV.search(text)):
+        return frozenset()
+    named = _motors(text)
+    return named and (frozenset({1, 2}) if _OTHER.search(text) else named | _motors(text, _MORE))
 
 
 def _printed_for(text: str) -> frozenset[int]:
     """The motors a text of the manual names, without the editors' marks. "M1/M2" is each of them alike (條件 (參數 M1/M2)) and names none."""
-    return axes(re.sub(r"M1\s*/\s*M2(?![A-Za-z0-9])", " ", hr.unmarked(text, "zh")))
+    return _motors(re.sub(r"M1\s*/\s*M2(?![A-Za-z0-9])", " ", hr.unmarked(text, "zh")))
 
 
 def _apart(cells: list[str]) -> bool:
@@ -194,16 +168,15 @@ def _apart(cells: list[str]) -> bool:
             and all("<br>" in x for x in cells if mvp4.HEX_RX.search(x) or re.search(r"(?<![\d-])\d\d-\d\d(?![\d-])", x)))
 
 
-def _for_axis(x: dict, want: frozenset[int]) -> bool:
-    """The place is printed for this motor, or names none and holds for both. The nearest words that name one say it: the row with its columns,
-    the lines over the table from the last one up, the headings from the inner one out."""
-    if not want or retrieve.doc_products().get(x["cite"][0]) not in ("dev", "canopen"):
+def _for_motor(x: dict, question: str) -> bool:
+    """The place names no motor, or the question names just one and the place is printed for it. The nearest words that name one say it: the row
+    with its columns, the lines over the table from the last one up, the headings from the inner one out. In the shared CANopen manual the M1 in
+    the parts of the other products is their only motor: it counts in the DEV's parts, or when the DEV or a motor is asked about."""
+    product, want = retrieve.doc_products().get(x["cite"][0]), _asked_for(question)
+    if product != "dev" and not (product == "canopen" and (want or _DEV.search(question + "\n" + x["title"]))):
         return True
-    for r in x.get("rows") or [x]:
-        named = next(filter(None, map(_printed_for, r["near"])), want)
-        if named != want and not r.get("apart"):
-            return False
-    return True
+    marks = [(next(filter(None, map(_printed_for, r["near"])), None), r.get("apart")) for r in x.get("rows") or [x]]
+    return all(not named or len(want) == 1 and (named == want or apart) for named, apart in marks)
 
 
 # --- what is printed ---------------------------------------------------------------------------------------------------------------
@@ -357,19 +330,18 @@ def _flat(x: dict) -> dict:
     return x | {"text": " ".join(x["text"].split())}
 
 
-def reply(question: str, raw: str | None, ans: dict, chunks: list[dict], said: list[str] = ()) -> dict | None:
+def reply(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict | None:
     """The answer (as mvp4.answer gives one, with `showrow`, its first line) in place of `ans`, whose sentences were all taken out; None when `ans`
-    is something else, when no quote can be placed or only one for the other motor, or when a hand-over table is cited or would be shown (hr.apply sees to it then).
-    `said`: the customer's messages behind the question, the present one last."""
+    is something else, when no quote can be placed, or when a hand-over table is cited or would be shown (hr.apply sees to it then)."""
     import infer_scope
     try:
         if ans["status"] != "abstain" or json.loads(raw)["status"] != "answer":
             return None
     except (ValueError, KeyError, TypeError):
         return None
-    lg, kept, more, want = mvp4.lang(question), [], False, axis_meant(question, list(said) or [question])
+    lg, kept, more = mvp4.lang(question), [], False
     for d in ans["dropped"]:
-        got = [] if NOT_FROM.match(d["reason"]) else [x for x in places(d, chunks, lg) if _for_axis(x, want) and not _elsewhere(question, x) and not _elsewhere(d.get("text") or "", x)]
+        got = [] if NOT_FROM.match(d["reason"]) else [x for x in places(d, chunks, lg) if _for_motor(x, question) and not _elsewhere(question, x) and not _elsewhere(d.get("text") or "", x)]
         more |= not got
         for x in got:
             if all(x["key"] != k["key"] and (x["title"], x["text"]) != (k["title"], k["text"]) for k in kept):
