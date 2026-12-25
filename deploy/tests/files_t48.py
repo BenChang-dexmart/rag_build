@@ -44,7 +44,8 @@ def main() -> None:
     try:
         engine = DemoEngine(device="cpu", enc=enc, sc=lambda pairs: [(float(len(d) % 97), 0.0) for _, d in pairs], llm_url=stub.url)
         pipe = T48Pipeline(engine, hr=True)
-        for q, state, more in (*((q, state, {}) for q, state in QUESTIONS), ("那保護功能呢？", {"last": CHAT["last"]}, {"chat": CHAT})):
+        for q, state, more in (*((q, state, {}) for q, state in QUESTIONS), ("那保護功能呢？", {"last": CHAT["last"]}, {"chat": CHAT}),
+                               ("那保護功能呢？", {"last": CHAT["last"]}, {"chat": CHAT | {"whole": {"before": [[CHAT["last"], CHAT["latest"]]], "latest": "那保護功能呢？"}}})):  # DEXRAG_CHATWRITE
             out = pipe.run_request({"question": q, "state": state} | more)
             reply = out.get("reply") or {}
             routes.append([out.get("error_class"), reply.get("route"), reply.get("status"), (reply.get("flow") or {}).get("next")])

@@ -523,18 +523,23 @@ def told(question: str) -> str:
     return out
 
 
-def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool = False) -> list[dict]:
+def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool = False, chat: str | None = None) -> list[dict]:
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them. cases (A2, DEXRAG_CASES=1): the system prompt with the
-    third way out."""
+    third way out. chat (DEXRAG_CHATWRITE, turn.Talk.text): it stands where the question stood, which then only gives the language."""
     tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
+    user = (PROMPTS / "claims_user.txt").read_text("utf-8")
+    if chat is None:
+        user = user.replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)
+    else:
+        line = (PROMPTS / "chat_line.txt").read_text("utf-8").strip()
+        user = user.replace("{{PASSAGES}}", passages).replace("Question:\n{{QUESTION}}", f"{chat}\n\n{line}", 1)
     system = "claims_system_rownum.txt" if rows else "claims_system_cases.txt" if cases else "claims_system.txt"
     return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
              + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
-            {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
-             .replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)}]
+            {"role": "user", "content": user}]
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
@@ -1102,32 +1107,35 @@ def without_names(text: str, quote: str, *printed: str) -> str:
     return NAME_RX.sub(lambda m: " " if key(m[0]) in known else m[0], text)
 
 
-def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason", said: str | None = None) -> tuple[str, int, int] | str:
     """_checked, then option_check.fix: a setting code never keeps the name of another code (M1 X2, 2026-12-21)."""
-    result = _checked(claim, chunks, question, route=route)
+    result = _checked(claim, chunks, question, route=route, said=said)
     if isinstance(result, str):
         return result
     import option_check
     return option_check.fix(claim, chunks[claim["passage"] - 1]) or result
 
 
-def checked_twice(claim: dict, chunks: list[dict], question: str, *, route: str) -> tuple[str, int, int] | str:
+def checked_twice(claim: dict, chunks: list[dict], question: str, *, route: str, said: str | None = None) -> tuple[str, int, int] | str:
     """check, then with DEXRAG_STRICT=1 strict_check for a sentence that passed it. For the sentences the model writes for a reply (answer,
     said_again); a row the program prints as the manual does needs none."""
-    result = check(claim, chunks, question, route=route)
+    result = check(claim, chunks, question, route=route, said=said)
     if isinstance(result, str) or os.environ.get("DEXRAG_STRICT") != "1":
         return result
     import strict_check
-    return strict_check.why(claim, chunks, question) or result
+    return strict_check.why(claim, chunks, question if said is None else said) or result
 
 
-def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason", said: str | None = None) -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
     The pages are the single page that holds the quote, else the chunk pages it spans.
     Only ordinary facts can replace the sentence with a manual row. S1 compares model
-    sentences and reasoning generates new facts, so both keep numerical validation."""
+    sentences and reasoning generates new facts, so both keep numerical validation.
+    said (DEXRAG_CHATWRITE): the customer's own words in the chat. They then stand for the question wherever it may lend a number or a name;
+    `question` was written by the model and lends none."""
+    lg, question = lang(question), question if said is None else said
     row_form = rownum_on() and route == "fact" and "row" in claim and not isinstance(claim.get("quote"), str)
     tag = claim.pop("row", None)  # only the checker can supply this metadata (C: the model's row tag, read below)
     if row_form:  # C: a row fact before any check, so every drop below still counts as one (run 3 rate denominator)
@@ -1175,7 +1183,7 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
             # W0 retains the raw model output in the server trace. No consumer
             # of the checked claim can display the unchecked sentence.
             claim["row"] = row
-            claim["text"] = row_text(lang(question), row)
+            claim["text"] = row_text(lg, row)
             return row["doc"], *row["pages"]
     unnamed = without_names(claim["text"], quote, question, c["text"])
     number_text, unsupported = (identifier_number_text(unnamed, quote, question, c.get("section_headings") or [])
@@ -1349,7 +1357,7 @@ def whole_table(question: str, title: str) -> bool:
     return not re.sub(r"[\W_]+", "", WHOLE_TABLE.sub(" ", asked._models().sub(" ", text)))
 
 
-def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
+def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict], said_: str | None = None) -> list[dict]:
     """The model may end a list before its last item, by itself or at SCHEMA's limit. When the question asks for a whole
     list (whole_table) and the claims, LIST_FROM or more, all quote items of one list, its other items are added as the manual prints
     them, each through check() like any claim. The claims must be the list's first items (items picked from it are an answer of their
@@ -1378,7 +1386,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
         for i, (line, said, case) in enumerate(items):
             if i not in whole and not (grouped and case not in {first[j] for j in at}):
                 cl = {"text": said, "passage": n, "quote": line}
-                if not isinstance(r := check(cl, chunks, question, route="fact"), str):
+                if not isinstance(r := check(cl, chunks, question, route="fact", said=said_), str):
                     whole[i] = cl | {"cite": list(r)}
         return [whole[i] for i in sorted(whole)]
     return kept
@@ -1415,12 +1423,13 @@ def pin_table(doc: str, a: int, b: int, want: list[tuple[str, ...]]) -> tuple[st
     return None if None in rows else (re.sub(r"^[\d.\s]+", "", tabs[t]["title"]), rows)
 
 
-def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] | None:
+def several_rows(claim: dict, chunks: list[dict], question: str, said_: str | None = None) -> list[dict] | None:
     """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several rows of a connector's pin
     table -> one claim per row, the connector's heading and the row as the manual prints them, each row through check(); the
     model's sentence is not kept, it may give one row's cell to another. Every line must be a whole row of the same table
     of the cited passage, pin_table must know the connector, the sentence and the question must not be about another one, and every
-    number and code of the sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
+    number and code of the sentence must be printed in those rows or be in the question (`said_`, as _checked's `said`; which connector is
+    asked about is read off the question that was searched with: it can only refuse). None: the claim stays dropped."""
     import lookup_v3
 
     def cells(line: str) -> tuple[str, ...]:
@@ -1451,14 +1460,15 @@ def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] |
     if not connectors(claim["text"]) <= connectors(title) or asked_of and not asked_of & connectors(title):
         return None
     text, shown = claim["text"], " ".join(mvp_index.ws(line) for line, _ in rows)
-    asked_for = {plural_key(t) for t in num_tokens(question)}
-    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {question}") or any(
+    lent = question if said_ is None else said_
+    asked_for = {plural_key(t) for t in num_tokens(lent)}
+    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {lent}") or any(
             not tok_in(t, num_tokens(shown)) and plural_key(t) not in asked_for for t in num_tokens(text)):
         return None
     out = []
     for (line, said), row in zip(rows, source[1]):
         cl = {"text": said, "passage": claim["passage"], "quote": line}
-        r = check(cl, chunks, question, route="fact")
+        r = check(cl, chunks, question, route="fact", said=said_)
         if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
             return None
         cl["text"] = title + ("：" if lang(question) == "zh" else ": ") + "; ".join([said, *row["notes"]])
@@ -1602,8 +1612,8 @@ def with_more(q: dict, out: dict, chunks: list[dict], ans: dict, more: list[dict
 def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact", more: list[dict] = ()) -> dict:
     """more: checked sentences of said_again, printed behind the model's first ones; what the check took out stays in
     `dropped` and the reply still says so. S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
-    CASES_SCHEMA; its cases take the place of the claims in everything below."""
-    lg = lang(q["question"])
+    CASES_SCHEMA; its cases take the place of the claims in everything below. q["said"]: _checked's `said`."""
+    lg, own = lang(q["question"]), q.get("said")
     if chunks is None:
         return {"status": "clarify", "reply": CLARIFY[lg], "claims": [], "dropped": []}
     try:
@@ -1616,9 +1626,9 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         o, claims, by_case = None, [], False
     kept, dropped, split = [], [], False
     for cl in claims:
-        r = checked_twice(cl, chunks, q["question"], route=route)
+        r = checked_twice(cl, chunks, q["question"], route=route, said=own)
         # not a case (A2): several_rows drops the model's sentence, and with it the condition; the case counts in `left`
-        if route == "fact" and not by_case and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"])):
+        if route == "fact" and not by_case and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"], own)):
             split = True
             kept += [x for x in rows if not any((x["passage"], x["quote"]) == (k["passage"], k["quote"]) for k in kept)]
             continue
@@ -1626,7 +1636,7 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     left = len(dropped)
     capped = route == "fact" and not by_case and len(claims) in (CLAIMS_ASKED, SCHEMA["properties"]["claims"]["maxItems"])
     if route == "fact" and not by_case and not split:
-        listed = rest_of_list(q["question"], claims, kept, chunks)
+        listed = rest_of_list(q["question"], claims, kept, chunks, own)
         capped = capped and listed is kept  # else the program printed the list
         kept = listed
     kept = kept + [dict(c) for c in more if c["text"] not in {k["text"] for k in kept}]

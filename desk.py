@@ -716,6 +716,8 @@ _ELECTRIC = tuple(re.compile(x, flags) for x, flags in (
     (r"\b(?:GND|AWG|SINK|SOURCE|PNP|NPN)\b|\b(?:B|DC|MB)[+-](?![A-Za-z0-9])", 0)))
 # a product told by its rating (48V 機種, the 30A model) is not what the sentence says of it
 _RATED = re.compile(r"\d[\d.]*\s?(?:V(?:DC)?|A)\s*(?:款|機種|機型|型號|規格的|版本|(?:models?|versions?|types?)\b)")
+UNREAD = {"zh": "這段對話很長，最前面的 {n} 則訊息這次沒有讀到；和這一題有關的條件，請在問題裡再寫一次。",
+          "en": "This chat is long, and its first {n} messages were not read this time. If they matter to this question, please write them again in it."}
 PAGELINE = {"zh": "接線或上電前，請對照{at}原圖；這則回覆不一定列出該頁的全部條件。",
             "en": "Before wiring or switching on, compare with the drawing on {at}; this reply may not list every condition printed there."}
 OTHER_PAGES = {"zh": "以及出處列的其他頁", "en": " and the other pages listed under Sources"}
@@ -769,6 +771,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
         s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
         out |= packed("answer", out["lang"], s["answer"], [{"text": line, "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
         out["pageline"] = line  # the page draws it from here when it shows the reply whole (index.html appendAssistant)
+    if n := ((trace.get("turn") or {}).get("left_out") or {}).get("messages"):  # turn.Talk.text
+        s = out["sections"]
+        out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
     if warned(question, trace):
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}

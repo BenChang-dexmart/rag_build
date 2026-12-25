@@ -152,7 +152,7 @@ class T48Pipeline:
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply".
     With `chat` in the request (DEXRAG_TURN) turn.read says the question first, or that the message asks nothing; hand-off and
-    merge run only where it does neither."""
+    merge run only where it does neither. With `whole` in the chat (DEXRAG_CHATWRITE) the answer is written from the chat, whoever said the question."""
     mode = "t48"
     ask_word = staticmethod(lambda question, turn, state, engine, reply: reply)  # demo.server's with the engine's own resolve
 
@@ -183,6 +183,7 @@ class T48Pipeline:
     def run_request(self, req: dict) -> dict:
         try:
             read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
+            chat = turn.talk(req, read.note)
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}
                 _CAPTURE.set(cap)
@@ -194,9 +195,11 @@ class T48Pipeline:
                     if not read.question and len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
-                    reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m))
+                    if chat:
+                        q = turn.in_reply_language(q, req)
+                    reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m, **({"chat": chat} if chat else {})))
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
-                    return {"reply": _noted(reply, read.note), "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
+                    return {"reply": _noted(reply, turn.recorded(read.note, reply) if chat else read.note), "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
                             "dropped_claims": len(d) if isinstance(d, list) else sum(cap["dropped"]) if cap["dropped"] else None}
                 except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
                     cls = t48_error_class(e)

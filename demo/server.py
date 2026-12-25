@@ -742,10 +742,11 @@ class DemoEngine:
         return new, {"raw": raw, "s": round(time.perf_counter() - t0, 4), "asked": len(items),
                      "claims": [{k: c[k] for k in ("text", "passage", "quote")} for c in new["claims"][len(ans["claims"]):]] if new is not ans else []} | error
 
-    def ask(self, question: str, mode: str | None = None) -> dict:
+    def ask(self, question: str, mode: str | None = None, chat=None) -> dict:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
-        the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused. `chat` (turn.Talk, DEXRAG_CHATWRITE): the answer is
+        written from it, for the flow entry; `question` is searched with, gives the language, and is what waits after an ask-back."""
         got = asked.spelling(question)
         lang = mvp4.lang(question)
         if got is None:
@@ -755,15 +756,15 @@ class DemoEngine:
                 return {"status": "abstain", "claims": [], "reply": desk.not_ours(names, lang), "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
                         "model": self.model_name if self.replay is not None else self.llm_model, "flow": {"next": "handoff", "reason": "desk: model not in the manuals"},
                         "trace": {"route": [], "gate": "unlisted", "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
-            return DemoEngine._ask(self, question, mode)
+            return DemoEngine._ask(self, question, mode, chat)
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
             return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
-        reply = DemoEngine._ask(self, got.text, mode)
+        reply = DemoEngine._ask(self, got.text, mode, chat)
         return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
             "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
 
-    def _ask(self, question: str, mode: str | None = None) -> dict:
+    def _ask(self, question: str, mode: str | None = None, chat=None) -> dict:
         if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
             raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":
@@ -777,9 +778,9 @@ class DemoEngine:
         if mode == "general":
             return self._ask_fact(question)
         import flow
-        return flow.ask(self, question)
+        return flow.ask(self, question, **({"chat": chat} if chat else {}))
 
-    def _ask_fact(self, question: str, retrieved=None) -> dict:
+    def _ask_fact(self, question: str, retrieved=None, chat=None) -> dict:
         t0 = time.perf_counter()
         r0 = time.perf_counter()
         if retrieved is None and (two := asked.either(question)):  # 'D EV': DEV, or EV after a D; the reply settles it
@@ -827,16 +828,19 @@ class DemoEngine:
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
         llm_text = again = None
+        q = {"id": "live", "question": question} | ({"said": chat.customer} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
+            messages, limit = infer_scope.s1_messages(question, passages), infer_scope.S1_MAX_TOKENS
+            if chat:
+                messages, limit, chat.note["left_out"] = chat.put_in(lambda text: infer_scope.s1_messages(question, passages, text), limit)
             try:
-                llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
-                                         schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+                llm_text = self.call_llm(question, messages, schema=infer_scope.s1_schema(passages), max_tokens=limit)
             except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
                 llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
             llm_s = time.perf_counter() - l0
             # W1: no row printing on this path; s1_reply compares the groups by what their quotes print (S1 same-value fix)
-            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
+            ans = mvp4.answer(q, {"text": llm_text}, passages, route="s1")
             ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
         elif not route:
             llm_s = 0.0
@@ -845,12 +849,15 @@ class DemoEngine:
             # A2 (DEXRAG_CASES): only where the question names the product or protocol, not on a scope the program chose
             by_case = mvp4.cases_on() and retrieved is None and not one and not inferred
             messages = mvp4.messages(question, passages, rows=mvp4.rownum_on(), cases=by_case)  # C (DEXRAG_ROWNUM): row tags
+            within = {}
+            if chat:  # CASES, AGAIN and ROWNUM are not released with it (deploy/config.py)
+                messages, within["max_tokens"], chat.note["left_out"] = chat.put_in(lambda text: mvp4.messages(question, passages, chat=text), mvp4.MAX_TOKENS)
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
             llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else
-                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
+                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}), **within)
             llm_s = time.perf_counter() - l0
-            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            ans = mvp4.answer(q, {"text": llm_text}, passages)
             if mvp4.again_on():
                 ans, again = self.say_again(question, messages, llm_text, passages, ans)
                 llm_s += again["s"] if again else 0.0

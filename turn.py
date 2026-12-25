@@ -4,6 +4,7 @@ docs/briefs/2026-12-24/turn-spec.md). It takes the place of the rules that join 
 chat(...): in the web process, what the worker is given of the conversation, from its own records. Loads no engine module.
 _put_in(...): in the worker, first of all: a message that carries on the models of a series is not read here at all.
 read(...): in the worker, the model call, then the question to look up, or the reply to a message that asks nothing, or neither.
+Talk: with DEXRAG_CHATWRITE=1 the writing step reads the chat itself, as the customer saw it, and the question made here is only searched with.
 take(...): one reply of the model, read and checked: what it may not guess. A question that does not pass goes back to the model once,
 with the reason; it is looked up as the model writes it or not at all. Only the names of the products it says the message is about are
 put behind it by the program, where the model left them out.
@@ -19,6 +20,7 @@ from typing import NamedTuple
 
 import asked
 import desk
+from deploy.config import MAX_MODEL_LEN
 
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
 KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", "says what is or will be done to the machine", "thanks, waits or small talk"]
@@ -78,6 +80,11 @@ def chat(records: list[dict], last: str | None, state: dict | None) -> dict:
     while sum(len(text) for _, text in rows) > CHARS:
         del rows[0]
     return {"rows": rows, "latest": latest, "said": said, "last": last, "state": state, "asks": _asks(records[-1])}
+
+
+def whole(records: list[dict], latest: str) -> dict:
+    """DEXRAG_CHATWRITE: the chat for the writing step: each message as typed with the reply as it stood on the page, then this message."""
+    return {"before": [[r["question"], r["view"]["body"].get("text") or "(no answer)"] for r in records], "latest": latest}
 
 
 # --- what this step leaves to the rules (worker) ------------------------------------------------------------------------
@@ -250,18 +257,19 @@ def check(question: str, other: str, about: list[str], words: str, chat_: dict, 
     if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in (desk._bare(x) for said in chat_["said"] for x in said):
         return question, "an old question called new"
     wished = _wished(words, chat_["rows"])
-    if desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
+    searched_only = "whole" in chat_  # DEXRAG_CHATWRITE: no reply is written from the question, so its language and its numbers bind nothing
+    if not searched_only and desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
         return question, "another language"
     full, why = _placed(question, other, about, names, before)
     if why:
         return question, why
-    if left := _not_said(asked._models().sub(" ", asked.half(question)), [*customer, words], chat_["latest"]):
+    if not searched_only and (left := _not_said(asked._models().sub(" ", asked.half(question)), [*customer, words], chat_["latest"])):
         return question, f"not in the chat: {left}"
     if _asks_the_same_name(question, state):
         return question, "the same name asked for again"
     if len(full) > asked.LONGEST:
         return question, "too long"
-    return full, NOT_WISHED if wished and desk.lang(question) != wished else None
+    return full, NOT_WISHED if wished and desk.lang(question) != wished and not searched_only else None
 
 
 def _something_to_look_up(words: str, names: Named) -> bool:
@@ -300,6 +308,75 @@ def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = 
         return out._replace(why=None if waits and other == "same" and not (first and first.why == NOT_WISHED) else "not understood")
     question, why = check(question, other, about, words, chat_, names, state, state.get("pending") or chat_["last"] or "")
     return out._replace(question=question, why=None if first and why == NOT_WISHED else why)  # it was told, or is right in all else
+
+
+# --- DEXRAG_CHATWRITE: the writing step reads the chat (worker) ---------------------------------------------------------
+LEAST_REPLY = 2000  # tokens kept for the reply; the longest of the 1,207 of host run 8 has about 1,611
+SPARE = 1.15  # on the count of the chat: a reply that is mostly a table can have so many more tokens than counted, the passages have not
+_WEIGHTS = ((re.compile(r"[A-Za-z]{1,6}"), 0.9), (re.compile(r"\d"), 1.2), (re.compile(r"[\u3400-\u9fff]"), 0.85),
+            (re.compile(r"[^\sA-Za-z\d\u3400-\u9fff]"), 1.06), (re.compile(r"\n"), 0.9))
+
+
+def tokens(text: str) -> float:
+    """About how many tokens of the answer model a request has: 0 to 13 % more than it had in each of the 200 of the trial of 2026-12-25."""
+    return sum(weight * len(rx.findall(text)) for rx, weight in _WEIGHTS)
+
+
+class Talk:
+    """The chat behind an answer. The model is given what the customer saw, and `customer`, the customer's own words, are where a number
+    of the answer may come from beside its quote. `note`: the record's, turn.read."""
+
+    def __init__(self, whole_: dict, note: dict):
+        self.before = [(str(typed), str(shown)) for typed, shown in whole_["before"]]
+        self.latest, self.note = str(whole_["latest"]), note
+        self.customer = "\n\n".join([*(typed for typed, _ in self.before), self.latest])  # two line ends: no number takes its unit from the next message
+
+    def text(self, room: float) -> tuple[str, dict]:
+        """(the chat in `room` tokens, {"replies", "messages"}: how many were left out). Our own replies go first, the oldest before the others; a
+        message of the customer is whole or, when all of them together are too long, left out with the older ones, and the reply says so (desk.layout)."""
+        no_reply, blocks, first = "(This reply is left out here.)", [], 0
+        say = lambda typed, shown: f"Customer:\n{typed}\n\nService:\n{shown}"  # noqa: E731
+        room -= tokens(self.latest) + 60  # the lines around it
+        sizes = [tokens(say(typed, no_reply) + "\n\n") for typed, _ in self.before]
+        while first < len(sizes) and sum(sizes[first:]) > room:
+            first += 1
+        room -= sum(sizes[first:])
+        for typed, shown in reversed(self.before[first:]):
+            fits = tokens(shown) <= room
+            room = room - tokens(shown) if fits else 0  # none older than one that is left out
+            blocks.insert(0, say(typed, shown if fits else no_reply))
+        gone = [f"(The first {first} messages of this chat are left out here.)"] if first else []
+        return ("Chat so far:\n\n" + "\n\n".join(gone + blocks) + f"\n\nQuestion (the customer's latest message):\n{self.latest}",
+                {"replies": sum(b.endswith("\n" + no_reply) for b in blocks), "messages": first})
+
+    def put_in(self, make, limit: int) -> tuple[list[dict], int, dict]:
+        """(the request `make` builds around the chat, the tokens its reply may have, what was left out), all of it within the model's window."""
+        room = MAX_MODEL_LEN - sum(tokens(m["content"]) for m in make(""))
+        text, left = self.text((room - LEAST_REPLY) / SPARE)
+        return make(text), max(LEAST_REPLY, min(limit, int(room - SPARE * tokens(text)))), left
+
+
+def talk(req: dict, note: dict | None) -> Talk | None:
+    try:
+        return Talk(req["chat"]["whole"], note) if note is not None and "whole" in req["chat"] else None
+    except Exception:  # noqa: BLE001 — as read: a chat that cannot be read is none
+        return None
+
+
+def in_reply_language(question: str, req: dict) -> str:
+    """The question to look up, marked with the language of the reply where its own is another one (as asked.follow_up): the one the customer
+    asked for last, else that of this message, or of the question before it when this one is only a code or a number."""
+    chat_, words = req["chat"], _one_line(req["question"])
+    wished = _wished(words, [[CUSTOMER, typed] for typed, *_ in chat_["said"]])
+    own = not asked.codes_only(words) and re.search(r"[^\W\d_]", words)
+    want = wished or desk.lang(words if own else (chat_["state"] or {}).get("pending") or chat_["last"] or "")
+    return question if desk.lang(question) == want else f"{asked.plain(question)}（{'請用' if wished else '以'}{asked._IN[want]}回答）"
+
+
+def recorded(note: dict, reply: dict) -> dict:
+    """The note without the line 您要查的是：… where the reply gives what a manual prints: it names the question that was searched with, and the
+    answer was written for the customer's own words. Without an answer it tells the customer what was looked for."""
+    return {k: v for k, v in note.items() if k != "line"} if reply.get("status") == "answer" or reply.get("route") == "hr_handoff" else note
 
 
 # --- the step (worker) ------------------------------------------------------------------------------------------------

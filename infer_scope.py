@@ -223,9 +223,9 @@ def s1_passages(engine, question: str, k: int = S1_K, max_chars: int = S1_MAX_CH
     return [p for kept in ranked for p in kept if id(p) in chosen], groups
 
 
-def s1_messages(question: str, passages: list[dict]) -> list[dict]:
+def s1_messages(question: str, passages: list[dict], chat: str | None = None) -> list[dict]:
     """mvp4.messages with the one added sentence (spec 2(b)), the number of groups written in."""
-    msgs = mvp4.messages(question, passages)
+    msgs = mvp4.messages(question, passages, chat=chat)
     n = len({s1_group(scope.passage_scope(p)) for p in passages})
     line = S1_PROMPT.read_text("utf-8").strip().replace("{{N}}", str(n))
     return msgs[:-1] + [{**msgs[-1], "content": msgs[-1]["content"].rstrip("\n") + "\n\n" + line + "\n"}]
