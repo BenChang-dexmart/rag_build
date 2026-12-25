@@ -31,7 +31,7 @@ import desk
 import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, t48_conf, turn_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -668,7 +668,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 elif desk_c is not None:
                     new = ((reply.get("trace") or {}).get("turn") or {}).get("other") == "new"  # turn.read: the question that waited is not this one
                     again = st if st and st.get("pending") and not new and resp["question"].strip() != raw_text.strip() else None
-                    body |= say(desk.layout(reply, resp["question"], again=again))
+                    body |= say(desk.layout(reply, resp["question"], again=again, pageline=pageline_on(t48c)))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away

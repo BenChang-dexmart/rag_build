@@ -701,10 +701,52 @@ JUDGE = re.compile(r"支援|相容|搭配|適合|建議|推薦|選[型用擇哪]
                    r"\bsupport|\bcompatib|\bsuit|\brecommend|\bshould\b|\breplac|\brepair|\bbroken|\bwhy\b|\bwrong\b|\bcertified", re.I)
 
 
-def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict:
+# --- DEXRAG_PAGELINE: the line that sends the reader of an electrical answer to the page of the manual -------------------
+# Read in the sentence of a checked claim, by the form of its values and the trade's general words. "A" with a digit is an ampere and not
+# a byte of a message (3D 2A 0B, 0Ah, 0x2A) or a number of the registry (060A).
+_ELECTRIC = tuple(re.compile(x, flags) for x, flags in (
+    (r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)\d[\d.,]*\s?(?:[mkµμ]?V(?:\s?[DA]C|dc|ac|rms|pp?)?|[Vv]olts?)(?![A-Za-z0-9])|(?<![A-Za-z0-9])\dV\d(?![A-Za-z0-9])", 0),
+    (r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)(?<!\b\d[0-9A-F] )(?<!\b[A-F]\d )(?!0\d|0\s?A)\d[\d.,]*\s?(?:[mµμ]?A(?:\s?rms|pk|dc)?|[Aa]mp(?:ere)?s?)(?![A-Za-z0-9])", 0),
+    (r"\d\s?(?:安培|伏特?|歐姆?)|\d\s?[kKmM]?(?:Ω|[Oo]hms?\b|歐)|(?<![A-Za-z0-9-])\d{2,3}R(?![A-Za-z0-9])|電阻|電位器|\bresist(?:or|ance)|\bpotentiometer", 0),
+    (r"(?<![A-Za-z0-9])(?:CN|J|TB|SW)[1-9]\d?(?!\d|[A-Za-z])|[\d一二兩三四五六七八九十]\s*(?:號|支|隻|根)?\s*(?:腳|pin\b)|(?:接|針|引|支)腳|腳位|\bpins?\b|\bterminals?\b", re.I),
+    (r"接線|配線|接地|端子|接點|焊接|短接|跳線|正極|負極|保險絲|線徑|線材|剝線|導線|(?:電源|訊號|信號|馬達)線|(?<![直間])接(?:到|至|在)|串接|串聯|並聯|"
+     r"[給供]電|(?:控制|外部|內部)電源|連接器|電源供應器|電池|撥碼|指撥|設定開關|撥[到至]|扳[到至]|接上\s*(?:B|DC)|電[壓流][^，。；]{0,20}\d\s?%", 0),
+    (r"\bwir(?:e|es|ed|ing)\b|\bsolder|\bground(?:ed|ing)?\b|\bfuses?\b|\bjumpers?\b|\bDIP\b|\bconnect(?:ed|s)?\s(?:directly\s)?(?:to|between|across)\b|\bconnect\s.{1,60}?\s(?:between|across)\b|"
+     r"\bsupply voltage|\bpower(?:ed)? (?:with|by|from)\b|\bconnectors?\b|\bbatter(?:y|ies)\b|\b(?:voltage|current)\b[^.,;]{0,30}\d\s?%", re.I),
+    (r"\b(?:GND|AWG|SINK|SOURCE|PNP|NPN)\b|\b(?:B|DC|MB)[+-](?![A-Za-z0-9])", 0)))
+# a product told by its rating (48V 機種, the 30A model) is not what the sentence says of it
+_RATED = re.compile(r"\d[\d.]*\s?(?:V(?:DC)?|A)\s*(?:款|機種|機型|型號|規格的|版本|(?:models?|versions?|types?)\b)")
+PAGELINE = {"zh": "接線或上電前，請對照{at}原圖；這則回覆不一定列出該頁的全部條件。",
+            "en": "Before wiring or switching on, compare with the drawing on {at}; this reply may not list every condition printed there."}
+OTHER_PAGES = {"zh": "以及出處列的其他頁", "en": " and the other pages listed under Sources"}
+
+
+def electric(sentence: str) -> bool:
+    """The sentence states a voltage, a current, a resistor, wiring, a pin, a power connection or the position of a switch."""
+    t = _RATED.sub(" ", unicodedata.normalize("NFKC", sentence))
+    return any(x.search(t) for x in _ELECTRIC)
+
+
+def page_line(claims: list[dict], lg: str) -> str:
+    """The line under an answer, or "" when no claim is electric: the manuals and pages those claims quote, two manuals at most."""
+    pages: dict[str, set] = {}
+    for c in claims:
+        if electric(c["text"]):
+            pages.setdefault(c.get("title") or c.get("doc_id"), set()).add(tuple((c.get("pages") or (c.get("cite") or [0, 0])[1:])[:2]))
+    if not pages:
+        return ""
+    named = [(title, [str(a) if a == b else f"{a}–{b}" for a, b in sorted(of)]) for title, of in list(pages.items())[:2]]
+    if lg == "zh":
+        at = "、".join(f"《{title}》第 {'、'.join(p)} 頁" for title, p in named)
+    else:
+        at = " and ".join(f"page{'s' if len(p) > 1 or '–' in p[0] else ''} {', '.join(p)} of {title}" for title, p in named)
+    return PAGELINE[lg].format(at=at + (OTHER_PAGES[lg] if len(pages) > 2 else ""))
+
+
+def layout(reply: dict, question: str, again: dict | bool | None = None, pageline: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
-    `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
+    `warning` (the safety sentence, before the sections) is there when the question may report an accident. `pageline`: DEXRAG_PAGELINE."""
     trace = reply.get("trace") or {}
     lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
     read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
@@ -723,6 +765,10 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
         first = s["answer"][0]
         out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
                       s["next"], out["options"])
+    if pageline and out["desk"] == "answer" and (line := page_line(reply.get("claims") or [], out["lang"])):
+        s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
+        out |= packed("answer", out["lang"], s["answer"], [{"text": line, "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
+        out["pageline"] = line  # the page draws it from here when it shows the reply whole (index.html appendAssistant)
     if warned(question, trace):
         warning = SAFETY[out["lang"]]
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
