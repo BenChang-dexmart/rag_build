@@ -28,10 +28,11 @@ from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
 import desk
+import door
 import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -236,6 +237,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     t48c = t48_conf(release) if t48 else None  # refuses a release without a budget per mode or DEXRAG_MVP=3 (review fix 3)
     desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
     mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
+    doors = t48 and door_on(t48c)  # what a message is, read by the model (door.py)
     say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
@@ -502,24 +504,36 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         """Item 5: answer / clarify / abstain / business (the think route's hand-off is status "answer")."""
         return "business" if reply.get("route") == "business" else reply.get("status")
 
-    def front_door(rec: dict, kind: str, q: str, st) -> dict:
+    def front_door(rec: dict, kind: str, q: str, st, read: bool = False) -> dict:
         """A turn that is no question for the manuals (desk.front): its reply, recorded like the engine's."""
-        reply = say(desk.front_reply(kind, q, desk_c, st))
+        reply = say(desk.front_reply(kind, q, desk_c, st, read))
         rec |= {"status": "ok", "question_asked": q[:t48c["max_chars"]], "route_kind": reply["route"], "outcome": outcome(reply),
                 "reply": reply["reply"], "claims": [], "flow": reply["flow"]}
         return reply | {k: rec[k] for k in ("request_id", "schema_version", "release_id")} | {
             "question": q, "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])}
 
-    def chat_of(u: dict, talk: dict | None, q: str, st) -> dict | None:
+    def told(u: dict, talk: dict | None) -> list[dict]:
+        """The records of the conversation, the redacted ones left out."""
+        return [r for r in conversations.records(store, talk, u) if logstore.REDACTED not in (r.get(k) for k in ("question", "question_asked", "trace", "view"))] if talk else []
+
+    def at_the_door(u: dict, talk: dict | None, q: str) -> dict:
+        """DEXRAG_DOOR: what the model says the message is (door.read), for the record too."""
+        try:
+            recs = told(u, talk)
+        except Exception as e:  # noqa: BLE001 — read without the chat, a report that goes on could pass for a question
+            return {"said": None, "why": type(e).__name__, "s": 0}
+        return door.read(t48c["llm_model"], recs, q, door.HURRY_S if desk.danger(q) else door.CALM_S)
+
+    def chat_of(u: dict, talk: dict | None, q: str, st, hurt: bool) -> dict | None:
         """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
-        nothing was asked before, the turn may report an accident (it is looked up by itself), a model was picked under an
+        nothing was asked before, the turn may report an accident (`hurt`: it is looked up by itself), a model was picked under an
         older reply of the page (it answers that question, not the last one), or the records cannot be read. A redacted
         record is left out, and so is `last` when it is that one's."""
         pending = (st or {}).get("pending")
-        if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending) or desk.danger(q):
+        if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending) or hurt:
             return None
         try:
-            recs = [r for r in conversations.records(store, talk, u) if logstore.REDACTED not in (r.get(k) for k in ("question", "question_asked", "trace", "view"))]
+            recs = told(u, talk)
             ts, last = talk["last"]
             left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if (r["ts_start"], r.get("question_asked")) == (ts, last)), None)
             if left is None:
@@ -572,12 +586,25 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         opened = st["pending"] if desk_c is not None and enc_ok and state_ok(st) and st and st.get("pending") else ""  # an ask-back's question
         ask_lang = f"{n[:mx]} {opened}" if opened else n[:mx]
         taken = desk.front(q) if desk_c is not None and why in (None, "chars") and not after_all else None
+        fixed = taken in door.FIXED
         if taken == "thanks" and desk.accepts(q, st):  # 好 after 您是指 DEV 嗎
             taken = None
-        if taken == "danger":
-            why = None  # answered whatever its length, the account's level or the rate limit
         cid = data.get("conversation_id") if talks is not None else None
         talk = talks.mine(u, cid) if cid is not None else None
+        read, person, asks_person = {"after_all": True} if doors and after_all else None, False, False
+        if doors and not after_all and not fixed and why in (None, "chars"):  # before the 404, the limits and the worker's queue: an accident waits for none of them
+            read = at_the_door(u, talk, q)
+            if read["said"] == "accident":
+                taken = "danger"
+            elif read["said"] and taken == "danger" and why is None and (cid is None or talk) and level_rank(lv) >= level_rank("L3"):
+                taken = None  # it can be looked up, the safety sentence first
+            if read["said"] == "person" and taken in (None, "human", "sales"):
+                person = not door.about_a_machine(q)
+                asks_person = not person
+            if person:
+                taken = "sales" if taken == "sales" or desk.TRADE.search(q) else "human"
+        if taken == "danger":
+            why = None  # answered whatever its length, the account's level or the rate limit
         if cid is not None and talk is None:
             if taken != "danger":
                 return 404, base | conversations.NOT_FOUND | {"status": "not_found", "message": MSG["conversation"]}, {}
@@ -599,6 +626,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
+        waited = (read or {}).get("s", 0)
+        if read:
+            rec["trace"] = {"door": read}
+            lat |= {"door_ms": round(waited * 1000, 1)} if "s" in read else {}
         code, body, hdr = 200, dict(base), {}
         if taken == "danger":
             body = front_door(rec, taken, q, None)
@@ -622,24 +653,25 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         elif taken:
             # OK and thanks take the language of the last question looked up here, or of the conversation's first turn
             open_ = (st or {}).get("pending") or not talk
-            body = front_door(rec, taken, q, st if open_ else {"last": talk["last"][1] or talk["title"]})
+            body = front_door(rec, taken, q, st if open_ else {"last": talk["last"][1] or talk["title"]}, person)
         else:
             budget = t48c["budget_s"][mode]
             # it moves and does not stop, said to an ask-back: asked alone, joined neither to the question that waits nor to the last
-            alone = desk_c is not None and st and st.get("pending") and not st.get("inferred") and desk.danger(q)
+            hurt = bool(desk.danger(q)) and not (read or {}).get("said")
+            alone = desk_c is not None and st and st.get("pending") and not st.get("inferred") and hurt
             ask_st = None if alone else desk.joined(q, st) if desk_c is not None else st
             if talks is not None and not alone and not (ask_st or {}).get("pending"):
                 last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
                 ask_st = {"last": last} if last else None
-            chat = chat_of(u, talk, q, st)
+            chat = chat_of(u, talk, q, st, hurt)
             # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places
             seated = limiter.enter(login, max(1, (t48c["concurrency"] + t48c["queue_depth"]) // 2))
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
                 # once `deadline` has passed (review fix 1)
                 resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
                                                   "state": ask_st,
-                                                  "user_level": lv, "deadline": time.time() + budget}
-                                  | ({"chat": chat} if chat else {}), timeout=budget + 10
+                                                  "user_level": lv, "deadline": time.time() + budget - waited}
+                                  | ({"chat": chat} if chat else {}), timeout=budget - waited + 10
                                   ) if seated else {"status": "rejected_busy"}
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
@@ -656,6 +688,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     "error_class": resp.get("error_class")}
             if s_ == "ok":
                 reply = resp["reply"]
+                if read:
+                    reply = {**reply, "trace": {**(reply.get("trace") or {}), "door": read}}
                 rec |= {"question_asked": resp["question"], "pii_flag": rec["pii_flag"] or inputs.pii_flag(inputs.nfkc(resp["question"])),
                         "route_kind": reply.get("route"), "outcome": outcome(reply),
                         "reply": reply.get("reply"),
@@ -694,8 +728,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
             body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
         if body.get("desk") in ("trouble", "rejected") and (desk.danger(q) or desk.danger(opened)):  # as desk.layout, without the engine
-            warning = desk.SAFETY[body["lang"]]
+            warning = desk.safety(body["lang"], rec["trace"])
             body |= {"warning": warning, "text": warning + "\n\n" + body["text"]}
+        elif read and (read.get("said") or after_all) and (desk.danger(q) or after_all) and "warning" not in body and body.get("desk") not in (None, "danger"):
+            warning = desk.safety(body["lang"], rec["trace"])  # a reply without the engine: a person, nothing to look up
+            body |= {"warning": warning, "text": warning + "\n\n" + body["text"], "ticket_offer": body.get("ticket_offer") or "engineering"}
+        if asks_person and rec["status"] == "ok" and not body.get("ticket_offer"):
+            body["ticket_offer"] = "engineering"
         if rec["status"] not in ("ok",):
             rec["outcome"] = rec["error_class"] if rec["status"] == "error" else rec["status"]
         lat["total_ms"] = round((time.perf_counter() - pt0) * 1000, 1)

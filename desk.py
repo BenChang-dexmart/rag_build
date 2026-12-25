@@ -216,9 +216,9 @@ def _danger(text: str) -> str | None:
 def warned(question: str, trace) -> bool:
     """Whether the safety sentence goes first: the question may report an accident (one that does was looked up because the customer
     said that it is none, NO_ACCIDENT), or, where the model wrote it (turn.read), any of the customer's own words it was made of
-    does. `trace`: the reply's, as the record keeps it."""
-    read = (trace.get("turn") or {}) if isinstance(trace, dict) else {}
-    return any(danger(x) for x in (question, *(read.get("heard") or ())))
+    does. Or the model took it for one (door.py) and the customer said that it is none. `trace`: the reply's, as the record keeps it."""
+    trace = trace if isinstance(trace, dict) else {}
+    return bool((trace.get("door") or {}).get("after_all")) or any(danger(x) for x in (question, *((trace.get("turn") or {}).get("heard") or ())))
 
 
 def unreadable(text: str) -> bool:
@@ -394,6 +394,9 @@ CONTACT = {"zh": {"phone": "電話", "email": "信箱", "hours": "服務時間",
 SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責人。無法安全斷電時，請直接離開。",
           "en": "Switch off the power, move everyone away from the equipment and tell the person in charge on site now. "
                 "If the power cannot be switched off safely, leave at once."}
+# in its place when the model has read the message, with the chat, as no accident (door.py): should it be wrong, this is still seen first
+IF_NOW = {"zh": "如果設備現在正在冒煙、漏電或有人受傷，請先斷電、離開並通知負責人。",
+          "en": "If the equipment is smoking or giving shocks right now, or someone is hurt, first switch off the power, move away and tell the person in charge."}
 TICKET = {"zh": "需要工程人員確認時，請按「轉人工」建立工單。", "en": "To ask an engineer, press 轉人工 and create a ticket (建立工單)."}
 FORM = {"zh": "請填寫下方表單並按「建立工單」。", "en": "Fill in the form below and press 建立工單 (create ticket)."}
 ASK = {"zh": ["請直接輸入產品型號與要查的項目。"], "en": ["Type the product model and what you want to look up."]}
@@ -438,6 +441,10 @@ FRONT = {  # kind -> (答案, 下一步)
     "unclear": {"zh": ("目前無法確認：看不出要查詢的內容。", ["請用一句話輸入產品型號與要查的項目。"]),
                 "en": ("Cannot be confirmed yet: I could not read the question.",
                        ["Type the product model and what you want to look up in one sentence."])}}
+# the answer of "human" and "sales" when the model has read the wish from the chat (door.py): it may be a reply to a time or a price, so it agrees to nothing
+PERSON = {"zh": "這件事要由我們的人員處理。時間、價格與回電由人員確認，這裡不能代為答應。",
+          "en": "This is for our staff. A time, a price or a call has to be confirmed by them; it cannot be agreed to here."}
+TRADE = re.compile(r"價格|價位|單價|報價|多少錢|交期|交貨|保固|免費|樣品|warranty|price|quote|lead\s*time|delivery\s+(?:date|time)|free\s+sample", re.I)  # reason.BUSINESS: for our sales team
 NEXT = {"hello": "desk", "thanks": "desk", "nothing": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
@@ -487,8 +494,9 @@ def _contact(contact: dict | None, lg: str) -> list[str]:
     return [f"{CONTACT[lg][k]}{'：' if lg == 'zh' else ': '}{contact[k]}" for k in CONTACT[lg] if (contact or {}).get(k)]
 
 
-def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None) -> dict:
-    """The whole reply to a turn front() took (or turn.read, "nothing"), in the engine's reply form. The open question of an ask-back is kept."""
+def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None, read: bool = False) -> dict:
+    """The whole reply to a turn front() took (or turn.read, "nothing"), in the engine's reply form. The open question of an ask-back is kept.
+    `read`: a person or sales by the model's reading (door.py)."""
     lg, st = lang(question), state or {}
     if kind in ("hello", "thanks", "nothing") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
         lg = lang(before)  # OK, thanks and Hi are written in a Chinese conversation too
@@ -498,7 +506,7 @@ def front_reply(kind: str, question: str, contact: dict | None = None, state: di
                      nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
     else:
         answer, nxt = FRONT[kind][lg]
-        answer = answer.replace("{products}", ("、" if lg == "zh" else ", ").join(options({})))
+        answer = PERSON[lg] if read else answer.replace("{products}", ("、" if lg == "zh" else ", ").join(options({})))
         notes = _contact(contact, lg) if kind in ("human", "sales", "danger") else []
         # a model picked under this reply is joined to the question that waits for it
         offered = (st.get("candidates") or options({})) if kind in ("nomodel", "about") and st.get("pending") else ()
@@ -745,6 +753,11 @@ def page_line(claims: list[dict], lg: str) -> str:
     return PAGELINE[lg].format(at=at + (OTHER_PAGES[lg] if len(pages) > 2 else ""))
 
 
+def safety(lg: str, trace: dict | None) -> str:
+    """The safety sentence: with a condition only where the model has read the message as no accident (door.py)."""
+    return (IF_NOW if ((trace or {}).get("door") or {}).get("said") else SAFETY)[lg]
+
+
 def layout(reply: dict, question: str, again: dict | bool | None = None, pageline: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
@@ -775,7 +788,7 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
         s = out["sections"]
         out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
     if warned(question, trace):
-        warning = SAFETY[out["lang"]]
+        warning = safety(out["lang"], trace)
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
     return out
 
