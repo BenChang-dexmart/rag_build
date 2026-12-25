@@ -1,9 +1,10 @@
 """DEXRAG_LOOKAGAIN (docs/briefs/2026-12-25/fix14-spec.md, 乙): a reply that starts with "insufficient" is asked for once more, over the
 same passages, in another form: the passages first and the question last, and in the reply the lines that speak to it, then the
 sentences with their quotes, and only then whether there is an answer. The checks are those of the first reply (mvp4.answer), and a quote
-must stand in one of the lines the model has just listed. When no sentence is left the first reply stands, whatever happened here.
+must stand in one of the lines the model has just listed. The sentences that are left go out only when one more, very short call, which sees them
+beside what the customer wrote, says that they answer this question (fix14c-spec.md, 乙). Else the first reply stands, whatever happened here.
 
-on, wanted: when it is asked. run: the call. DEADLINE: the web side's for this request, set by deploy/worker.py; no call that would pass it."""
+on, wanted: when it is asked. run: the call. confirm: the short one. DEADLINE: the web side's for this request, set by deploy/worker.py; no call that would pass it."""
 from __future__ import annotations
 
 import contextvars
@@ -16,6 +17,10 @@ TIMEOUT_S = 60  # of the call; a first reply that found nothing took 5 s at the 
 LEAST_S = 15  # with less time than this it is not begun
 AFTER_S = 30  # kept free for the controller, which reads the reply next
 LINES = 6
+CONFIRM_S, CONFIRM_TOKENS = 10, 16  # of the short call; not measured yet, the call of door.py (the same form) takes longer than 8 s in one of 156
+YES = "yes"
+CONFIRM = {"type": "object", "additionalProperties": False, "required": ["answered"],
+           "properties": {"answered": {"type": "string", "enum": [YES, "something else", "other conditions", "not clear"]}}}
 
 
 def on() -> bool:
@@ -80,6 +85,32 @@ def listed(raw: str) -> tuple[str, int]:
     return (json.dumps(said | {"claims": own}, ensure_ascii=False) if gone else raw), gone
 
 
+def confirm_request(question: str, claims: list[dict], chat=None) -> dict:
+    """The short call: what the customer wrote (the chat without our reading of it), and the sentences as they would go out, with their quotes."""
+    import asked
+    import mvp4
+    system = (mvp4.PROMPTS / "lookagain_confirm.txt").read_text("utf-8")
+    sentences = "\n\n".join(f"{i}. {c['text']}\n   The manual's line: {c['quote']}" for i, c in enumerate(claims, 1))
+
+    def make(asks: str) -> list[dict]:
+        return [{"role": "system", "content": system}, {"role": "user", "content": f"{asks}\n\nSentences of the reply:\n{sentences}\n"}]
+    return {"messages": make(f"Question:\n{asked.plain(question)}") if chat is None else chat.put_in(make, 0, reading=False)[0],
+            "schema": CONFIRM, "max_tokens": CONFIRM_TOKENS}
+
+
+def confirm(engine, question: str, claims: list[dict], chat=None) -> dict:
+    """{"said": the choice of the model, or None with `why`; "s"}, for the record."""
+    t0, end, note = time.perf_counter(), DEADLINE.get(), {"said": None}
+    try:
+        timeout = CONFIRM_S if end is None else min(CONFIRM_S, end - time.time() - AFTER_S)
+        if timeout <= 0:
+            raise TimeoutError("no time left")
+        note["said"] = json.loads(engine.call_llm(question, **confirm_request(question, claims, chat), timeout=timeout))["answered"]
+    except Exception as exc:  # noqa: BLE001 — not confirmed
+        note["why"] = type(exc).__name__
+    return note | {"s": round(time.perf_counter() - t0, 4)}
+
+
 def run(engine, q: dict, chunks: list[dict], chat=None) -> tuple[dict | None, str | None, dict]:
     """(the answer of the second reply or None, the reply it was read from, the trace entry)."""
     import mvp4
@@ -88,7 +119,7 @@ def run(engine, q: dict, chunks: list[dict], chat=None) -> tuple[dict | None, st
     try:
         call = request(q["question"], chunks, chat)
         left_out, end = call.pop("left_out", None), DEADLINE.get()
-        timeout = TIMEOUT_S if end is None else min(TIMEOUT_S, end - time.time() - AFTER_S)
+        timeout = TIMEOUT_S if end is None else min(TIMEOUT_S, end - time.time() - AFTER_S - CONFIRM_S)
         if timeout < LEAST_S or call["max_tokens"] < turn.LEAST_REPLY:
             return None, None, note | {"why": "no time left" if timeout < LEAST_S else "too long"}
         note["raw"] = engine.call_llm(q["question"], **call, timeout=timeout)
@@ -97,8 +128,9 @@ def run(engine, q: dict, chunks: list[dict], chat=None) -> tuple[dict | None, st
             note["not in its lines"] = gone
         ans = mvp4.answer(q, {"text": raw}, chunks)
         if ans["status"] == "answer":
-            note["used"] = True
-            if chat is not None:
+            note["confirm"] = confirm(engine, q["question"], ans["claims"], chat)
+            note["used"] = note["confirm"]["said"] == YES
+            if note["used"] and chat is not None:
                 chat.note["left_out"] = left_out
         else:
             note["dropped"] = [{k: d.get(k) for k in ("reason", "passage", "text", "quote")} for d in ans["dropped"]]

@@ -5,7 +5,8 @@ chat(...): in the web process, what the worker is given of the conversation, fro
 _put_in(...): in the worker, first of all: a message that carries on the models of a series is not read here at all.
 read(...): in the worker, the model call, then the question to look up, or the reply to a message that asks nothing, or neither.
 Talk: with DEXRAG_CHATWRITE=1 the writing step reads the chat itself, as the customer saw it; the question made here is searched with, and stands
-under the chat as our reading of it.
+under the chat as our reading of it. With DEXRAG_OWNWORDS=1 the model first says which message of the customer the last one goes on from
+(_carried): what is asked there is searched with too, as the customer wrote it, and stands beside our reading.
 take(...): one reply of the model, read and checked: what it may not guess. A question that does not pass goes back to the model once,
 with the reason; it is looked up as the model writes it or not at all. Only the names of the products it says the message is about are
 put behind it by the program, where the model left them out.
@@ -25,15 +26,21 @@ import desk
 from deploy.config import MAX_MODEL_LEN
 
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
+PROMPT_OWN = PROMPT.with_name("turn_own.txt")  # DEXRAG_OWNWORDS: one decision more, before the question
 KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", "says what is or will be done to the machine", "thanks, waits or small talk"]
 SMALL_TALK, NO_PRODUCT = KINDS[-1], "no product"
 CHARS = 16000  # of the chat the model reads (deploy/config.py MAX_MODEL_LEN); the oldest messages go first, whole
 TIMEOUT_S, MAX_TOKENS = 45, 500  # of one call; there are two at most. Beside other work: 10 s at the median, 24 s at 90 %, 45 s at most (227 calls, 2026-12-25)
+OWN_TOKENS = 200  # more, for the words that are copied with DEXRAG_OWNWORDS; the longest of the 484 replies of host run 8 has about 270 in all
 ANSWER_S = 175  # kept free for the answer: 171 s at most, 114 s at 99 % (4,293 replies of host run 7, without this step)
 CUSTOMER, SERVICE = "Customer", "Service"
 LINE = {"zh": "您要查的是：", "en": "Looking up: "}
 READING = ("Our reading of this message, made from the whole chat (our words, not the customer's): {}\n"
            "Answer the question as this reading has it. Where it contradicts what the customer has typed, what the customer typed counts.")
+READING_OWN = ("Our reading of this message, made from the whole chat (our words, not the customer's): {}\n"
+               "It goes on from this message of the customer: {}{}\n"
+               "Answer the question as our reading has it. It may only fill in what the customer left out: where it asks for something else than the "
+               "customer's own messages, answer what the customer asks.")
 
 
 class Read(NamedTuple):
@@ -285,6 +292,28 @@ def _something_to_look_up(words: str, names: Named) -> bool:
                 or any(len(w) > 1 and w.isupper() and w.casefold() not in asked._GREETING for w in _pieces(words)[1]))
 
 
+def own_on(chat_: dict) -> bool:
+    """DEXRAG_OWNWORDS, where the writing step reads the chat."""
+    return os.environ.get("DEXRAG_OWNWORDS") == "1" and "whole" in chat_
+
+
+def _shown(chat_: dict) -> list[int]:
+    """The numbers of the customer's messages before the last one that the model is given."""
+    n = len(chat_["said"])
+    return list(range(n + 1 - sum(who == CUSTOMER for who, _ in chat_["rows"]), n + 1))
+
+
+def _carried(got, chat_: dict) -> dict:
+    """{"message": the number of the customer's message the last one goes on from, "words": what is asked there, "" where these are not words of
+    that message}; {} for a new question. Whatever the model says here, its question is used or not as without it."""
+    number = got.get("message") if isinstance(got, dict) else None
+    if type(number) is not int or number not in _shown(chat_):
+        return {}
+    close = lambda text: re.sub(r"\s+", "", asked.half(text)).casefold()  # noqa: E731
+    words = _one_line(str(got.get("words") or ""))
+    return {"message": number, "words": words if close(words) in close(chat_["said"][number - 1][0]) else ""}
+
+
 class Taken(NamedTuple):
     """One reply of the model, read."""
     kind: str
@@ -293,6 +322,7 @@ class Taken(NamedTuple):
     holds: list[dict]
     question: str = ""  # to look up; empty: nothing, or it is not understood
     why: str | None = None  # it is not used
+    carries: dict = {}  # _carried
 
 
 def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = None) -> Taken:
@@ -302,7 +332,7 @@ def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = 
     if (kind not in KINDS or other not in ("same", "new") or not isinstance(got["understood"], bool) or not isinstance(got["holds"], list)
             or not isinstance(about, list) or not about or not set(about) <= {*names.at, NO_PRODUCT}):
         raise ValueError("not the form asked for")
-    out = Taken(kind, other, about, got["holds"])
+    out = Taken(kind, other, about, got["holds"], carries=_carried(got.get("carries_on"), chat_) if own_on(chat_) else {})
     if kind == SMALL_TALK:
         why = None
         if question or first and first.question or _something_to_look_up(words, names):  # not of a message it has written a question for
@@ -331,12 +361,22 @@ def tokens(text: str) -> float:
 
 class Talk:
     """The chat behind an answer: the model is given what the customer saw. `note`: the record's, turn.read; `asks`: the question it made
-    of the chat, None where that is not used."""
+    of the chat, None where that is not used. `own`: the customer's message the latest one goes on from, "" for none (DEXRAG_OWNWORDS)."""
 
     def __init__(self, whole_: dict, note: dict, asks: str | None = None):
         self.before = [(str(typed), str(shown)) for typed, shown in whole_["before"]]
         self.latest, self.note = str(whole_["latest"]), note
-        self.reading = "\n\n" + READING.format(asks) if asks else ""
+        self.reading, self.own = "\n\n" + READING.format(asks) if asks else "", ""
+        if asks and (carries := (note or {}).get("carries_on")):
+            self.own, words = _one_line(self.before[carries["message"] - 1][0]), carries["words"]
+            self.reading = "\n\n" + READING_OWN.format(asks, self.own, f"\nWhat is asked there, and here again: {words}" if words else "")
+
+    def own_words(self, question: str) -> str:
+        """What is searched with beside `question`: the message the latest one goes on from and the latest one, as typed. Their products are those of
+        `question`, which the understanding step has chosen: another one is taken out, and one that they do not name stands first."""
+        text, meant = asked.corrected(asked.half(f"{self.own} {self.latest}")), _products(question)
+        text = asked._models().sub(lambda m: m[0] if _meant(_products(m[0])) & _meant(meant) else " ", text)
+        return _one_line(" ".join([*(name for name, what in meant.items() if not what & _meant(_products(text))), text]))
 
     def lends(self, question: str) -> str:
         """Where a number or a name of the answer to `question` may come from beside its quote: the latest message, and the question that was
@@ -412,13 +452,17 @@ AGAIN = {  # what the model is told when its reply is not used, by the reason be
     IN_A_LANGUAGE: "The last message speaks of a language. When the customer wants the replies in it, write the open question again in that language, all of it."}
 
 
-def shape(names: Named) -> dict:
-    """The form of the reply for this chat, written in this order."""
+def shape(names: Named, numbers: list[int] | None = None) -> dict:
+    """The form of the reply for this chat, written in this order. `numbers` (DEXRAG_OWNWORDS): the messages the last one may go on from."""
     text = {"type": "string"}
     holds = {"type": "object", "additionalProperties": False, "required": ["said", "from"], "properties": {"said": text, "from": {"type": "integer"}}}
     fields = {"message_is": text | {"enum": KINDS}, "other": text | {"enum": ["same", "new"]},
               "about": {"type": "array", "minItems": 1, "maxItems": 4, "items": text | {"enum": [*names.at, NO_PRODUCT]}},
               "holds": {"type": "array", "maxItems": 6, "items": holds}, "understood": {"type": "boolean"}, "question": text}
+    if numbers is not None:
+        carries = {"message": {"type": "integer", "enum": [0, *numbers]}, "words": text}
+        question = fields.pop("question")
+        fields |= {"carries_on": {"type": "object", "additionalProperties": False, "required": list(carries), "properties": carries}, "question": question}
     return {"type": "object", "additionalProperties": False, "required": list(fields), "properties": fields}
 
 
@@ -428,13 +472,17 @@ def given(chat_: dict, words: str, names: Named) -> list[dict]:
     lines = [f"{who} {(n := n + 1)}: {said}" if who == CUSTOMER else f"{who}: {said}" for who, said in chat_["rows"]]
     products = "; ".join(f"{name} (message {', '.join(map(str, at))})" for name, at in names.at.items())
     lines += [f"{CUSTOMER} {n + 1} (the LAST message): {words}", "", "Products the customer has named: " + (f"{products}. Named last: {[*names.at][-1]}." if products else "none.")]
-    return [{"role": "system", "content": PROMPT.read_text("utf-8")}, {"role": "user", "content": "\n".join(lines)}]
+    system = PROMPT.read_text("utf-8")
+    if own_on(chat_):
+        system = system.replace('\n6. "question"', "\n" + PROMPT_OWN.read_text("utf-8").strip() + '\n7. "question"')
+        lines.append(f"Messages of the customer the LAST one may go on from: {', '.join(map(str, _shown(chat_))) or 'none'}; 0: it is a new question.")
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(lines)}]
 
 
-def call(engine, words: str, messages: list[dict], schema: dict, timeout: float) -> str:
+def call(engine, words: str, messages: list[dict], schema: dict, timeout: float, max_tokens: int = MAX_TOKENS) -> str:
     if timeout <= 0:
         raise TimeoutError("no time left before the answer")
-    return engine.call_llm(words, messages, schema=schema, max_tokens=MAX_TOKENS, timeout=timeout)
+    return engine.call_llm(words, messages, schema=schema, max_tokens=max_tokens, timeout=timeout)
 
 
 def read(req: dict, engine) -> Read:
@@ -458,13 +506,14 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
     if why := _put_in((waiting, last, typed), typed, sent):
         return Read(note=note | {"why": why})
     names = named(chat_["said"], words, state)
-    messages, schema = given(chat_, words, names), shape(names)
+    messages, schema = given(chat_, words, names), shape(names, _shown(chat_) if own_on(chat_) else None)
+    more = {"max_tokens": MAX_TOKENS + OWN_TOKENS} if own_on(chat_) else {}
 
     def reply(first: Taken | None = None) -> Taken:
         t0 = time.perf_counter()
         left = deadline - time.time() - ANSWER_S if first and deadline is not None else TIMEOUT_S
         try:
-            note["said"] = call(engine, words, messages, schema, min(TIMEOUT_S, left))
+            note["said"] = call(engine, words, messages, schema, min(TIMEOUT_S, left), **more)
         finally:
             note["s"] = round(note.get("s", 0) + time.perf_counter() - t0, 3)
         return take(note["said"], words, chat_, names, first)
@@ -487,7 +536,7 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
         else:
             return Read(note=note | {"why": again.why})
     question = got.question
-    note |= {"used": True, "other": got.other, "message_is": got.kind, "about": got.about, "holds": got.holds}
+    note |= {"used": True, "other": got.other, "message_is": got.kind, "about": got.about, "holds": got.holds} | ({"carries_on": got.carries} if got.carries else {})
     if not question:
         waits = chat_["asks"] and desk.asks_made(state)
         return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("nothing", words, None, {"last": last}), note=note)

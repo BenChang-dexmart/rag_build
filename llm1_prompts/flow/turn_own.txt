@@ -1,0 +1,4 @@
+6. "carries_on": the earlier message of the customer that the last one goes on from: {"message", "words"}.
+   - "message": its number, one of those listed under the chat. It is the one in which the customer says what is being asked; when the message just before only points back as well, look further back. 0 when the last message says all of its question itself.
+   - "words": the words of that message which say what is asked and which the last message leaves out, copied exactly, as few as possible. "" with 0.
+   - What goes on is what the customer asked, never the wording of the service's reply. "question" then asks that same thing: our own words may fill in what is left out, they do not turn it into another question.

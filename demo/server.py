@@ -368,6 +368,13 @@ class ReplayLLM:
 SHARED_MANUALS = ("canopen",)
 
 
+# DEXRAG_OWNWORDS: which passages of the search with the customer's own words stand behind those of the first search. The reranker's score is
+# logit("relevant") - logit("not relevant") and is above 0 for every passage of a product's manuals, so 0 is no line. Over the stored scores of 120 dev
+# questions (index of November): the best passage with the answer had 9.2 or more and in 96 of 97 stood at most 1 below the question's best, where
+# 430 of 4,521 others stood too. Nobody has seen the scores of customers' own words yet: the record keeps them (trace.ownwords).
+OWN_MAX, OWN_LEAST, OWN_BEHIND = 4, 8.0, 1.0
+
+
 def search_route(route: list[str]) -> list[str]:
     """The search filter for a routed question: the named families, plus, when one of them is a product, the protocol
     manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21) and SHARED_MANUALS, these
@@ -543,24 +550,7 @@ class DemoEngine:
         qk = retrieve.emb_key("query", text)
         names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
-        with self.lock:
-            previous_route = self.forced[0]
-            self.forced[0] = question_search_route(route, question)
-            try:
-                qd, qc = self.enc(text)
-                self.dense.store[qk] = qd
-                if self.colb_vecs is not None:
-                    s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
-                    self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
-                elif qk in self.stored_colb:
-                    self.colb.scores[qk] = self.stored_colb[qk]
-                else:
-                    self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-                hits = self.ix.search(text, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
-            finally:
-                self.forced[0] = previous_route
-                self.dense.store.pop(qk, None)
-                self.colb.scores.pop(qk, None)
+        hits = self._hits(text, question_search_route(route, question), mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
         if product:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
             # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
             # series-chapter passage of the named scope also holds is left out
@@ -574,6 +564,52 @@ class DemoEngine:
         ids = mvp4.exact(question, question_search_route(route, question), ids, self.by_id, keep, series_first=product) + ids
         passages = [mvp4.passage(c, self.by_id) for c in ids]
         return route, ids, passages
+
+    def _hits(self, text: str, products: list[str], k: int) -> list[tuple[float, dict]]:
+        """The first k of `text` in the manuals of `products`, reranked."""
+        qk = retrieve.emb_key("query", text)
+        with self.lock:
+            previous_route = self.forced[0]
+            self.forced[0] = products
+            try:
+                qd, qc = self.enc(text)
+                self.dense.store[qk] = qd
+                if self.colb_vecs is not None:
+                    s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+                    self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
+                elif qk in self.stored_colb:
+                    self.colb.scores[qk] = self.stored_colb[qk]
+                else:
+                    self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+                return self.ix.search(text, k)
+            finally:
+                self.forced[0] = previous_route
+                self.dense.store.pop(qk, None)
+                self.colb.scores.pop(qk, None)
+
+    def own_passages(self, question: str, words: str, route: list[str], have: list[dict]) -> tuple[list[dict], dict]:
+        """DEXRAG_OWNWORDS: (the passages the customer's own `words` find and `have` lacks, the best first; the trace entry). The manuals and the
+        products are those of the first search: of a question that names one as in retrieve_chunks, else the families of `route` as they are."""
+        t0 = time.perf_counter()
+
+        def held(cid: str) -> bool:  # by its text: a widened passage has only the id of its first chunk
+            return any(self.by_id[cid]["text"] in p["text"] for p in have)
+        try:
+            if self.rule.route(question):
+                names = scope.named(asked.names(question), route)
+                product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+                hits = self._hits(asked.searched(words), question_search_route(route, question), mvp3_gpu.N if product else 10)
+                if product:
+                    hits = series_over_general(f"{question}\n{words}", [h for h in hits if scope.in_scope(h[1], names)])[:10]
+            else:
+                hits = self._hits(asked.searched(words), route, 10)
+            best = max((s for s, _ in hits), default=0)
+            found = [(c["chunk_id"], round(s, 3)) for s, c in hits if not held(c["chunk_id"])]
+            ids = [x for x, s in found if s >= max(OWN_LEAST, best - OWN_BEHIND)][:OWN_MAX]
+            ids = [a if b and held(b) else x for x in mvp4.widen(ids, self.by_id)[:len(ids)] for a, _, b in [x.partition("+")]]
+            return [mvp4.passage(x, self.by_id) for x in ids], {"best": round(best, 3), "found": found, "s": round(time.perf_counter() - t0, 4)}
+        except Exception as exc:  # noqa: BLE001 — whatever fails, the first search stands
+            return [], {"error": type(exc).__name__, "s": round(time.perf_counter() - t0, 4)}
 
     @property
     def _last_lanes(self) -> tuple | None:
@@ -828,7 +864,7 @@ class DemoEngine:
             import series_check
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
-        llm_text = again = looked = None
+        llm_text = again = looked = own = None
         q = {"id": "live", "question": question} | ({"said": chat.lends(question)} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
@@ -853,7 +889,21 @@ class DemoEngine:
             within = {}
             if chat:  # CASES, AGAIN and ROWNUM are not released with it (deploy/config.py)
                 compare = mvp4.complete_on()
-                messages, within["max_tokens"], chat.note["left_out"] = chat.put_in(lambda text: mvp4.messages(question, passages, chat=text, compare=compare), mvp4.MAX_TOKENS)
+
+                def given(ps: list[dict]) -> tuple:
+                    return chat.put_in(lambda text: mvp4.messages(question, ps, chat=text, compare=compare), mvp4.MAX_TOKENS)
+                messages, *rest = given(passages)
+                if chat.own:
+                    more, own = self.own_passages(question, chat.own_words(question), route, passages)
+                    added = []
+                    for p in more:  # one that would take room from the chat or from the reply is left out
+                        longer, *left = given([*passages, p])
+                        if left == rest:
+                            messages, passages = longer, [*passages, p]
+                            added.append(p["chunk_id"])
+                    own["added"] = added
+                    retrieval_s += own["s"]
+                within["max_tokens"], chat.note["left_out"] = rest
                 if compare:
                     within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(shown for _, shown in chat.before)
             l0 = time.perf_counter()
@@ -894,6 +944,8 @@ class DemoEngine:
             trace["again"] = again
         if looked:  # DEXRAG_LOOKAGAIN: the second reply, its seconds, and the first one where llm_raw is now the second
             trace["lookagain"] = looked
+        if own:  # DEXRAG_OWNWORDS: what the search with the customer's own words found beside the first, with the scores, and what was added
+            trace["ownwords"] = own
         if ans.get("completed"):  # DEXRAG_COMPLETE: the model's own words of each sentence the program added to (hr.citations)
             trace["completed"] = ans["completed"]
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)

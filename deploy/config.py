@@ -26,7 +26,7 @@ SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", 
 ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
                      "DEXRAG_SEALED_DIR", "DEXRAG_S1", "DEXRAG_ONESERIES", "DEXRAG_ROWNUM",
-                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_DOOR",
+                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_OWNWORDS", "DEXRAG_DOOR",
                      "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT", "DEXRAG_PAGELINE",
                      "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
@@ -40,6 +40,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # chat (turn.py), off until the host has measured it; read by the web process, turn_on;
 # DEXRAG_CHATWRITE absent = an answer to a further message is written from the question DEXRAG_TURN makes of the chat, not from the chat
 # itself, off until the host has measured it; read by the web process, chatwrite_on; without DEXRAG_TURN it does nothing;
+# DEXRAG_OWNWORDS absent = a further message is searched with the model's question only and the writing step is not told which message of the
+# customer it goes on from, off until the host has measured it, turn.own_on, demo/server.py own_passages; needs DEXRAG_CHATWRITE;
 # DEXRAG_DOOR absent = what a message is, an accident, a wish for a person or a question for the manuals, is decided by the rules (desk.front), not
 # by the model that reads the chat (door.py), off until the host has measured it; read by the web process, door_on;
 # DEXRAG_HRANSWER absent = an answer on a DIP-switch, PDO-mapping or note table is replaced by the table and a person, off until the host has measured it, hr.answers;
@@ -49,8 +51,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # its cell, off until the host has measured it, mvp4.checked_twice;
 # DEXRAG_PAGELINE absent = an answer about voltage, current or wiring has no line that sends the reader to the page of the manual; read
 # by the web process, pageline_on, desk.page_line;
-# DEXRAG_LOOKAGAIN absent = a reply that says the passages have no answer stands, off until the host has measured the one call that reads
-# them again in another form, look_again.py;
+# DEXRAG_LOOKAGAIN absent = a reply that says the passages have no answer stands, off until the host has measured the call that reads
+# them again in another form and the short one that asks whether its sentences answer the question, look_again.py;
 # DEXRAG_COMPLETE absent = a sentence stays as the model wrote it: no name beside a parameter number, no unit of a description, and with
 # DEXRAG_CHATWRITE the earlier form of the reply, off until the host has measured it, mvp4.complete_on)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
@@ -116,6 +118,8 @@ def t48_conf(release: dict) -> dict:
         raise SystemExit("t48 release: DEXRAG_DOOR needs DEXRAG_DESK=1; refusing to start")
     if chatwrite_on(conf) and (beside := [k for k in ("DEXRAG_CASES", "DEXRAG_AGAIN", "DEXRAG_ROWNUM") if conf["env"].get(k) == "1"]):
         raise SystemExit(f"t48 release: {', '.join(beside)} still read the question, not the chat of DEXRAG_CHATWRITE; refusing to start")
+    if conf["env"].get("DEXRAG_OWNWORDS") == "1" and not chatwrite_on(conf):  # it adds to the chat the answer is written from
+        raise SystemExit("t48 release: DEXRAG_OWNWORDS needs DEXRAG_TURN=1 and DEXRAG_CHATWRITE=1; refusing to start")
     if pageline_on(conf) and not desk_on(conf):  # the line stands in the desk's layout
         raise SystemExit("t48 release: DEXRAG_PAGELINE needs DEXRAG_DESK=1; refusing to start")
     return conf

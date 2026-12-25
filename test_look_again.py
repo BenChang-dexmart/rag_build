@@ -31,11 +31,16 @@ def second(*claims, lines=(TX, RX), status="answer", passage=1, **more):
                        **more, "status": status}, ensure_ascii=False)
 
 
-def ask(said, again=None, passages=(IO,), question=Q, chat=None):
-    """(the reply of the fact route, the calls: messages and the keywords of each)."""
+def ask(said, again=None, passages=(IO,), question=Q, chat=None, confirm="yes", confirms=None):
+    """(the reply of the fact route, the calls: messages and the keywords of each). `confirm`: what the short call says; into `confirms` go its calls."""
     calls, e = [], engine(list(passages), None)
 
     def call_llm(q, messages, **kw):
+        if "answered" in (kw.get("schema") or {"properties": {}})["properties"]:
+            (confirms if confirms is not None else []).append((messages, kw))
+            if isinstance(confirm, Exception):
+                raise confirm
+            return json.dumps({"answered": confirm}) if confirm in look_again.CONFIRM["properties"]["answered"]["enum"] else confirm
         calls.append((messages, kw))
         if len(calls) == 1:
             return said
@@ -132,12 +137,58 @@ def test_not_without_passages_and_not_for_every_series():
     assert "s1" in got["trace"] and e.call_llm.call_count == 1 and "lookagain" not in got["trace"]
 
 
-@pytest.mark.parametrize("left,calls,timeout", [(500, 2, look_again.TIMEOUT_S), (look_again.AFTER_S + 40, 2, 40), (look_again.AFTER_S + look_again.LEAST_S - 2, 1, None), (-5, 1, None)])
+@pytest.mark.parametrize("left,calls,timeout", [(500, 2, look_again.TIMEOUT_S), (look_again.AFTER_S + look_again.CONFIRM_S + 40, 2, 40),
+                                                (look_again.AFTER_S + look_again.CONFIRM_S + look_again.LEAST_S - 2, 1, None), (-5, 1, None)])
 def test_no_call_that_would_pass_the_budget_of_the_request(left, calls, timeout):
     look_again.DEADLINE.set(time.time() + left)
     got, made = ask(NOTHING, second((TX_ONLY, TX)))
     assert len(made) == calls and (got["status"] == "answer") is (calls == 2)
     assert abs(made[1][1]["timeout"] - timeout) < 2 if timeout else got["trace"]["lookagain"] == {"used": False, "why": "no time left"} and bare(got) == bare(off(NOTHING))
+
+
+# --- the sentences are sent only when the short call says that they answer this question ---
+def test_the_short_call_sees_what_the_customer_wrote_and_the_sentences_with_their_quotes():
+    asks = []
+    got, _ = ask(NOTHING, second((TX_ONLY, TX), (RX_ONLY, RX), ("CN6 的第 72 腳是 TXD。", TX)), confirms=asks)
+    (messages, kw), = asks
+    assert messages[1]["content"] == (f"Question:\n{Q}\n\nSentences of the reply:\n1. {TX_ONLY}\n   The manual's line: {TX}\n\n"
+                                      f"2. {RX_ONLY}\n   The manual's line: {RX}\n")  # as they go out: not the one the check has left out
+    assert kw == {"schema": look_again.CONFIRM, "max_tokens": look_again.CONFIRM_TOKENS, "timeout": look_again.CONFIRM_S}
+    assert "{{" not in messages[0]["content"] and all(f'"{x}"' in messages[0]["content"] for x in kw["schema"]["properties"]["answered"]["enum"])
+    assert got["status"] == "answer" and got["trace"]["lookagain"]["confirm"]["said"] == "yes" and got["trace"]["lookagain"]["used"]
+
+
+@pytest.mark.parametrize("said", ["something else", "other conditions", "not clear", "Yes.", "{}", "null", '{"answered": "maybe"}', None, TimeoutError(), OSError()], ids=lambda x: str(x)[:20] or "error")
+def test_anything_but_a_yes_keeps_the_first_reply(said):
+    again = second((TX_ONLY, TX))
+    got, _ = ask(NOTHING, again, confirm=said)
+    note = got["trace"]["lookagain"]
+    assert bare(got) == bare(off(NOTHING)) and not note["used"] and note["raw"] == again and "first" not in note
+    assert note["confirm"]["said"] == (said if said in look_again.CONFIRM["properties"]["answered"]["enum"] else "maybe" if "maybe" in str(said) else None)
+
+
+def test_no_short_call_when_no_sentence_is_left():
+    asks = []
+    for again in (second(status="insufficient"), second(("CN6 的第 72 腳是 TXD。", TX)), "not json"):
+        got, _ = ask(NOTHING, again, confirms=asks)
+        assert "confirm" not in got["trace"]["lookagain"] and not asks
+
+
+def test_the_short_call_ends_in_the_time_of_the_request(monkeypatch):
+    asks, run = [], look_again.confirm
+    for left, seconds in ((look_again.AFTER_S + 4, 4), (look_again.AFTER_S - 1, None)):
+        monkeypatch.setattr(look_again, "confirm", lambda *a, left=left: look_again.DEADLINE.set(time.time() + left) and run(*a))
+        look_again.DEADLINE.set(None)
+        got, _ = ask(NOTHING, second((TX_ONLY, TX)), confirms=asks)
+        assert (got["status"] == "answer") is bool(seconds) and len(asks) == 1
+    assert abs(asks[0][1]["timeout"] - 4) < 1 and got["trace"]["lookagain"]["confirm"] | {"s": 0} == {"said": None, "why": "TimeoutError", "s": 0}
+
+
+def test_in_a_chat_the_short_call_reads_the_chat_and_not_our_reading_of_it():
+    asks, chat = [], turn.Talk({"before": [["M1 的電壓", "合成回覆"]], "latest": "那 UART 呢"}, {}, "M1 的 UART")
+    ask(NOTHING, second((TX_ONLY, TX)), chat=chat, confirms=asks)
+    said = asks[0][0][1]["content"]
+    assert said.startswith("Chat so far:\n\nCustomer:\nM1 的電壓\n\nService:\n合成回覆\n\nQuestion (the customer's latest message):\n那 UART 呢\n\nSentences of the reply:\n1. ")
 
 
 def test_the_worker_hands_on_the_deadline():
