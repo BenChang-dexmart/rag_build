@@ -25,7 +25,7 @@ import reason  # noqa: E402
 import turn  # noqa: E402
 from deploy import logstore, release, tickets, worker  # noqa: E402
 from deploy.config import ENGINE_ENV_ABSENT, REPO, T48, t48_conf  # noqa: E402
-from deploy.tests import helpers as H  # noqa: E402
+from deploy.tests import files_t48, helpers as H  # noqa: E402
 from test_detail import Engine as Fact, Talk  # noqa: E402
 
 PRODUCTS = ("DEV", "EV", "BVP", "M1", "LC1", "OMS2")
@@ -123,6 +123,12 @@ def test_the_switch_and_what_is_released():
         t48_conf({"t48": {"env": {"DEXRAG_TURN": "1"}}})
     t48_conf({"t48": {"env": {"DEXRAG_TURN": "1", "DEXRAG_DESK": "1"}}})
     assert "turn.py" in release.T48_CODE and str(turn.PROMPT.relative_to(REPO)).replace(os.sep, "/").startswith(release.T48_PROMPTS[2] + "/")
+
+
+def test_the_check_of_the_released_files_asks_with_a_chat_as_it_is_now():
+    """deploy/tests/files_t48.py, which runs on Linux only: with an older form the step stops before it opens its prompt."""
+    q = files_t48.CHAT["last"]
+    assert files_t48.CHAT == turn.chat([record(q)], q, None)
 
 
 def test_off_nothing_changes_and_on_the_first_message_is_as_before(site):
