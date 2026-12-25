@@ -1107,6 +1107,20 @@ def without_names(text: str, quote: str, *printed: str) -> str:
     return NAME_RX.sub(lambda m: " " if key(m[0]) in known else m[0], text)
 
 
+_VALUE_OR_CODE = re.compile("|".join(rx.pattern for rx in (NAME_RX, HEX_RX, IDENTIFIER_RX, NUM_UNIT_RX)), re.I)
+
+
+def also_in(text: str, typed: str) -> str:
+    """text without each number (with its unit), code and interface or protocol name that `typed` does not write too. Units are compared as the
+    checks do (48v and 48 V), a name by its number: who types 402, RS485 or DS402 has named CiA 402 or RS-485."""
+    def of(s: str) -> set[str]:
+        rest = NAME_RX.sub(" ", s)
+        return ({re.sub(r"\D", "", m[0]) for m in NAME_RX.finditer(s)} | {m[0].lower() for m in HEX_RX.finditer(rest)}
+                | identifiers(rest) | {plural_key(t) for t in NUM_UNIT_I.findall(rest)})
+    there = of(asked.half(typed))
+    return _VALUE_OR_CODE.sub(lambda m: m[0] if of(m[0]) <= there else " ", asked.half(text))
+
+
 def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason", said: str | None = None) -> tuple[str, int, int] | str:
     """_checked, then option_check.fix: a setting code never keeps the name of another code (M1 X2, 2026-12-21)."""
     result = _checked(claim, chunks, question, route=route, said=said)
@@ -1133,8 +1147,8 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
     The pages are the single page that holds the quote, else the chunk pages it spans.
     Only ordinary facts can replace the sentence with a manual row. S1 compares model
     sentences and reasoning generates new facts, so both keep numerical validation.
-    said (DEXRAG_CHATWRITE): the customer's own words in the chat. They then stand for the question wherever it may lend a number or a name;
-    `question` was written by the model and lends none."""
+    said (DEXRAG_CHATWRITE, turn.Talk.lends): it stands for the question wherever that may lend a number or a name; `question` was written by
+    the model and lends none the customer has not typed."""
     lg, question = lang(question), question if said is None else said
     row_form = rownum_on() and route == "fact" and "row" in claim and not isinstance(claim.get("quote"), str)
     tag = claim.pop("row", None)  # only the checker can supply this metadata (C: the model's row tag, read below)

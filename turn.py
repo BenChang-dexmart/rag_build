@@ -323,13 +323,19 @@ def tokens(text: str) -> float:
 
 
 class Talk:
-    """The chat behind an answer. The model is given what the customer saw, and `customer`, the customer's own words, are where a number
-    of the answer may come from beside its quote. `note`: the record's, turn.read."""
+    """The chat behind an answer: the model is given what the customer saw. `note`: the record's, turn.read."""
 
     def __init__(self, whole_: dict, note: dict):
         self.before = [(str(typed), str(shown)) for typed, shown in whole_["before"]]
         self.latest, self.note = str(whole_["latest"]), note
-        self.customer = "\n\n".join([*(typed for typed, _ in self.before), self.latest])  # two line ends: no number takes its unit from the next message
+
+    def lends(self, question: str) -> str:
+        """Where a number or a name of the answer to `question` may come from beside its quote: the latest message, and the question that was
+        searched with, without what the customer never typed. A number of an older message that the question has left behind belongs to
+        what was asked then, another product or another item: the answer may not take it for a value of this one."""
+        import mvp4
+        typed = "\n\n".join([*(typed for typed, _ in self.before), self.latest])  # two line ends: no number takes its unit from the next message
+        return self.latest + "\n\n" + mvp4.also_in(question, typed)
 
     def text(self, room: float) -> tuple[str, dict]:
         """(the chat in `room` tokens, {"replies", "messages"}: how many were left out). Our own replies go first, the oldest before the others; a

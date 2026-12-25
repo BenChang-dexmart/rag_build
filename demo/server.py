@@ -828,7 +828,7 @@ class DemoEngine:
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
         llm_text = again = None
-        q = {"id": "live", "question": question} | ({"said": chat.customer} if chat else {})
+        q = {"id": "live", "question": question} | ({"said": chat.lends(question)} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
             messages, limit = infer_scope.s1_messages(question, passages), infer_scope.S1_MAX_TOKENS

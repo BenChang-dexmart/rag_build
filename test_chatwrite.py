@@ -13,6 +13,7 @@ os.environ.setdefault("DEXRAG_MVP", "3")
 
 import asked  # noqa: E402
 import desk  # noqa: E402
+import flow  # noqa: E402
 import infer_scope  # noqa: E402
 import mvp4  # noqa: E402
 import reason  # noqa: E402
@@ -23,6 +24,7 @@ from deploy import worker  # noqa: E402
 from deploy.config import ENGINE_ENV_ABSENT, MAX_MODEL_LEN, T48, chatwrite_on, t48_conf  # noqa: E402
 from deploy.tests import helpers as H  # noqa: E402
 from test_detail import Talk  # noqa: E402
+from test_several_rows import BRAKE, BRAKE_ROWS  # noqa: E402
 from test_turn import ITEM, OTHER_ITEM, Engine as Reader, record  # noqa: E402
 
 BY_ID = {c["chunk_id"]: c for c in retrieve.load_chunks()}
@@ -188,16 +190,45 @@ def test_the_reply_is_in_the_language_of_the_customer_whatever_the_question_is_i
 
 
 # --- the check of the numbers ---
-def test_a_number_may_come_from_the_customer_and_not_from_the_question_the_model_made(site):
-    for env, first, typed, read, kept in (({}, f"DEV 在 48 V 的{ITEM}", f"那{OTHER_ITEM}呢", f"DEV 的{OTHER_ITEM}", True), ({}, f"DEV 的{ITEM}", f"那{OTHER_ITEM}呢", f"DEV 在 48 V 的{OTHER_ITEM}", False),
-                                          ({}, f"DEV 在 48 A 的{ITEM}", f"那{OTHER_ITEM}呢", f"DEV 的{OTHER_ITEM}", False), ({}, f"DEV 參數 48", "V 系列呢", f"DEV 的{OTHER_ITEM}", False),
-                                          ({"DEXRAG_CHATWRITE": None}, f"DEV 在 48 V 的{ITEM}", f"那{OTHER_ITEM}呢", f"DEV 的{OTHER_ITEM}", False)):
-        svc = site(**env)
+@pytest.mark.parametrize("strict", [None, "1"])
+def test_a_number_may_come_from_the_latest_message_or_from_an_older_one_the_question_goes_on_with(site, monkeypatch, strict):
+    monkeypatch.setenv("DEXRAG_STRICT", strict or "0")
+    plain, at_48 = f"DEV 的{OTHER_ITEM}", f"DEV 在 48 V 的{OTHER_ITEM}"
+    for first, typed, read, kept in ((f"DEV 的{ITEM}", f"那 48 V 的{OTHER_ITEM}呢", plain, True),  # as typed now, whatever the question lost
+                                     (f"DEV 在 48 V 的{ITEM}", f"那{OTHER_ITEM}呢", at_48, True), (f"DEV 在 ４８ Ｖ 的{ITEM}", f"那{OTHER_ITEM}呢", at_48, True),
+                                     (f"DEV 在 48 V 的{ITEM}", f"那{OTHER_ITEM}呢", plain, False),  # left behind with what was asked then
+                                     (f"DEV 在 48 V 的{ITEM}", f"那 EV 的{OTHER_ITEM}呢", f"EV 的{OTHER_ITEM}", False),
+                                     (f"DEV 的{ITEM}", f"那{OTHER_ITEM}呢", at_48, False),  # the customer never typed it
+                                     (f"DEV 在 48 A 的{ITEM}", f"那{OTHER_ITEM}呢", at_48, False), ("DEV 參數 48", "V 系列呢", at_48, False)):
+        svc = site()
         t = Talk(svc)
         t.say(first)
         svc.engine.said, svc.engine.written = {"question": read}, writes("48 V 時的合成答案。")
-        assert ("48 V 時" in t.say(typed)["text"]) is kept, (env, first, read)
+        assert ("48 V 時" in t.say(typed)["text"]) is kept, (first, typed, read)
         assert note(svc)["used"]
+
+
+def test_a_formula_and_a_pin_table_take_no_number_of_an_older_message_either():
+    ps = [mvp4.passage(CHUNK["chunk_id"], BY_ID)]
+    says = {"text": writes("輸入電壓為 48 V × 2 = 96 V。")}
+    for q, kept in (("EV 的電壓", False), ("EV 在 48 V、2 A 的電壓", True)):
+        said = talk([["DEV 在 48 V、2 A 的電壓", "覆"]], "那 EV 的電壓呢").lends(q)
+        assert (mvp4.answer({"id": "x", "question": q, "said": said}, says, ps)["status"] == "answer") is kept
+    (q, rows), quote = BRAKE, BRAKE_ROWS
+    says = {"text": json.dumps({"status": "answer", "answer_type": "concise", "claims": [{"text": "在 77 V 時接 CN2 的端子 1 和端子 3。", "passage": 1, "quote": quote}]})}
+    for now, kept in ((q, 0), (f"77 V 的 {q}", 2)):
+        said = talk([[f"DEV 在 77 V 的{ITEM}", "覆"]], "那 CN2 的煞車呢").lends(now)
+        assert len(mvp4.answer({"id": "x", "question": now, "said": said}, says, [rows])["claims"]) == kept
+
+
+def test_what_an_older_message_lends_is_never_more_than_the_question_has():
+    lends = lambda q, *older, latest="那呢": talk([[x, "覆"] for x in older], latest).lends(q).removeprefix(latest + "\n\n")  # noqa: E731
+    assert lends("DEV CN3 在 24V、0x6060、-20°C 的電流", "DEV 的 CN3，24 V", "0x6060，-20°C") == "DEV CN3 在 24V、0x6060、-20°C 的電流"
+    left = lends("DEV CN3 在 24V、0x6060、-20°C、DC48V 的電流", "DEV CN5 24 A 0x6061 20 rpm")
+    assert not mvp4.num_tokens(left) and not mvp4.identifiers(left)
+    assert mvp4.num_tokens(lends("DC48V 的電流", "48 V")) == {"48V"}
+    assert "RS-485" in lends("DEV 的 RS-485 和 CiA 402", "DEV 的 rs485") and "402" not in lends("DEV 的 RS-485 和 CiA 402", "DEV 的 rs485，402 V")
+    assert "CiA 402" in lends("DEV 的 CiA 402 物件", "DEV 走 402 協定")
 
 
 # --- 您要查的是：… ---
@@ -280,6 +311,20 @@ def test_the_longest_chat_and_the_longest_passages_fit_the_window():
         messages, limit, left = talk(before, "問" * 500).put_in(lambda text: [{"content": fill}, {"content": text}], 4000)
         assert sum(turn.tokens(m["content"]) for m in messages) + limit <= MAX_MODEL_LEN and limit >= turn.LEAST_REPLY and "問" * 500 in messages[1]["content"]
         assert left["messages"] < 300
+
+
+@pytest.mark.parametrize("detail", [False, True])
+def test_the_request_of_the_controller_fits_the_window_with_all_that_is_in_it(monkeypatch, detail):
+    got = []
+    monkeypatch.setattr(reason, "endpoint_llm", lambda request, schema, *a: got.append((request, schema)) or '{"next": "finish", "reason": ""}')
+    for n in (1, 12000):  # so many short messages that the chat fills all the room it has
+        chat = talk([["長" * 4, "覆"]] * n)
+        assert flow.control(Engine(), "DEV", {"status": "abstain", "reply": "覆"}, flow.PROMPT_V2, detail, chat)["next"] == "finish"
+        (system, user), schema = got[-1]
+        assert (flow.PROMPT_DETAIL.read_text("utf-8") in system["content"]) is detail and schema is (flow.SCHEMA_DETAIL if detail else flow.SCHEMA)
+        said = user["content"].split("\nFact route status")[0]
+        size = turn.tokens(system["content"]) + turn.tokens(user["content"]) + (turn.SPARE - 1) * turn.tokens(said) + 2000  # reason.endpoint_llm's max_tokens
+        assert size <= MAX_MODEL_LEN and (n == 1 or size > MAX_MODEL_LEN - 150)
 
 
 def test_the_customer_is_told_which_messages_were_not_read(site, monkeypatch):

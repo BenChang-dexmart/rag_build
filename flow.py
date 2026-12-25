@@ -128,13 +128,11 @@ def control(engine, question: str, fact: dict, prompt: Path = PROMPT, detail: bo
     import llm1_host
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     try:
-        request, schema = messages(question, fact, prompt), SCHEMA
-        if chat:
-            request = chat.put_in(lambda text: messages(question, fact, prompt, text), 0)[0]
-        if detail:
-            request[0]["content"] += "\n" + PROMPT_DETAIL.read_text("utf-8")
-            schema = SCHEMA_DETAIL
-        return parse(reason.endpoint_llm(request, schema, engine.llm_url, engine.llm_model, template))
+        def request(text=None):
+            system, user = messages(question, fact, prompt, text)
+            return [system | {"content": system["content"] + "\n" + PROMPT_DETAIL.read_text("utf-8")} if detail else system, user]
+        return parse(reason.endpoint_llm(chat.put_in(request, 0)[0] if chat else request(), SCHEMA_DETAIL if detail else SCHEMA,
+                                         engine.llm_url, engine.llm_model, template))
     except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
         # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)
         return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
