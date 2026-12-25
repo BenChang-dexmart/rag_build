@@ -1265,6 +1265,18 @@ def _other_size(last: str, name: str) -> str:
                   lambda m: m[0] if m[1].casefold() == name.casefold() else m[1] + " ", last, flags=re.I)
 
 
+def several(text: str) -> bool:
+    """The question names more than one product or model (OMS2E 和 OMS2C 差在哪). A product with its own whole model code
+    (EV 的 EVDR-K045CQ) is one, and so is a series with the models the program put beside it (M0X（M1）)."""
+    names_ = {m[0].casefold() for m in _models().finditer(re.sub(rf"(?<=[A-Za-z0-9])（{_models().pattern}(?:、{_models().pattern})*）", "", text, flags=re.I))}
+    return sum(not any("-" in code and "-" not in n and code.startswith(n) for code in names_) for n in names_) > 1
+
+
+def compares(question: str) -> bool:
+    """`several`, of a follow-up in either of its two questions, each read by itself."""
+    return any(several(x) for x in about(question) or (question,))
+
+
 def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
     if len(turn) > (40 if _written(turn) == "zh" else 60):
         return None
@@ -1288,7 +1300,7 @@ def _joined(turn: str, last: str, filler: re.Pattern, protocols) -> str | None:
             return f"{old[0]} {turn}" if len({x.casefold() for x in old}) == 1 else None
     if model:
         was = set(route(last)) - set(protocols)
-        if len(was) < 2:
+        if len(was) < 2 and not compares(last):  # one product takes the place of one: OMS1 for both would be OMS1 against OMS1
             swapped = _models().sub(model[0], _other_size(last, model[0])) if old else f"{model[0]} {last}"
             if not (was - set(route(body))) & set(route(swapped)):
                 if rest.casefold() in filler.sub("", (about(last) or [last])[0]).casefold():  # the last question itself, never one further back

@@ -120,6 +120,18 @@ def _meant(names: dict[str, frozenset[str]]) -> frozenset[str]:
     return frozenset().union(*names.values())
 
 
+def _compared(before: str) -> frozenset[str]:
+    """What a question that names several products leaves to compare another one with (那 OMS1 呢): each of them, and of a single
+    model its whole product too (of the OMS2E the OMS2). Empty for a question about one product."""
+    before = asked.corrected(asked.half(before))
+    if not asked.compares(before):
+        return frozenset()
+    family = {name.casefold(): f for name, f in asked._offerable().items()}
+    products = asked._products()
+    whole = {products[f]["aliases"][0].casefold() for name in _products(before) if (f := family.get(name.casefold())) in products}
+    return _meant(_products(before)) | whole
+
+
 def _named(words: str, subjects: list[str], state: dict) -> tuple[dict[str, frozenset[str]], bool]:
     """(the products of the customer's last message that names any, whether that is this one); the one name we offered counts
     as named by this message where it accepts it."""
@@ -201,7 +213,8 @@ def check(question: str, other: str, words: str, rows: list, latest: str, subjec
     got, (named, now) = _products(question), _named(words, subjects, state)
     # which of two is meant only this message can say (不是 EV，是 DEV)
     chosen = _meant({name: what for name, what in named.items() if what <= _meant(got)}) if now else _meant(named)
-    if got and _meant(got) not in (_meant(named), chosen):
+    beside = _compared(before) if now and other == "same" and _meant(named) <= _meant(got) else None
+    if got and _meant(got) not in (_meant(named), chosen) and not (beside and _meant(got) <= _meant(named) | beside):
         return f"product: {', '.join(sorted(got))}, not {', '.join(sorted(named)) or 'none'}"
     if left := _not_said(asked._models().sub(" ", asked.half(question)), [*customer, words], latest):
         return f"not in the chat: {left}"

@@ -812,3 +812,54 @@ def test_the_engine_is_asked_once_more_after_a_lost_connection_but_the_model_is_
     out = pipe.run_request(request("換成 EV 呢", f"DEV 的{ITEM}"))
     assert calls == [f"EV 的{ITEM}"] * 2 and len(pipe.engine.chats) == 1 and out["question"] == f"EV 的{ITEM}"
     assert out["reply"]["reply"] == mvp4.ABSTAIN["zh"]
+
+
+# --- a question about several products, and then one more ---
+SEVERAL = (("OMS2E", "OMS2C"), ("EV", "LC1"), ("OMS1", "OMS2"), ("DEV", "BVP", "M1"))
+
+
+@pytest.mark.parametrize("names", SEVERAL, ids="-".join)
+@pytest.mark.parametrize("typed", ["那 RMS1 呢", "換成 RMS1", "RMS1", "what about the RMS1"])
+def test_one_more_product_is_put_beside_a_comparison_not_into_it(names, typed):
+    last = " 和 ".join(names) + f" 的{ITEM}差在哪"
+    out = asked.follow_up(typed, last)
+    assert out.startswith(typed) and last in out and all(out.count(x) == last.count(x) for x in names), out
+    again = asked.follow_up("那 AFS 呢", out)  # and one more: the comparison stays, not the product in between
+    assert again == f"那 AFS 呢（上一題：{last}）"
+
+
+def test_one_product_is_replaced_as_before():
+    for last, want in ((f"EV 的{ITEM}", f"BVP 的{ITEM}"), (f"EV 的{ITEM}，EV 有標嗎", f"BVP 的{ITEM}，BVP 有標嗎"),
+                       (f"EV 的 EVDR-K045CQ {ITEM}", f"BVP 的 BVP {ITEM}"), (f"OMS2 的 OMS2C-N015RE {ITEM}", f"BVP 的 BVP {ITEM}")):
+        assert asked.follow_up("那 BVP 呢", last) == want
+
+
+@pytest.mark.parametrize("names,right", [(("OMS2E", "OMS2C"), "OMS1 和 OMS2"), (("OMS2E", "OMS2C"), "OMS2E、OMS2C 和 OMS1"), (("EV", "LC1"), "OMS1、EV 和 LC1"), (("EV", "LC1"), "OMS1 和 EV")])
+def test_the_model_may_compare_the_new_product_with_those_before(site, names, right):
+    svc = site()
+    t = Talk(svc)
+    t.say(" 和 ".join(names) + f" 的{ITEM}差在哪")
+    svc.engine.said = {"question": f"{right} 的{ITEM}差在哪"}
+    t.say("那 OMS1 呢")
+    note = svc.records()[-1]["trace"]["turn"]
+    assert (svc.engine.asked[-1], note["used"], "first" in note) == (f"{right} 的{ITEM}差在哪", True, False)
+
+
+@pytest.mark.parametrize("last,typed,said", [
+    ("OMS2E 和 OMS2C 差在哪", "那 OMS1 呢", {"question": "OMS1 和 EV 差在哪"}),  # in no message
+    ("OMS2E 和 OMS2C 差在哪", "那 OMS1 呢", {"question": "OMS2E 和 OMS2C 差在哪"}),  # the one just named is not in it
+    ("OMS2E 和 OMS2C 差在哪", f"那 OMS1 的{ITEM}呢", {"question": f"OMS1 和 OMS2 的{ITEM}", "other": "new"}),  # another matter
+    (f"EV 的{ITEM}", "那 OMS1 呢", {"question": f"OMS1 和 EV 的{ITEM}"}),  # a question about one product
+    (f"EV 的 EVDR-K045CQ {ITEM}", "那 OMS1 呢", {"question": f"OMS1 和 EV 的{ITEM}"})])
+def test_a_stray_product_is_refused_as_before(pipe, last, typed, said):
+    pipe.engine.said = said
+    note = pipe.run_request(request(typed, last))["reply"]["trace"]["turn"]
+    assert not note["used"] and note["why"].startswith("product: ")
+
+
+def test_only_the_question_before_counts(pipe):
+    """A comparison further back lends its products to nothing."""
+    old, last = "OMS2E 和 OMS2C 差在哪", f"EV 的{ITEM}"
+    pipe.engine.said = {"question": f"OMS1 和 OMS2 的{ITEM}"}
+    out = pipe.run_request({"question": "那 OMS1 呢", "state": {"last": last}, "chat": turn.chat([record(old), record(last)], last, None)})
+    assert not out["reply"]["trace"]["turn"]["used"] and out["question"] == f"OMS1 的{ITEM}"
