@@ -706,7 +706,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                         "timings": reply.get("timings"), "model": reply.get("model"), "flow": reply.get("flow"),
                         "trace": reply.get("trace"), "truth": reply.get("truth")}
                 body = ({k: v for k, v in reply.items() if k not in INTERNAL_REPLY_KEYS} | base
-                        | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"])})
+                        | {"question": resp["question"], "ticket_offer": tickets.ticket_offer(rec["outcome"], rec["flow"]) or ("engineering" if (reply.get("trace") or {}).get("showrow") else None)})
                 if reply.get("status") == "desk":  # turn.read: the message asks nothing; the front door's reply, laid out already
                     body = say(body)
                 elif desk_c is not None:

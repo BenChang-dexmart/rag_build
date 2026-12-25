@@ -41,6 +41,7 @@ import desk  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
 import look_again  # noqa: E402
+import show_row  # noqa: E402
 import mvp3_gpu  # noqa: E402
 import mvp4  # noqa: E402
 import retrieve  # noqa: E402
@@ -950,6 +951,9 @@ class DemoEngine:
             trace["completed"] = ans["completed"]
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
             ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
+        if (show_row.on() and s1 is None and not one and retrieved is None and not (inferred and inferred["scope"] and not (mvp4.s1_on() and inferred["gate"] == "protocol"))
+                and (shown := show_row.reply(question, llm_text, ans, passages))):  # DEXRAG_SHOWROW: only where the customer would read "not found"
+            ans, trace["status"], trace["showrow"] = shown, shown["status"], shown["showrow"]
         if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
             ans = ({**ans, "reply": infer_scope.one_series_lead(one, question, mvp4.lang(question)) + "\n" + ans["reply"],
                     "state": {"pending": question, "candidates": [one], "inferred": True}}

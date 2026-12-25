@@ -1,0 +1,239 @@
+"""DEXRAG_SHOWROW (show_row.py), CPU: a stand-in says what the model would; the fact route, the check, the hand-over tables and the service
+are the real ones, the rows are the manuals' own. ADDED is what the model writes beside the manual: the check takes the sentence out for it."""
+from __future__ import annotations
+
+import json
+import os
+
+import pytest
+
+os.environ.setdefault("DEXRAG_MVP", "3")
+
+import desk  # noqa: E402
+import hr  # noqa: E402
+import mvp4  # noqa: E402
+import show_row  # noqa: E402
+from deploy import release  # noqa: E402
+from deploy.config import ENGINE_ENV_ABSENT, T48  # noqa: E402
+from test_answer1 import CHUNKS, chunk, engine as fact_engine  # noqa: E402
+from test_chatwrite import site  # noqa: E402, F401 — fixture
+from test_detail import Talk, engine, talk  # noqa: E402, F401 — fixtures
+
+CN5 = chunk("dev-ss", "|7|CAN_L|")  # the first of the two connectors
+ROW7, ROW8 = "|7|CAN_L|CANBUS L*|對應連接器: 選配|", "|8|CAN_H|CANBUS H*|對應連接器: 選配|"
+REMARK = "*CN5 / CN6 / CN8 通訊連接器，RS485 和 CANBUS 只能擇一使用。"
+SHOWN7 = "Pin：7｜功能：CAN_L｜說明：CANBUS L*｜對應連接器: 選配"
+SHOWN8 = SHOWN7.replace("7", "8").replace("L｜", "H｜").replace("L*", "H*")
+Q, ADDED = "DEV 的 CN5 哪一腳是 CAN_L？", "模型自己加上的話 987 公尺"
+
+
+def said(*quotes, text=ADDED, passage=1):
+    return json.dumps({"status": "answer", "answer_type": "concise", "claims": [{"text": text, "passage": passage, "quote": q} for q in quotes]}, ensure_ascii=False)
+
+
+def ask(*quotes, passages=(CN5,), question=Q, calls=None, raw=None, **kw):
+    e = fact_engine(list(passages), None)
+    e.titles = mvp4.titles()
+
+    def call_llm(q, messages, **more):
+        (calls if calls is not None else []).append((messages, more))
+        return raw or said(*quotes)
+    e.call_llm = call_llm
+    return e._ask_fact(question, **kw)
+
+
+def bare(r):
+    return {k: v for k, v in r.items() if k != "timings"}
+
+
+@pytest.fixture(autouse=True)
+def on(monkeypatch):
+    monkeypatch.setenv("DEXRAG_SHOWROW", "1")
+
+
+@pytest.fixture
+def before(monkeypatch):
+    """The same request without the switch."""
+    def run(*quotes, **kw):
+        with monkeypatch.context() as m:
+            m.delenv("DEXRAG_SHOWROW")
+            return ask(*quotes, **kw)
+    return run
+
+
+def stays(before, *quotes, **kw):
+    return bare(ask(*quotes, **kw)) == bare(before(*quotes, **kw))
+
+
+# --- the switch -----------------------------------------------------------------------------------------------------------------------
+def test_the_switch_is_registered_off_and_in_the_release():
+    assert "DEXRAG_SHOWROW" in ENGINE_ENV_ABSENT and T48["env"]["DEXRAG_SHOWROW"] is None and "show_row.py" in release.T48_CODE
+
+
+def test_off_is_not_found_and_on_asks_the_model_no_more(before):
+    one, two = [], []
+    off, r = before(ROW7, calls=one), ask(ROW7, calls=two)
+    assert off["status"] == "abstain" and off["reply"].startswith(mvp4.ABSTAIN["zh"]) and "showrow" not in off["trace"]
+    assert one == two and len(two) == 1 and r["status"] == r["trace"]["status"] == "answer"
+    assert r["trace"]["dropped"] == off["trace"]["dropped"] and r["trace"]["llm_raw"] == off["trace"]["llm_raw"]
+
+
+# --- where the quote stands -------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("quote", [ROW7, "CAN_L|7|CANBUS L*", "Pin=7；功能=CAN_L；說明=CANBUS L*", "| CANBUS L* | CAN_L |"], ids=["as printed", "other order", "name=value", "two cells"])
+def test_a_row_stands_whole_under_its_column_names(quote):
+    r = ask(quote)
+    assert r["reply"] == "\n".join([show_row.LINE["zh"], "介面 > CN5 / CN6 通訊連接器", SHOWN7, REMARK + f"（{mvp4.titles()['dev-ss']}，第 3 頁）"])
+    assert ADDED not in r["reply"] and "987" not in r["reply"] and ADDED not in json.dumps(r["claims"], ensure_ascii=False)
+    c, = r["claims"]
+    assert (c["doc_id"], c["pages"]) == ("dev-ss", [3, 3]) and c["quote"] == ROW7
+
+
+@pytest.mark.parametrize("quote", ["|7|CAN_H|CANBUS H*|", "|7|CAN_L|CANBUS X*|", "第 7 腳是 CAN_L", "|9|CAN_L|CANBUS L*|", "CANBU", "對應連接器: 選配", ""],
+                         ids=["cells of two rows", "a cell not printed", "words of its own", "another pin", "a piece of a word", "in every row", "none"])
+def test_a_quote_that_cannot_be_placed_stays_not_found(before, quote):
+    assert stays(before, quote)
+
+
+def test_a_sentence_that_points_past_the_passages_stays_not_found(before):
+    assert stays(before, raw=said(ROW7, passage=7))
+
+
+def test_a_word_that_two_rows_print_shows_both():
+    assert ask("GND")["reply"].count("Pin：") == 2
+
+
+def test_a_title_stands_for_the_table_under_it():
+    r = ask("## CN5 / CN6 通訊連接器")
+    assert SHOWN7 + "\n" + SHOWN8 in r["reply"] and r["reply"].count("Pin：") == 8 and r["reply"].count(REMARK) == 1 and len(r["claims"]) == 1
+
+
+def test_of_a_long_table_the_column_names_stand_and_the_page():
+    c, ask_for = next(c for c in CHUNKS.values() if c["doc_id"] == "dev-com-zh" and "I/O參數" in c["text"].split("\n")[0]), "DEV 有哪些 I/O 參數？"
+    r = ask(c["text"].split("\n")[0], passages=[c], question=ask_for)
+    assert r["trace"]["showrow"] == hr.PRINTED["zh"][1] and "ID 號｜名稱" in r["reply"] and len(r["claims"]) == 1
+    row = next(x for x in c["text"].split("\n") if x.startswith("| 0"))
+    number, name = [x.strip() for x in row.split("|")[1:3]]
+    assert number not in r["reply"]
+    r = ask(row, passages=[c], question=ask_for)
+    assert r["trace"]["showrow"] == show_row.LINE["zh"] and f"ID 號：{number}" in r["reply"] and f"名稱：{name}" in r["reply"]
+
+
+def test_a_part_of_a_table_is_not_shown_as_the_table(before):
+    c = chunk("dev-com-zh", "| 05-03 |")
+    assert c["text"].startswith("#") and stays(before, c["text"].split("\n")[0], passages=[c], question="DEV 有哪些保護參數？")
+
+
+def test_a_line_of_text_keeps_the_lines_it_hangs_on():
+    c = chunk("ev-um", "位置指令資料設定例 (08-15 設為 1 時)")
+    line = next(x for x in c["text"].split("\n") if x.startswith("Example1:") and "57E4h" in x)
+    r = ask(line, passages=[c], question="EV 位置指令資料的例子？")
+    assert r["reply"].index("位置指令資料設定例 (08-15 設為 1 時)\n" + line) > 0 and "7.5.1" in r["reply"] and "08-15 設為 0" not in r["reply"]
+
+
+# --- several sentences --------------------------------------------------------------------------------------------------------------------
+def test_sentences_on_one_row_show_it_once_and_rows_of_one_table_share_its_title():
+    r = ask(ROW7, "| CANBUS L* | CAN_L |", ROW8)
+    assert len(r["claims"]) == 2 and r["reply"].count("Pin：") == 2 and r["reply"].count("介面 > ") == 1 and r["reply"].count(REMARK) == 1
+    assert mvp4.LEFT_OUT["zh"] not in r["reply"]
+
+
+def test_no_more_than_three_and_the_reply_says_so():
+    rows = [x for x in CN5["text"].split("\n") if x.startswith("|") and x[1].isdigit()][:5]
+    r = ask(*rows)
+    assert len(r["claims"]) == 3 and r["reply"].count("Pin：") == 3 and mvp4.LEFT_OUT["zh"] in r["reply"]
+
+
+def test_one_sentence_that_passes_is_the_reply_as_before(before):
+    raw = json.loads(said(ROW7, ROW8))
+    raw["claims"][0]["text"] = "Pin 7 是 CAN_L。"
+    raw = json.dumps(raw, ensure_ascii=False)
+    assert before(raw=raw)["status"] == "answer" and stays(before, raw=raw)
+
+
+def test_a_sentence_taken_out_for_where_its_quote_stands_shows_nothing(before):
+    dropped = [{"passage": 1, "quote": ROW7, "text": "", "reason": why} for why in ("strict: another connector", "superseded by a newer revision", "row tag missing")]
+    for d in dropped:
+        assert show_row.reply(Q, said(ROW7), {"status": "abstain", "dropped": [d]}, [CN5]) is None
+
+
+# --- what stays as it was -----------------------------------------------------------------------------------------------------------------
+def test_a_reply_without_an_answer_and_one_that_cannot_be_read_stay(before):
+    for raw in (json.dumps({"status": "insufficient", "claims": [], "answer_type": "concise"}), "not json"):
+        assert stays(before, raw=raw)
+
+
+@pytest.mark.parametrize("more", ["", "1"])
+def test_a_hand_over_table_goes_its_own_way(talk, engine, monkeypatch, more):  # noqa: F811
+    from test_hranswer import ZH, fact, serve
+    monkeypatch.setenv("DEXRAG_HRANSWER", more)
+    serve(engine, fact(ZH, "abstain"))
+    c = next(c for c in hr.load()["chunks"].values() if c["doc_id"] == "canopen-zh" and ZH[2] in c["text"])
+    d = {"status": "abstain", "dropped": [{"passage": 1, "quote": ZH[2], "text": "", "reason": "numbers not in quote: ['1']"}]}
+    assert show_row.reply(ZH[0], said(ZH[2]), d, [c]) is None
+    assert talk().say(ZH[0])["route"] == "hr_handoff"
+
+
+def test_without_a_model_the_reply_is_the_question_which_model(before):
+    kw = {"question": "哪一腳是 CAN_L？"}
+    assert before(ROW7, **kw)["status"] in ("clarify", "abstain") and stays(before, ROW7, **kw)
+
+
+def test_the_family_that_was_only_guessed_is_the_question_which_model(before):
+    from test_oneseries import DEV, ROW, Q as KEY  # the key stands in one family's manuals only
+    kw = {"passages": [DEV], "question": KEY}
+    assert before(ROW, **kw)["trace"]["gate"] == "one_series" and stays(before, ROW, **kw)
+    assert ask(ROW, passages=[DEV], question="DEV " + KEY)["trace"]["showrow"] == show_row.LINE["zh"]
+
+
+# --- notices, marks and languages -----------------------------------------------------------------------------------------------------------
+def test_a_corrected_cell_has_the_notice_any_answer_has():
+    c = chunk("bvp-com-zh", "4601h[原印 4061h")
+    row = next(x for x in c["text"].split("\n") if "4601h[原印" in x)
+    r = ask(row, passages=[c], question="BVP 的 4601h 是什麼？")
+    assert "4601h" in r["reply"] and "[原印" not in r["reply"]
+    answer = mvp4.Notices("zh")
+    claim, = show_row.places({"passage": 1, "quote": row}, [c], "zh")
+    want = [n for _, n in answer.of(claim)] + answer.last()
+    assert want and all(n in r["reply"] for n in want)
+
+
+def test_a_name_read_from_the_drawing_says_so():
+    c = chunk("oms1-ss", "[判讀] plate thickness")
+    row = next(x for x in c["text"].split("\n") if "[判讀] plate thickness" in x)
+    r = ask(row, passages=[c], question="OMS1 的板厚？")
+    assert r["status"] == "answer" and "[判讀]" not in r["reply"] and "plate thickness（依圖判讀，手冊未印名稱）" in r["reply"]
+
+
+def test_two_tables_that_only_a_line_below_tells_apart_are_not_shown(before):
+    c = chunk("afs-ss-en", "4.20mm pitch")
+    row = next(x for x in c["text"].split("\n") if x.replace(" ", "").startswith("|3|U|"))
+    assert stays(before, row, passages=[c], question="AFS 的 CN3 第 3 腳？")
+
+
+def test_an_english_customer_reads_english_around_the_manuals_words():
+    r = ask(ROW7, question="Which pin of CN5 on the DEV is CAN_L?")
+    assert r["reply"].startswith(show_row.LINE["en"] + " " + show_row.IN_CHINESE + "\n") and "Pin: 7｜功能: CAN_L" in r["reply"]
+    out = desk.layout(r, "Which pin of CN5 on the DEV is CAN_L?")
+    assert out["lang"] == "en" and desk.TICKET["en"] in out["text"]
+
+
+# --- what the customer sees ---------------------------------------------------------------------------------------------------------------
+def test_it_is_an_answer_with_its_page_and_the_way_to_a_person():
+    r = ask(ROW7, ROW8)
+    out = desk.layout(r, Q)
+    first, second = out["sections"]["answer"]
+    assert out["desk"] == "answer" and first["text"].startswith(show_row.LINE["zh"] + "\n") and first["refs"] == second["refs"] == [1]
+    assert second["text"] == SHOWN8 and out["text"].count(show_row.LINE["zh"]) == 1
+    assert out["sections"]["sources"][0]["title"] == mvp4.titles()["dev-ss"] and desk.TICKET["zh"] in out["text"]
+
+
+def test_in_a_chat_it_is_the_same_and_a_ticket_is_offered(site):  # noqa: F811
+    from test_chatwrite import LINE, note, writes
+    svc = site(DEXRAG_SHOWROW="1", DEXRAG_COMPLETE="1")
+    t = Talk(svc)
+    svc.engine.written = writes(ADDED)
+    out = t.say("DEV 的說明？")
+    assert (out["status"], out["desk"], out["ticket_offer"]) == ("answer", "answer", "engineering")
+    assert show_row.LINE["zh"] in out["text"] and LINE[:20] in out["text"] and "987" not in out["text"]
+    out = t.say("DEV 還有嗎？")
+    assert out["status"] == "answer" and "987" not in out["text"] and note(svc) is not None

@@ -765,8 +765,11 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
     trace = reply.get("trace") or {}
     lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
     read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
+    printed = trace.get("showrow") or ""  # DEXRAG_SHOWROW: the line that says these are the manual's own words
     if lead:
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
+    if printed:
+        reply = {**reply, "reply": reply["reply"].replace(printed + "\n", "", 1)}
     out = _layout(reply, question, again)
     if got := confirmed(asked.plain(question)):  # English please, after the fact: the fact in English
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
@@ -775,10 +778,10 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
-    if lead or read:  # in the first item, not one of its own: the page pairs the items with the claims
+    if lead or read or printed:  # in the first item, not one of its own: the page pairs the items with the claims
         s = out["sections"]
         first = s["answer"][0]
-        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
+        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, printed, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
                       s["next"], out["options"])
     if pageline and out["desk"] == "answer" and (line := page_line(reply.get("claims") or [], out["lang"])):
         s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
@@ -831,6 +834,8 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         return packed("sales", lg, [text], nxt=["請按「轉人工」建立工單，由業務人員回覆。" if zh else
                                                "Press 轉人工 and create a ticket (建立工單) for our sales team."])
     if status == "answer":
+        shown = [TICKET[lg]] if (reply.get("trace") or {}).get("showrow") else []  # the row alone may not settle it
+        person = [TICKET[lg]] if nxt in ("handoff", "business") else shown
         ask = ((reply.get("trace") or {}).get("cases") or {}).get("ask")  # A2: the cases are listed, the customer says which
         if ask:
             reply = reply | {"reply": "\n".join(x for x in text.split("\n") if x != ask)}
@@ -838,15 +843,15 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         if got is None:  # another layout (the reasoning entry): the reply whole, its own citations inside
             got = [text], [], []
         if ask:
-            return packed("answer", lg, *got, [ask] + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
+            return packed("answer", lg, *got, [ask] + person)
         state = reply.get("state") or {}
         if nxt == "ask_product" or not state.get("inferred") and len(state.get("candidates") or []) > 1:  # one value per series
-            return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."],
+            return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."] + shown,
                           options(reply))
         more = (["若您使用其他型號，請直接輸入型號。"] if zh else ["If you use another model, type it."]) \
             if (reply.get("state") or {}).get("inferred") else \
             (["要查其他型號或項目，請直接輸入。"] if zh else ["To look up another model or item, just type it."])
-        return packed("answer", lg, *got, more + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
+        return packed("answer", lg, *got, more + person)
     if reply.get("route") == "hr_handoff":
         head, notes, sources = tables(reply)
         if (reply.get("handoff") or {}).get("printed"):  # DEXRAG_HRANSWER: the tables are the reply; a person only when they do not settle it
