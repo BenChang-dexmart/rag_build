@@ -764,10 +764,17 @@ def safety(lg: str, trace: dict | None) -> str:
     return (IF_NOW if ((trace or {}).get("door") or {}).get("said") else SAFETY)[lg]
 
 
-def layout(reply: dict, question: str, again: dict | bool | None = None, pageline: bool = False) -> dict:
+def of_protocol(trace: dict) -> bool:
+    """Only protocol manuals were searched, because the question names the protocol (then there is no gate) or goes on from a message that does."""
+    chat_ = " ".join((trace.get("turn") or {}).get("heard") or ())
+    return (bool(route := trace.get("route")) and all(f in PROTOCOLS for f in route)
+            and (not trace.get("gate") or bool(re.search(asked._PROTOCOL_WORD, chat_, re.I))))
+
+
+def layout(reply: dict, question: str, again: dict | bool | None = None, pageline: bool = False, held: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
-    `warning` (the safety sentence, before the sections) is there when the question may report an accident. `pageline`: DEXRAG_PAGELINE."""
+    `warning` (the safety sentence, before the sections) is there when the question may report an accident. `pageline`: DEXRAG_PAGELINE. `held`: DEXRAG_HELD."""
     trace = reply.get("trace") or {}
     lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
     read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
@@ -776,6 +783,8 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
     if printed:
         reply = {**reply, "reply": reply["reply"].replace(printed + "\n", "", 1)}
+    if held and reply.get("status") == "abstain" and of_protocol(trace) and (reply.get("flow") or {}).get("next") == "ask_product":
+        reply = {**reply, "flow": {**reply["flow"], "next": "finish"}}  # the manual that was asked for has been read: a model leads to no other one
     out = _layout(reply, question, again)
     if got := confirmed(asked.plain(question)):  # English please, after the fact: the fact in English
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":

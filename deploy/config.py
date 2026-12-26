@@ -28,7 +28,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
                      "DEXRAG_SEALED_DIR", "DEXRAG_S1", "DEXRAG_ONESERIES", "DEXRAG_ROWNUM",
                      "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_OWNWORDS", "DEXRAG_DOOR",
                      "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT", "DEXRAG_PAGELINE",
-                     "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE", "DEXRAG_SHOWROW", "DEXRAG_BEARING", "DEXRAG_SAYCOND")  # item 8: every DEXRAG_* the
+                     "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE", "DEXRAG_SHOWROW", "DEXRAG_BEARING", "DEXRAG_SAYCOND", "DEXRAG_HELD",
+                     "DEXRAG_READSEARCH", "DEXRAG_BACKCHECK", "DEXRAG_NOWABOUT")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -59,7 +60,11 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # judged; on, the reply is the row or line of the manual those sentences quote, show_row.py;
 # DEXRAG_BEARING absent = the writing step is not told that a printed limit, value, setting or warning answers a may-I, same-or-not or
 # what-happens question, off until the host has measured it, mvp4.bearing_on;
-# DEXRAG_SAYCOND absent = the writing step is not told to say the condition its own quote prints, off until the host has measured it, mvp4.saycond_on)
+# DEXRAG_SAYCOND absent = the writing step is not told to say the condition its own quote prints, off until the host has measured it, mvp4.saycond_on;
+# DEXRAG_HELD absent = the steps behind the understanding step may decide otherwise than it did (the language of the reply, the question or the ask-back
+# that waits, the product, a person), off until the host has measured it; read by the web process, held_on, turn.held; without DEXRAG_TURN it does little;
+# DEXRAG_READSEARCH, DEXRAG_BACKCHECK, DEXRAG_NOWABOUT absent = the same step without the three trials of followups-spec.md, part 乙, each by itself: the writing step is told that
+# our reading is only what was searched with; the model reads once more where its question goes back to an older product, axis or number; it is told what is spoken of)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.
@@ -154,6 +159,16 @@ def turn_on(conf: dict) -> bool:
 def chatwrite_on(conf: dict) -> bool:
     """An answer to a further message is written from the whole chat, with what turn.py makes of it as our reading beside it (turn.Talk)."""
     return turn_on(conf) and conf["env"].get("DEXRAG_CHATWRITE") == "1"
+
+
+def held_on(conf: dict) -> bool:
+    """What the understanding step made of the chat holds in every step behind it (docs/briefs/2026-12-26/followups-spec.md, part 甲)."""
+    return conf["env"].get("DEXRAG_HELD") == "1"
+
+
+def nowabout_on(conf: dict) -> bool:
+    """The understanding step is told what the chat is about now, by its own newest reading (followups-spec.md, part 乙, 3)."""
+    return conf["env"].get("DEXRAG_NOWABOUT") == "1"
 
 
 def door_on(conf: dict) -> bool:
