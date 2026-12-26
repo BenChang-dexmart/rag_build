@@ -1,0 +1,494 @@
+{
+ "diagnose": [
+  {
+   "rows": [
+    {
+     "id": "r8-02",
+     "n": 4,
+     "first_step": "reading",
+     "proof": "The brief's 'read right, written wrong' does not hold. steps.reading.said has holds duty + no.0 (from 3), but question = 'dev第一軸在duty模式下，數位轉矩限制no.0的EEP位址是多少？'. It keeps the item of message 1 (torque limit), which message 3 had replaced with Duty. The first draft had the same fault and was refused only for 'product: M1, not dev': turn.py:248 takes the axis name M1 for the product M1, and that used up the one retry. Search was fine: passage 1 (dev-um-zh s025:c000) and passage 2 (dev-com-zh s019:c000) print the M1 Duty No.0 row, 0304h. The writer quoted the 03-09 torque row, as turn.py:38 tells it to ('Answer the question as this reading has it'). Possible contributor: at message 3 the check dropped a correct sentence ('numbers not in quote: [1]', from 'OP模式1') and SHOWROW printed a raw row instead. In the run with release 8025d04d message 3 had a clean sentence and message 4 was right, but OWNWORDS was also on there, so the cause is not separated.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-02",
+     "n": 5,
+     "first_step": "reading",
+     "proof": "steps.reading.said has holds {'第二軸', from 2} and question 'DEV第二軸（M2）Duty No.0…'. Message 4 ('那另外一軸') had moved to axis 1, and the question looked up for it says 'dev第一軸'. turn_system.txt item 4 says only the later one counts; the model did not follow it. The program let it pass: check() (turn.py:260-286) compares products only and never sees that '第二軸' was left behind by the last looked-up question. Passage 1 (dev-um-zh s025:c000) prints M1 Duty No.0, RAM 3F04h, so search was fine. The same fault appears in all four runs I compared (releases 17ea1b02, 8025d04d, fcb45d25, 9c35c895).",
+     "program_or_model": "both",
+     "debatable": false
+    },
+    {
+     "id": "r8-13",
+     "n": 2,
+     "first_step": "reading",
+     "proof": "The customer typed '35'. The reading wrote '收到 35 (0x23)', a decimal interpretation the customer never gave. turn._not_said would have refused it (my replay returns '0x23'), but turn.py:271 and 277 switch that check off with CHATWRITE, on the ground that the question's numbers 'bind nothing', while turn.py:38 tells the writer to answer as the reading has it. The writer then wrote '0x23 … 高 4 位元為 0x2 … 過速', which contradicts itself. The check rightly dropped it: 'numbers not in quote: [0x2, 0x23]'. The needed table was passage 1 (omx-mit s012:c000). Grade missed; not counted as lost or wrong.",
+     "program_or_model": "both",
+     "debatable": false
+    },
+    {
+     "id": "r8-13",
+     "n": 3,
+     "first_step": "check of the reply",
+     "proof": "Reading, search and writer were right. writer_output claim 2: 'Byte[0] 為 0x95 … 高 4 位元 0x9 對應的錯誤碼為低電壓', quote '| 0x9 | 低電壓 | …'. dropped_by_checks: 'numbers not in quote: [0x95]'. mvp4.py:1338 lets a typed '95' stand for '95h' but not for '0x95'. Replayed off line: with the 0x form added, this sentence passes. Grade missed; not counted as lost or wrong.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-13",
+     "n": 4,
+     "first_step": "writer",
+     "proof": "The reading was right and added no number base: 'Byte[0] 收到 25 時，在 motor_id 為 5 的情況下…'. Passage 2 (omx-mit s012:c000) holds '| 0x2 | EEP 異常 |'. writer_output read 25 as decimal: '25 (0x19) 的高 4 位元為 0x1 … 啟動失敗', and quoted the unrelated row '| 0x5 | 參數設定錯誤 |'. The low nibble 5 = motor_id shows it is hex. The check rightly dropped the sentence ('0x1', '0x19'). Grade missed; not counted as lost or wrong.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-27",
+     "n": 4,
+     "first_step": "front desk or door",
+     "proof": "steps.door.said = 'accident', desk = 'danger', reading = null: deploy/app.py:610 answers before the worker. door_system.txt line 12 asks for this: 'When the message can just as well be a report as a question: accident'. In release 17ea1b02, which has no door record, the same message was looked up and the writer gave 01-15 = 0 = FREE. Debatable: a vehicle on a slope with its holding force set to 0 may roll, so 'cut the power, stay clear' is defensible. What is missing is the reason. Grade missed; not counted as lost or wrong.",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-34",
+     "n": 2,
+     "first_step": "writer",
+     "proof": "Reading right: 'dev數位輸出可以直接驅動24V 500mA的電磁閥嗎？'. Passage 2 (dev-um-zh s014:c001) prints '外部 5 至 60 VDC 100 mA' and passage 9 (dev-ss s004:c000) prints 25 mA. writer_output = 'insufficient', no claims, nothing dropped. In release 17ea1b02, before CHATWRITE, the identical question with the same ten passages was answered right ('僅為100mA，低於電磁閥所需的500mA'). Every later run returned 'insufficient', so the chat form of the writer request is the likely cause; this is an inference from one message. Grade missed; not counted as lost or wrong.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-43",
+     "n": 4,
+     "first_step": "reading",
+     "proof": "steps.reading.said: other 'new', holds [], question 'bvp 的 BVP 次數是在哪個參數設定？'. '那個次數' (RS-485 communication error count, message 1) was not resolved, yet understood = true. No program check looks for an unresolved reference. The search was then bare: the chunk that prints 05-18 (bvp-com-zh s026:c000) is not among passages_given, so 'insufficient' was the correct reply to that question. The same fault appears in all four runs compared.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-52",
+     "n": 2,
+     "first_step": "reading",
+     "proof": "message_is is right ('says what is or will be done to the machine'), but the question asks the previous one again: '…拆掉負載後空轉，Statusword 的哪個 bit 用於指示目標扭矩是否達到？'. The words '用於指示目標扭矩是否達到' stand in our own reply to message 1, not in the customer's text. turn_system.txt item 1 says the question is then what the manuals say about doing exactly that. Search followed it: the chunk with '若無外力抵抗會持續加速' (cia402 s092:c000) is not in passages_given. In release 17ea1b02 the reading asked about the action, that chunk came first and the reply was right; I cannot explain the difference. The step is certain; the grade 'wrong' rather than 'missed' is arguable, because the sentence given is true.",
+     "program_or_model": "model",
+     "debatable": false
+    }
+   ],
+   "root_causes": [
+    {
+     "cause": "The reading works out the current state again for every message from the raw short messages. It then picks up an older value, or an older item, that a later message had already replaced. The program knows what was looked up last (chat_['last']) but neither shows it to the model nor compares the new question with it, except for products.",
+     "explains": [
+      "r8-02#5",
+      "r8-02#4 (the item, not the axis: the check I propose does not catch this one)"
+     ],
+     "code": "turn.py given() lines 471-475 (only 'Named last: <product>' is told); turn.py check() lines 260-286 (no comparison with chat_['last'] for axis, number or code)"
+    },
+    {
+     "cause": "The reading does not turn the last message into its own question. It leaves a pointing word unresolved, or asks the previous question again in the words of our own reply, and still says understood = true. Search and writer both follow that one sentence, so the right passage is never fetched.",
+     "explains": [
+      "r8-43#4",
+      "r8-52#2"
+     ],
+     "code": "turn.py take() lines 325-348 accepts it; READING, turn.py:38, binds the writer to it"
+    },
+    {
+     "cause": "The base of a bare number (35, 95, 25) is guessed separately by the reading and by the writer. The check knows only one of the two hex spellings, so it also drops the one correct sentence.",
+     "explains": [
+      "r8-13#2",
+      "r8-13#3",
+      "r8-13#4"
+     ],
+     "code": "turn.py:271 and 277 (_not_said is off with CHATWRITE); mvp4.py:1338 (95 -> 95h, not 0x95)"
+    },
+    {
+     "cause": "The writer says 'insufficient' although the limits are in its passages, when the answer needs a comparison of the customer's value with a printed limit. It answered the same question and passages before the chat form was introduced.",
+     "explains": [
+      "r8-34#2"
+     ],
+     "code": "mvp4_prompts/claims_system_chat.txt line 6 together with mvp4.asked_from(); model decision"
+    },
+    {
+     "cause": "The door sends a message that may be either a report or a question to the accident reply, and nothing is looked up. This is intended and defensible.",
+     "explains": [
+      "r8-27#4"
+     ],
+     "code": "llm1_prompts/flow/door_system.txt line 12; deploy/app.py:610"
+    }
+   ],
+   "proposal": "My share: 9 failures, of which 4 are lost and 3 wrong (r8-02#4, r8-02#5, r8-52#2 are both; r8-43#4 is lost only). All four begin in the reading.\n\n**1. Ask the reading again when it goes back (turn.py `take`, `_read`)**\n\n```\ndef gone_back(question, words, chat):\n    keep = words + chat.last + chat.latest\n    v = numbers(question) - numbers(keep)   # 第一..第九 as digits\n    p = products(question) - products(words + chat.last)\n    return (v & numbers(older typed messages)) | p\ntake(): if first is None and gone_back(...): why = \"goes back: <values>\"\nAGAIN: \"Your question takes <values> from an older message; the one looked up\nlast was <chat.last>. Keep them only if the LAST message itself goes back.\"\n```\n\nAccept the second reading either way. If the second call fails, use the first, as `NOT_WISHED` does today.\n\nOffline replay on stored readings (227 messages each):\n\n| Release | Fires | Right | Partial | Wrong |\n|---|---|---|---|---|\n| 17ea1b02 | 17 | 10 | 4 | 3 |\n| 8025d04d | 14 | 12 | 1 | 1 |\n| fcb45d25 | 13 | 9 | 2 | 2 |\n| 9c35c895 (run 13) | 13 | 9 | 2 | 2 |\n\n- Could mend: r8-02#5, and r8-15#5 outside my cases.\n- Will not mend: r8-02#4, r8-43#4, r8-52#2.\n- Could break: the 9 right returns (\"回到剛剛那台\"), if the model gives way. About one more reading call on 6% of messages.\n- Unknown: whether the second reading is better. Put the 13 requests directly to the model before any full run.\n\n**2. Accept both hex spellings (mvp4.py `_checked`, line 1338)**\n\n```\nin_q |= {\"0x\" + t[:-1] for t in in_q if re.fullmatch(\"[0-9a-f]+h\", t)}\n```\n\n- Replay of 3,058 stored claims: two distinct sentences plus one rewording change, all true. My replay matched the recorded drop decision for 2,928.\n- Mends r8-13#3 only, a missed answer, so neither line moves.\n- Risk: a decimal 10 could pass as 0x10; `10h` already has this weakness.\n\n**Unsure**\n- I have no tested general change for unresolved pointers or a repeated previous question. Answers that only repeat the last reply's quotes were mostly right (10 of 14 in run 13), so that signal is too weak.\n- Turning `_not_said` back on would refuse about 20 readings, mostly right ones.\n- From my cases, change 1 removes at most one lost and one wrong. It cannot bring 22 down to 11 alone."
+  },
+  {
+   "rows": [
+    {
+     "id": "r8-03",
+     "n": 4,
+     "first_step": "search",
+     "program_or_model": "program",
+     "debatable": false,
+     "proof": "Read correctly (turn.used=true). Row 06-03 with effective code 'C' was in passage 4 (ev-um s132:c000). The line that says what C means ('C: 執行 Configuration 後反映', ev-um.md line 3701, p.49) is in the parent-section chunk s130:c000 and in none of the 10 passages_given; no given passage contains the word Configuration. mvp4.widen (called at demo/server.py:720) adds only the next chunk of a hit of 300 characters or less, never the parent section's intro. Cross-check in the records: in the 12-25 run the legend was in passages 11 and 13 and the reply was right ('反映時機為 C ... 不需要斷電重開'); in runs 12 and 13 it was absent and the writer said insufficient both times."
+    },
+    {
+     "id": "r8-03",
+     "n": 5,
+     "first_step": "writer",
+     "program_or_model": "model",
+     "debatable": true,
+     "proof": "Read correctly: 'EV D.00 版本有支援 net-x6 嗎', holds D.00. All evidence was given: passage 5 has row 09-07 marked C.02, passage 2 (ev-um s006) prints 'NOTE 較新版本皆包含之前版本功能' (ev-um.md line 135) and the C.02 growth to 8 points. llm_raw has two claims, both quoting passage 5; the inclusion note is not used; dropped=[]. In the 12-25 run the same passage 2 was quoted and D.00 support was stated. Debatable: the reply gives the right facts but not the yes."
+    },
+    {
+     "id": "r8-15",
+     "n": 5,
+     "first_step": "reading",
+     "program_or_model": "both",
+     "debatable": false,
+     "proof": "steps.reading: about=['oms2'], question 'OMS2 的過溫線是用插的還是焊的', although message 4 had been read as OMS1 and answered for OMS1. The program feeds the error: I ran turn.named() on the stored chat and got {'oms1':[1],'oms2':[3]}, so given() (turn.py:475) writes 'Named last: oms2'. named() (turn.py:175) does not count the return in message 4 because oms1 is already known. The model then ignored turn_system.txt line 13 (a message after a return is about the machine returned to). The same message was read as oms1 on 12-25 and as oms2 in runs 12 and 13."
+    },
+    {
+     "id": "r8-28",
+     "n": 4,
+     "first_step": "writer",
+     "program_or_model": "model",
+     "debatable": false,
+     "proof": "Read correctly ('...設定後沒反應，是不是要先改什麼'). Passage 1 (bvp-com-zh s025:c001) holds row 03-17 with '僅在參數 01-12 設定為 7 “BV 油門”時有效' (line 581). llm_raw: status insufficient, claims []; dropped=[]. On 12-25, with the same chunk in place 1, the writer quoted row 03-17 and answered."
+    },
+    {
+     "id": "r8-37",
+     "n": 4,
+     "first_step": "reading",
+     "program_or_model": "model",
+     "debatable": true,
+     "proof": "holds=[{'第二軸', from 1}], question 'DEV 第二軸超過轉矩限制後...'. The loss starts at message 2: its reading left '另一軸' unresolved ('dev 另一軸超過轉矩限制的允許時間參數是幾號？') while its holds said 第二軸, and that reply gave both M1 and M2. So no record says M1, and message 4 took the only axis written out. No program check looks at an axis (turn.check looks at products only). Same reading in all three stored runs. Debatable: the grader accepts the second axis as a possible meaning, and the value is the same (600). Beside it, the check dropped the '60 秒' sentence ('numbers not in quote'); that did not cause the grade."
+    },
+    {
+     "id": "r8-44",
+     "n": 3,
+     "first_step": "writer",
+     "program_or_model": "model",
+     "debatable": false,
+     "proof": "Read correctly. Passage 3 (bvp-com-zh s026:c000) holds '05-19 RS232 通訊逾時 | 0: 無效 ... | 0' (line 622), passage 10 the English row. llm_raw: insufficient, claims []; dropped=[]. In the 12-25 run and run 12 the looked-up question was identical except bvp/BVP, the row was also passage 3, and the answer was right (default 0 = off)."
+    },
+    {
+     "id": "r8-44",
+     "n": 4,
+     "first_step": "writer",
+     "program_or_model": "model",
+     "debatable": false,
+     "proof": "Read correctly (DEV, both conditions carried over). Passage 3 (dev-com-zh s022:c000) holds row 05-19 with default 0 = 無效 (line 690), passage 6 the English row. llm_raw: insufficient, claims []; dropped=[]. Answered rightly in the 12-25 run (row in passages 5 and 6) and run 12 (passages 4 and 8), each time after message 3 had been answered. Here the chat before it held a 'not found'; that this pulled the writer is only a guess."
+    },
+    {
+     "id": "r8-55",
+     "n": 2,
+     "first_step": "reading",
+     "program_or_model": "both",
+     "debatable": false,
+     "proof": "Both model calls gave about=['no product'], understood=false (turn.first.why and turn.why = 'not understood'), though turn.named() on the stored chat gives {'oms1':[1]} and the prompt allows 'no product' only when none was named or the customer has left the machine. The program then drops the reading (turn.py:538) and the message is searched bare: question_asked = the typed text, route=[], gate s1_none, all series searched. The right passage was even given (oms1-ss s011:c000, place 15, 'SW1-2 = Reserved'), but among 21 passages of all products the writer said insufficient. Same in all three stored runs."
+    }
+   ],
+   "root_causes": [
+    {
+     "cause": "The writer decides 'insufficient' as its first output field, before it has copied any line, although the row is in the passages. It is unstable: the same rows were answered rightly in earlier stored runs. This is the largest cause in my cases (3 missed; r8-03#5 is a weaker relative, where a given note was not used). Note that run 12 had BEARING on and the 12-25 run had OWNWORDS on, so prompt differences may explain part of the flips.",
+     "explains": [
+      "r8-28#4",
+      "r8-44#3",
+      "r8-44#4",
+      "r8-03#5 (partly)"
+     ],
+     "code": "mvp4.py:72 CHAT_SCHEMA, required order status, claims, compared, answer_type; mvp4_prompts/claims_system_chat.txt line 6"
+    },
+    {
+     "cause": "The program keeps no record of which product the chat is on now. It tells the model which product was typed last, which is false after a return to an earlier machine, and when a reading is refused it drops the product altogether.",
+     "explains": [
+      "r8-15#5",
+      "r8-55#2"
+     ],
+     "code": "turn.py:175 named(), turn.py:475 given() 'Named last', turn.py:538 _read returning Read(note) without a question"
+    },
+    {
+     "cause": "A pointer inside the machine ('the other axis') was left unresolved by the reading of an earlier message, so a later 'this axis' falls back on the only axis written out. No check sees it. I have no safe general mend from one debatable case.",
+     "explains": [
+      "r8-37#4"
+     ],
+     "code": "llm1_prompts/flow/turn_system.txt items 4 and 6; turn.py check()/_placed() test products only"
+    },
+    {
+     "cause": "The meaning of a table's code letters is printed in the parent section's intro, a separate chunk that does not travel with the table. Proven by the run in which the legend was present and the answer was right. It could be mended when passages are put together (carry the parent section's NOTE lines) without touching the index, but it is one case here, so it is not among my two proposals. Check whether the other case files show it too.",
+     "explains": [
+      "r8-03#4"
+     ],
+     "code": "mvp4.py widen(), called at demo/server.py:720; ev-um s130 (legend) and s132 (table)"
+    }
+   ],
+   "proposal": "**1. One record of the product being spoken of (turn.py). Recommended.**\n\n```\ncurrent(records): newest message whose used reading has\n  about != no product -> that about;\n  else products in question_asked\ngiven(): keep \"Named last\", add\n  \"The message before the last was about: X.\"\n_read(), second refusal:\n  if why == \"not understood\" and about == [NO_PRODUCT]\n     and current in names.holds and not names.now:\n       question = f\"{words} ({current})\", through check()\n  else as today\n```\n\nNo extra model call, no word list.\n\n- **Should mend:** r8-55#2 (product certain; the answer still depends on the writer) and r8-15#5 (likely; the model still decides).\n- **Not:** r8-37#4.\n- **Reach**, replayed on 870 stored follow-ups from three runs: the hint differs from \"Named last\" in 12, from 4 chats. Ten need to stay as they are, including 後面那台, where the customer moves to the other machine; 2 are the r8-15 error. The fallback fires only on r8-55#2 (3 times); the other 8 \"not understood\" have no named product.\n- **Could break:** a wrong earlier reading is carried on; a general question that was not understood gets a product.\n- **Proof:** replay `named`/`given` offline, then ask the model those 12 plus a control set.\n\n**2. Writer copies lines before it decides (mvp4.py CHAT_SCHEMA, claims_system_chat.txt). Trial only.**\n\n```\n{\"lines\": [{passage, quote}],   # nearest rows, may be []\n \"claims\": [{line, column, text}],\n \"compared\", \"status\", \"answer_type\"}\n```\n\nThe program expands `line` to passage and quote before `mvp4.answer`; all checks unchanged. Quotes are not written twice, so answers should take about as long; \"insufficient\" replies get longer.\n\n- **Could mend:** r8-28#4, r8-44#3, r8-44#4, perhaps r8-03#5.\n- **Not:** r8-03#4, whose legend was missing.\n- **Warning:** close relatives failed. LOOKAGAIN, also lines first, had 2 of 29 new answers wrong; the second draw 6 of 27. This differs by being the first and only call, but it touches every answer.\n- **Proof:** rebuild stored requests: all \"insufficient\" ones plus 120 right answers, blind graded. Lines fixed beforehand: new answers at most 3 % wrong, right-to-wrong 0. If it misses, close it.\n\n**Unsure:** whether the writer's flips come from field order or merely from borderline wording. The stored runs also differed in switches. I ran no model."
+  },
+  {
+   "rows": [
+    {
+     "id": "r8-04",
+     "n": 3,
+     "first_step": "reading",
+     "proof": "The customer announces 'I will put in 50'. The reading, trace.turn.said, labels it DOES but asks 'when 08-16 is 50, what is the SPD-OUT output or pulses per turn?' instead of whether 50 may be set. deploy/worker.py passes it on, and turn.READING tells the writer 'Answer the question as this reading has it'. Search is fine: passage 3 (m1-um-zh s019:c000) prints '0 (off) or greater than 100', passage 1 (s020:c000) prints 'divider at least 100'. Writer output: insufficient, no claims, nothing dropped. Run 12 read it the same way and was also missed. The writer could still have used the rows, so blame is shared.",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-16",
+     "n": 5,
+     "first_step": "front desk or door",
+     "proof": "trace holds only door.said='person'; reading, route and passages are null. deploy/app.py handle_t48: `person = not door.about_a_machine(q)`. about_a_machine sees only '它一片多重' (no digit, no product), not the chat, so the wrong label is final and desk.PERSON is sent. In the 12-25 12:06 run, before the door, the same message was read as asks / about [oms2] / understood. The weight is not in the manual, so handing over is right; only the reply text (time, price, call back) misses the question.",
+     "program_or_model": "both",
+     "debatable": true
+    },
+    {
+     "id": "r8-30",
+     "n": 3,
+     "first_step": "reading",
+     "proof": "trace.turn.said question: 'after the brake output is changed to 14, is the z-axis brake output setting correct?', a verdict no manual prints. Passage 1 (afs-ss-en s036:c002) has row 14 'MBRAKE-RELEASE is always ON'. Writer: insufficient, nothing dropped. In run 12 the reading asked 'what is the output behaviour' and the writer did quote row 14 (graded partial), so the wording of the reading probably flipped it (one pair, not a controlled test).",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-39",
+     "n": 4,
+     "first_step": "search",
+     "proof": "Reading is right ('LC1 驅動器可以接編碼器馬達嗎', about lc1). The deciding row 'feedback signal | Hall signal' is in chunk lc1-ss:SS-01-S0699-rev1.4:s002:c000, which is not among the 10 passages_given. The writer then made it worse: passage 3 (lc1-com s020:c000) prints in the same cell 'Bit2,3,4 only valid for ENC models', but its quote stops before that line. mvp4/strict_check dropped nothing because the quote is genuine. Search lost it first; the writer alone could have saved it. Run 12 was wrong in the same way.",
+     "program_or_model": "both",
+     "debatable": true
+    },
+    {
+     "id": "r8-45",
+     "n": 2,
+     "first_step": "front desk or door",
+     "proof": "No turn note in the trace. deploy/app.py chat_of returns None at `not (talk[\"last\"][1] or pending)`: message 1 was taken by the desk (desk_human), so nothing had been looked up and the worker never received the chat with 'reply in English from now on'. The writer's language came from this message alone (mvp4.messages: lang(question)). Content is correct.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-45",
+     "n": 3,
+     "first_step": "check of the reading",
+     "proof": "The reading was right and in English: 'What is the function of pin 7 on the BVP CN4 connector?'. looked_up_as has '（以中文回答）' behind it, added by turn.in_reply_language. turn._wished found no wish: asked.language('…之後都麻煩用英文回') returns None (run and confirmed), because asked._REPLY knows 回答/回覆 but not 回 alone. So want = language of the Chinese messages, and mvp4.messages sets LANG_NAME to Traditional Chinese.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-45",
+     "n": 4,
+     "first_step": "check of the reading",
+     "proof": "Same line. Reading: 'What is the maximum humidity for storing the OMS2 in a warehouse?'; looked_up_as adds '（以中文回答）' (turn.in_reply_language, wished None, desk.lang(words)='zh'). Content is correct.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-45",
+     "n": 5,
+     "first_step": "check of the reading",
+     "proof": "Same line. Reading: 'What is the function of pin 7 on the CN1 connector of the BVP?' (the return to BVP is right); looked_up_as adds '（以中文回答）'. Content is correct.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-56",
+     "n": 4,
+     "first_step": "writer",
+     "proof": "Reading is right ('dev的地線電阻要壓到多少'). Passage 2 (dev-um-zh:UM-01-S0700-rev1.7:s008:c000) prints '接地電阻值為100Ω以下'. Writer output: insufficient, claims []; dropped_by_checks is empty. Same miss in run 12.",
+     "program_or_model": "model",
+     "debatable": false
+    }
+   ],
+   "root_causes": [
+    {
+     "cause": "The program overrules or withholds the customer's wish for a reply language. The model read the wish (English question three times out of three, in runs 12 and 13), but a phrase list decides and misses it. When only the desk has replied so far, the chat is not sent at all.",
+     "explains": [
+      "r8-45#2",
+      "r8-45#3",
+      "r8-45#4",
+      "r8-45#5"
+     ],
+     "code": "turn.py in_reply_language and _wished (asked._ASKED_FOR, asked._REPLY); deploy/app.py chat_of: `not (talk[\"last\"][1] or pending)`"
+    },
+    {
+     "cause": "The door's label 'person' is final whenever the last message by itself has no digit or product name, although the product stands in the chat.",
+     "explains": [
+      "r8-16#5"
+     ],
+     "code": "deploy/app.py handle_t48: `person = not door.about_a_machine(q)`; door.py about_a_machine"
+    },
+    {
+     "cause": "For an announced action the reading invents a narrow question (a result, or 'is it correct') that the manual does not answer in those words, and the writer is told to answer that reading. The limiting row was in hand. These are 'missed' with an empty `lost`, so they count in neither line.",
+     "explains": [
+      "r8-04#3",
+      "r8-30#3"
+     ],
+     "code": "llm1_prompts/flow/turn_system.txt field 1 (DOES); turn.READING"
+    },
+    {
+     "cause": "The writer says 'insufficient' although the printed line answers the question directly. Also 'missed' with an empty `lost`.",
+     "explains": [
+      "r8-56#4"
+     ],
+     "code": "mvp4_prompts/claims_system_chat.txt, status 'insufficient'; model decision"
+    },
+    {
+     "cause": "The deciding specification row was not retrieved, and the writer cut a restricting line out of the cell it quoted; the check only tests that the quote is genuine. This is the one 'wrong' in my cases.",
+     "explains": [
+      "r8-39#4"
+     ],
+     "code": "passages_given lacks lc1-ss s002:c000; mvp4 / strict_check do not look at the rest of the quoted cell"
+    }
+   ],
+   "proposal": "My cases hold 5 of the 22 lost and 1 of the 8 wrong. Both changes are program-only. Neither has been run.\n\n**1. Let the reading decide the reply language (4 lost)**\n\n`turn.in_reply_language`:\n```\nif not wished and typed_langs and lang(question) not in typed_langs:\n    return question        # no \"以中文回答\"\n```\n`typed_langs` = languages of all the customer's messages, codes-only ones excluded. A language the customer never typed can only come from a wish.\n\n`deploy/app.py chat_of`: also send the chat when earlier messages got only desk replies.\n\n- Offline check: of 2,008 recorded readings (runs of 12-25 and 12-26), the first part changes 6: r8-45#3-5 in two runs, all correct. Three opposite cases (\"EV same?\" read into Chinese) stay as they are.\n- r8-45#2 needs the second part. That the model will write English there is inferred from #3-5.\n- Could break: a reading that drifts into another language now sets the reply's language. A first question after a greeting costs one reading call (2-5 s) and may be reworded.\n- Not covered: a customer who already typed both languages.\n\n**2. \"person\" is final only if the reading agrees (1 lost)**\n\n`handle_t48`: when the door says person, no desk rule agrees (`taken is None`) and the chat has a named product, send it to the worker marked `person`. After `turn.read`:\n```\nif kind == \"asks\" and understood and about != [NO_PRODUCT]: look up, keep the ticket offer\nelse: the person reply, as now\n```\n- Evidence: one run before the door recorded readings for five such messages. Only \"它一片多重\" meets the condition; the four real wishes for a person do not. That sample is very small.\n- r8-16#5 would then say the OMS2 manual has no weight.\n- Could break: real requests for a person wait 2-5 s longer; a misread one gets \"not found\" plus the ticket button.\n- Before a host run: replay all recorded \"person\" messages through the reading.\n\n**Not mended:** r8-04#3, r8-30#3, r8-56#4, r8-39#4. The passages were there for the first three. The obvious remedies (new reading text, BEARING, a second draw) already missed their lines, so I propose nothing.\n\n**Unsure:** r8-04#3 and r8-30#3 could equally be charged to the writer, r8-39#4 to the writer instead of search. r8-45 is one chat worth 4 lost, so on new chats change 1 may gain between 0 and 4."
+  },
+  {
+   "rows": [
+    {
+     "id": "r8-10",
+     "n": 3,
+     "first_step": "reading",
+     "proof": "trace.turn.said.question = 'CANopen 節點設定中，站號（Node-ID）欄位填入 0…': message 2 was about the NMT command, and the reading turned the field of that command into a node's own setting. The needed line WAS given: passage 1 (canopen-zh s027:c000) and passage 4 (canopen-en s027:c000) hold '82h', 'Data1 : Node-ID' and '0 = All Nodes'. The writer still said insufficient (llm_raw). Then flow.next=ask_product and desk.py:890 asked for a model although trace.route=['canopen'].",
+     "program_or_model": "both",
+     "debatable": false
+    },
+    {
+     "id": "r8-10",
+     "n": 4,
+     "first_step": "check of the reading",
+     "proof": "The reading wrote the right question ('對站號為0的節點發送NMT命令82h會有什麼影響？') but understood:false. turn.py:344-346 then returns with no question, because message 3 was an ask-back (waits, other=same); turn.py:543 repeats that ask-back (asked_again). passages_given=[], writer_output=None. Replayed off line, turn.check() passes this question (why=None). Same in runs 11 and 12.",
+     "program_or_model": "both",
+     "debatable": false
+    },
+    {
+     "id": "r8-10",
+     "n": 5,
+     "first_step": "check of the reading",
+     "proof": "The reading was right: message_is='thanks, waits or small talk', question=''. turn.py:543 sends server.asked_again(state) instead of front_reply('nothing') whenever an ask-back waits. In the run of 2026-12-25 12:06, where message 4 was not an ask-back, the same words got the 'nothing to look up' reply.",
+     "program_or_model": "program",
+     "debatable": false
+    },
+    {
+     "id": "r8-20",
+     "n": 2,
+     "first_step": "front desk or door",
+     "proof": "trace.door.said='accident'; deploy/app.py:610-611 sets taken='danger', so the reading, search and writer never ran (all null). desk.danger() of the message is None, so only the model's label did it. The line in door_system.txt 'can just as well be a report as a question: accident' probably pulls a planned action there (my inference). In the run of 2026-12-25 12:06, without the door, the reply was right: pin 1 is the 5V signal supply, do not connect 24V. Debatable because 'stop, cut the power' is the safe side; it is graded missed, not lost or wrong.",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-32",
+     "n": 2,
+     "first_step": "reading",
+     "proof": "trace.turn.said: holds has 'M0沒給' (message 1) and question = 'afs 在 M0 未給出時，將加速旋鈕順時針轉到底，轉速會是多少…'. It carries the old question's condition and its topic (speed) onto another knob. The needed row WAS given: passage 9 (afs-ss-en s025:c001) 'VR ACC … Clockwise: Increase acceleration time'. The writer said insufficient. Missed in all 4 stored runs.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-32",
+     "n": 4,
+     "first_step": "reading",
+     "proof": "trace.turn.said: other='new', holds=[], question='AFS 跟 EV 哪台比較大？'. The item compared (analog OFFSET voltage, message 3) is gone. The search followed it: none of the 10 passages has 02-03 or 02-06. Same loss of the item in all 4 stored runs; run 11 even answered with housing widths.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-41",
+     "n": 2,
+     "first_step": "reading",
+     "proof": "trace.turn.said.question = 'ev 在 PFM 調速的 Duty 控制模式下，Duty 設定值…'. The customer never said 'Duty 控制模式'; it stands only in our reply 1, item 2. No program check looks at this: turn.py:271 and 277 skip _not_said when the writer reads the chat, and _not_said reads only numbers and Latin words. '建議 duty 50%' WAS given: passage 4 (ev-um s028:c000). Debatable as to step: in run 12 the identical question got the right 50 %, so the writer took the bait only this time.",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-41",
+     "n": 3,
+     "first_step": "reading",
+     "proof": "trace.turn.said.question again has 'Duty 控制模式下', which the customer never said, now backed by our wrong reply 2. The answer 02-10=1 is right in both modes and is graded right, so this is only an added condition.",
+     "program_or_model": "model",
+     "debatable": true
+    },
+    {
+     "id": "r8-41",
+     "n": 5,
+     "first_step": "reading",
+     "proof": "trace.turn.said.question = '在 ev 的 Duty 控制模式且使用 PFM…02-05…'; the manual row for 02-05 is marked not for Duty mode. The needed row WAS given: passage 4 (ev-um s058:c000) and passage 7 (s134:c000) '頻率變化 200Hz 對應的轉速'. The writer said insufficient. In the three earlier runs the reading did not have 'Duty 控制模式' and the reply was the right 200 Hz.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-51",
+     "n": 2,
+     "first_step": "writer",
+     "proof": "The reading was right: 'CANopen 站號為 4 時，RPDO3 的 ID 是多少？'. Passage 1 (canopen-zh s003:c000) has '401h~47Fh (400h+Node ID) | RPDO3'. llm_raw stops at '400h + Node ID'; dropped=[]. Rule 2 of claims_system_chat.txt allows the formula, and the next message (node 7) was calculated as 407h. Run 11 wrote 0x404 for the identical question, runs 12 and 13 did not.",
+     "program_or_model": "model",
+     "debatable": false
+    },
+    {
+     "id": "r8-59",
+     "n": 5,
+     "first_step": "reading",
+     "proof": "trace.turn.said: about=['omj1'], question='OMJ1 的 IO 連接器第 1 腳…' for '原本講錯那台', which is the RMS1. No program step forced it: replayed off line, turn.named() still holds rms1 and turn.check() passes the same question with RMS1. The search then went to omj1e only, so 'STO-OUT' was in no passage. Same in all 4 stored runs, although turn_system.txt item 3 already says to look up which earlier machine is meant.",
+     "program_or_model": "model",
+     "debatable": false
+    }
+   ],
+   "root_causes": [
+    {
+     "cause": "The reading writes a question the customer did not ask: it adds a condition from an older question or from our own reply, or loses the item or machine pointed to. When it did so with the needed passage present, the writer followed the reading, because its prompt orders it to.",
+     "explains": [
+      "r8-10#3",
+      "r8-32#2",
+      "r8-32#4",
+      "r8-41#2",
+      "r8-41#3",
+      "r8-41#5",
+      "r8-59#5"
+     ],
+     "code": "llm1_prompts/flow/turn_system.txt items 3, 4 and 6 (the rules are there, the model breaks them); turn.py:38-39 READING 'Answer the question as this reading has it', added in commit 9bc0ff3. The first plan (docs/briefs/2026-12-24/chatwrite-spec.md, part 甲) gave the writer no rewritten question. The needed passage was already given in 4 of these 7 (r8-10#3, r8-32#2, r8-41#2, r8-41#5) and absent in 2 (r8-32#4, r8-59#5); r8-41#3 was answered right."
+    },
+    {
+     "cause": "After an ask-back the program throws away what the reading made of the next message and repeats the ask-back: a written question because of the flag understood:false, and small talk because a question still waits.",
+     "explains": [
+      "r8-10#4",
+      "r8-10#5"
+     ],
+     "code": "turn.py:344-346 and turn.py:543. The flag is a poor signal: in the stored records 25 messages were sent back to the model for 'not understood' and 0 of the second replies were used. In the 19 such readings of the last four runs that I replayed, the written question passed turn.check() every time, and most read as the right question."
+    },
+    {
+     "cause": "The ask-back itself was needless: a question that names a protocol and was searched in that protocol's manual is still answered with 'tell me your model'. It is a second fault in r8-10#3 and is what set up #4 and #5.",
+     "explains": [
+      "r8-10#3"
+     ],
+     "code": "desk.py:890: nxt == 'ask_product' and all(f in PROTOCOLS for f in route)"
+    },
+    {
+     "cause": "The writer copies the printed formula and does not put in the value the customer gave, though rule 2 allows it. It varies between runs with the same question.",
+     "explains": [
+      "r8-51#2"
+     ],
+     "code": "mvp4_prompts/claims_system_chat.txt rule 2; possibly pulled the other way by chat_line_complete.txt 'Give a value as the manual prints it … the whole range' (inference, not tested)"
+    },
+    {
+     "cause": "The door's model labels a planned harmful action as an accident happening now, so the manual is never searched.",
+     "explains": [
+      "r8-20#2"
+     ],
+     "code": "llm1_prompts/flow/door_system.txt, last rule of accident/lookup; deploy/app.py:610-611. r8-27#4 in run 13 is the same kind (not one of my cases)."
+    }
+   ],
+   "proposal": "**Change 1. An ask-back may not swallow the next message (`turn.py`, `take` and `_read`).**\n```\ntake: if not understood:\n  q, why = check(question, ...)\n  if q and not why and bare(q) not in (bare(words), bare(pending)):\n      use q                      # no second call\n  else: as today\n_read: if no question and kind == SMALL_TALK:\n  front_reply(\"nothing\") + keep the waiting state\n```\n- Mends r8-10#5. Gives r8-10#4 its search; I expect the answer (82h and \"0 = All Nodes\" share one passage), but that is not run.\n- Saves a model call.\n- Could break: \"不清楚\" after an ask-back must still repeat it (the `pending` test). A wrongly guessed question would now be searched.\n- Off line: replay `take` on all stored readings with understood:false. Few exist: 3 in run 13, so expect about 1-2 of 227.\n\n**Change 2. The reading steers the search and no longer orders the writer (`turn.py`, `READING`).**\n```\n\"This question was used for the search: {}. It may have lost what the message\ngoes on from, or added a condition. Decide from the customer's own messages what\nis asked. A mode or condition that only the service wrote is not the customer's.\"\n```\n- Aims at r8-10#3, r8-32#2, r8-41#2, r8-41#5: the needed passage was already in the prompt.\n- Does not mend r8-32#4 or r8-59#5 (passage absent), nor r8-51#2.\n- Could break replies where the reading rescues a very short message. READING came in after such a case (W2-0).\n- Warning: OWNWORDS used a similar softer sentence and was refused, but together with extra searching. The sentence alone was never measured, as far as I found.\n- Proof: needs the model. Resend the stored requests of runs 12 and 13, old and new sentence, blind graded, lines fixed beforehand. Repeat each: r8-41#2 flipped between runs with the identical question.\n\n**Unsure**\n- Change 2 may gain little; the writer also saw the whole chat when it failed.\n- A program check for words only our replies contain is useless: in run 13 such runs of 4+ characters stand in 72 good readings and 15 bad ones.\n- r8-32#4 and r8-59#5 failed in all 4 stored runs. I have no safe general cure with this model.\n- I would leave the door alone: loosening it risks real accidents."
+  }
+ ],
+ "bank": [
+  {
+   "path": "C:/data/tmp/dx/sys1/bank/run14/chats-a.checked.jsonl",
+   "chats": 20,
+   "followups": 79,
+   "notes": "I changed 27 of the 99 messages and dropped none. All 20 chats are in chats-a.checked.jsonl. The questions-only file is C:/data/tmp/dx/sys1/bank/run14/chats-a.in.jsonl.\n\n**Reworded or replaced: 21 messages.** I found no wrong value in the original answer keys. The main reason was that the same fact had already been asked in run7 or run8.\n- a01-3, a01-4: AFS CN8 pin 10 and CN7 pin 6 (r8-31). Now CN8 pin 4 and CN7 pin 2. a01-5 depended on the old pin; it now asks how the motor stops.\n- a03-2: LC1 J7 pin 6 (h7-12). Now pin 4.\n- a04-1: M1 status 9 (reverse of h7-06). Now status 4.\n- a05-3, a05-5: RMS1 Raw Data Num and power cycle after burning (h7-37). Now the calibration targets and the burn-confirmation window.\n- a07-1: OMJ1 IO pin 1 (h7-36). Now pin 9.\n- a10-1, 2, 3, 5: LC1 over-voltage limits (h7-14, c7-56). The chat is now about the RS485 baud rate and station number. It keeps a \"well, then I'll do X\" message: setting 6, which is not in the printed list.\n- a11-1, a11-2: EV 13 blinks and overflow (h7-42). Now 20 blinks and its parameter 01-01. a11-5 was 12 blinks (h7-31 covers its meaning). Now 5 blinks.\n- a12-4: PDO in Pre-operational (h7-52). Now SDO.\n- a19-2: wording almost identical to h7-42, so reworded.\n- a19-3, a19-5: EV 12 blinks and AFS over-speed parameter (h7-31, h7-26). Now EV 2 blinks and AFS 14 blinks. a19-4 depended on the old 3; it now asks 5 blinks.\n- a20-3: RMS1 UART pin 3 (r8-18). Now brake connector pin 2.\n\n**Same text, new answer because the chat before it changed: 4 messages.** a03-3, a03-4, a03-5 and a10-4.\n\n**Key only: 2 messages.** a11-3 \"needs\" now follows the new first message. a17-5 \"expect\" is now only \"5 ohm 以上\", because the DEV manual prints other wattages for other loads.\n\n**Manual conflicts I kept out of the replacements**\n- EV 4 blinks: the English spec sheet prints 4 blinks for two different alarms.\n- EV wait before switching on again: 30 s in one manual, 1 min in others.\n- LC1 low voltage: 18 V in the spec sheet, 14 V default in the communication manual.\n\n**Checks**\n- A script confirmed that every \"source\" line is printed in the manual at the stated page and line. It also confirmed that each \"needs\" entry points to an earlier message.\n- I compared the key values with the other manuals and languages of the same product. I checked eight PDFs' text for the replaced table rows and some kept ones, not every row.\n- I compared by script with run7, run8 and run11. For run8 I used chats.checked.jsonl, which has the same chats plus their subjects, and I also read the older question lists. What remains similar is short wording such as \"出廠是填多少\" or \"第4腳呢\" about a different product or pin.\n\n**For whoever merges the two batches:** chats-b.jsonl (not mine, not changed) still asks some of the same facts as this file:\n- MIT Kp and Kd maximum (b19 / a08)\n- OMJ1 IO pin 8 (b13 / a07)\n- OMJ1 and RMS1 rated current, OMJ1 air gap (b04 / a20)\n- OMS1 maximum current (b04 / a16)\n- OMS2 N030 maximum current (b16 / a16)\n- BVP peak current (b06 / a17)\n- BVP CN2 pin 1 (b17 / a02)\n- EV 14 blinks with ALM-RST (b20 / a11)\n- DEV D-version SW2 IDs (b15 / a09)"
+  },
+  {
+   "path": "C:/data/tmp/dx/sys1/bank/run14/chats-b.checked.jsonl",
+   "chats": 20,
+   "followups": 76,
+   "notes": "20 chats, 96 messages: 20 openers and 76 further messages, 2 of which are only thanks or small talk. I changed the text of 50 messages. In 8 more the text stayed and only the key changed (subject, expect, needs or source). The questions-only file is C:/data/tmp/dx/sys1/bank/run14/chats-b.in.jsonl. The original chats-b.jsonl is untouched, and I changed nothing in the repo.\n\nWHY MESSAGES CHANGED\n1. The manuals disagree:\n- b09-3 (AFS U1K0RAE, number of operation data sets): p.2-3 give 8, p.14 gives 4. Replaced.\n- b10-2 and b10-5 (EVDR-K045CQE undervoltage limit and rated power): the English sheet has an extra 12 V column (8 VDC, 200 W). Replaced.\n- b15-1 (DEV rev C, SW2 on/off): the English user manual prints one ID table without a version, and it differs from the rev C table. It now asks about both switches off, which is the same everywhere. b15-2 was reworded to match, so the version correction still decides b15-3.\n2. Two fair readings:\n- b06-2 \"m1\": the M1 code also has a 10 A type, so it now names M1C-N016RE.\n- b10-3: now says speed control, because the English sheet gives 2 r/min for position mode.\n3. Near copies: this is the reason for most of the other changes, together with messages that had to follow a changed one. The copied questions were in run8/chats.in, run7, run8 long and repairs, and the sister file run14/chats-a. Most affected were b02, b03, b04, b05, b13, b16, b17, b18 and b20. b16 moved from OMS2 to AFS, b18 from LC1 05-10 to 05-04, and b02 from encoder to Hall motors.\n4. Key only: b07-4 had \"operation data number\" where the manual prints Operation Mode No.\n\nCHECKS\n- All 137 source quotes match the corpus text, line and page number.\n- I spot-checked 10 pages against the PDFs and all agreed. The other pages were checked in the corpus only.\n- No message is a near copy with the same product and same fact in run8/chats.in, run7 or run11. Short generic forms such as \"第3腳咧\" still look alike, but they ask about another product or connector.\n\nSTILL OPEN\n- I compared with chats-a as it stood at 22:21. If it changed later, the overlap check should be repeated.\n- One fact is still shared with chats-a: the Kd range (b19-2 and a08-4). I kept it because the action message b19-4 (Kd = 8) depends on it.\n- b02 expects 301h for motor 2 at Node-ID 1, as the CANopen manual's worked example prints. The DEV ID table in the same manual gives motor 2 its own node ID, so a grader should follow the worked example."
+  }
+ ]
+}
