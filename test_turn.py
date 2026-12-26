@@ -590,7 +590,7 @@ def test_the_model_is_told_why_and_asked_once_more(pipe, first, why):
 
 
 def test_every_reason_has_its_words_for_the_model():
-    assert {w.split(":")[0].strip() for _, w in NOT_USED} | {"the same name asked for again", "comparison lost", turn.NOT_WISHED} == set(turn.AGAIN)
+    assert {w.split(":")[0].strip() for _, w in NOT_USED} | {"the same name asked for again", "comparison lost", turn.NOT_WISHED, turn.BACK} == set(turn.AGAIN)
 
 
 def test_a_question_about_no_product_is_used_when_the_model_says_so(pipe):
