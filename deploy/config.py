@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import errno
 import hashlib
 import json
 import os
@@ -25,8 +26,9 @@ SEALED = ("holdout_v3", "holdout_v4", "holdout_v6", "holdout_v7", "gpu-sealed", 
 ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DEXRAG_GRAPH2", "DEXRAG_GRAPH2_FACT",
                      "DEXRAG_SIBLING", "DEXRAG_LOOKUP", "DEXRAG_FACT4_HEADING", "DEXRAG_FACT4_IDENTIFIER", "DEXRAG_QFILE",
                      "DEXRAG_SEALED_DIR", "DEXRAG_S1", "DEXRAG_ONESERIES", "DEXRAG_ROWNUM",
-                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN",
-                     "DEXRAG_HRANSWER")  # item 8: every DEXRAG_* the
+                     "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_OWNWORDS", "DEXRAG_DOOR",
+                     "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT", "DEXRAG_PAGELINE",
+                     "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE", "DEXRAG_SHOWROW", "DEXRAG_BEARING")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -36,7 +38,27 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # demo/server.py ask_word;
 # DEXRAG_TURN absent = what a further message asks is decided by the rules (demo/server.py _resolve), not by the model that reads the
 # chat (turn.py), off until the host has measured it; read by the web process, turn_on;
-# DEXRAG_HRANSWER absent = an answer on a DIP-switch, PDO-mapping or note table is replaced by the table and a person, off until the host has measured it, hr.answers)
+# DEXRAG_CHATWRITE absent = an answer to a further message is written from the question DEXRAG_TURN makes of the chat, not from the chat
+# itself, off until the host has measured it; read by the web process, chatwrite_on; without DEXRAG_TURN it does nothing;
+# DEXRAG_OWNWORDS absent = a further message is searched with the model's question only and the writing step is not told which message of the
+# customer it goes on from, off until the host has measured it, turn.own_on, demo/server.py own_passages; needs DEXRAG_CHATWRITE;
+# DEXRAG_DOOR absent = what a message is, an accident, a wish for a person or a question for the manuals, is decided by the rules (desk.front), not
+# by the model that reads the chat (door.py), off until the host has measured it; read by the web process, door_on;
+# DEXRAG_HRANSWER absent = an answer on a DIP-switch, PDO-mapping or note table is replaced by the table and a person, off until the host has measured it, hr.answers;
+# DEXRAG_AGAIN absent = a sentence whose number its quote does not print is left out for good, off until the host has measured the one
+# call that lets the model write it again for the same quote, mvp4.again_on;
+# DEXRAG_STRICT absent = a checked sentence is not compared with the connector over its row, a symbol's digits and the labels of
+# its cell, off until the host has measured it, mvp4.checked_twice;
+# DEXRAG_PAGELINE absent = an answer about voltage, current or wiring has no line that sends the reader to the page of the manual; read
+# by the web process, pageline_on, desk.page_line;
+# DEXRAG_LOOKAGAIN absent = a reply that says the passages have no answer stands, off until the host has measured the call that reads
+# them again in another form and the short one that asks whether its sentences answer the question, look_again.py;
+# DEXRAG_COMPLETE absent = a sentence stays as the model wrote it: no name beside a parameter number, no unit of a description, and with
+# DEXRAG_CHATWRITE the earlier form of the reply, off until the host has measured it, mvp4.complete_on;
+# DEXRAG_SHOWROW absent = an answer of which the check took every sentence away is "not found", off until the recorded replies have been
+# judged; on, the reply is the row or line of the manual those sentences quote, show_row.py;
+# DEXRAG_BEARING absent = the writing step is not told that a printed limit, value, setting or warning answers a may-I, same-or-not or
+# what-happens question, off until the host has measured it, mvp4.bearing_on)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.
@@ -96,6 +118,14 @@ def t48_conf(release: dict) -> dict:
         raise SystemExit("t48 release: DEXRAG_HUMAN_MAIL needs DEXRAG_DESK=1; refusing to start")
     if turn_on(conf) and not desk_on(conf):  # the chat it reads is the desk's too
         raise SystemExit("t48 release: DEXRAG_TURN needs DEXRAG_DESK=1; refusing to start")
+    if door_on(conf) and not desk_on(conf):  # its replies are the desk's
+        raise SystemExit("t48 release: DEXRAG_DOOR needs DEXRAG_DESK=1; refusing to start")
+    if chatwrite_on(conf) and (beside := [k for k in ("DEXRAG_CASES", "DEXRAG_AGAIN", "DEXRAG_ROWNUM") if conf["env"].get(k) == "1"]):
+        raise SystemExit(f"t48 release: {', '.join(beside)} still read the question, not the chat of DEXRAG_CHATWRITE; refusing to start")
+    if conf["env"].get("DEXRAG_OWNWORDS") == "1" and not chatwrite_on(conf):  # it adds to the chat the answer is written from
+        raise SystemExit("t48 release: DEXRAG_OWNWORDS needs DEXRAG_TURN=1 and DEXRAG_CHATWRITE=1; refusing to start")
+    if pageline_on(conf) and not desk_on(conf):  # the line stands in the desk's layout
+        raise SystemExit("t48 release: DEXRAG_PAGELINE needs DEXRAG_DESK=1; refusing to start")
     return conf
 
 
@@ -118,6 +148,21 @@ def human_mail_on(conf: dict) -> bool:
 def turn_on(conf: dict) -> bool:
     """What a further message asks is read from the whole chat by the model (turn.py)."""
     return conf["env"].get("DEXRAG_TURN") == "1"
+
+
+def chatwrite_on(conf: dict) -> bool:
+    """An answer to a further message is written from the whole chat, with what turn.py makes of it as our reading beside it (turn.Talk)."""
+    return turn_on(conf) and conf["env"].get("DEXRAG_CHATWRITE") == "1"
+
+
+def door_on(conf: dict) -> bool:
+    """What a message is, an accident, a wish for a person or a question for the manuals, is read from the whole chat by the model (door.py)."""
+    return conf["env"].get("DEXRAG_DOOR") == "1"
+
+
+def pageline_on(conf: dict) -> bool:
+    """An answer about voltage, current or wiring is followed by one line that names the page to compare with (desk.page_line)."""
+    return conf["env"].get("DEXRAG_PAGELINE") == "1"
 
 
 def apply_env(env: dict) -> None:
@@ -276,13 +321,25 @@ def iso(t: dt.datetime) -> str:
     return t.astimezone(dt.timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def write_whole(fd: int, data: bytes) -> None:
+    """All of `data`, on the disk, or OSError. A full disk takes a part and says so in the count only: that part is taken
+    back, so a file that lines are appended to never keeps half a line."""
+    at = os.fstat(fd).st_size
+    try:
+        if os.write(fd, data) != len(data):
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+        os.fsync(fd)
+    except OSError:
+        os.ftruncate(fd, at)
+        raise
+
+
 def write_private(p: Path, data: bytes, mode: int = 0o600) -> None:
     """Atomic write, file mode 0600 (item 2)."""
     tmp = p.with_name(p.name + ".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
     try:
-        os.write(fd, data)
-        os.fsync(fd)
+        write_whole(fd, data)
     finally:
         os.close(fd)
     os.chmod(tmp, mode)

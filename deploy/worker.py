@@ -28,6 +28,7 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
+import look_again  # noqa: E402  (no engine module either)
 import turn  # noqa: E402  (the chat, no engine module)
 from deploy.config import Config, apply_env, hr_on, sha256_file, t48_conf  # noqa: E402
 
@@ -92,9 +93,10 @@ class SearchPipeline:
 
 
 def t48_error_class(e: BaseException) -> str:
-    """Prod-1 item 6: LLM unreachable / HTTP 5xx -> error_llm; a timed-out call -> error_timeout; else error_internal."""
+    """Prod-1 item 6: LLM unreachable / any HTTP error (4xx: it refused the
+    request, e.g. one over --max-model-len) -> error_llm; a timed-out call -> error_timeout; else error_internal."""
     if isinstance(e, urllib.error.HTTPError):
-        return "error_llm" if e.code >= 500 else "error_internal"
+        return "error_llm"
     if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
         return "error_timeout"
     if isinstance(e, (urllib.error.URLError, ConnectionError, HTTPException)):
@@ -150,7 +152,8 @@ class T48Pipeline:
     """Prod-1 item 2: the DEMO's DemoEngine (demo/server.py) behind the worker queue. The engine gets exactly what the
     DEMO /ask hands it (server.py:452-470): the question .strip()-ed, followup_handoff, merged by resolve_followup_question, then the
     500-character check, then engine.ask(question, mode). Returns the DEMO reply JSON nested under "reply".
-    With `chat` in the request (DEXRAG_TURN) turn.read says the question first; hand-off and merge run only where it does not."""
+    With `chat` in the request (DEXRAG_TURN) turn.read says the question first, or that the message asks nothing; hand-off and
+    merge run only where it does neither. With `whole` in the chat (DEXRAG_CHATWRITE) the answer is written from the chat, whoever said the question."""
     mode = "t48"
     ask_word = staticmethod(lambda question, turn, state, engine, reply: reply)  # demo.server's with the engine's own resolve
 
@@ -180,7 +183,9 @@ class T48Pipeline:
 
     def run_request(self, req: dict) -> dict:
         try:
-            read = turn.read(req, self.engine)  # one model call at most, also when the engine is asked twice; never raises
+            read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
+            chat = turn.talk(req, read.note, read.question)
+            look_again.DEADLINE.set(req.get("deadline"))
             for attempt in (1, 2):
                 cap = {"ids": [], "dropped": []}
                 _CAPTURE.set(cap)
@@ -192,9 +197,11 @@ class T48Pipeline:
                     if not read.question and len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
-                    reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m))
+                    if chat:
+                        q = turn.in_reply_language(q, req)
+                    reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m, **({"chat": chat} if chat else {})))
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
-                    return {"reply": _noted(reply, read.note), "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
+                    return {"reply": _noted(reply, turn.recorded(read.note, reply) if chat else read.note), "question": q, "chunk_ids": list(dict.fromkeys(cap["ids"])),
                             "dropped_claims": len(d) if isinstance(d, list) else sum(cap["dropped"]) if cap["dropped"] else None}
                 except Exception as e:  # noqa: BLE001 — SystemExit / KeyboardInterrupt stay with the executor (item 7)
                     cls = t48_error_class(e)

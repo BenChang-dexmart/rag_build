@@ -22,6 +22,7 @@ import operator
 import os
 import re
 import sys
+import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
@@ -66,6 +67,17 @@ CASES_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["c
                                    "properties": {"condition": {"type": "string"}, **SCHEMA["properties"]["claims"]["items"]["properties"]}}},
                                "status": {"type": "string", "enum": ["answer", "cases", "insufficient"]},
                                "claims": SCHEMA["properties"]["claims"], "answer_type": SCHEMA["properties"]["answer_type"]}}
+# DEXRAG_COMPLETE with DEXRAG_CHATWRITE: the row and its column are copied before the sentence is written (a row holds the values of
+# several things), and whether a value is the one given earlier in the chat is a field: `compared` says it in the program's words.
+CHAT_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["status", "claims", "compared", "answer_type"],
+               "properties": {"status": SCHEMA["properties"]["status"],
+                              "claims": {"type": "array", "maxItems": SCHEMA["properties"]["claims"]["maxItems"], "items": {
+                                  "type": "object", "additionalProperties": False, "required": ["passage", "quote", "column", "text"],
+                                  "properties": {"passage": {"type": "integer"}, "quote": {"type": "string"},
+                                                 "column": {"type": "string"}, "text": {"type": "string"}}}},
+                              "compared": {"type": "object", "additionalProperties": False, "required": ["earlier", "is"],
+                                           "properties": {"earlier": {"type": "string"}, "is": {"type": "string", "enum": ["same", "different", "none"]}}},
+                              "answer_type": SCHEMA["properties"]["answer_type"]}}
 CASES_SAID = {"zh": {"lead": "答案要看是哪一種情況，手冊印的各情況如下：",
                      "left": "另有 {n} 種情況的內容無法自動確認，沒有列出，請由工程人員確認。",
                      "full": "一次最多列 {n} 種情況，手冊可能還印有其他情況，可以請工程人員確認。",
@@ -129,6 +141,18 @@ def s1_on() -> bool:
 def cases_on() -> bool:
     """A2, off unless DEXRAG_CASES=1; never together with the row form (C)."""
     return os.environ.get("DEXRAG_CASES") == "1" and not rownum_on()
+
+
+def complete_on() -> bool:
+    """DEXRAG_COMPLETE=1: a sentence says the name its row prints beside the parameter number, the unit a description prints, and,
+    in an answer written from a chat, whether the value is the one given before."""
+    return os.environ.get("DEXRAG_COMPLETE") == "1"
+
+
+def bearing_on() -> bool:
+    """DEXRAG_BEARING=1: the writing step is told that a printed limit, value, setting or warning answers a question of whether
+    something is allowed or the same, or of what will happen (bearing.txt); nothing else changes."""
+    return os.environ.get("DEXRAG_BEARING") == "1"
 
 
 def routes(qs: list[dict]) -> dict[str, list[str]]:
@@ -523,18 +547,35 @@ def told(question: str) -> str:
     return out
 
 
-def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool = False) -> list[dict]:
+NO_ANSWER = '- "status": "insufficient" with "claims": [] when the passages do not answer the question.\n'  # a line of the system prompts; bearing.txt follows it
+SCREENSHOT = "\n截圖上的值是畫面顯示，不是規格、預設或建議值。"
+
+
+def asked_from(chat: str) -> str:
+    """What stands where the question stood when the answer is written from the chat."""
+    return f"{chat}\n\n" + (PROMPTS / ("chat_line_complete.txt" if complete_on() else "chat_line.txt")).read_text("utf-8").strip()
+
+
+def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool = False, chat: str | None = None, compare: bool = False) -> list[dict]:
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them. cases (A2, DEXRAG_CASES=1): the system prompt with the
-    third way out."""
+    third way out. chat (DEXRAG_CHATWRITE, turn.Talk.text): it stands where the question stood, which then only gives the language.
+    compare: the system prompt of CHAT_SCHEMA. DEXRAG_BEARING adds bearing.txt to the two prompts without rows and cases."""
     tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
-    system = "claims_system_rownum.txt" if rows else "claims_system_cases.txt" if cases else "claims_system.txt"
-    return [{"role": "system", "content": (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
-             + ("\n截圖上的值是畫面顯示，不是規格、預設或建議值。" if evctx() else "")},
-            {"role": "user", "content": (PROMPTS / "claims_user.txt").read_text("utf-8")
-             .replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)}]
+    user = (PROMPTS / "claims_user.txt").read_text("utf-8")
+    if chat is None:
+        user = user.replace("{{QUESTION}}", asked.plain(question) + told(question)).replace("{{PASSAGES}}", passages)
+    else:
+        user = user.replace("{{PASSAGES}}", passages).replace("Question:\n{{QUESTION}}", asked_from(chat), 1)
+    system = "claims_system_rownum.txt" if rows else "claims_system_cases.txt" if cases else "claims_system_chat.txt" if compare else "claims_system.txt"
+    said = (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
+    if bearing_on() and not (rows or cases):
+        said = said.replace(NO_ANSWER, NO_ANSWER + (PROMPTS / "bearing.txt").read_text("utf-8"), 1)
+    return [{"role": "system", "content": said
+             + (SCREENSHOT if evctx() else "")},
+            {"role": "user", "content": user}]
 
 
 def retrieved(qs: list[dict]) -> dict[str, list[dict] | None]:
@@ -820,7 +861,8 @@ def identifier_number_text(text: str, quote: str, question: str, headings: list[
 CALC_NUM = r"(?:0x[0-9A-Fa-f]+|\d[0-9A-Fa-f]*h|\d+(?:\.\d+)?)"
 # A formula number: never right after a letter, digit, '.' or a minus sign (05-03 is a parameter number and -20 a
 # signed value, neither is an operand), never a piece of 6,000; a minus is an operator only with spaces on both sides.
-CALC_TOKEN_RX = re.compile(r"\s+|(?P<num>(?<![0-9A-Za-z.\-−])" + CALC_NUM + r")(?:\s?(?P<unit>" + UNITS
+# rad/s stands only here: 300 × 0.1 rad/s = 30.0 rad/s is read as r/min is; the other checks keep the units they have.
+CALC_TOKEN_RX = re.compile(r"\s+|(?P<num>(?<![0-9A-Za-z.\-−])" + CALC_NUM + r")(?:\s?(?P<unit>rad\s?/\s?s|" + UNITS
                            + r"))?(?![0-9A-Za-z]|\.\d|,\d{3}(?!\d))|(?P<op>[+＋×*/÷()]|(?<=\s)[-−xX](?=\s))|(?P<eq>[=＝])")
 CALC_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -997,10 +1039,27 @@ def says_unit(text: str, printed_: str) -> bool:
                           re.sub(r"秒|sec(?![a-z])", "s", text.lower())))
 
 
+# 1,000 = an alarm after more than 1,000ms: the number that is set, said again with its unit. Not 1=1ms (a step, ROW_UNIT) and
+# not a code whose meaning has a quantity (0 = 1.75ms, 21 = 1 ~ 15,000 ms, 9 = ASYNC 10ms): the two numbers are one
+TOLD_UNIT = re.compile(r"(?<![\w.,~～–-])(\d[\d,]*)\s?=[^=]*?(?<![\d.,~～–-])(?<![~～–-]\s)\1\s?(" + _UNIT + r")(?![A-Za-z0-9/])")
+
+
+def told_units(cells: tuple[str, ...]) -> list[tuple[int, str]]:
+    """[(cell, unit)] of a description that says the set number again with its unit, which is the only unit in the cell."""
+    out = []
+    for i, x in enumerate(cells):
+        units = {unit_key_of(m[1]) for m in re.finditer(r"\d\s?(" + _UNIT + r")(?![A-Za-z0-9])", x)}
+        if len(units) == 1 and (m := TOLD_UNIT.search(x)) and int(m[1].replace(",", "") or 0) > 1:
+            out.append((i, m[2]))
+    return out
+
+
 def printed_unit(cells: tuple[str, ...]) -> tuple[str, str] | None:
     """(stored value, unit as printed) of a parameter row that prints one unit; its value is the only number after it. A
     code of the row's list (0: Off) and a bit field (05-15 prints the ms of 03-13) are no quantity."""
     found = [(i, next(g for g in m.groups() if g)) for i, x in enumerate(cells) for m in ROW_UNIT.finditer(x)]
+    if not found and complete_on():
+        found = told_units(cells)
     stored = lone_number(cells[found[-1][0] + 1:]) if len({unit_key_of(u) for _, u in found}) == 1 else ""
     codes = rf"(?<![\w.]){re.escape(stored)}\s?(?:[:：]|=\s?(?![\d.]))|\b0\s?=|\bbit\s?(?:\d|field)"
     return (stored, found[0][1]) if stored and not any(re.search(codes, x, re.I) for x in cells) else None
@@ -1027,6 +1086,103 @@ def add_units(lg: str, kept: list[dict], chunks: list[dict], reply: str) -> bool
                 done.add((chunk["doc_id"], row))
                 break
     return bool(done)
+
+
+NAME_HEAD = re.compile(r"(?:欄位|參數)?名稱|(?:field\s*)?name", re.I)  # the header of the column that names a parameter
+
+
+# A number that stands alone: no name before it (the limit 99-01) and none behind it, in brackets or not
+_ALONE_BEFORE = re.compile(r"(?:^|[，,。；;：:、\s]|參數|編號|的|將|把|當|若|由|與|和|\bID)\s*$|\b(?:parameters?|of|for|in|to|and|set|setting)\s*$", re.I)
+_ALONE_AFTER = re.compile(r"\s*(?:$|[，,。；;：:、.]|參數(?!\s*[（(「『\"])|的|為|是|設|應|可|在|預設|原廠|出廠|初始|單位|數值|=|(?:is|are|has|on|of|for|in|to|at|can|must|should|defaults?|the|sets?|takes?)\b)", re.I)
+
+
+def own_name(claim: dict, chunk: dict) -> tuple[str, str] | None:
+    """(parameter number, name as printed) of the parameter row a claim quotes; None for a row of several parameters or a reserved
+    one, and for a table that does not say which column is the name."""
+    import lookup_v3
+    chunk = chunk | {"text": retrieve.with_printed(chunk["text"])}
+    row, _ = passage_row(chunk, mvp_index.ws(retrieve.opened(claim["quote"]).replace("\\n", " ")))
+    if not row or row_markers([v for _, v in row["pairs"]]):
+        return None
+    numbers = [k for k in lookup_v3.keys(row["key"]) if re.fullmatch(r"\d\d-\d\d", k)]
+    names = [v for h, v in row["pairs"] if h and NAME_HEAD.fullmatch(h.strip())]
+    if len(numbers) != 1 or len(names) != 1 or lookup_v3.keys(names[0]) or not re.search(r"[^\W\d_]{2}", names[0]):
+        return None
+    return numbers[0], names[0]
+
+
+def add_names(lg: str, kept: list[dict], chunks: list[dict]) -> None:
+    """DEXRAG_COMPLETE: the first sentence that gives a parameter by its number alone gets the name its own row prints, right after
+    the number. Not when the reply has the name, or half of its words, and no Chinese name in an English reply."""
+    words = lambda x: set(re.findall(r"[a-z]{2,}", x.casefold())) | {x[i:i + 2] for i in range(len(x) - 1) if re.fullmatch(r"[一-鿿]{2}", x[i:i + 2])}  # noqa: E731
+    said, done = words(" ".join(cl["text"] for cl in kept)), set()
+    for cl in kept:
+        if cl.get("row") or cl.get("quote_extra") or not (got := own_name(cl, chunks[cl["passage"] - 1])):
+            continue
+        number, name = got
+        at = re.search(rf"(?<![A-Za-z0-9_.-]){number}(?![A-Za-z0-9_-])", cl["text"])
+        if not at or number in done or 2 * len(words(name) & said) >= len(words(name)) or lg == "en" and re.search(r"[一-鿿]", name):
+            continue
+        before = asked._models().sub(" ", cl["text"][:at.start()])
+        if not _ALONE_BEFORE.search(before) or not _ALONE_AFTER.match(cl["text"], at.end()):
+            continue
+        cl["text"] = cl["text"][:at.end()] + (f"（{name}）" if lg == "zh" else f" ({name})") + cl["text"][at.end():].lstrip(" " if lg == "zh" else "")
+        done.add(number)
+
+
+_VALUE = re.compile(r"((?<![A-Za-z])[A-Z]+[-_]?)?(?<![\d.])(\d+(?:\.\d+)?)(?!\d)\s?(" + _UNIT + r"(?![A-Za-z0-9]))?")
+COMPARED = {"zh": {"same": "和前面說的 {} 一樣。", "different": "和前面說的 {} 不一樣。"},
+            "en": {"same": "This is the same as the {} given before. ", "different": "This is not the same as the {} given before. "}}
+
+
+# 24 ~ 60 VDC, 24 V 以上、60 V 以下. 24 和 60 V may be two values as well: taken for a range, the program then only says less
+_SPAN = re.compile(r"([-+]?\d+(?:\.\d+)?)\s?(" + _UNIT + r"(?![A-Za-z0-9]))?\s*(?:[~–—-]|以上[,、]?|[,、]\s*最[高大]為?|(?:以上)?[至到和與]|\bto\b|\band\b)\s*"
+                   r"([-+]?\d+(?:\.\d+)?)\s?(" + _UNIT + r"(?![A-Za-z0-9]))?")
+
+
+def _told(text: str) -> str:
+    import lookup_v3
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", unicodedata.normalize("NFKC", text))
+    return lookup_v3.TOKEN.sub(" ", re.sub(r"\bdeg\s?C\b", "°C", re.sub(r"\brpm\b", "r/min", text, flags=re.I)))
+
+
+def told_values(text: str) -> set[tuple[str, Decimal]]:
+    """The values of a text, each with its kind: the unit, or the letters before the number (CN5); '' for a number alone. Parameter
+    numbers and addresses are none."""
+    kind = lambda m: unit_key(m[3]) if m[3] else re.sub(r"[-_]", "", m[1] or "").lower()  # noqa: E731
+    return {(kind(m), Decimal(m[2])) for m in _VALUE.finditer(_told(text))}
+
+
+def in_a_range(value: tuple[str, Decimal], text: str) -> bool:
+    """The value, as told_values gives it (without its sign), lies in a range the text prints."""
+    kind, number = value
+    for m in _SPAN.finditer(re.sub(r"±\s?(\d+(?:\.\d+)?)", r";-\1 ~ \1", _told(text))):
+        ends = Decimal(m[1]), Decimal(m[3])
+        if kind in ("", unit_key(m[4] or m[2] or "")) and min(ends) <= number <= max(map(abs, ends)):
+            return True
+    return False
+
+
+def compared(o: dict, kept: list[dict], chat: str | None, lg: str) -> str:
+    """The sentence that says whether the value is the one given earlier in the chat, or "". The model says which value it compared
+    with and what it found; it is printed only when the value stands in `chat`, our earlier replies, and the values of the sentences
+    agree: the same one in each of them, or another one of the same kind and that one in none. Never "not the same" for one value inside
+    a range of the answer, and what only the customer said is not compared with: 48 V is not 24 ~ 60 V, nor a limit of 60 V, and is right for both."""
+    got = o.get("compared")
+    earlier, found = (str(got.get("earlier") or "").strip(), got.get("is")) if chat and isinstance(got, dict) else ("", None)
+    close = lambda x: re.sub(r"\s+", "", x)  # noqa: E731
+    if found not in COMPARED[lg] or not earlier or len(earlier) > 40 or close(earlier) not in close(chat):
+        return ""
+    values, now = told_values(earlier), [told_values(cl["text"]) for cl in kept]
+    if not values <= told_values(chat):  # 1 V, of a chat that says 31 V
+        return ""
+    values = {v for v in values if v[0]} or values if found == "different" else values
+    every = set().union(*now)
+    if not values or (not all(values <= x for x in now) if found == "same" else
+                      values & every or not {k for k, _ in values} <= {k for k, _ in every} or
+                      not _SPAN.search(_told(earlier)) and any(in_a_range(v, cl["text"]) for v in values for cl in kept)):
+        return ""
+    return COMPARED[lg][found].format(earlier)
 
 
 def converted(claim: dict, passage_text: str, number_text: str) -> tuple[list[dict], str]:
@@ -1102,22 +1258,49 @@ def without_names(text: str, quote: str, *printed: str) -> str:
     return NAME_RX.sub(lambda m: " " if key(m[0]) in known else m[0], text)
 
 
-def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+_VALUE_OR_CODE = re.compile("|".join(rx.pattern for rx in (NAME_RX, HEX_RX, IDENTIFIER_RX, NUM_UNIT_RX)), re.I)
+
+
+def also_in(text: str, typed: str) -> str:
+    """text without each number (with its unit), code and interface or protocol name that `typed` does not write too. Units are compared as the
+    checks do (48v and 48 V), a name by its number: who types 402, RS485 or DS402 has named CiA 402 or RS-485."""
+    def of(s: str) -> set[str]:
+        rest = NAME_RX.sub(" ", s)
+        return ({re.sub(r"\D", "", m[0]) for m in NAME_RX.finditer(s)} | {m[0].lower() for m in HEX_RX.finditer(rest)}
+                | identifiers(rest) | {plural_key(t) for t in NUM_UNIT_I.findall(rest)})
+    there = of(asked.half(typed))
+    return _VALUE_OR_CODE.sub(lambda m: m[0] if of(m[0]) <= there else " ", asked.half(text))
+
+
+def check(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason", said: str | None = None) -> tuple[str, int, int] | str:
     """_checked, then option_check.fix: a setting code never keeps the name of another code (M1 X2, 2026-12-21)."""
-    result = _checked(claim, chunks, question, route=route)
+    result = _checked(claim, chunks, question, route=route, said=said)
     if isinstance(result, str):
         return result
     import option_check
     return option_check.fix(claim, chunks[claim["passage"] - 1]) or result
 
 
-def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason") -> tuple[str, int, int] | str:
+def checked_twice(claim: dict, chunks: list[dict], question: str, *, route: str, said: str | None = None) -> tuple[str, int, int] | str:
+    """check, then with DEXRAG_STRICT=1 strict_check for a sentence that passed it. For the sentences the model writes for a reply (answer,
+    said_again); a row the program prints as the manual does needs none."""
+    result = check(claim, chunks, question, route=route, said=said)
+    if isinstance(result, str) or os.environ.get("DEXRAG_STRICT") != "1":
+        return result
+    import strict_check
+    return strict_check.why(claim, chunks, question if said is None else said) or result
+
+
+def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str = "reason", said: str | None = None) -> tuple[str, int, int] | str:
     """(doc_id, first page, last page) of a valid claim, else the reason it is dropped. A number in the claim text must be
     in the quote; it may also be a number the question states, with the same unit (restating it adds no fact; 13 bit
     and 13 bits are one unit), or a value of the cited passage's own section heading (section_numbers).
     The pages are the single page that holds the quote, else the chunk pages it spans.
     Only ordinary facts can replace the sentence with a manual row. S1 compares model
-    sentences and reasoning generates new facts, so both keep numerical validation."""
+    sentences and reasoning generates new facts, so both keep numerical validation.
+    said (DEXRAG_CHATWRITE, turn.Talk.lends): it stands for the question wherever that may lend a number or a name; `question` was written by
+    the model and lends none the customer has not typed."""
+    lg, question = lang(question), question if said is None else said
     row_form = rownum_on() and route == "fact" and "row" in claim and not isinstance(claim.get("quote"), str)
     tag = claim.pop("row", None)  # only the checker can supply this metadata (C: the model's row tag, read below)
     if row_form:  # C: a row fact before any check, so every drop below still counts as one (run 3 rate denominator)
@@ -1165,7 +1348,7 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
             # W0 retains the raw model output in the server trace. No consumer
             # of the checked claim can display the unchecked sentence.
             claim["row"] = row
-            claim["text"] = row_text(lang(question), row)
+            claim["text"] = row_text(lg, row)
             return row["doc"], *row["pages"]
     unnamed = without_names(claim["text"], quote, question, c["text"])
     number_text, unsupported = (identifier_number_text(unnamed, quote, question, c.get("section_headings") or [])
@@ -1339,7 +1522,7 @@ def whole_table(question: str, title: str) -> bool:
     return not re.sub(r"[\W_]+", "", WHOLE_TABLE.sub(" ", asked._models().sub(" ", text)))
 
 
-def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict]) -> list[dict]:
+def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: list[dict], said_: str | None = None) -> list[dict]:
     """The model may end a list before its last item, by itself or at SCHEMA's limit. When the question asks for a whole
     list (whole_table) and the claims, LIST_FROM or more, all quote items of one list, its other items are added as the manual prints
     them, each through check() like any claim. The claims must be the list's first items (items picked from it are an answer of their
@@ -1368,7 +1551,7 @@ def rest_of_list(question: str, claims: list[dict], kept: list[dict], chunks: li
         for i, (line, said, case) in enumerate(items):
             if i not in whole and not (grouped and case not in {first[j] for j in at}):
                 cl = {"text": said, "passage": n, "quote": line}
-                if not isinstance(r := check(cl, chunks, question, route="fact"), str):
+                if not isinstance(r := check(cl, chunks, question, route="fact", said=said_), str):
                     whole[i] = cl | {"cite": list(r)}
         return [whole[i] for i in sorted(whole)]
     return kept
@@ -1405,12 +1588,13 @@ def pin_table(doc: str, a: int, b: int, want: list[tuple[str, ...]]) -> tuple[st
     return None if None in rows else (re.sub(r"^[\d.\s]+", "", tabs[t]["title"]), rows)
 
 
-def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] | None:
+def several_rows(claim: dict, chunks: list[dict], question: str, said_: str | None = None) -> list[dict] | None:
     """PM 2026-12-22 (13-four-fixes.md, 3): a claim check() dropped because its quote joins several rows of a connector's pin
     table -> one claim per row, the connector's heading and the row as the manual prints them, each row through check(); the
     model's sentence is not kept, it may give one row's cell to another. Every line must be a whole row of the same table
     of the cited passage, pin_table must know the connector, the sentence and the question must not be about another one, and every
-    number and code of the sentence must be printed in those rows or be in the question. None: the claim stays dropped."""
+    number and code of the sentence must be printed in those rows or be in the question (`said_`, as _checked's `said`; which connector is
+    asked about is read off the question that was searched with: it can only refuse). None: the claim stays dropped."""
     import lookup_v3
 
     def cells(line: str) -> tuple[str, ...]:
@@ -1441,14 +1625,15 @@ def several_rows(claim: dict, chunks: list[dict], question: str) -> list[dict] |
     if not connectors(claim["text"]) <= connectors(title) or asked_of and not asked_of & connectors(title):
         return None
     text, shown = claim["text"], " ".join(mvp_index.ws(line) for line, _ in rows)
-    asked_for = {plural_key(t) for t in num_tokens(question)}
-    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {question}") or any(
+    lent = question if said_ is None else said_
+    asked_for = {plural_key(t) for t in num_tokens(lent)}
+    if not NUM_RX.search(text) or not identifiers(text) <= identifiers(f"{shown} {lent}") or any(
             not tok_in(t, num_tokens(shown)) and plural_key(t) not in asked_for for t in num_tokens(text)):
         return None
     out = []
     for (line, said), row in zip(rows, source[1]):
         cl = {"text": said, "passage": claim["passage"], "quote": line}
-        r = check(cl, chunks, question, route="fact")
+        r = check(cl, chunks, question, route="fact", said=said_)
         if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
             return None
         cl["text"] = title + ("：" if lang(question) == "zh" else ": ") + "; ".join([said, *row["notes"]])
@@ -1520,10 +1705,81 @@ def cases_reply(question: str, lg: str, kept: list[dict], left: int, given: bool
             **({"state": {"pending": asked.plain(question), "candidates": [], "inferred": False}} if ask else {})}
 
 
-def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact") -> dict:
-    """S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
-    CASES_SCHEMA; its cases take the place of the claims in everything below."""
-    lg = lang(q["question"])
+# DEXRAG_AGAIN=1 (docs/briefs/2026-12-24/host-run-6.md, the sentences the check took out): one more call lets the model say less.
+# It answers with the number of the sentence only, so passage and quote are the program's and cannot be exchanged for a line that
+# happens to print the number.
+AGAIN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["sentences"], "properties": {"sentences": {
+    "type": "array", "maxItems": 8, "items": {"type": "object", "additionalProperties": False, "required": ["n", "text"],
+                                              "properties": {"n": {"type": "integer"}, "text": {"type": "string"}}}}}}
+AGAIN_MAX_TOKENS = 1000  # eight sentences without quotes
+AGAIN_TIMEOUT_S = 30  # not measured yet; longer than that, the first reply stands
+
+
+def again_on() -> bool:
+    """DEXRAG_AGAIN=1: a sentence whose numbers its quote does not print is written once more, for the same quote."""
+    return os.environ.get("DEXRAG_AGAIN") == "1"
+
+
+def left_out(ans: dict) -> list[dict]:
+    """The sentences of `answer` to be written once more: passage and quote hold, only a number is not in the quote. A case
+    (A2) carries its condition in the sentence and stays out."""
+    return [d | {"quote": d.get("quote_shown") or d["quote"]} for d in ans.get("dropped") or []
+            if str(d.get("reason")).startswith("numbers not in quote") and "condition" not in d][:AGAIN_SCHEMA["properties"]["sentences"]["maxItems"]]
+
+
+def again_messages(question: str, before: list[dict], said: str, items: list[dict]) -> list[dict]:
+    """The first call and its reply, then the sentences left out, each with its quote."""
+    listed = "\n".join(f"{i}. {json.dumps(d['text'], ensure_ascii=False)}\n   quote: {json.dumps(d['quote'], ensure_ascii=False)}" for i, d in enumerate(items, 1))
+    name = "Traditional Chinese" if lang(question) == "zh" else "English"
+    return [*before, {"role": "assistant", "content": said},
+            {"role": "user", "content": (PROMPTS / "again.txt").read_text("utf-8").replace("{{LANG_NAME}}", name).replace("{{SENTENCES}}", listed)}]
+
+
+def names_in(text: str) -> set[str]:
+    """The codes and signal names a sentence writes: identifiers, and words with an underscore or two capitals (CAN_H, STO), no units."""
+    return identifiers(text) | {m[0].lower() for m in IDENTIFIER_RX.finditer(text) if ("_" in m[0] or re.search("[A-Z].*[A-Z]", m[0]))
+                                and not re.search(r"\d", m[0]) and not re.fullmatch(UNITS, m[0], re.I)}
+
+
+def said_again(raw: str, items: list[dict], question: str, chunks: list[dict]) -> list[dict]:
+    """The new sentences that pass check() with the quote of the sentence they stand for, and more than it asks: no number from
+    a nearby line or a formula, every code and signal name (CN5, CAN_H) in the quote, the question or the passage's headings, and at
+    least one number or code of the quote, so that a sentence about nothing printed is no fact. Raises on a reply that does not read."""
+    out, seen = [], set()
+    for s in json.loads(raw)["sentences"]:
+        n, text = s["n"], mvp_index.ws(s["text"])
+        if type(n) is not int or not 1 <= n <= len(items) or n in seen or not text:
+            continue
+        seen.add(n)
+        cl = {"text": text, "passage": items[n - 1]["passage"], "quote": items[n - 1]["quote"]}
+        r = checked_twice(cl, chunks, question, route="fact")
+        if isinstance(r, str) or "quote_extra" in cl or "computed" in cl:
+            continue
+        c, numbers = chunks[cl["passage"] - 1], num_tokens(cl["quote"])
+        near = " ".join([cl["quote"], question, c.get("title") or "", c.get("section_title") or "", *(c.get("section_headings") or [])])
+        if names_in(text) <= {m[0].lower() for m in IDENTIFIER_RX.finditer(near)} and (
+                identifiers(text) & identifiers(cl["quote"]) or any(tok_in(t, numbers) for t in num_tokens(text))):
+            out.append(cl | {"cite": list(r)})
+    return out
+
+
+def with_more(q: dict, out: dict, chunks: list[dict], ans: dict, more: list[dict]) -> dict:
+    """`ans` with the sentences of said_again behind its own; `ans` itself when there are none, or when one of its own sentences
+    would go (a newer edition's sentence takes the older one's place)."""
+    if not more:
+        return ans
+    new = answer(q, out, chunks, more=more)
+    key = lambda c: (c["passage"], c["quote"], c["cite"])  # noqa: E731
+    now = [key(c) for c in new["claims"]]
+    return new if len(now) > len(ans["claims"]) and all(key(c) in now for c in ans["claims"]) else ans
+
+
+def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str = "fact", more: list[dict] = ()) -> dict:
+    """more: checked sentences of said_again, printed behind the model's first ones; what the check took out stays in
+    `dropped` and the reply still says so. S1 compares groups by checked sentences and calls with route='s1'. An output with status `cases` exists only under
+    CASES_SCHEMA; its cases take the place of the claims in everything below. q["said"]: _checked's `said`; q["chat"]: our replies before the latest
+    message, for `compared`. `completed` (DEXRAG_COMPLETE): each sentence the program added to -> the model's own."""
+    lg, own = lang(q["question"]), q.get("said")
     if chunks is None:
         return {"status": "clarify", "reply": CLARIFY[lg], "claims": [], "dropped": []}
     try:
@@ -1536,9 +1792,9 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
         o, claims, by_case = None, [], False
     kept, dropped, split = [], [], False
     for cl in claims:
-        r = check(cl, chunks, q["question"], route=route)
+        r = checked_twice(cl, chunks, q["question"], route=route, said=own)
         # not a case (A2): several_rows drops the model's sentence, and with it the condition; the case counts in `left`
-        if route == "fact" and not by_case and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"])):
+        if route == "fact" and not by_case and r == "quote not in passage" and (rows := several_rows(cl, chunks, q["question"], own)):
             split = True
             kept += [x for x in rows if not any((x["passage"], x["quote"]) == (k["passage"], k["quote"]) for k in kept)]
             continue
@@ -1546,20 +1802,30 @@ def answer(q: dict, out: dict | None, chunks: list[dict] | None, *, route: str =
     left = len(dropped)
     capped = route == "fact" and not by_case and len(claims) in (CLAIMS_ASKED, SCHEMA["properties"]["claims"]["maxItems"])
     if route == "fact" and not by_case and not split:
-        listed = rest_of_list(q["question"], claims, kept, chunks)
+        listed = rest_of_list(q["question"], claims, kept, chunks, own)
         capped = capped and listed is kept  # else the program printed the list
         kept = listed
+    kept = kept + [dict(c) for c in more if c["text"] not in {k["text"] for k in kept}]
     kept, superseded = filter_revisions(kept, lg)
     dropped.extend(superseded)
     if not kept:
         return {"status": "abstain", "reply": ABSTAIN[lg], "claims": [], "dropped": dropped, "parse_failed": out is not None and o is None}
     kind = "concise" if len(kept) == 1 else "detailed"  # PH-11: layout by claim count (the LLM label was 62-66 % right)
+    complete, own_words = route == "fact" and not by_case and complete_on(), [cl["text"] for cl in kept]
+    if complete:
+        first = compared(o or {}, kept, q.get("chat"), lg)
+        add_names(lg, kept, chunks)
+        kept[0]["text"] = first + kept[0]["text"]
+        for cl, text in zip(kept, own_words):
+            if cl["text"] != text:
+                cl["plain"] = text  # claim_notices
     body = render(lg, kept, kind)
     if route == "fact" and add_units(lg, kept, chunks, body):
         body = render(lg, kept, kind)
+    completed = {cl["text"]: text for cl, text in zip(kept, own_words) if cl["text"] != text} if complete else {}
     reply = body + ("\n" + LEFT_OUT[lg] if left else "") + ("\n" + CAPPED[lg] if capped else "")  # cases_reply counts its own
     return {"status": "answer", "reply": reply, "claims": kept, "dropped": dropped,
-            "answer_type": (o or {}).get("answer_type"), "layout": kind,
+            "answer_type": (o or {}).get("answer_type"), "layout": kind, **({"completed": completed} if completed else {}),
             **(cases_reply(q["question"], lg, kept, left, given, len(o["cases"]) >= CASES_MAX) if by_case else {})}
 
 
@@ -2128,6 +2394,8 @@ def claim_notices(lg: str, cl: dict) -> list[tuple]:
     A reply prints each key once (Notices)."""
     if added := UNIT_ADDED.search(cl.get("text") or ""):  # add_units; read here, as a claim printed again has only its text
         cl = cl | {"text": UNIT_ADDED.sub("", cl["text"]), "unit": added[1] or added[2]}
+    if "plain" in cl:  # DEXRAG_COMPLETE: what the program added states no value of the row
+        cl = cl | {"text": cl["plain"]}
     pair_keys = {}
     if row := cl.get("row"):
         # A split row can have annotations on either page. Read each exact

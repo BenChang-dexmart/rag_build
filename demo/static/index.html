@@ -792,7 +792,8 @@
     const analyzed = next === "selection" || next === "sizing" || next === "diagnosis";
     const view = assistantBase(data.status, analyzed, false, data.status === "answer" ? answer.verified : 0);
     appendWarning(view.bubble, data);
-    view.bubble.appendChild(renderAnswer(answer));
+    const shown = view.bubble.appendChild(renderAnswer(answer));
+    if (typeof data.pageline === "string" && data.pageline) shown.appendChild(node("div", "row", data.pageline));  // else among the notes (renderDesk)
     const sources = renderSources(answer);
     if (sources) view.bubble.appendChild(sources);
     trialActions(view.bubble, data);  // Cloud-Trial-1: feedback and hand-off (trial-actions block)

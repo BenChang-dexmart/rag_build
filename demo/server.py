@@ -40,6 +40,8 @@ import asked  # noqa: E402
 import desk  # noqa: E402
 import gpu  # noqa: E402
 import llm1_host  # noqa: E402
+import look_again  # noqa: E402
+import show_row  # noqa: E402
 import mvp3_gpu  # noqa: E402
 import mvp4  # noqa: E402
 import retrieve  # noqa: E402
@@ -367,6 +369,13 @@ class ReplayLLM:
 SHARED_MANUALS = ("canopen",)
 
 
+# DEXRAG_OWNWORDS: which passages of the search with the customer's own words stand behind those of the first search. The reranker's score is
+# logit("relevant") - logit("not relevant") and is above 0 for every passage of a product's manuals, so 0 is no line. Over the stored scores of 120 dev
+# questions (index of November): the best passage with the answer had 9.2 or more and in 96 of 97 stood at most 1 below the question's best, where
+# 430 of 4,521 others stood too. Nobody has seen the scores of customers' own words yet: the record keeps them (trace.ownwords).
+OWN_MAX, OWN_LEAST, OWN_BEHIND = 4, 8.0, 1.0
+
+
 def search_route(route: list[str]) -> list[str]:
     """The search filter for a routed question: the named families, plus, when one of them is a product, the protocol
     manuals written for it (registry applies_to: omx for OMS1 and OMS2, operator 2026-12-21) and SHARED_MANUALS, these
@@ -542,24 +551,7 @@ class DemoEngine:
         qk = retrieve.emb_key("query", text)
         names = scope.named(asked.names(question), route)
         product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
-        with self.lock:
-            previous_route = self.forced[0]
-            self.forced[0] = question_search_route(route, question)
-            try:
-                qd, qc = self.enc(text)
-                self.dense.store[qk] = qd
-                if self.colb_vecs is not None:
-                    s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
-                    self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
-                elif qk in self.stored_colb:
-                    self.colb.scores[qk] = self.stored_colb[qk]
-                else:
-                    self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
-                hits = self.ix.search(text, mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
-            finally:
-                self.forced[0] = previous_route
-                self.dense.store.pop(qk, None)
-                self.colb.scores.pop(qk, None)
+        hits = self._hits(text, question_search_route(route, question), mvp3_gpu.N if product else 10)  # only protocols named: as before, no filter
         if product:  # Simplify-1 S2: the same reranked order, cut to 10 after leaving out passages of other products;
             # Fact-Table-1 FT-3b: before the cut, a general-chapter passage holding a key of the question that a
             # series-chapter passage of the named scope also holds is left out
@@ -573,6 +565,52 @@ class DemoEngine:
         ids = mvp4.exact(question, question_search_route(route, question), ids, self.by_id, keep, series_first=product) + ids
         passages = [mvp4.passage(c, self.by_id) for c in ids]
         return route, ids, passages
+
+    def _hits(self, text: str, products: list[str], k: int) -> list[tuple[float, dict]]:
+        """The first k of `text` in the manuals of `products`, reranked."""
+        qk = retrieve.emb_key("query", text)
+        with self.lock:
+            previous_route = self.forced[0]
+            self.forced[0] = products
+            try:
+                qd, qc = self.enc(text)
+                self.dense.store[qk] = qd
+                if self.colb_vecs is not None:
+                    s = torch.stack([(qc @ v.T).float().amax(-1).mean(-1) for v in self.colb_vecs]).tolist()
+                    self.colb.scores[qk] = dict(zip(self.dk, (round(x, 6) for x in s)))
+                elif qk in self.stored_colb:
+                    self.colb.scores[qk] = self.stored_colb[qk]
+                else:
+                    self.colb.scores[qk] = dict.fromkeys(self.dk, 0.0)
+                return self.ix.search(text, k)
+            finally:
+                self.forced[0] = previous_route
+                self.dense.store.pop(qk, None)
+                self.colb.scores.pop(qk, None)
+
+    def own_passages(self, question: str, words: str, route: list[str], have: list[dict]) -> tuple[list[dict], dict]:
+        """DEXRAG_OWNWORDS: (the passages the customer's own `words` find and `have` lacks, the best first; the trace entry). The manuals and the
+        products are those of the first search: of a question that names one as in retrieve_chunks, else the families of `route` as they are."""
+        t0 = time.perf_counter()
+
+        def held(cid: str) -> bool:  # by its text: a widened passage has only the id of its first chunk
+            return any(self.by_id[cid]["text"] in p["text"] for p in have)
+        try:
+            if self.rule.route(question):
+                names = scope.named(asked.names(question), route)
+                product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+                hits = self._hits(asked.searched(words), question_search_route(route, question), mvp3_gpu.N if product else 10)
+                if product:
+                    hits = series_over_general(f"{question}\n{words}", [h for h in hits if scope.in_scope(h[1], names)])[:10]
+            else:
+                hits = self._hits(asked.searched(words), route, 10)
+            best = max((s for s, _ in hits), default=0)
+            found = [(c["chunk_id"], round(s, 3)) for s, c in hits if not held(c["chunk_id"])]
+            ids = [x for x, s in found if s >= max(OWN_LEAST, best - OWN_BEHIND)][:OWN_MAX]
+            ids = [a if b and held(b) else x for x in mvp4.widen(ids, self.by_id)[:len(ids)] for a, _, b in [x.partition("+")]]
+            return [mvp4.passage(x, self.by_id) for x in ids], {"best": round(best, 3), "found": found, "s": round(time.perf_counter() - t0, 4)}
+        except Exception as exc:  # noqa: BLE001 — whatever fails, the first search stands
+            return [], {"error": type(exc).__name__, "s": round(time.perf_counter() - t0, 4)}
 
     @property
     def _last_lanes(self) -> tuple | None:
@@ -723,10 +761,30 @@ class DemoEngine:
             data = json.loads(resp.read().decode("utf-8"))
         return data["choices"][0]["message"]["content"]
 
-    def ask(self, question: str, mode: str | None = None) -> dict:
+    def say_again(self, question: str, messages: list[dict], llm_text: str, passages: list[dict], ans: dict) -> tuple[dict, dict | None]:
+        """DEXRAG_AGAIN=1: (the reply, its trace entry) after one more call for the sentences whose numbers their quotes do not
+        print (mvp4.left_out). No call, and None: nothing to ask, or a sentence that was taken out quotes a hand-over table,
+        whose rows hold under a setting printed beside the table. Whatever fails, `ans` stands."""
+        import infer_scope
+        items = mvp4.left_out(ans)
+        if mvp4.rownum_on() or not items or infer_scope.high_risk_dropped(question, ans["dropped"], passages):
+            return ans, None
+        t0, raw, more, error = time.perf_counter(), None, [], {}
+        try:
+            raw = self.call_llm(question, mvp4.again_messages(question, messages, llm_text, items), schema=mvp4.AGAIN_SCHEMA,
+                                max_tokens=mvp4.AGAIN_MAX_TOKENS, timeout=mvp4.AGAIN_TIMEOUT_S)
+            more = mvp4.said_again(raw, items, question, passages)
+            new = mvp4.with_more({"id": "live", "question": question}, {"text": llm_text}, passages, ans, more)
+        except Exception as exc:  # noqa: BLE001 — as ask_word: a timeout, a refused request, a reply that does not read
+            new, error = ans, {"error": type(exc).__name__}
+        return new, {"raw": raw, "s": round(time.perf_counter() - t0, 4), "asked": len(items),
+                     "claims": [{k: c[k] for k in ("text", "passage", "quote")} for c in new["claims"][len(ans["claims"]):]] if new is not ans else []} | error
+
+    def ask(self, question: str, mode: str | None = None, chat=None) -> dict:
         """Flow-1 item 7: without a mode the flow controller picks the path. `mode` is an evaluation switch that
         forces one: "general" = the fact route alone, "think" = the classifier-first reasoning entry. Neither passes
-        the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused."""
+        the H1 exit, which is in flow.ask, so with DEXRAG_HR=1 both are refused. `chat` (turn.Talk, DEXRAG_CHATWRITE): the answer is
+        written from it, for the flow entry; `question` is searched with, gives the language, and is what waits after an ask-back."""
         got = asked.spelling(question)
         lang = mvp4.lang(question)
         if got is None:
@@ -736,15 +794,15 @@ class DemoEngine:
                 return {"status": "abstain", "claims": [], "reply": desk.not_ours(names, lang), "timings": {"retrieval_s": 0.0, "llm_s": 0.0, "total_s": 0.0},
                         "model": self.model_name if self.replay is not None else self.llm_model, "flow": {"next": "handoff", "reason": "desk: model not in the manuals"},
                         "trace": {"route": [], "gate": "unlisted", "searched": None, "chunk_ids": [], "status": "abstain", "dropped": []}}
-            return DemoEngine._ask(self, question, mode)
+            return DemoEngine._ask(self, question, mode, chat)
         line = asked.read_as(got, lang)
         if got.ask:  # before the flow controller: it could turn the ask-back into "not in the manuals"
             return _offer(question, line, got.names, self.model_name if self.replay is not None else self.llm_model)
-        reply = DemoEngine._ask(self, got.text, mode)
+        reply = DemoEngine._ask(self, got.text, mode, chat)
         return {**reply, "reply": f"{line}\n{reply['reply']}", "trace": {**(reply.get("trace") or {}), "corrected": {
             "typed": list(got.typed), "names": list(got.names), "question": got.text, "lead": line}}}
 
-    def _ask(self, question: str, mode: str | None = None) -> dict:
+    def _ask(self, question: str, mode: str | None = None, chat=None) -> dict:
         if os.environ.get("DEXRAG_HR") == "1" and (mode is not None or os.environ.get("DEXRAG_REASON") == "1"):
             raise ValueError("DEXRAG_HR=1 serves the flow entry only: no mode, no DEXRAG_REASON=1")
         if mode == "think":
@@ -758,9 +816,9 @@ class DemoEngine:
         if mode == "general":
             return self._ask_fact(question)
         import flow
-        return flow.ask(self, question)
+        return flow.ask(self, question, **({"chat": chat} if chat else {}))
 
-    def _ask_fact(self, question: str, retrieved=None) -> dict:
+    def _ask_fact(self, question: str, retrieved=None, chat=None) -> dict:
         t0 = time.perf_counter()
         r0 = time.perf_counter()
         if retrieved is None and (two := asked.either(question)):  # 'D EV': DEV, or EV after a D; the reply settles it
@@ -807,17 +865,20 @@ class DemoEngine:
             import series_check
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
-        llm_text = None
+        llm_text = again = looked = own = None
+        q = {"id": "live", "question": question} | ({"said": chat.lends(question)} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
+            messages, limit = infer_scope.s1_messages(question, passages), infer_scope.S1_MAX_TOKENS
+            if chat:
+                messages, limit, chat.note["left_out"] = chat.put_in(lambda text: infer_scope.s1_messages(question, passages, text), limit)
             try:
-                llm_text = self.call_llm(question, infer_scope.s1_messages(question, passages),
-                                         schema=infer_scope.s1_schema(passages), max_tokens=infer_scope.S1_MAX_TOKENS)
+                llm_text = self.call_llm(question, messages, schema=infer_scope.s1_schema(passages), max_tokens=limit)
             except (OSError, ValueError):  # e.g. vLLM 400 on a request over --max-model-len (the cap is in characters):
                 llm_text = None  # no reply parses -> infer_scope.decide asks back, as before S1
             llm_s = time.perf_counter() - l0
             # W1: no row printing on this path; s1_reply compares the groups by what their quotes print (S1 same-value fix)
-            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages, route="s1")
+            ans = mvp4.answer(q, {"text": llm_text}, passages, route="s1")
             ans = truth_check.gate(self, question, ans)  # Truth-1 T3: off unless DEXRAG_TRUTH1=1
         elif not route:
             llm_s = 0.0
@@ -826,12 +887,40 @@ class DemoEngine:
             # A2 (DEXRAG_CASES): only where the question names the product or protocol, not on a scope the program chose
             by_case = mvp4.cases_on() and retrieved is None and not one and not inferred
             messages = mvp4.messages(question, passages, rows=mvp4.rownum_on(), cases=by_case)  # C (DEXRAG_ROWNUM): row tags
+            within = {}
+            if chat:  # CASES, AGAIN and ROWNUM are not released with it (deploy/config.py)
+                compare = mvp4.complete_on()
+
+                def given(ps: list[dict]) -> tuple:
+                    return chat.put_in(lambda text: mvp4.messages(question, ps, chat=text, compare=compare), mvp4.MAX_TOKENS)
+                messages, *rest = given(passages)
+                if chat.own:
+                    more, own = self.own_passages(question, chat.own_words(question), route, passages)
+                    added = []
+                    for p in more:  # one that would take room from the chat or from the reply is left out
+                        longer, *left = given([*passages, p])
+                        if left == rest:
+                            messages, passages = longer, [*passages, p]
+                            added.append(p["chunk_id"])
+                    own["added"] = added
+                    retrieval_s += own["s"]
+                within["max_tokens"], chat.note["left_out"] = rest
+                if compare:
+                    within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(shown for _, shown in chat.before)
             l0 = time.perf_counter()
             # C: the row form in the schema; off, the call is as before (wrappers such as matrix.py's take no schema)
             llm_text = self.call_llm(question, messages, **({"schema": mvp4.fact_schema()} if mvp4.rownum_on() else
-                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}))
+                                                            {"schema": mvp4.CASES_SCHEMA} if by_case else {}), **within)
             llm_s = time.perf_counter() - l0
-            ans = mvp4.answer({"id": "live", "question": question}, {"text": llm_text}, passages)
+            ans = mvp4.answer(q, {"text": llm_text}, passages)
+            if mvp4.again_on():
+                ans, again = self.say_again(question, messages, llm_text, passages, ans)
+                llm_s += again["s"] if again else 0.0
+            if passages and look_again.wanted(llm_text):  # DEXRAG_LOOKAGAIN; not on route s1, where one group that answers brings an ask-back
+                second, raw, looked = look_again.run(self, q, passages, chat)
+                llm_s += looked.get("s", 0.0)
+                if second:  # else ans, llm_text and what was dropped stay those of the first reply
+                    ans, llm_text, looked["first"] = second, raw, llm_text
             if by_case and (listed := mvp4.raw_cases(llm_text)):
                 # a row of a hand-over table anywhere in the model's cases, also one the check, the question's condition or the
                 # older edition took out, or beside another status: hr.apply reads only the claims of an answer, or `dropped`
@@ -852,8 +941,19 @@ class DemoEngine:
             trace["cases"] = ans["cases"]
         if llm_text is not None:  # W0: the model's raw output, so a stored run can be checked again on CPU
             trace["llm_raw"] = llm_text
+        if again:  # DEXRAG_AGAIN: the second reply, its seconds and the sentences it added (hr.citations reads their passages)
+            trace["again"] = again
+        if looked:  # DEXRAG_LOOKAGAIN: the second reply, its seconds, and the first one where llm_raw is now the second
+            trace["lookagain"] = looked
+        if own:  # DEXRAG_OWNWORDS: what the search with the customer's own words found beside the first, with the scores, and what was added
+            trace["ownwords"] = own
+        if ans.get("completed"):  # DEXRAG_COMPLETE: the model's own words of each sentence the program added to (hr.citations)
+            trace["completed"] = ans["completed"]
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)
             ans, trace["gate"], trace["s1"] = infer_scope.s1_reply(question, llm_text, ans, passages, s1)
+        if (show_row.on() and s1 is None and not one and retrieved is None and not (inferred and inferred["scope"] and not (mvp4.s1_on() and inferred["gate"] == "protocol"))
+                and (shown := show_row.reply(question, llm_text, ans, passages))):  # DEXRAG_SHOWROW: only where the customer would read "not found"
+            ans, trace["status"], trace["showrow"] = shown, shown["status"], shown["showrow"]
         if one:  # W2: the reply says only this family's manuals print the key; no answer -> the ask-back as before
             ans = ({**ans, "reply": infer_scope.one_series_lead(one, question, mvp4.lang(question)) + "\n" + ans["reply"],
                     "state": {"pending": question, "candidates": [one], "inferred": True}}

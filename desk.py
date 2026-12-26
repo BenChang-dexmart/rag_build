@@ -213,11 +213,15 @@ def _danger(text: str) -> str | None:
     return "now" if "now" in found else "unsure" if found else None
 
 
+DOES = "says what is or will be done to the machine"  # of turn.KINDS
+
+
 def warned(question: str, trace) -> bool:
-    """Whether the safety sentence goes first: the question may report an accident, or, where the model wrote it (turn.read), any
-    of the customer's own words it was made of does. `trace`: the reply's, as the record keeps it."""
-    read = (trace.get("turn") or {}) if isinstance(trace, dict) else {}
-    return danger(question) == "unsure" or any(danger(x) for x in read.get("heard") or ())
+    """Whether the safety sentence goes first: the question may report an accident (one that does was looked up because the customer
+    said that it is none, NO_ACCIDENT), or, where the model wrote it (turn.read), any of the customer's own words it was made of
+    does. Or the model took it for one (door.py) and the customer said that it is none. `trace`: the reply's, as the record keeps it."""
+    trace = trace if isinstance(trace, dict) else {}
+    return bool((trace.get("door") or {}).get("after_all")) or any(danger(x) for x in (question, *((trace.get("turn") or {}).get("heard") or ())))
 
 
 def unreadable(text: str) -> bool:
@@ -328,6 +332,31 @@ def front(question: str) -> str | None:
     return "unclear" if unreadable(question) else None
 
 
+# --- an accident that is none: the one button under the reply to it -----------------------------------------------------
+NO_ACCIDENT = {"zh": "不是事故，請查手冊", "en": "Not an accident, look it up"}
+
+
+def not_an_accident(question: str, before: dict | None) -> dict:
+    """What the reply to an accident gets beside its own words: the button, and the state that comes back with it or with whatever
+    is typed instead. `pending`: the message, looked up only when the button is pressed. `before`: the state the message came
+    with; a question that waited in it is kept behind the button, with its own options."""
+    waits = before if before and before.get("pending") else {}
+    button = NO_ACCIDENT[lang(question)]
+    return {"options": [button], "state": {
+        "pending": question, "inferred": bool(waits.get("inferred")),
+        "candidates": [button, *([waits["pending"], *waits.get("candidates", ())] if waits else ())]}}
+
+
+def after_accident(turn, state: dict | None) -> tuple[str | None, dict | None]:
+    """(the message to look up after all, when `turn` is the button; the state as it was before that message). Of any other state:
+    (None, the state itself)."""
+    kept = (state or {}).get("candidates") or [""]
+    if not (state or {}).get("pending") or kept[0] not in NO_ACCIDENT.values():
+        return None, state
+    before = {"pending": kept[1], "candidates": kept[2:], "inferred": state.get("inferred", False)} if len(kept) > 1 else None
+    return state["pending"] if isinstance(turn, str) and _bare(turn) == _bare(kept[0]) else None, before
+
+
 def asks_detail(state: dict | None) -> bool:
     """The state of the ask-back for one detail (_ask_detail)."""
     return bool(state and state.get("pending") and not state.get("inferred") and
@@ -365,9 +394,15 @@ PARTS = ("answer", "notes", "sources", "next")
 CANNOT = {"zh": "目前無法確認：", "en": "Cannot be confirmed yet: "}
 CONTACT = {"zh": {"phone": "電話", "email": "信箱", "hours": "服務時間", "reply_time": "回覆時間"},
            "en": {"phone": "Phone", "email": "E-mail", "hours": "Service hours", "reply_time": "Reply time"}}
-SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責人。無法安全斷電時，請直接離開。",
+SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責人。無法安全斷電時，請直接離開。有人受傷或受困時，請立即撥打 119。",
           "en": "Switch off the power, move everyone away from the equipment and tell the person in charge on site now. "
-                "If the power cannot be switched off safely, leave at once."}
+                "If the power cannot be switched off safely, leave at once. If someone is hurt or trapped, call the emergency services now (119 in Taiwan)."}
+# in its place when the model has read the message, with the chat, as no accident (door.py): should it be wrong, this is still seen first
+IF_NOW = {"zh": "如果設備現在正在冒煙、漏電或有人受傷，請先斷電、離開並通知負責人。",
+          "en": "If the equipment is smoking or giving shocks right now, or someone is hurt, first switch off the power, move away and tell the person in charge."}
+# the first note of a reply to a message that says what is or will be done to the machine, by the model's reading (turn.py)
+NOT_APPROVED = {"zh": "這裡只查手冊寫了什麼，不代表您說的這個動作可以照做。動手前請先停機，並請現場負責人確認。",
+                "en": "This only looks up what the manuals say; it does not mean that what you describe is safe to do. Stop the machine first and have the person in charge on site confirm it."}
 TICKET = {"zh": "需要工程人員確認時，請按「轉人工」建立工單。", "en": "To ask an engineer, press 轉人工 and create a ticket (建立工單)."}
 FORM = {"zh": "請填寫下方表單並按「建立工單」。", "en": "Fill in the form below and press 建立工單 (create ticket)."}
 ASK = {"zh": ["請直接輸入產品型號與要查的項目。"], "en": ["Type the product model and what you want to look up."]}
@@ -379,6 +414,15 @@ FRONT = {  # kind -> (答案, 下一步)
                      ["Type the product model and what you want to look up.", TICKET["en"]])},
     "thanks": {"zh": ("好的，感謝您的詢問。", ["還有其他問題，請直接輸入。"]),
                "en": ("Thank you for contacting us.", ["If you have another question, just type it."])},
+    # a message that asks nothing, by the model's reading (turn.py): in words that agree to nothing and say what to do first,
+    # should it have said what will be done to the machine
+    "nothing": {"zh": ("這一則訊息沒有要查的項目，所以沒有查手冊。",
+                       ["如果您正要接線、改設定或動到機器，請把要做的動作寫成問題，我會查手冊怎麼規定；沒有查過的做法請先不要進行。",
+                        "要查規格、參數、警報或接線，請直接輸入問題。"]),
+                "en": ("There was nothing to look up in this message, so the manuals were not searched.",
+                       ["If you are about to do any wiring, change a setting or work on the machine, type what you want to do as a question and I will "
+                        "look up what the manuals say. Please do not do it before it has been looked up.",
+                        "To look up a specification, a parameter, an alarm or the wiring, just type the question."])},
     "complaint": {"zh": ("抱歉，這次的回覆沒有解決您的問題。", ["請指出哪一項不對，或補充產品型號與要查的項目，再問一次。", TICKET["zh"]]),
                   "en": ("Sorry, that did not solve your problem.",
                          ["Say which part is wrong, or add the product model and what you want to look up, and ask again.", TICKET["en"]])},
@@ -403,7 +447,11 @@ FRONT = {  # kind -> (答案, 下一步)
     "unclear": {"zh": ("目前無法確認：看不出要查詢的內容。", ["請用一句話輸入產品型號與要查的項目。"]),
                 "en": ("Cannot be confirmed yet: I could not read the question.",
                        ["Type the product model and what you want to look up in one sentence."])}}
-NEXT = {"hello": "desk", "thanks": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
+# the answer of "human" and "sales" when the model has read the wish from the chat (door.py): it may be a reply to a time or a price, so it agrees to nothing
+PERSON = {"zh": "這件事要由我們的人員處理。時間、價格與回電由人員確認，這裡不能代為答應。",
+          "en": "This is for our staff. A time, a price or a call has to be confirmed by them; it cannot be agreed to here."}
+TRADE = re.compile(r"價格|價位|單價|報價|多少錢|交期|交貨|保固|免費|樣品|warranty|price|quote|lead\s*time|delivery\s+(?:date|time)|free\s+sample", re.I)  # reason.BUSINESS: for our sales team
+NEXT = {"hello": "desk", "thanks": "desk", "nothing": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
         "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
            "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
@@ -452,10 +500,11 @@ def _contact(contact: dict | None, lg: str) -> list[str]:
     return [f"{CONTACT[lg][k]}{'：' if lg == 'zh' else ': '}{contact[k]}" for k in CONTACT[lg] if (contact or {}).get(k)]
 
 
-def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None) -> dict:
-    """The whole reply to a turn front() took, in the engine's reply form. The open question of an ask-back is kept."""
+def front_reply(kind: str, question: str, contact: dict | None = None, state: dict | None = None, read: bool = False) -> dict:
+    """The whole reply to a turn front() took (or turn.read, "nothing"), in the engine's reply form. The open question of an ask-back is kept.
+    `read`: a person or sales by the model's reading (door.py)."""
     lg, st = lang(question), state or {}
-    if kind in ("hello", "thanks") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
+    if kind in ("hello", "thanks", "nothing") and not re.search(r"[一-鿿]", question) and (before := st.get("last") or st.get("pending")):
         lg = lang(before)  # OK, thanks and Hi are written in a Chinese conversation too
     if kind == "confirmed":
         fact = confirmed(question)[0]
@@ -463,7 +512,7 @@ def front_reply(kind: str, question: str, contact: dict | None = None, state: di
                      nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
     else:
         answer, nxt = FRONT[kind][lg]
-        answer = answer.replace("{products}", ("、" if lg == "zh" else ", ").join(options({})))
+        answer = PERSON[lg] if read else answer.replace("{products}", ("、" if lg == "zh" else ", ").join(options({})))
         notes = _contact(contact, lg) if kind in ("human", "sales", "danger") else []
         # a model picked under this reply is joined to the question that waits for it
         offered = (st.get("candidates") or options({})) if kind in ("nomodel", "about") and st.get("pending") else ()
@@ -666,15 +715,67 @@ JUDGE = re.compile(r"支援|相容|搭配|適合|建議|推薦|選[型用擇哪]
                    r"\bsupport|\bcompatib|\bsuit|\brecommend|\bshould\b|\breplac|\brepair|\bbroken|\bwhy\b|\bwrong\b|\bcertified", re.I)
 
 
-def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict:
+# --- DEXRAG_PAGELINE: the line that sends the reader of an electrical answer to the page of the manual -------------------
+# Read in the sentence of a checked claim, by the form of its values and the trade's general words. "A" with a digit is an ampere and not
+# a byte of a message (3D 2A 0B, 0Ah, 0x2A) or a number of the registry (060A).
+_ELECTRIC = tuple(re.compile(x, flags) for x, flags in (
+    (r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)\d[\d.,]*\s?(?:[mkµμ]?V(?:\s?[DA]C|dc|ac|rms|pp?)?|[Vv]olts?)(?![A-Za-z0-9])|(?<![A-Za-z0-9])\dV\d(?![A-Za-z0-9])", 0),
+    (r"(?<![A-Za-z0-9_])(?<![A-Za-z]-)(?<!\b\d[0-9A-F] )(?<!\b[A-F]\d )(?!0\d|0\s?A)\d[\d.,]*\s?(?:[mµμ]?A(?:\s?rms|pk|dc)?|[Aa]mp(?:ere)?s?)(?![A-Za-z0-9])", 0),
+    (r"\d\s?(?:安培|伏特?|歐姆?)|\d\s?[kKmM]?(?:Ω|[Oo]hms?\b|歐)|(?<![A-Za-z0-9-])\d{2,3}R(?![A-Za-z0-9])|電阻|電位器|\bresist(?:or|ance)|\bpotentiometer", 0),
+    (r"(?<![A-Za-z0-9])(?:CN|J|TB|SW)[1-9]\d?(?!\d|[A-Za-z])|[\d一二兩三四五六七八九十]\s*(?:號|支|隻|根)?\s*(?:腳|pin\b)|(?:接|針|引|支)腳|腳位|\bpins?\b|\bterminals?\b", re.I),
+    (r"接線|配線|接地|端子|接點|焊接|短接|跳線|正極|負極|保險絲|線徑|線材|剝線|導線|(?:電源|訊號|信號|馬達)線|(?<![直間])接(?:到|至|在)|串接|串聯|並聯|"
+     r"[給供]電|(?:控制|外部|內部)電源|連接器|電源供應器|電池|撥碼|指撥|設定開關|撥[到至]|扳[到至]|接上\s*(?:B|DC)|電[壓流][^，。；]{0,20}\d\s?%", 0),
+    (r"\bwir(?:e|es|ed|ing)\b|\bsolder|\bground(?:ed|ing)?\b|\bfuses?\b|\bjumpers?\b|\bDIP\b|\bconnect(?:ed|s)?\s(?:directly\s)?(?:to|between|across)\b|\bconnect\s.{1,60}?\s(?:between|across)\b|"
+     r"\bsupply voltage|\bpower(?:ed)? (?:with|by|from)\b|\bconnectors?\b|\bbatter(?:y|ies)\b|\b(?:voltage|current)\b[^.,;]{0,30}\d\s?%", re.I),
+    (r"\b(?:GND|AWG|SINK|SOURCE|PNP|NPN)\b|\b(?:B|DC|MB)[+-](?![A-Za-z0-9])", 0)))
+# a product told by its rating (48V 機種, the 30A model) is not what the sentence says of it
+_RATED = re.compile(r"\d[\d.]*\s?(?:V(?:DC)?|A)\s*(?:款|機種|機型|型號|規格的|版本|(?:models?|versions?|types?)\b)")
+UNREAD = {"zh": "這段對話很長，最前面的 {n} 則訊息這次沒有讀到；和這一題有關的條件，請在問題裡再寫一次。",
+          "en": "This chat is long, and its first {n} messages were not read this time. If they matter to this question, please write them again in it."}
+PAGELINE = {"zh": "接線或上電前，請對照{at}原圖；這則回覆不一定列出該頁的全部條件。",
+            "en": "Before wiring or switching on, compare with the drawing on {at}; this reply may not list every condition printed there."}
+OTHER_PAGES = {"zh": "以及出處列的其他頁", "en": " and the other pages listed under Sources"}
+
+
+def electric(sentence: str) -> bool:
+    """The sentence states a voltage, a current, a resistor, wiring, a pin, a power connection or the position of a switch."""
+    t = _RATED.sub(" ", unicodedata.normalize("NFKC", sentence))
+    return any(x.search(t) for x in _ELECTRIC)
+
+
+def page_line(claims: list[dict], lg: str) -> str:
+    """The line under an answer, or "" when no claim is electric: the manuals and pages those claims quote, two manuals at most."""
+    pages: dict[str, set] = {}
+    for c in claims:
+        if electric(c["text"]):
+            pages.setdefault(c.get("title") or c.get("doc_id"), set()).add(tuple((c.get("pages") or (c.get("cite") or [0, 0])[1:])[:2]))
+    if not pages:
+        return ""
+    named = [(title, [str(a) if a == b else f"{a}–{b}" for a, b in sorted(of)]) for title, of in list(pages.items())[:2]]
+    if lg == "zh":
+        at = "、".join(f"《{title}》第 {'、'.join(p)} 頁" for title, p in named)
+    else:
+        at = " and ".join(f"page{'s' if len(p) > 1 or '–' in p[0] else ''} {', '.join(p)} of {title}" for title, p in named)
+    return PAGELINE[lg].format(at=at + (OTHER_PAGES[lg] if len(pages) > 2 else ""))
+
+
+def safety(lg: str, trace: dict | None) -> str:
+    """The safety sentence: with a condition only where the model has read the message as no accident (door.py)."""
+    return (IF_NOW if ((trace or {}).get("door") or {}).get("said") else SAFETY)[lg]
+
+
+def layout(reply: dict, question: str, again: dict | bool | None = None, pageline: bool = False) -> dict:
     """The engine's reply in four sections: keys to add to it. A confirmed fact the question also asks for is one more note;
     `again`: the question already has the customer's reply to an ask-back, whose state this is, so the model is not asked for a second time.
-    `warning` (the safety sentence, before the sections) is there when the question may report an accident."""
+    `warning` (the safety sentence, before the sections) is there when the question may report an accident. `pageline`: DEXRAG_PAGELINE."""
     trace = reply.get("trace") or {}
     lead = (trace.get("corrected") or {}).get("lead", "")  # 您輸入「DVE」，以下依 DEV 回答。
     read = (trace.get("turn") or {}).get("line", "")  # 您要查的是：…, the question turn.read made of the chat
+    printed = trace.get("showrow") or ""  # DEXRAG_SHOWROW: the line that says these are the manual's own words
     if lead:
         reply = {**reply, "reply": reply["reply"].removeprefix(lead).lstrip("\n")}
+    if printed:
+        reply = {**reply, "reply": reply["reply"].replace(printed + "\n", "", 1)}
     out = _layout(reply, question, again)
     if got := confirmed(asked.plain(question)):  # English please, after the fact: the fact in English
         if got[1] and reply.get("status") in ("abstain", "clarify") and reply.get("route") != "hr_handoff":
@@ -683,13 +784,23 @@ def layout(reply: dict, question: str, again: dict | bool | None = None) -> dict
                          nxt=["要查其他型號或項目，請直接輸入。" if lg == "zh" else "To look up another model or item, just type it."])
         else:
             out = _with_fact(out, got[0])
-    if lead or read:  # in the first item, not one of its own: the page pairs the items with the claims
+    if lead or read or printed:  # in the first item, not one of its own: the page pairs the items with the claims
         s = out["sections"]
         first = s["answer"][0]
-        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
+        out |= packed(out["desk"], out["lang"], [first | {"text": "\n".join(filter(None, (read, lead, printed, first["text"])))}, *s["answer"][1:]], s["notes"], s["sources"],
                       s["next"], out["options"])
+    if pageline and out["desk"] == "answer" and (line := page_line(reply.get("claims") or [], out["lang"])):
+        s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
+        out |= packed("answer", out["lang"], s["answer"], [{"text": line, "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
+        out["pageline"] = line  # the page draws it from here when it shows the reply whole (index.html appendAssistant)
+    if n := ((trace.get("turn") or {}).get("left_out") or {}).get("messages"):  # turn.Talk.text
+        s = out["sections"]
+        out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
+    if (trace.get("turn") or {}).get("message_is") == DOES:
+        s = out["sections"]
+        out |= packed(out["desk"], out["lang"], s["answer"], [{"text": NOT_APPROVED[out["lang"]], "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
     if warned(question, trace):
-        warning = SAFETY[out["lang"]]
+        warning = safety(out["lang"], trace)
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}
     return out
 
@@ -732,6 +843,8 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         return packed("sales", lg, [text], nxt=["請按「轉人工」建立工單，由業務人員回覆。" if zh else
                                                "Press 轉人工 and create a ticket (建立工單) for our sales team."])
     if status == "answer":
+        shown = [TICKET[lg]] if (reply.get("trace") or {}).get("showrow") else []  # the row alone may not settle it
+        person = [TICKET[lg]] if nxt in ("handoff", "business") else shown
         ask = ((reply.get("trace") or {}).get("cases") or {}).get("ask")  # A2: the cases are listed, the customer says which
         if ask:
             reply = reply | {"reply": "\n".join(x for x in text.split("\n") if x != ask)}
@@ -739,15 +852,15 @@ def _layout(reply: dict, question: str, again: dict | bool | None) -> dict:
         if got is None:  # another layout (the reasoning entry): the reply whole, its own citations inside
             got = [text], [], []
         if ask:
-            return packed("answer", lg, *got, [ask] + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
+            return packed("answer", lg, *got, [ask] + person)
         state = reply.get("state") or {}
         if nxt == "ask_product" or not state.get("inferred") and len(state.get("candidates") or []) > 1:  # one value per series
-            return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."],
+            return packed("answer", lg, *got, ["告知型號可以查得更準。" if zh else "Tell me your model for a more precise answer."] + shown,
                           options(reply))
         more = (["若您使用其他型號，請直接輸入型號。"] if zh else ["If you use another model, type it."]) \
             if (reply.get("state") or {}).get("inferred") else \
             (["要查其他型號或項目，請直接輸入。"] if zh else ["To look up another model or item, just type it."])
-        return packed("answer", lg, *got, more + ([TICKET[lg]] if nxt in ("handoff", "business") else []))
+        return packed("answer", lg, *got, more + person)
     if reply.get("route") == "hr_handoff":
         head, notes, sources = tables(reply)
         if (reply.get("handoff") or {}).get("printed"):  # DEXRAG_HRANSWER: the tables are the reply; a person only when they do not settle it

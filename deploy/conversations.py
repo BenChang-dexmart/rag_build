@@ -80,7 +80,8 @@ class Conversations:
         for sg in logstore.segments(logs):
             recs = logstore.read_records(sg.path)[0]
             for x in recs:
-                self.add(x, recs[0]["segment"])
+                if "segment" in recs[0]:  # else its checkpoint is damaged: read_at cannot find a record of it
+                    self.add(x, recs[0]["segment"])
 
     def mine(self, u: dict, cid) -> dict | None:
         x = self.c.get(cid) if isinstance(cid, str) else None

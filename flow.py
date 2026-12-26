@@ -54,15 +54,16 @@ SALES_WORD = re.compile(
 HANDOFF_LINE = {"zh": "這部分需要工程部確認，建議轉給工程部。", "en": "This part needs confirmation from our engineering team."}
 
 
-def messages(question: str, fact: dict, prompt: Path = PROMPT) -> list[dict]:
-    """The controller's single request: the question, the fact reply (without mvp4.CAPPED, for the customer only) and its claims."""
+def messages(question: str, fact: dict, prompt: Path = PROMPT, chat: str | None = None) -> list[dict]:
+    """The controller's single request: the question, or the chat the answer was written from (DEXRAG_CHATWRITE), the fact reply (without
+    mvp4.CAPPED, for the customer only) and its claims."""
     reply = fact.get("reply") or ""
     for line in mvp4.CAPPED.values():
         reply = reply.replace("\n" + line, "")
     claims = "\n".join(
         f"{i}. {c.get('text', '')} [{c.get('title') or c.get('doc_id') or ''} p.{'-'.join(map(str, c.get('pages') or []))}]"
         for i, c in enumerate(fact.get("claims") or [], 1)) or "(none)"
-    user = (f"Question: {asked.plain(question)}{mvp4.likely(question)}\nFact route status: {fact.get('status')}\n"
+    user = ((f"Question: {asked.plain(question)}{mvp4.likely(question)}" if chat is None else chat) + f"\nFact route status: {fact.get('status')}\n"
             f"Fact route reply:\n{reply[:1500]}\nVerified claims:\n{claims}")
     return [{"role": "system", "content": prompt.read_text("utf-8")}, {"role": "user", "content": user}]
 
@@ -121,17 +122,17 @@ def lookup_only(question: str, fact: dict, ctl: dict) -> tuple[dict, dict]:
     return dict(fixed(done, question, fact)), {**ctl, "next": done, "reason": f"{ctl['reason']} | {ctl['next']} not run: lookup only"}
 
 
-def control(engine, question: str, fact: dict, prompt: Path = PROMPT, detail: bool = False) -> dict:
+def control(engine, question: str, fact: dict, prompt: Path = PROMPT, detail: bool = False, chat=None) -> dict:
     """{"next", "reason"}: temperature 0, thinking off, as the measurement ran it. A failed call is finish. detail: the
     request also asks what is missing (PROMPT_DETAIL); "missing" is there when something is."""
     import llm1_host
     template = llm1_host.MODELS.get(engine.model_name, {}).get("template", {"enable_thinking": False})
     try:
-        request, schema = messages(question, fact, prompt), SCHEMA
-        if detail:
-            request[0]["content"] += "\n" + PROMPT_DETAIL.read_text("utf-8")
-            schema = SCHEMA_DETAIL
-        return parse(reason.endpoint_llm(request, schema, engine.llm_url, engine.llm_model, template))
+        def request(text=None):
+            system, user = messages(question, fact, prompt, text)
+            return [system | {"content": system["content"] + "\n" + PROMPT_DETAIL.read_text("utf-8")} if detail else system, user]
+        return parse(reason.endpoint_llm(chat.put_in(request, 0, reading=False)[0] if chat else request(), SCHEMA_DETAIL if detail else SCHEMA,
+                                         engine.llm_url, engine.llm_model, template))
     except Exception as exc:  # noqa: BLE001 — endpoint down, timeout, a body cut short, a reply that is no completion:
         # whatever it is, the fact reply stands (review 2026-11-11: http.client errors and TypeError are not OSError)
         return {"next": "finish", "reason": "controller_failed", "error": type(exc).__name__}
@@ -150,36 +151,41 @@ def alarm_lookup(engine, question: str, fact: dict) -> bool:
         return False
 
 
-def choose(engine, question: str, fact: dict, reference: bool = False) -> dict:
+def choose(engine, question: str, fact: dict, reference: bool = False, chat=None) -> dict:
     """The controller's choice for this fact reply: {"next", "reason", ...}. v2 with the alarm_lookup rule; reference:
     v1, the prompt step 1 measured, without the rule."""
-    ctl = control(engine, question, fact, PROMPT) if reference else control(engine, question, fact, PROMPT_V2, needs_detail(question, fact))
+    ctl = control(engine, question, fact, PROMPT) if reference else control(engine, question, fact, PROMPT_V2, needs_detail(_asked(question, chat), fact), chat)
     if not reference and ctl["next"] == "finish" and alarm_lookup(engine, question, fact):
         ctl = {"next": "diagnosis", "reason": ctl["reason"] + " | rule: alarm number with a graph row, fact route gave no answer"}
     return ctl
 
 
-def ask(engine, question: str, reference: bool = False, fact: dict | None = None, ctl: dict | None = None) -> dict:
+def _asked(question: str, chat) -> str:
+    """What the rules on the wording of a question read: with a chat the latest message as typed too, for a word the question has lost."""
+    return f"{chat.latest}\n{question}" if chat else question
+
+
+def ask(engine, question: str, reference: bool = False, fact: dict | None = None, ctl: dict | None = None, chat=None) -> dict:
     """The single entry: the chosen version (v2), or v1 with reference=True; item 13's rule holds for both. fact / ctl:
     a fact reply and a choice the caller already has (the step 2 measurement and its replay); either one absent is
-    computed as the service does."""
+    computed as the service does. chat: DemoEngine.ask."""
     t0 = time.perf_counter()
     if fact is None:
-        fact = engine._ask_fact(question)
+        fact = engine._ask_fact(question, **({"chat": chat} if chat else {}))
     shown = fact
     if os.getenv("DEXRAG_HR") == "1":
         import hr
-        shown = hr.apply(fact, hr.mvp4.lang(question), question)
+        shown = hr.apply(fact, hr.mvp4.lang(question), _asked(question, chat))
         if shown is not fact and shown["status"] != "answer":
             return shown
     if getattr(engine, "replay", None) is not None:  # a replay engine has stored fact replies and no model to ask
         return shown
     c0 = time.perf_counter()
     if ctl is None:
-        ctl = choose(engine, question, fact, reference)
+        ctl = choose(engine, question, fact, reference, chat)
     controller_s = time.perf_counter() - c0
     detail = ctl.get("missing") if ctl["next"] in ("finish", "diagnosis", "ask_product") else None
-    if ctl["next"] == "business" and not SALES_WORD.search(question):
+    if ctl["next"] == "business" and not SALES_WORD.search(_asked(question, chat)):
         ctl = {**ctl, "next": "finish", "reason": f"{ctl['reason']} | business not taken: no sales word in the question"}
     choice = ctl["next"]
     if choice in FURTHER and os.getenv("DEXRAG_HR") == "1":
@@ -214,5 +220,5 @@ def ask(engine, question: str, reference: bool = False, fact: dict | None = None
     reply["timings"] = {**reply.get("timings", {}), "fact_s": fact.get("timings", {}).get("total_s"),
                         "controller_s": round(controller_s, 4), "total_s": round(time.perf_counter() - t0, 4)}
     if os.getenv("DEXRAG_HR") == "1":  # the reply as it goes out; the fact reply was checked above; DEXRAG_HRANSWER: its tables go last
-        return hr.apply(reply, hr.mvp4.lang(question), question)
+        return hr.apply(reply, hr.mvp4.lang(question), _asked(question, chat))
     return reply

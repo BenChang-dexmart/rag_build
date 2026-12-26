@@ -97,6 +97,10 @@ class TestFailures(Browser):
     def test_conversations(self):
         self.drive(["conversation_taken_off_the_list", "opening_a_conversation"])
 
+    def test_the_button_under_the_reply_to_an_accident(self):
+        reply = desk.front_reply("danger", "LC1 的端子腳壓斷了") | desk.not_an_accident("LC1 的端子腳壓斷了", None) | {"request_id": "r1", "ticket_offer": "engineering"}
+        self.drive(["an_accident_that_is_none"], accident=reply)
+
     def test_what_stands_out(self):
         self.drive(["one_filled_button", "wide_table_and_growing_input_on_a_phone", "the_selected_quote_is_bold"])
 

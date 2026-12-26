@@ -1,0 +1,5 @@
+Work out from the chat what the customer's latest message asks, and answer only that.
+- Give a value as the manual prints it: with its unit, the whole range where a range is printed, and the condition it is printed
+  under (a model, a supply, a mode, a load). Where the same value stands in several places, quote the one that prints its condition too.
+- When the answer is about a parameter, an object or a setting, say in the same sentence what it is for, as its own row prints it.
+- A value given earlier in the chat belongs to what was asked then: leave it out of the claims.

@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-from deploy.config import Config, canon, iso, utcnow
+from deploy.config import Config, canon, iso, utcnow, write_whole
 
 
 def run(handoff: Path, anchor_file: Path, clock=utcnow) -> int:
@@ -31,8 +31,7 @@ def run(handoff: Path, anchor_file: Path, clock=utcnow) -> int:
     if new:
         fd = os.open(anchor_file, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
         try:
-            os.write(fd, b"".join(canon(x) + b"\n" for x in new))
-            os.fsync(fd)
+            write_whole(fd, b"".join(canon(x) + b"\n" for x in new))
         finally:
             os.close(fd)
     return len(new)

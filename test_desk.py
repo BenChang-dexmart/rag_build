@@ -355,6 +355,18 @@ def test_contact_lines_are_shown_only_when_filled():
     assert desk.front_reply("hello", "你好", contact)["sections"]["notes"] == []
 
 
+def test_nothing_to_look_up_holds_back_what_was_not_looked_up_whatever_the_message_was():
+    for lg, said in (("zh", ("謝謝", "那我先把線剪掉", "我去看標籤")), ("en", ("thanks a lot", "I will cut the wire then", "one moment"))):
+        (text,) = {desk.front_reply("nothing", q)["text"] for q in said}
+        assert text == {"zh": "【答案】\n這一則訊息沒有要查的項目，所以沒有查手冊。\n\n【下一步】\n"
+                              "・如果您正要接線、改設定或動到機器，請把要做的動作寫成問題，我會查手冊怎麼規定；沒有查過的做法請先不要進行。\n"
+                              "・要查規格、參數、警報或接線，請直接輸入問題。",
+                        "en": "[Answer]\nThere was nothing to look up in this message, so the manuals were not searched.\n\n[Next step]\n"
+                              "・If you are about to do any wiring, change a setting or work on the machine, type what you want to do as a question and I will "
+                              "look up what the manuals say. Please do not do it before it has been looked up.\n"
+                              "・To look up a specification, a parameter, an alarm or the wiring, just type the question."}[lg]
+
+
 def test_an_open_question_survives_small_talk():
     st = {"pending": "電壓多少", "candidates": [], "inferred": False}
     assert desk.front_reply("unclear", "？？", None, st)["state"] == st
