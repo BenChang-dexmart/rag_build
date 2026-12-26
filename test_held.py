@@ -73,6 +73,85 @@ def test_a_language_that_was_asked_for_in_words_the_rules_know_is_marked_as_befo
         assert turn.in_reply_language("What is CN3 of the DEV?", codes).endswith("回答）")
 
 
+# a wish for one question: (the wish, a later message in the other language, the reading in the language of the wish, the reading in the other one)
+ZH, EN = ("那重量呢", "DEV 的重量", "What is the weight of the DEV?"), ("and the weight", "What is the weight of the DEV?", "DEV 的重量")
+ONE_QUESTION = [("那外殼呢 這題請用英文回答", ZH), ("這一題麻煩用英文回 要給客戶看", ZH), ("外殼呢？這個問題用英文回答", ZH), ("Answer this question in Chinese please", EN),
+                ("the housing, this one in Chinese", EN)]
+CARRIED_ON = [("這題請用英文回答，之後都用英文", ZH), ("從這題開始請用英文回答", ZH), ("請用英文回答", ZH), ("this question in Chinese please, and all the rest", EN)]
+
+
+def after(*said, held=True, state=None, open_=0, last="DEV 的外殼"):
+    """The language the reading of a message ends in, by what the customer had typed before it."""
+    chat_ = {"rows": [[turn.CUSTOMER, x] for x in said], "said": [[x, x] for x in said], "state": state, "last": last, "open": open_} | ({"held": {}} if held else {})
+    return lambda typed, reading: desk.lang(turn.in_reply_language(reading, {"question": typed, "chat": chat_}))
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_a_wish_for_one_question_ends_with_it(on):
+    for before in ("DEV 的外殼", "DEV housing"):
+        for wish, (typed, same, other) in ONE_QUESTION:
+            for more in ((), (wish,), (typed,)):
+                got = after(before, wish, *more, held=on)
+                assert got(typed, same) == got(typed, other) == desk.lang(typed) != asked.language(wish)[0], (before, wish, more)
+        for wish, (typed, same, other) in CARRIED_ON:
+            got = after(before, wish, held=on)
+            assert got(typed, same) == got(typed, other) == asked.language(wish)[0] != desk.lang(typed), (before, wish)
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_a_wish_for_one_question_leaves_the_one_before_it_and_the_message_itself(on):
+    typed, same, other = ZH
+    assert after("請用英文回答", "這題請用中文回答", held=on)(typed, same) == "en"  # the older wish was for all that follows
+    for wish, (_, *readings) in ONE_QUESTION:  # the message itself is answered in the language it asks for
+        if want := asked.language(wish)[0]:
+            assert {after("DEV 的外殼", held=on)(wish, x) for x in readings} == {want}
+    # a complaint: 請用中文回答 stands in a sentence of its own and may be meant for all that follows
+    complaint = "為什麼這題用英文回我？請用中文回答"
+    for before in (["這題請用英文回答"], ["請用英文回答"]):
+        assert {after(*before, held=on)(complaint, x) for x in (same, other)} == {after(*before, complaint, held=on)(typed, x) for x in (same, other)} == {"zh"}
+    # in words no rule reads, but on a language: as before
+    assert after("DEV 的外殼", "這題請用英文回答", held=on)("那重量呢 一樣用英文", same) == "en"
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_it_holds_until_our_ask_back_about_it_is_answered(on):
+    wish, waits = "外殼呢 這題請用英文回答", {"pending": "外殼呢", "candidates": ["DEV", "EV"], "inferred": False}
+    for typed in ("DEV", "就是那台紅色的 DEV"):
+        assert after(wish, held=on, state=waits, open_=1)(typed, "DEV 的外殼") == "en"
+        assert after(wish, "謝謝", held=on, state=waits, open_=2)(typed, "DEV 的外殼") == "en"
+        assert after(wish, "那重量呢", held=on, state=waits, open_=1, last="重量")(typed, "DEV 的重量") == "zh"  # the ask-back is about the message after it
+    assert after(wish, held=on, last="What is the housing?")("CN3", "What is CN3?") == "en"  # a code has no language: that of the question before it
+
+
+def test_the_check_takes_a_later_reading_in_the_language_of_its_message():
+    for wish, (typed, same, other) in ONE_QUESTION:
+        chat_ = turn.chat([talked(f"DEV 的{ITEM}"), talked(wish)], wish, None)
+        names = turn.named(chat_["said"], typed, {})
+        assert turn.check(same, "same", ["DEV"], typed, chat_, names, {}, wish)[1] is None, wish
+        chat_ = turn.chat([talked(f"DEV 的{ITEM}"), talked(CARRIED_ON[2][0])], wish, None)
+        assert turn.check(ZH[1], "same", ["DEV"], ZH[0], chat_, names, {}, wish)[1] == turn.NOT_WISHED
+
+
+def talked(typed, kind="answer", route="lookup"):
+    return {"question": typed, "question_asked": typed, "status": "ok", "route_kind": route, "view": {"body": {"desk": kind, "sections": {"answer": [{"text": "x"}]}}}}
+
+
+def test_the_chat_counts_the_messages_an_ask_back_may_be_about():
+    answered, asks, thanks = talked("a"), talked("b", "model"), talked("謝謝", "nothing", "desk_nothing")
+    for recs, n in (([answered], 0), ([asks], 1), ([answered, asks], 1), ([asks, asks], 2), ([asks, thanks], 2), ([asks, answered], 0), ([asks, answered, asks, thanks], 2)):
+        assert turn.chat(recs, None, None)["open"] == n
+
+
+def test_at_the_service_the_replies_are_chinese_again(held):
+    for on in (False, True):
+        svc = held(on, DEXRAG_CHATWRITE="1")
+        svc.engine.answers = ()
+        svc.engine.ask = lambda q, mode=None, chat=None, ask=svc.engine.ask: ask(q, mode)
+        for reading in ("What is the weight of the DEV?", "DEV 的重量"):
+            said_after(svc, [f"DEV 的{ITEM}", "那外殼呢 這題請用英文回答"], "那重量呢", {"question": reading})
+            assert desk.lang(svc.engine.asked[0]) == "zh", (on, svc.engine.asked)
+
+
 # --- 2: only the desk has replied so far ---
 @pytest.mark.parametrize("first", ["你好", "請幫我轉真人"])
 def test_what_was_said_to_the_desk_is_read_too(held, first):

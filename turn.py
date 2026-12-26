@@ -87,7 +87,7 @@ def chat(records: list[dict], last: str | None, state: dict | None) -> dict:
     `rows`: what the model reads, the customer's lines as typed. For the program alone: `latest`, our latest reply, passing over those
     of the front desk (你好, 謝謝, nothing to look up), which leave what is spoken of as it is; a confirmed fact is an answer. And
     `said`, for each message of the customer: as typed, then what was looked up for it (it has the product the customer agreed to;
-    of a short one with the question beside it, both)."""
+    of a short one with the question beside it, both). `open`: how many of the last messages the ask-back that waits may be about."""
     rows, said, latest = [], [], ""
     for r in records:
         looked, route = r.get("question_asked") or "", r.get("route_kind") or ""
@@ -97,7 +97,8 @@ def chat(records: list[dict], last: str | None, state: dict | None) -> dict:
             latest = rows[-1][1]
     while sum(len(text) for _, text in rows) > CHARS:
         del rows[0]
-    return {"rows": rows, "latest": latest, "said": said, "last": last, "state": state, "asks": _asks(records[-1])}
+    open_ = next((n for n, r in enumerate(reversed(records)) if not _asks(r) and not (r.get("route_kind") or "").startswith("desk_")), len(records))
+    return {"rows": rows, "latest": latest, "said": said, "last": last, "state": state, "asks": _asks(records[-1]), "open": open_}
 
 
 def whole(records: list[dict], latest: str) -> dict:
@@ -244,10 +245,29 @@ def _asks_the_same_name(question: str, state: dict) -> bool:
     return bool(again and again.ask and {w.casefold() for w in again.typed} & {w.casefold() for w in waits.typed})
 
 
-def _wished(words: str, rows: list) -> str | None:
-    """The language the customer asked to be answered in last."""
-    typed = (words, *(x for who, x in reversed(rows) if who == CUSTOMER))
-    return next((want for x in typed if (want := asked.language(x)[0] or asked.language_alone(asked.half(x)))), None)
+_ONE_QUESTION = re.compile(r"這一?題|這個問題|這則|這句|\bthis (?:question|one)\b", re.I)
+_AND_ON = re.compile(r"之後|以後|接下來|後面|往後|都|一律|開始|從這|其[他它餘]|\b(?:from (?:now|here) on|from this|starting|all|always|later|rest)\b", re.I)
+
+
+def _for_one_question(text: str) -> bool:
+    """A message that names a language for one question and says nothing of those after it. Not where it names two languages, or one in a
+    sentence of its own (為什麼這題用英文回我？請用中文回答): that may be meant for all that follows."""
+    said = [(x, m) for x in re.split(r"[。！!？?；;]|\.\s", text) if (m := [*re.finditer(asked._LANGUAGE, x, re.I)])]
+    return len({one.lastgroup for _, m in said for one in m}) == 1 and all(_ONE_QUESTION.search(x) for x, _ in said) and not _AND_ON.search(text)
+
+
+def _of_a_language(words: str, earlier: list[str], chat_: dict) -> list[tuple[str, bool]]:
+    """The messages that name a language, this one (`words`) first, then `earlier` from the newest on, each with whether it holds for this one.
+    An earlier one for one question alone does not, but while our ask-back about it waits, or where this message names a language too
+    (一樣用英文: the rules may not know the words)."""
+    names = lambda x: re.search(asked._LANGUAGE, asked.half(x), re.I)  # noqa: E731
+    open_ = len(earlier) if names(words) else chat_.get("open", len(earlier)) if desk.asks_made(chat_.get("state")) else 0
+    return [(x, n <= open_ or not _for_one_question(asked.half(x))) for n, x in enumerate((words, *reversed(earlier))) if names(x)]
+
+
+def _wished(named_: list[tuple[str, bool]]) -> str | None:
+    """The language the customer asked to be answered in last. `named_`: _of_a_language."""
+    return next((want for x, holds in named_ if holds and (want := asked.language(x)[0] or asked.language_alone(asked.half(x)))), None)
 
 
 NOT_WISHED, IN_A_LANGUAGE, BACK = "not the language asked for", "a language is asked for", "goes back"
@@ -311,7 +331,7 @@ def check(question: str, other: str, about: list[str], words: str, chat_: dict, 
         return question, "empty" if not question else "too long"
     if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in (desk._bare(x) for said in chat_["said"] for x in said):
         return question, "an old question called new"
-    wished = _wished(words, chat_["rows"])
+    wished = _wished(_of_a_language(words, [x for who, x in chat_["rows"] if who == CUSTOMER], chat_))
     searched_only = "whole" in chat_  # DEXRAG_CHATWRITE: no reply is written from the question, so its language and its numbers bind nothing
     if not searched_only and desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
         return question, "another language"
@@ -476,9 +496,10 @@ def in_reply_language(question: str, req: dict) -> str:
     """The question to look up, marked with the language of the reply where its own is another one (as asked.follow_up): the one the customer
     asked for last, else that of this message, or of the question before it when this one is only a code or a number."""
     chat_, words = req["chat"], _one_line(req["question"])
-    wished = _wished(words, [[CUSTOMER, typed] for typed, *_ in chat_["said"]])
+    named_ = _of_a_language(words, [typed for typed, *_ in chat_["said"]], chat_)
+    wished = _wished(named_)
     own = not asked.codes_only(words) and re.search(r"[^\W\d_]", words)
-    if "held" in chat_ and not wished:
+    if "held" in chat_ and not wished and not (named_ and not named_[0][1]):  # not where the newest word on a language was for one question
         typed = {desk.lang(x) for x in (words, *(said[0] for said in chat_["said"])) if not asked.codes_only(x) and re.search(r"[^\W\d_]", x)}
         if typed and desk.lang(question) not in typed:
             return question  # a language the customer has never typed can only come from a wish
