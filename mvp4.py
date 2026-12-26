@@ -155,6 +155,11 @@ def bearing_on() -> bool:
     return os.environ.get("DEXRAG_BEARING") == "1"
 
 
+def saycond_on() -> bool:
+    """DEXRAG_SAYCOND=1: the writing step is told to say the condition its own quote prints (saycond.txt); nothing else changes."""
+    return os.environ.get("DEXRAG_SAYCOND") == "1"
+
+
 def routes(qs: list[dict]) -> dict[str, list[str]]:
     """Question id -> routed products: the rule analyzer (DEXRAG_ROUTE=rule) or the gemma ID outputs."""
     if RULE:
@@ -548,6 +553,7 @@ def told(question: str) -> str:
 
 
 NO_ANSWER = '- "status": "insufficient" with "claims": [] when the passages do not answer the question.\n'  # a line of the system prompts; bearing.txt follows it
+SEPARATE = "   condition as separate claims.\n"  # the end of their rule 3; saycond.txt follows it
 SCREENSHOT = "\n截圖上的值是畫面顯示，不是規格、預設或建議值。"
 
 
@@ -560,7 +566,8 @@ def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool 
     """rows (C, the fact route with DEXRAG_ROWNUM=1): the row tags in the passages and the system prompt naming the
     row form; S1 and the passage budget call this without them. cases (A2, DEXRAG_CASES=1): the system prompt with the
     third way out. chat (DEXRAG_CHATWRITE, turn.Talk.text): it stands where the question stood, which then only gives the language.
-    compare: the system prompt of CHAT_SCHEMA. DEXRAG_BEARING adds bearing.txt to the two prompts without rows and cases."""
+    compare: the system prompt of CHAT_SCHEMA. DEXRAG_BEARING adds bearing.txt, DEXRAG_SAYCOND saycond.txt
+    to the two prompts without rows and cases."""
     tags = [[t for t, _ in lines] for lines in _tagging(chunks)] if rows else [None] * len(chunks)
     passages = "\n\n".join(block(i, c, t) for (i, c), t in zip(enumerate(chunks, 1), tags))
     name = "Traditional Chinese" if lang(question) == "zh" else "English"
@@ -573,6 +580,8 @@ def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool 
     said = (PROMPTS / system).read_text("utf-8").replace("{{LANG_NAME}}", name)
     if bearing_on() and not (rows or cases):
         said = said.replace(NO_ANSWER, NO_ANSWER + (PROMPTS / "bearing.txt").read_text("utf-8"), 1)
+    if saycond_on() and not (rows or cases):
+        said = said.replace(SEPARATE, SEPARATE + (PROMPTS / "saycond.txt").read_text("utf-8"), 1)
     return [{"role": "system", "content": said
              + (SCREENSHOT if evctx() else "")},
             {"role": "user", "content": user}]
