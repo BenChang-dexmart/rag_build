@@ -1336,6 +1336,7 @@ def _checked(claim: dict, chunks: list[dict], question: str = "", *, route: str 
     in_q = {plural_key(t) for t in NUM_UNIT_I.findall(question)}  # PH-8: 48v, 48 V and 48VDC in a question are one number
     in_q |= {m[0].lower() for m in HEX_RX.finditer(question)}
     in_q |= {t + "h" for t in in_q if t.isdigit()}  # "FC 10" in a question is function code 10h
+    in_q |= {"0x" + t[:-1] for t in in_q if re.fullmatch(r"\d[0-9a-f]*h", t)}  # 0x95 is another way to write 95h
     if not quote or not has(quote, mvp_index.ws(c["text"])):
         hits = pair_rows(claim["quote"], chunks[claim["passage"] - 1]["text"]) if evquote() else []
         if not hits:

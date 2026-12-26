@@ -32,7 +32,7 @@ import door
 import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -539,21 +539,23 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
 
     def chat_of(u: dict, talk: dict | None, q: str, st, hurt: bool) -> dict | None:
         """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
-        nothing was asked before, the turn may report an accident (`hurt`: it is looked up by itself), a model was picked under an
-        older reply of the page (it answers that question, not the last one), or the records cannot be read. A redacted
+        nothing was asked before (with DEXRAG_HELD: nor said to the front desk), the turn may report an accident (`hurt`: it is looked up by
+        itself), a model was picked under an older reply of the page (it answers that question, not the last one), or the records cannot be read. A redacted
         record is left out, and so is `last` when it is that one's."""
         pending = (st or {}).get("pending")
-        if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending) or hurt:
+        if not turn_on(t48c) or talk is None or not (talk["last"][1] or pending or held_on(t48c)) or hurt:
             return None
         try:
             recs = told(u, talk)
+            if not (talk["last"][1] or pending or any(str(r.get("route_kind")).startswith("desk_") for r in recs)):
+                return None
             ts, last = talk["last"]
             left = next((r["view"]["body"].get("state") or {} for r in reversed(recs) if (r["ts_start"], r.get("question_asked")) == (ts, last)), None)
             if left is None:
                 last, left = None, {}
             if not recs or pending and pending not in (last, left.get("pending")):
                 return None
-            return turn.chat(recs, last, st) | ({"whole": turn.whole(recs, q)} if chatwrite_on(t48c) else {})
+            return turn.chat(recs, last, st) | ({"whole": turn.whole(recs, q)} if chatwrite_on(t48c) else {}) | ({"held": turn.held(recs)} if held_on(t48c) else {})
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 
@@ -604,7 +606,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             taken = None
         cid = data.get("conversation_id") if talks is not None else None
         talk = talks.mine(u, cid) if cid is not None else None
-        read, call, person, asks_person = {"after_all": True} if doors and after_all else None, None, False, False
+        read, call, person, asks_person, or_person = {"after_all": True} if doors and after_all else None, None, False, False, False
         if doors and not after_all and not fixed and why in (None, "chars"):  # before the 404, the limits and the worker's queue: an accident waits for none of them
             read, call = at_the_door(u, talk, q, taken == "danger")
             if read["said"] == "accident":
@@ -614,7 +616,10 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if read["said"] == "person" and taken in (None, "human", "sales"):
                 person = not door.about_a_machine(q)
                 asks_person = not person
-            if person:
+            # DEXRAG_HELD: the label alone wants a person, no rule of the desk does: a message the chat makes a question for the manuals is looked up
+            if person and held_on(t48c) and why is None and taken is None and not (desk.TRADE.search(q) or desk.danger(q)) and chat_of(u, talk, q, st, False):
+                asks_person = or_person = True
+            elif person:
                 taken = "sales" if taken == "sales" or desk.TRADE.search(q) else "human"
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
@@ -672,6 +677,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 last = talk["last"][1] if talk else None  # from the conversation's own records, never from the page
                 ask_st = {"last": last} if last else None
             chat = chat_of(u, talk, q, st, hurt)
+            if or_person:
+                chat = (chat or {}) | {"person": True}
             # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places
             seated = limiter.enter(login, max(1, (t48c["concurrency"] + t48c["queue_depth"]) // 2))
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
@@ -692,9 +699,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 resp = {"status": "error", "error_class": "error_timeout"}  # answered, but over the budget
             s_ = resp.get("status", "error")
             lat |= resp.get("timing") or {}
+            handed = or_person and (s_ != "ok" or resp["reply"].get("status") == "person")  # it asks nothing, or nobody could look
             rec |= {"status": s_ if s_ in ("ok", "rejected_input", "rejected_busy", "refused_guard") else "error",
                     "error_class": resp.get("error_class")}
-            if s_ == "ok":
+            if handed:
+                rec |= {"error_class": None, "trace": ((resp.get("reply") or {}).get("trace") or {}) | {"door": read}}
+                body = front_door(rec, "human", q, st, True)
+            elif s_ == "ok":
                 reply = resp["reply"]
                 if read:
                     reply = {**reply, "trace": {**(reply.get("trace") or {}), "door": read}}
@@ -712,7 +723,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 elif desk_c is not None:
                     new = ((reply.get("trace") or {}).get("turn") or {}).get("other") == "new"  # turn.read: the question that waited is not this one
                     again = st if st and st.get("pending") and not new and resp["question"].strip() != raw_text.strip() else None
-                    body |= say(desk.layout(reply, resp["question"], again=again, pageline=pageline_on(t48c)))
+                    body |= say(desk.layout(reply, resp["question"], again=again, pageline=pageline_on(t48c), held=held_on(t48c)))
                     if rec["outcome"] == "answer" and (rec["flow"] or {}).get("next") == "business":  # facts and a sales line
                         body["ticket_offer"] = "sales"
                     if "warning" in body:  # it may be an accident: a person is one press away

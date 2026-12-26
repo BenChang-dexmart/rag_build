@@ -10,6 +10,8 @@ under the chat as our reading of it. With DEXRAG_OWNWORDS=1 the model first says
 take(...): one reply of the model, read and checked: what it may not guess. A question that does not pass goes back to the model once,
 with the reason; it is looked up as the model writes it or not at all. Only the names of the products it says the message is about are
 put behind it by the program, where the model left them out.
+With DEXRAG_HELD=1 (docs/briefs/2026-12-26/followups-spec.md; `held` in the chat) what is read here is the one record of the conversation: the steps behind it go
+by it (the language, the question of a reply that calls itself not understood, small talk after an ask-back, the product, a wish for a person).
 Whatever is not used, for any reason, goes the way it goes without the switch (deploy/worker.py)."""
 from __future__ import annotations
 
@@ -28,7 +30,7 @@ from deploy.config import MAX_MODEL_LEN
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
 PROMPT_OWN = PROMPT.with_name("turn_own.txt")  # DEXRAG_OWNWORDS: one decision more, before the question
 KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", desk.DOES, "thanks, waits or small talk"]
-SMALL_TALK, NO_PRODUCT = KINDS[-1], "no product"
+SMALL_TALK, REPLIES, NO_PRODUCT = KINDS[-1], KINDS[1], "no product"
 CHARS = 16000  # of the chat the model reads (deploy/config.py MAX_MODEL_LEN); the oldest messages go first, whole
 TIMEOUT_S, MAX_TOKENS = 45, 500  # of one call; there are two at most. Beside other work: 10 s at the median, 24 s at 90 %, 45 s at most (227 calls, 2026-12-25)
 OWN_TOKENS = 200  # more, for the words that are copied with DEXRAG_OWNWORDS; the longest of the 484 replies of host run 8 has about 270 in all
@@ -96,6 +98,15 @@ def chat(records: list[dict], last: str | None, state: dict | None) -> dict:
 def whole(records: list[dict], latest: str) -> dict:
     """DEXRAG_CHATWRITE: the chat for the writing step: each message as typed with the reply as it stood on the page, then this message."""
     return {"before": [[r["question"], r["view"]["body"].get("text") or "(no answer)"] for r in records], "latest": latest}
+
+
+def held(records: list[dict]) -> dict:
+    """DEXRAG_HELD: {"about": the products of the newest reading that was used and has one, "message": its number}; {} for none."""
+    for n, r in reversed([*enumerate(records, 1)]):
+        note = (r.get("trace") or {}).get("turn") or {}
+        if note.get("used") and note.get("message_is") != SMALL_TALK and (about := [x for x in note.get("about") or () if x != NO_PRODUCT]):
+            return {"about": about, "message": n}
+    return {}
 
 
 # --- what this step leaves to the rules (worker) ------------------------------------------------------------------------
@@ -324,6 +335,7 @@ class Taken(NamedTuple):
     question: str = ""  # to look up; empty: nothing, or it is not understood
     why: str | None = None  # it is not used
     carries: dict = {}  # _carried
+    understood: bool = True  # as the model says
 
 
 def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = None) -> Taken:
@@ -342,7 +354,11 @@ def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = 
             why = IN_A_LANGUAGE  # where no rule sees a wish, the model may stay with it
         return out._replace(other="none", why=why)
     if not got["understood"]:
-        waits = chat_["asks"] and desk.asks_made(state)
+        waits, out = chat_["asks"] and desk.asks_made(state), out._replace(understood=False)
+        if "held" in chat_ and other == "same" and kind != REPLIES and desk._bare(question) not in ("", desk._bare(words), desk._bare(state.get("pending") or "")):
+            full, left = check(question, other, about, words, chat_, names, state, state.get("pending") or chat_["last"] or "")
+            if not left:  # it says what the message leaves out. A new question leaves nothing out, and is looked up as typed; what answers us is asked back again
+                return out._replace(question=full)
         return out._replace(why=None if waits and other == "same" and not (first and first.why == NOT_WISHED) else "not understood")
     question, why = check(question, other, about, words, chat_, names, state, state.get("pending") or chat_["last"] or "")
     return out._replace(question=question, why=None if first and why == NOT_WISHED else why)  # it was told, or is right in all else
@@ -427,6 +443,10 @@ def in_reply_language(question: str, req: dict) -> str:
     chat_, words = req["chat"], _one_line(req["question"])
     wished = _wished(words, [[CUSTOMER, typed] for typed, *_ in chat_["said"]])
     own = not asked.codes_only(words) and re.search(r"[^\W\d_]", words)
+    if "held" in chat_ and not wished:
+        typed = {desk.lang(x) for x in (words, *(said[0] for said in chat_["said"])) if not asked.codes_only(x) and re.search(r"[^\W\d_]", x)}
+        if typed and desk.lang(question) not in typed:
+            return question  # a language the customer has never typed can only come from a wish
     want = wished or desk.lang(words if own else (chat_["state"] or {}).get("pending") or chat_["last"] or "")
     return question if desk.lang(question) == want else f"{asked.plain(question)}（{'請用' if wished else '以'}{asked._IN[want]}回答）"
 
@@ -435,6 +455,13 @@ def recorded(note: dict, reply: dict) -> dict:
     """The note without the line 您要查的是：… where the reply gives what a manual prints: it names the question that was searched with, and the
     answer was written for the customer's own words. Without an answer it tells the customer what was looked for."""
     return {k: v for k, v in note.items() if k != "line"} if reply.get("status") == "answer" or reply.get("route") == "hr_handoff" else note
+
+
+def _spoken_of(chat_: dict, names: Named) -> list[str]:
+    """The products the chat is about now: those of the newest reading, or one that was named after it; without a reading the one named last."""
+    newest = max((names.at[name][-1] for name in names.holds), default=0)
+    since = [name for name in names.holds if names.at[name][-1] == newest > chat_["held"].get("message", 0)]
+    return since or [name for name in chat_["held"].get("about", ()) if name in names.holds]
 
 
 # --- the step (worker) ------------------------------------------------------------------------------------------------
@@ -493,9 +520,22 @@ def read(req: dict, engine) -> Read:
         return Read()
     note = {"used": False}
     try:
-        return _read(req["question"].strip(), req["chat"], req.get("state"), engine, note, req.get("deadline"))
+        got = _read(req["question"].strip(), req["chat"], req.get("state"), engine, note, req.get("deadline"))
     except Exception as e:  # noqa: BLE001 — whatever fails, the turn is read by the rules
-        return Read(note=note | {"why": type(e).__name__})
+        got = Read(note=note | {"why": type(e).__name__})
+    if not got.question and isinstance(req["chat"], dict) and req["chat"].get("person"):  # DEXRAG_HELD: the web process hands it to one
+        return got._replace(reply={"status": "person"})
+    return got
+
+
+def _of_the_same(first: Taken, again: Taken, words: str, chat_: dict, names: Named, state: dict, before: str) -> str | None:
+    """DEXRAG_HELD: the message as typed, about the product spoken of, where the model twice says that it understands nothing and that there is no
+    product, and the chat has one: a message without a model is about the one before (operator 2026-12-25). None: not so, or it does not pass."""
+    lost = all(x.why == "not understood" and x.about == [NO_PRODUCT] for x in (first, again))
+    if "held" not in chat_ or not lost or names.now or not (about := _spoken_of(chat_, names)):
+        return None
+    question, why = check(words, "same", about, words, chat_, names, state, before)
+    return None if why else question
 
 
 def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadline: float | None = None) -> Read:
@@ -507,6 +547,8 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
     if why := _put_in((waiting, last, typed), typed, sent):
         return Read(note=note | {"why": why})
     names = named(chat_["said"], words, state)
+    if chat_.get("person") and not names.holds:
+        return Read(note=note | {"why": "a person"})
     messages, schema = given(chat_, words, names), shape(names, _shown(chat_) if own_on(chat_) else None)
     more = {"max_tokens": MAX_TOKENS + OWN_TOKENS} if own_on(chat_) else {}
 
@@ -534,12 +576,18 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
             got = again
         elif why == NOT_WISHED:  # the language was all that was wrong with the first: it is used
             note["second"] = again.why
+        elif (question := _of_the_same(got, again, words, chat_, names, state, waiting or last)):
+            got = again._replace(about=_spoken_of(chat_, names), question=question)
         else:
             return Read(note=note | {"why": again.why})
     question = got.question
+    if chat_.get("person") and not (question and got.kind == "asks" and got.understood and {*got.about} - {NO_PRODUCT}):
+        return Read(note=note | {"why": "a person", "message_is": got.kind})
     note |= {"used": True, "other": got.other, "message_is": got.kind, "about": got.about, "holds": got.holds} | ({"carries_on": got.carries} if got.carries else {})
     if not question:
         waits = chat_["asks"] and desk.asks_made(state)
+        if waits and "held" in chat_ and got.kind == SMALL_TALK and (says := asked.read_reply(words)).clear and not says.no:  # not 不知道, 沒有
+            return Read(reply=desk.front_reply("nothing", words, None, {"last": last}) | {"state": state}, note=note)  # it waits on
         return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("nothing", words, None, {"last": last}), note=note)
     heard = [x for x in (typed, waiting, last if got.other == "same" else "", question) if x]  # what the safety sentence is decided on (desk.warned)
     note["heard"] = list(dict.fromkeys(heard))
