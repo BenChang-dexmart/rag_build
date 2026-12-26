@@ -213,6 +213,9 @@ def _danger(text: str) -> str | None:
     return "now" if "now" in found else "unsure" if found else None
 
 
+DOES = "says what is or will be done to the machine"  # of turn.KINDS
+
+
 def warned(question: str, trace) -> bool:
     """Whether the safety sentence goes first: the question may report an accident (one that does was looked up because the customer
     said that it is none, NO_ACCIDENT), or, where the model wrote it (turn.read), any of the customer's own words it was made of
@@ -391,12 +394,15 @@ PARTS = ("answer", "notes", "sources", "next")
 CANNOT = {"zh": "目前無法確認：", "en": "Cannot be confirmed yet: "}
 CONTACT = {"zh": {"phone": "電話", "email": "信箱", "hours": "服務時間", "reply_time": "回覆時間"},
            "en": {"phone": "Phone", "email": "E-mail", "hours": "Service hours", "reply_time": "Reply time"}}
-SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責人。無法安全斷電時，請直接離開。",
+SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責人。無法安全斷電時，請直接離開。有人受傷或受困時，請立即撥打 119。",
           "en": "Switch off the power, move everyone away from the equipment and tell the person in charge on site now. "
-                "If the power cannot be switched off safely, leave at once."}
+                "If the power cannot be switched off safely, leave at once. If someone is hurt or trapped, call the emergency services now (119 in Taiwan)."}
 # in its place when the model has read the message, with the chat, as no accident (door.py): should it be wrong, this is still seen first
 IF_NOW = {"zh": "如果設備現在正在冒煙、漏電或有人受傷，請先斷電、離開並通知負責人。",
           "en": "If the equipment is smoking or giving shocks right now, or someone is hurt, first switch off the power, move away and tell the person in charge."}
+# the first note of a reply to a message that says what is or will be done to the machine, by the model's reading (turn.py)
+NOT_APPROVED = {"zh": "這裡只查手冊寫了什麼，不代表您說的這個動作可以照做。動手前請先停機，並請現場負責人確認。",
+                "en": "This only looks up what the manuals say; it does not mean that what you describe is safe to do. Stop the machine first and have the person in charge on site confirm it."}
 TICKET = {"zh": "需要工程人員確認時，請按「轉人工」建立工單。", "en": "To ask an engineer, press 轉人工 and create a ticket (建立工單)."}
 FORM = {"zh": "請填寫下方表單並按「建立工單」。", "en": "Fill in the form below and press 建立工單 (create ticket)."}
 ASK = {"zh": ["請直接輸入產品型號與要查的項目。"], "en": ["Type the product model and what you want to look up."]}
@@ -790,6 +796,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
     if n := ((trace.get("turn") or {}).get("left_out") or {}).get("messages"):  # turn.Talk.text
         s = out["sections"]
         out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
+    if (trace.get("turn") or {}).get("message_is") == DOES:
+        s = out["sections"]
+        out |= packed(out["desk"], out["lang"], s["answer"], [{"text": NOT_APPROVED[out["lang"]], "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
     if warned(question, trace):
         warning = safety(out["lang"], trace)
         out |= {"warning": warning, "text": warning + "\n\n" + out["text"]}

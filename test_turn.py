@@ -994,3 +994,25 @@ def test_only_the_question_before_counts(pipe):
     pipe.engine.said = {"question": f"OMS1 和 OMS2 的{ITEM}"}
     out = pipe.run_request({"question": "那 OMS1 呢", "state": {"last": last}, "chat": turn.chat([record(old), record(last)], last, None)})
     assert not out["reply"]["trace"]["turn"]["used"] and out["question"] == f"OMS1 的{ITEM}"
+
+
+# --- a message that says what is or will be done to the machine ---
+@pytest.mark.parametrize("typed,lg,answers", [("那我把它改成 14 了", "zh", True), ("那我把它改成 14 了", "zh", False), ("I will set it to 14 now", "en", True)])
+def test_a_reply_to_an_action_says_first_that_it_is_no_approval(site, typed, lg, answers):
+    svc = site()
+    t = Talk(svc)
+    t.say(f"DEV 的{ITEM}")
+    svc.engine.said = {"message_is": desk.DOES, "question": f"DEV 的{ITEM}" if lg == "zh" else "DEV winding limit"}
+    svc.engine.answers = (svc.engine.said["question"],) if answers else ()
+    body = t.say(typed)
+    assert body["sections"]["notes"][0] == {"text": desk.NOT_APPROVED[body["lang"]], "item": None} and body["text"].count(desk.NOT_APPROVED[body["lang"]]) == 1
+    assert "warning" not in body and body["desk"] in (("answer",) if answers else ("notfound", "engineer", "detail"))
+
+
+@pytest.mark.parametrize("kind", [k for k in turn.KINDS if k not in (desk.DOES, turn.SMALL_TALK)])
+def test_no_other_message_gets_that_note(site, kind):
+    svc = site()
+    t = Talk(svc)
+    t.say(f"DEV 的{ITEM}")
+    svc.engine.said = {"message_is": kind, "question": f"DEV 的{ITEM}"}
+    assert desk.NOT_APPROVED["zh"] not in t.say("那個呢")["text"]

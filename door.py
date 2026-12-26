@@ -22,7 +22,7 @@ import turn
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "door_system.txt"
 KINDS = ("accident", "person", "lookup")
 FIXED = ("hello", "thanks", "confirmed", "translate", "about", "nomodel")  # desk.front: a whole message of such words needs no reading
-HURRY_S, CALM_S = 2.5, 8  # with a hazard word the customer waits for the safety sentence; without one, for the call to come through
+HURRY_S, CALM_S = 3.5, 8  # 30 calls of host run 12: half within 0.8 s, one right "lookup" after 2.53; with a hazard word the customer waits for the safety sentence; without one, for the call to come through
 LATE_S = 60  # of a call that goes on while the message is looked up; one in 156 took longer than CALM_S (host run 10)
 CHARS, MAX_TOKENS = 6000, 16  # the length of what is read decides the seconds
 TEMPLATE = {"enable_thinking": False}  # llm1_host.MODELS of the service's model, an engine module (test_door.py compares them)

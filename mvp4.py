@@ -861,7 +861,8 @@ def identifier_number_text(text: str, quote: str, question: str, headings: list[
 CALC_NUM = r"(?:0x[0-9A-Fa-f]+|\d[0-9A-Fa-f]*h|\d+(?:\.\d+)?)"
 # A formula number: never right after a letter, digit, '.' or a minus sign (05-03 is a parameter number and -20 a
 # signed value, neither is an operand), never a piece of 6,000; a minus is an operator only with spaces on both sides.
-CALC_TOKEN_RX = re.compile(r"\s+|(?P<num>(?<![0-9A-Za-z.\-−])" + CALC_NUM + r")(?:\s?(?P<unit>" + UNITS
+# rad/s stands only here: 300 × 0.1 rad/s = 30.0 rad/s is read as r/min is; the other checks keep the units they have.
+CALC_TOKEN_RX = re.compile(r"\s+|(?P<num>(?<![0-9A-Za-z.\-−])" + CALC_NUM + r")(?:\s?(?P<unit>rad\s?/\s?s|" + UNITS
                            + r"))?(?![0-9A-Za-z]|\.\d|,\d{3}(?!\d))|(?P<op>[+＋×*/÷()]|(?<=\s)[-−xX](?=\s))|(?P<eq>[=＝])")
 CALC_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 

@@ -27,7 +27,7 @@ from deploy.config import MAX_MODEL_LEN
 
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
 PROMPT_OWN = PROMPT.with_name("turn_own.txt")  # DEXRAG_OWNWORDS: one decision more, before the question
-KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", "says what is or will be done to the machine", "thanks, waits or small talk"]
+KINDS = ["asks", "answers the service", "corrects something", "tells what the machine does", desk.DOES, "thanks, waits or small talk"]
 SMALL_TALK, NO_PRODUCT = KINDS[-1], "no product"
 CHARS = 16000  # of the chat the model reads (deploy/config.py MAX_MODEL_LEN); the oldest messages go first, whole
 TIMEOUT_S, MAX_TOKENS = 45, 500  # of one call; there are two at most. Beside other work: 10 s at the median, 24 s at 90 %, 45 s at most (227 calls, 2026-12-25)
