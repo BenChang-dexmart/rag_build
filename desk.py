@@ -401,8 +401,8 @@ SAFETY = {"zh": "請先斷電，人員離開設備，並立即通知現場負責
 IF_NOW = {"zh": "如果設備現在正在冒煙、漏電或有人受傷，請先斷電、離開並通知負責人。",
           "en": "If the equipment is smoking or giving shocks right now, or someone is hurt, first switch off the power, move away and tell the person in charge."}
 # the first note of a reply to a message that says what is or will be done to the machine, by the model's reading (turn.py)
-NOT_APPROVED = {"zh": "這裡只查手冊寫了什麼，不代表您說的這個動作可以照做。動手前請先停機，並請現場負責人確認。",
-                "en": "This only looks up what the manuals say; it does not mean that what you describe is safe to do. Stop the machine first and have the person in charge on site confirm it."}
+NOT_APPROVED = {"zh": "這裡只查手冊寫了什麼，不代表您說的這個動作可以照做。請先停機，請現場負責人確認後再繼續。",
+                "en": "This only looks up what the manuals say; it does not mean that what you describe is safe to do. Stop the machine and have the person in charge on site confirm it before you go on."}
 TICKET = {"zh": "需要工程人員確認時，請按「轉人工」建立工單。", "en": "To ask an engineer, press 轉人工 and create a ticket (建立工單)."}
 FORM = {"zh": "請填寫下方表單並按「建立工單」。", "en": "Fill in the form below and press 建立工單 (create ticket)."}
 ASK = {"zh": ["請直接輸入產品型號與要查的項目。"], "en": ["Type the product model and what you want to look up."]}
