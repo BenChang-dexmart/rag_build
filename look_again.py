@@ -53,7 +53,8 @@ def messages(question: str, chunks: list[dict], chat: str | None = None, compare
     """What mvp4.messages gives, the other way round: the passages, then the question or the chat."""
     import asked
     import mvp4
-    system = (mvp4.PROMPTS / "lookagain_system.txt").read_text("utf-8").replace("{{LANG_NAME}}", "Traditional Chinese" if mvp4.lang(question) == "zh" else "English")
+    name = "Traditional Chinese" if mvp4.lang(question) == "zh" else "English"
+    system = (mvp4.PROMPTS / "lookagain_system.txt").read_text("utf-8").replace("{{LANG_NAME}}", name) + mvp4.one_language(name)
     if compare:
         system += "\n" + (mvp4.PROMPTS / "lookagain_compared.txt").read_text("utf-8")
     passages = "\n\n".join(mvp4.block(i, c) for i, c in enumerate(chunks, 1))

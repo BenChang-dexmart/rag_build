@@ -27,12 +27,15 @@ from starlette.concurrency import run_in_threadpool
 from jinja2 import DictLoader, Environment
 from markupsafe import Markup, escape
 
+import asked
 import desk
 import door
+import reply_language
 import turn
+import wish
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, nowabout_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, keep_on, lang_on, nowabout_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -54,6 +57,19 @@ MSG = {"rejected_input": "問題太長，請縮短", "empty": "請輸入問題",
        "error_llm": "語言模型暫時無法連線，請稍後再試", "error_timeout": "回答逾時，請稍後再試", "error_internal": "系統錯誤，請稍後再試",
        "conversation": "這段對話已不在清單中，請按「新對話」再問一次。",
        "WorkerUnavailable": "系統啟動中，請稍後再試"}  # Cloud-Trial-1 CT-15
+MSG_EN = {"rejected_input": "The question is too long; please shorten it.", "empty": "Please type a question.", "outside_hours": "The service is closed right now.",
+          "rejected_busy": "The system is busy. Please try again in a moment.", "rate": "Too many questions in a short time. Please try again in a moment.",
+          "refused_guard": "The service is paused. Please try again later.", "invalid": "The input could not be read.",
+          "level": "Your account has no access to this service.", "error_llm": "The language model cannot be reached. Please try again in a moment.",
+          "error_timeout": "The answer took too long. Please try again in a moment.", "error_internal": "A system error. Please try again in a moment.",
+          "conversation": "This conversation is no longer in the list. Please press \"New chat\" and ask again.",
+          "WorkerUnavailable": "The system is starting. Please try again in a moment."}  # DEXRAG_LANG; the same keys as t48 uses of MSG
+
+
+def msg(key: str) -> str:
+    return (MSG_EN if reply_language.ANSWER_IN.get() == "en" else MSG)[key]
+
+
 T48_SCHEMA = 3  # the t48 response / record schema (item 5 completes the record; 3: Flow-1 adds `flow`)
 T48_HTTP = {"error_llm": 503, "error_timeout": 504, "error_internal": 500, "WorkerUnavailable": 503}
 # CT-15: the worker cannot be reached (restarting) or answers that it is not ready yet (WorkerNot<State>, worker.py) ->
@@ -238,7 +254,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
     mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
     doors = t48 and door_on(t48c)  # what a message is, read by the model (door.py)
-    say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
+    langs = t48 and lang_on(t48c)  # the language of the reply is decided once (reply_language.py)
+    buttons = (desk.MAILED if mail_conf else ()) + (desk.ENGLISH if langs else ())
+    say = lambda reply: desk.mailed(reply, buttons)  # noqa: E731 — its sentences name the buttons of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -537,6 +555,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         said = door.read(call, wait)
         return (said, None) if said else ({"said": None, "why": "TimeoutError", "s": wait}, None if hazard else call)
 
+    def answer_in(recs: list[dict], q: str, wished: dict) -> dict:
+        """DEXRAG_LANG: the language of the reply decided, for all that is said in this request; the note for the record."""
+        lg, cannot = reply_language.decide(recs, q, wished["wish"])
+        reply_language.ANSWER_IN.set(lg)
+        return wished | {"in": lg} | ({"cannot": True} if cannot else {})
+
     def chat_of(u: dict, talk: dict | None, q: str, st, hurt: bool) -> dict | None:
         """DEXRAG_TURN: what the worker is given of the conversation (turn.chat). None, and the request is as without the switch:
         nothing was asked before (with DEXRAG_HELD: nor said to the front desk), the turn may report an accident (`hurt`: it is looked up by
@@ -556,7 +580,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if not recs or pending and pending not in (last, left.get("pending")):
                 return None
             return (turn.chat(recs, last, st) | ({"whole": turn.whole(recs, q)} if chatwrite_on(t48c) else {}) | ({"held": turn.held(recs)} if held_on(t48c) else {})
-                    | ({"now": turn.held(recs)} if nowabout_on(t48c) else {}))
+                    | ({"now": turn.held(recs)} if nowabout_on(t48c) else {}) | ({"keep": turn.keep(recs)} if keep_on(t48c) else {}))
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 
@@ -577,13 +601,17 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         who = {"username": u["username"], "display_name": u["display_name"]}
         lv = u["level"]
         base = {"request_id": rid, "schema_version": T48_SCHEMA, "release_id": release["release_id"]}
+        reply_language.ANSWER_IN.set(None)
         if not store.accepting:  # only during a day closure (no service window on t48)
             rec = {"kind": "request", "request_id": rid, "user": who, "ts": iso(t0), "status": "outside_hours"}
             store.append(rec)
             index.add(rec)
             said = data.get("question") if isinstance(data, dict) else None
             hurt = desk_c is not None and isinstance(said, str) and desk.danger(said)
-            return 503, base | {"status": "outside_hours", "message": desk.SAFETY[desk.lang(said)] if hurt else MSG["outside_hours"]}, {"Retry-After": "60"}
+            if langs:
+                said = inputs.clean(inputs.utf8_safe(said)) if isinstance(said, str) else ""
+                base |= {"lang": answer_in([], said, wish.read(None, said, 0))["in"]}
+            return 503, base | {"status": "outside_hours", "message": desk.SAFETY[desk.lang(said)] if hurt else msg("outside_hours")}, {"Retry-After": "60"}
         data = data if isinstance(data, dict) else {}
         raw, st = data.get("question"), data.get("state")
         mode = "auto" if data.get("mode") is None else data["mode"]  # Flow-1 item 7: absent = auto (engine.ask(q, None))
@@ -607,6 +635,13 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             taken = None
         cid = data.get("conversation_id") if talks is not None else None
         talk = talks.mine(u, cid) if cid is not None else None
+        recs, wishes, speaks, no_rule = [], None, None, langs and taken is None and not (desk.TRADE.search(q) or desk.HUMAN.search(q))
+        if langs:
+            try:
+                recs = told(u, talk)
+            except Exception:  # noqa: BLE001 — as at_the_door; the language is then that of this message
+                pass
+            wishes = wish.ask(t48c["llm_model"], recs, q) if wish.names_one(q) and why in (None, "chars") else None  # beside the door's call
         read, call, person, asks_person, or_person = {"after_all": True} if doors and after_all else None, None, False, False, False
         if doors and not after_all and not fixed and why in (None, "chars"):  # before the 404, the limits and the worker's queue: an accident waits for none of them
             read, call = at_the_door(u, talk, q, taken == "danger")
@@ -622,11 +657,21 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 asks_person = or_person = True
             elif person:
                 taken = "sales" if taken == "sales" or desk.TRADE.search(q) else "human"
+        if langs:  # the reply to an accident waits for no wish
+            speaks = answer_in(recs, q, wish.read(wishes, q, 0 if taken == "danger" else wish.WAIT_S - (time.perf_counter() - pt0)))
+            base |= {"lang": speaks["in"]}
+            mere = bool(asked.language_alone(asked.half(q)))
+            if speaks["wish"] != reply_language.NONE and no_rule and taken != "danger" and why is None and (person or mere):
+                # no form for a wish for a language: what was asked is answered again in it, by the worker (turn.py). The label may still be right, so
+                # the reply offers a person beside it, unless the message is seen to be the wish alone
+                asks_person = person and not mere
+                person = or_person = False
+                taken = None if talk and talk["last"][1] or chat_of(u, talk, q, st, False) else "language"
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
         if cid is not None and talk is None:
             if taken != "danger":
-                return 404, base | conversations.NOT_FOUND | {"status": "not_found", "message": MSG["conversation"]}, {}
+                return 404, base | conversations.NOT_FOUND | {"status": "not_found", "message": msg("conversation")}, {}
             cid = None  # an accident is answered all the same, in a conversation of its own
         if talks is not None and cid is None and not inputs.is_empty(n):
             cid = str(uuid.uuid4())
@@ -645,10 +690,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                "reply": None, "claims": None, "flow": None, "dropped_claims": None, "chunk_ids": None, "timings": None, "model": None,
                "trace": None, "truth": None}  # Cloud-Trial-1: engine-internal, record only (INTERNAL_REPLY_KEYS)
         lat = {"input_check_ms": round((time.perf_counter() - pt0) * 1000, 1)}
-        waited = (read or {}).get("s", 0)
+        waited = max((read or {}).get("s", 0), (speaks or {}).get("s", 0))
+        noted = {k: v for k, v in (("door", read), ("lang", speaks)) if v}  # what was read of the message here, for the record's trace
+        if noted:
+            rec["trace"] = dict(noted)
         if read:
-            rec["trace"] = {"door": read}
-            lat |= {"door_ms": round(waited * 1000, 1)} if "s" in read else {}
+            lat |= {"door_ms": round(read["s"] * 1000, 1)} if "s" in read else {}
         code, body, hdr = 200, dict(base), {}
         before, unanswered = st if enc_ok and state_ok(st) else None, rec | {"state": sent}
         if taken == "danger":
@@ -656,14 +703,14 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         elif why:
             rec |= {"status": "rejected_input", "error_class": why}
             code = 413 if why == "chars" else 400
-            body |= {"status": "rejected_input", "message": MSG[{"empty": "empty", "chars": "rejected_input"}.get(why, "invalid")]}
+            body |= {"status": "rejected_input", "message": msg({"empty": "empty", "chars": "rejected_input"}.get(why, "invalid"))}
             body |= desk.rejected(why, ask_lang, mx) if desk_c is not None else {}
         elif level_rank(lv) < level_rank("L3"):  # item 4: t48 serves L3 only
             rec |= {"status": "refused_level", "error_class": None}
-            code, body = 403, body | {"status": "refused_level", "message": MSG["level"]}
+            code, body = 403, body | {"status": "refused_level", "message": msg("level")}
         elif not limiter.allow(u["username"]):
             rec |= {"status": "rejected_rate", "error_class": "RateLimit"}
-            code, body, hdr = 429, body | {"status": "rejected_rate", "message": MSG["rate"]}, {"Retry-After": "60"}
+            code, body, hdr = 429, body | {"status": "rejected_rate", "message": msg("rate")}, {"Retry-After": "60"}
         elif taken:
             # OK and thanks take the language of the last question looked up here, or of the conversation's first turn
             open_ = (st or {}).get("pending") or not talk
@@ -680,6 +727,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             chat = chat_of(u, talk, q, st, hurt)
             if or_person:
                 chat = (chat or {}) | {"person": True}
+            if chat and speaks and speaks["wish"] != reply_language.NONE:
+                chat["wish"] = True
             # one login (pages reloaded and asked again leave questions behind) never holds more than half of the places
             seated = limiter.enter(login, max(1, (t48c["concurrency"] + t48c["queue_depth"]) // 2))
             try:  # item 6: the budget is the socket deadline (+10 s for the worker's reply); the worker drops the job
@@ -687,7 +736,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 resp = worker.ask(workers["L3"], {"op": "ask", "request_id": rid, "question": raw, "mode": mode,
                                                   "state": ask_st,
                                                   "user_level": lv, "deadline": time.time() + budget - waited}
-                                  | ({"chat": chat} if chat else {}), timeout=budget - waited + 10
+                                  | ({"chat": chat} if chat else {}) | ({"lang": speaks["in"]} if speaks else {}), timeout=budget - waited + 10
                                   ) if seated else {"status": "rejected_busy"}
             except TimeoutError:
                 resp = {"status": "error", "error_class": "error_timeout"}
@@ -704,12 +753,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             rec |= {"status": s_ if s_ in ("ok", "rejected_input", "rejected_busy", "refused_guard") else "error",
                     "error_class": resp.get("error_class")}
             if handed:
-                rec |= {"error_class": None, "trace": ((resp.get("reply") or {}).get("trace") or {}) | {"door": read}}
+                rec |= {"error_class": None, "trace": ((resp.get("reply") or {}).get("trace") or {}) | noted}
                 body = front_door(rec, "human", q, st, True)
             elif s_ == "ok":
                 reply = resp["reply"]
-                if read:
-                    reply = {**reply, "trace": {**(reply.get("trace") or {}), "door": read}}
+                if noted:
+                    reply = {**reply, "trace": {**(reply.get("trace") or {}), **noted}}
                 rec |= {"question_asked": resp["question"], "pii_flag": rec["pii_flag"] or inputs.pii_flag(inputs.nfkc(resp["question"])),
                         "route_kind": reply.get("route"), "outcome": outcome(reply),
                         "reply": reply.get("reply"),
@@ -732,17 +781,17 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                     if after_all and st and not st["inferred"] and not (body.get("state") or {}).get("pending") and newest(u, talk, sent):
                         body["state"] = st  # the question that waited before that message still does
             elif s_ == "rejected_input":  # the merged question is over the limit (checked in the worker)
-                code, body = 413, body | {"status": s_, "message": MSG["rejected_input"]}
+                code, body = 413, body | {"status": s_, "message": msg("rejected_input")}
                 body |= desk.rejected("chars", ask_lang, mx) if desk_c is not None else {}
             elif s_ == "rejected_busy":
-                code, body, hdr = 503, body | {"status": s_, "message": MSG["rejected_busy"]}, {"Retry-After": "5"}
+                code, body, hdr = 503, body | {"status": s_, "message": msg("rejected_busy")}, {"Retry-After": "5"}
             elif s_ == "refused_guard":
-                code, body = 503, body | {"status": s_, "message": MSG["refused_guard"]}
+                code, body = 503, body | {"status": s_, "message": msg("refused_guard")}
             else:
                 raw_cls = resp.get("error_class") or ""
                 cls = ("WorkerUnavailable" if raw_cls.startswith("WorkerNot") else raw_cls) if raw_cls in T48_HTTP \
                     or raw_cls.startswith("WorkerNot") else "error_internal"
-                code, body = T48_HTTP[cls], body | {"status": cls, "message": MSG[cls]}
+                code, body = T48_HTTP[cls], body | {"status": cls, "message": msg(cls)}
                 if cls == "WorkerUnavailable":
                     hdr = {"Retry-After": WORKER_RETRY_AFTER}
         if call:  # DEXRAG_DOOR: the label had not come when the wait was over; this is the last look at it
@@ -752,6 +801,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if read["late"]["used"]:  # answered and recorded as one in time: what was looked up is neither shown nor kept
                 rec = unanswered
                 code, body, hdr = 200, accident(rec, q, before), {}
+        if wishes and speaks["by"] == "rule" and (late := door.read(wishes, 0)) and late["wish"]:
+            speaks |= {"wish": late["wish"], "by": "late"}  # too late for this reply: the next message goes by it
         if desk_c is not None and body.get("status") in desk.TROUBLE:  # the question is in the record: a ticket can be opened on it
             body |= say(desk.trouble(body["status"], ask_lang)) | {"ticket_offer": "engineering"}
         if body.get("desk") in ("trouble", "rejected") and (desk.danger(q) or desk.danger(opened)):  # as desk.layout, without the engine
@@ -762,6 +813,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         elif read and (read.get("said") or after_all) and (desk.danger(q) or after_all) and "warning" not in body and body.get("desk") not in (None, "danger"):
             warning = desk.safety(body["lang"], rec["trace"])  # a reply without the engine: a person, nothing to look up
             body |= {"warning": warning, "text": warning + "\n\n" + body["text"], "ticket_offer": body.get("ticket_offer") or "engineering"}
+        if speaks and "cannot" in speaks and body.get("desk") not in (None, "danger"):
+            body = desk.only_two(body)
         if asks_person and rec["status"] == "ok" and not body.get("ticket_offer"):
             body["ticket_offer"] = "engineering"
         if rec["status"] not in ("ok",):
@@ -788,8 +841,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             data = data if isinstance(data, dict) else {}
             st = data["state"] if isinstance(data.get("state"), dict) else {}
             said = [inputs.clean(inputs.utf8_safe(x)) for x in (data.get("question"), st.get("pending")) if isinstance(x, str)]
+            if langs:  # the conversation's records may be what cannot be read
+                first = said[0] if said else ""
+                answer_in([{"question": x} for x in said[1:]], first, wish.read(None, first, 0))
+                body["message"] = msg("error_internal")
             lg = desk.lang(" ".join(said))
-            body |= desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]])
+            body |= say(desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]]))
             if any(desk.danger(x) for x in said):
                 body |= {"warning": desk.SAFETY[lg], "text": desk.SAFETY[lg] + "\n\n" + body["text"]}
         return 503, body, {"Retry-After": "60"}
@@ -856,7 +913,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if u is None:
             return JSONResponse({"error": "login"}, status_code=401)
         return ({"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
-                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}))  # what /api/ask accepts; deploy.load reads it
+                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}) | ({"lang": True} if langs else {}))  # what /api/ask accepts; deploy.load reads it
 
     # --- feedback (item 18) ---
     def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:

@@ -15,6 +15,7 @@ import unicodedata
 from pathlib import Path
 
 import asked  # spellings and phrasings only: no engine module either
+import reply_language
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY = ROOT / "corpus_v3" / "product_registry.json"  # the t48 release's registry (retrieve.REGISTRY with DEXRAG_MVP=3)
@@ -29,7 +30,12 @@ HANDED = {"zh": "這一題尚未轉交，請聯絡工程人員。", "en": " It h
 
 
 def lang(text: str) -> str:
-    """As mvp4.lang; a text without any letter is Chinese."""
+    """As mvp4.lang: the language of the reply."""
+    return reply_language.ANSWER_IN.get() or asked_in(text)
+
+
+def asked_in(text: str) -> str:
+    """As mvp4.asked_in; a text without any letter is Chinese."""
     return asked.language(text)[0] or ("en" if re.search(r"[A-Za-z]", text) and not re.search(r"[一-鿿]", text) and not asked.codes_only(text) else "zh")
 
 
@@ -434,6 +440,8 @@ FRONT = {  # kind -> (答案, 下一步)
               "en": ("This is the Dexmart technical support assistant (automatic replies). I only look up the manuals of Dexmart products. "
                      "Product series: {products}.",
                      ["Type the product model and what you want to look up.", "Our staff can answer other questions. " + TICKET["en"]])},
+    # a wish for a language and nothing else, with no question before it to answer again (DEXRAG_LANG)
+    "language": {"zh": ("我會用中文回答。", ASK["zh"]), "en": ("I will answer in English.", ASK["en"])},
     "translate": {"zh": ("可以用中文或英文回答。", ["請輸入「英文」或「中文」，上一題會用該語言再回答一次。"]),
                   "en": ("I can answer in English or in Chinese.", ["Type \"English\" or \"Chinese\" and I will answer your last question again in it."])},
     "human": {"zh": ("可以，請建立工單，由工程人員為您處理。", [FORM["zh"]]),
@@ -452,7 +460,7 @@ PERSON = {"zh": "這件事要由我們的人員處理。時間、價格與回電
           "en": "This is for our staff. A time, a price or a call has to be confirmed by them; it cannot be agreed to here."}
 TRADE = re.compile(r"價格|價位|單價|報價|多少錢|交期|交貨|保固|免費|樣品|warranty|price|quote|lead\s*time|delivery\s+(?:date|time)|free\s+sample", re.I)  # reason.BUSINESS: for our sales team
 NEXT = {"hello": "desk", "thanks": "desk", "nothing": "desk", "human": "handoff", "danger": "handoff", "sales": "business", "offtopic": "desk", "unclear": "desk",
-        "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk"}
+        "confirmed": "desk", "complaint": "handoff", "nomodel": "desk", "about": "desk", "translate": "desk", "language": "desk"}
 TROUBLE = {"rejected_busy": ("系統忙碌中", "the system is busy"), "rejected_rate": ("提問次數過多", "too many questions in a short time"),
            "refused_guard": ("服務暫停", "the service is paused"), "error_llm": ("系統目前沒辦法產生回答", "the system cannot produce an answer right now"),
            "error_timeout": ("回答逾時", "the answer took too long"), "error_internal": ("系統錯誤", "a system error"),
@@ -517,7 +525,7 @@ def front_reply(kind: str, question: str, contact: dict | None = None, state: di
         # a model picked under this reply is joined to the question that waits for it
         offered = (st.get("candidates") or options({})) if kind in ("nomodel", "about") and st.get("pending") else ()
         out = packed(kind, lg, [answer], notes, nxt=nxt, options=offered)
-    keep = {"state": state} if kind in ("hello", "offtopic", "unclear", "complaint", "nomodel", "about", "translate") and st.get("pending") else {}
+    keep = {"state": state} if kind in ("hello", "offtopic", "unclear", "complaint", "nomodel", "about", "translate", "language") and st.get("pending") else {}
     return {"status": "desk", "route": "desk_" + kind, "reply": out["text"], "claims": [],
             "flow": {"next": NEXT[kind], "reason": "desk: " + kind}} | keep | out
 
@@ -802,6 +810,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
         s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
         out |= packed("answer", out["lang"], s["answer"], [{"text": line, "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
         out["pageline"] = line  # the page draws it from here when it shows the reply whole (index.html appendAssistant)
+    if out["desk"] == "answer" and not reply.get("attached") and (under := trace.get("showline")):  # DEXRAG_SHOWLINE: right below the answer; a table attached says it whole
+        s = out["sections"]
+        out |= packed("answer", out["lang"], s["answer"], [*({"text": x, "item": None} for x in under), *s["notes"]], s["sources"], s["next"], out["options"])
     if n := ((trace.get("turn") or {}).get("left_out") or {}).get("messages"):  # turn.Talk.text
         s = out["sections"]
         out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
@@ -920,10 +931,30 @@ MAILED = tuple((re.compile(a), b) for a, b in (
     (r"Create a ticket and (?:an engineer|our sales team) will take it from there", "Send your question to our staff")))
 
 
-def mailed(out: dict) -> dict:
+# --- DEXRAG_LANG: the page has English buttons in an English chat, so the English sentences name those (index.html, human_mail.js) --
+ENGLISH = tuple((re.compile(a), b) for a, b in (
+    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r'\1ress "Hand over to a person" and create a ticket'),
+    (r"press 建立工單 \(create ticket\)", 'press "Create ticket"'),
+    (r"([Pp])ress 寄給真人處理 \(send to a person\)", r'\1ress "Send to a person"'),
+    (r"Try again in a moment \(重試\)", 'Press "Try again" in a moment')))
+
+
+# DEXRAG_LANG: asked for a language we cannot write
+ONLY_TWO = {"zh": "這裡只能用中文或英文回答。", "en": "I can answer in Chinese or in English only."}
+
+
+def only_two(out: dict) -> dict:
+    """A laid out reply with one more note: the languages we can answer in."""
+    s, lg = out["sections"], out["lang"]
+    new = packed(out["desk"], lg, s["answer"], [*s["notes"], ONLY_TWO[lg]], s["sources"], s["next"], out["options"])
+    return out | new | ({"text": out["warning"] + "\n\n" + new["text"]} if "warning" in out else {})
+
+
+def mailed(out: dict, names: tuple = MAILED) -> dict:
+    """The reply with the buttons named as its page has them."""
     def say(x):
         if isinstance(x, str):
-            for rx, new in MAILED:
+            for rx, new in names:
                 x = rx.sub(new, x)
             return x
         return {k: say(v) for k, v in x.items()} if isinstance(x, dict) else [say(v) for v in x] if isinstance(x, list) else x

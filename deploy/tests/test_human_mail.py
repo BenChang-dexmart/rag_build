@@ -281,7 +281,7 @@ class TestFlow(Base):
     def test_64_the_names_of_the_feedback_are_those_of_the_page(self):
         page = (REPO / "demo" / "static" / "index.html").read_text("utf-8")
         listed = page.split("const FEEDBACK_CATEGORIES = ")[1].split(";")[0]
-        self.assertEqual(mail.FEEDBACK, dict(json.loads(listed)))
+        self.assertEqual(mail.FEEDBACK, {k: said["zh"] for k, said in json.loads(listed)})
 
     def test_14_a_question_shown_with_the_safety_warning_is_urgent(self):
         for q, urgent in (("馬達冒煙要怎麼處理", True), ("查無 顏色是什麼", False)):
@@ -838,7 +838,7 @@ class TestPage(Base):
         for there in ("寄給真人處理", "以下內容會寄給公司人員", "待寄出", "已寄出", "寄送失敗，請稍後再試", "我的案件"):
             self.assertIn(there, page)
         self.assertNotRegex(page + self.s.c.get("/tickets").text, "工單|轉人工[」\"]")
-        self.assertIn('button(row, "primary", "確認寄出")', page)  # 送出 is the button of the question box, right below on a phone
+        self.assertIn('send: { zh: "確認寄出"', page)  # 送出 is the button of the question box, right below on a phone
         self.assertRaises(SystemExit, tickets.mail_page, page)  # index.html changed: said at the start, not on the page
 
     def test_7_no_sentence_names_a_button_that_is_not_there(self):

@@ -40,7 +40,21 @@ CATEGORY_LABEL = {"engineering": "技術（工程）", "sales": "業務"}
 SOURCES = ("reply", "feedback")
 NOTE_MAX, ANSWER_MAX = 2000, 4000
 HANDLERS = ("rd", "admin")
-CLOSED_MSG = "系統結帳中，請稍後再試"
+SAID = {  # error -> what the page shows for it, in the language the page asks for (DEXRAG_LANG: that of the newest reply)
+    "closed": {"zh": "系統結帳中，請稍後再試", "en": "The system is closing the day's records; please try again in a moment"},
+    "invalid": {"zh": "資料格式不正確，請重新填寫。", "en": "The form could not be read; please fill it in again."},
+    "email": {"zh": "請填寫正確的 Email，公司人員才能回信給您。", "en": "Please enter a valid email address so that our staff can reply to you."},
+    "too long": {"zh": "內容太長：姓名上限 {name} 字，其他每欄上限 {detail} 字。",
+                 "en": "Too long: a name has at most {name} characters, every other field at most {detail}."},
+    "daily": {"zh": "今天已送出 {n} 次，已達每日上限，請明天再試。", "en": "You have already sent {n} today, the most for one day; please try again tomorrow."},
+    "changed": {"zh": "內容和預覽不同，請重新預覽。", "en": "The content is no longer that of the preview; please preview it again."}}
+
+
+def refused(error: str, data, **values) -> dict:
+    """The body of a refusal; `data`: the request, whose `lang` is that of the page."""
+    lg = "en" if isinstance(data, dict) and data.get("lang") == "en" else "zh"
+    return {"error": error, "message": SAID[error][lg].format(**values)}
+
 
 TEMPLATES = {
     "tickets.html": """<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -160,8 +174,8 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
     def question_of(rid: str, username: str | None) -> str | None:
         return next((h.get("question") for h in index.history.get(username, []) if h["request_id"] == rid), None)
 
-    def closed() -> tuple[int, dict, dict]:
-        return 503, {"error": "closed", "message": CLOSED_MSG}, {"Retry-After": "60"}
+    def closed(data: dict) -> tuple[int, dict, dict]:
+        return 503, refused("closed", data), {"Retry-After": "60"}
 
     def create(u: dict, data) -> tuple[int, dict, dict]:
         data = data if isinstance(data, dict) else {}
@@ -179,7 +193,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
             return 413, {"error": "note too long"}, {}
         with store.lock:  # one ticket per request_id: the check and the write under the store lock
             if not store.accepting:
-                return closed()
+                return closed(data)
             if rid in T.t:
                 return 409, {"error": "exists", "ticket": rid[:8]}, {}
             rec = store.append({"kind": CREATED, "request_id": rid,
@@ -202,7 +216,7 @@ def mount(app: FastAPI, *, store: logstore.LogStore, index, clock, need, page, f
             return 413, {"error": "answer too long"}, {}
         with store.lock:
             if not store.accepting:
-                return closed()
+                return closed(data)
             x = T.t[rid]
             rec = store.append({"kind": ANSWERED, "request_id": rid,
                                 "user": {"username": x["username"], "display_name": x["display_name"]},
@@ -317,13 +331,11 @@ PAGE_STYLE = """  .trial-box input { width: 100%; border: 1px solid var(--edge);
   .mail-text { max-height: 24rem; overflow-y: auto; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: .4rem; background: #fff; font-size: .95rem; white-space: pre-wrap; }
   .mail-say:not(:empty) { color: var(--err); font-weight: 600; }
 </style>"""
-BUTTON = "寄給真人處理"
 PAGE_EDITS = (  # (what index.html has, what the page has instead)
     ("</style>", PAGE_STYLE),
-    ('data.ticket_offer && !data.sections ? "建議轉人工" : "轉人工"', f'"{BUTTON}"'),
-    ('data.route === "hr_handoff" && !data.sections ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : ""', '""'),
-    ('const toHand = node("button", "act", "轉人工");', f'const toHand = node("button", "act", "{BUTTON}");'),
-    ("""      msg.textContent = "已建立工單 " + data.ticket + "，回覆會出現在「我的工單」。";
+    ('tr(data.ticket_offer && !data.sections ? TEXT.handAdvised : TEXT.hand)', 'tr(TEXT.hand)'),
+    ('data.route === "hr_handoff" && !data.sections ? tr(TEXT.notHanded) : ""', '""'),
+    ("""      msg.textContent = tr(TEXT.ticketMade, data);
       hand.disabled = true;
 """, "      mailState(data.mail, data.ticket);\n"),
     ("{ ticket: t.ticket, rating: t.rating }", "{ ticket: t.ticket, mail: t.mail, rating: t.rating }"),
@@ -334,9 +346,11 @@ def mail_page(html: str) -> str:
     """demo/static/index.html with the hand-off by mail. The file itself is not touched: with the switch off its bytes are
     the page. A piece that is not there exactly once refuses the start."""
     box = re.findall(r"^    function ticketBox\(source\) \{\n.*?^    \}\n", html, re.S | re.M)
-    script = (REPO / "demo" / "static" / "human_mail.js").read_text("utf-8")
-    for old, new in ((box[0] if len(box) == 1 else "function ticketBox", script), *PAGE_EDITS):
-        if html.count(old) != 1 or len(box) != 1:
+    texts = re.findall(r"^  Object\.assign\(TEXT, \{.*?^  \}\);\n", html, re.S | re.M)
+    mail_texts, script = (REPO / "demo" / "static" / "human_mail.js").read_text("utf-8").split("\n\n", 1)
+    for old, new in ((box[0] if len(box) == 1 else "function ticketBox", script),
+                     (texts[0] if len(texts) == 1 else "Object.assign(TEXT", mail_texts + "\n"), *PAGE_EDITS):
+        if html.count(old) != 1 or len(box) != 1 or len(texts) != 1:
             raise SystemExit(f"mail page: index.html has changed at {old[:60]!r}; fix deploy/tickets.py PAGE_EDITS")
         html = html.replace(old, new)
     return html
@@ -449,13 +463,13 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
         name, email, given = data.get("contact_name") or "", data.get("contact_email"), data.get("case_details") or {}
         if (data.get("category") not in CATEGORIES or not isinstance(name, str) or not isinstance(given, dict)
                 or any(k not in dict(mail.DETAILS) or not isinstance(v, str) for k, v in given.items())):
-            return (400, {"error": "invalid", "message": "資料格式不正確，請重新填寫。"}, {}), {}
+            return (400, refused("invalid", data), {}), {}
         email = email.strip() if isinstance(email, str) else ""
         if not mail.is_address(email):
-            return (400, {"error": "email", "message": "請填寫正確的 Email，公司人員才能回信給您。"}, {}), {}
+            return (400, refused("email", data), {}), {}
         name, details = mail.one_line(name), {k: mail.one_line(given.get(k, "")) for k, _ in mail.DETAILS}
         if len(name) > NAME_MAX or any(len(v) > DETAIL_MAX for v in details.values()):
-            return (413, {"error": "too long", "message": f"內容太長：姓名上限 {NAME_MAX} 字，其他每欄上限 {DETAIL_MAX} 字。"}, {}), {}
+            return (413, refused("too long", data, name=NAME_MAX, detail=DETAIL_MAX), {}), {}
         return None, case_of(rid, u["username"], data["category"], name, email, details, iso(clock()))
 
     def seen(case: dict) -> dict:
@@ -471,7 +485,7 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
     def create_case(u: dict, data: dict) -> tuple[int, dict, dict]:
         with store.lock:
             if not store.accepting:
-                return closed()
+                return closed(data)
             err, case = wanted(u, data)
             if err:
                 return err
@@ -484,9 +498,9 @@ def mount_mail(app: FastAPI, T: Tickets, *, store: logstore.LogStore, index, clo
                 return 409, {"error": "exists", "ticket": rid[:8], "mail": x.get("mail")}, {}
             ts = iso(clock())
             if T.mailed_on[u["username"], conversations.local_day(ts)] >= daily:
-                return 429, {"error": "daily", "message": f"今天已送出 {daily} 次，已達每日上限，請明天再試。"}, {}
+                return 429, refused("daily", data, n=daily), {}
             if data.get("preview") != seen(case)["preview"]:  # nothing goes out that the asker has not seen
-                return 409, {"error": "changed", "message": "內容和預覽不同，請重新預覽。"}, {}
+                return 409, refused("changed", data), {}
             T.add(store.append({"kind": CREATED, "request_id": rid, "user": {"username": u["username"], "display_name": u["display_name"]},
                                 "actor": u["username"], "category": case["category"], "ticket_note": None, "contact_name": case["name"],
                                 "contact_email": case["email"], "case_details": case["details"], "urgent": case["urgent"],

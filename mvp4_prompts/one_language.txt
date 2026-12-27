@@ -1,0 +1,1 @@
+Write every "text" in {{LANG_NAME}}, whatever language the chat, the question or the passages are in. Names, signals, codes, values and units stay as the manual prints them, and "quote" stays an exact copy.
