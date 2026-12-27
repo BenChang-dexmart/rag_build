@@ -375,6 +375,7 @@ SHARED_MANUALS = ("canopen",)
 # questions (index of November): the best passage with the answer had 9.2 or more and in 96 of 97 stood at most 1 below the question's best, where
 # 430 of 4,521 others stood too. Nobody has seen the scores of customers' own words yet: the record keeps them (trace.ownwords).
 OWN_MAX, OWN_LEAST, OWN_BEHIND = 4, 8.0, 1.0
+KEEP_MAX = 2  # DEXRAG_KEEP: passages of the last answer beside the search of a message that goes on
 
 
 def search_route(route: list[str]) -> list[str]:
@@ -613,6 +614,19 @@ class DemoEngine:
         except Exception as exc:  # noqa: BLE001 — whatever fails, the first search stands
             return [], {"error": type(exc).__name__, "s": round(time.perf_counter() - t0, 4)}
 
+    def cited_passages(self, question: str, cited: list[dict], route: list[str], have: list[dict]) -> list[dict]:
+        """DEXRAG_KEEP: the passages the last answer was cited from (`cited`: its claims) that `have` lacks, in its order, KEEP_MAX at most. Those of another
+        product than the question's are left out, as in retrieve_chunks: a message may go on and change the product."""
+        names, ws, out = scope.named(asked.names(question), route), mvp4.mvp_index.ws, []
+        product = any(f not in scope.PROTOCOL_FAMILIES for f in route)
+        for claim in cited:
+            (a, b), quote = claim["pages"], ws(retrieve.opened(claim["quote"]))
+            c = next((c for c in self.chunks if c["doc_id"] == claim["doc_id"] and c["pages"][0] <= b and a <= c["pages"][-1]
+                      and mvp4.has(quote, ws(retrieve.with_printed(c["text"])))), None)
+            if c and (scope.in_scope(c, names) if product else scope.family(c) in route) and not any(c["text"] in p["text"] for p in [*have, *out]):
+                out.append(c)
+        return out[:KEEP_MAX]
+
     @property
     def _last_lanes(self) -> tuple | None:
         """_query_lanes: (query key, dense vector, colbert scores) of this thread's last question; per thread, so that
@@ -839,7 +853,7 @@ class DemoEngine:
             # the general section it means
             import series_check
             series = series_check.verdict(question)
-            if series and series["differs"] and not series_check.section_named(question, series["differs"]):
+            if series and series["differs"] and (not (chat and mvp4.keep_on()) or chat.has_typed(series["differs"])) and not series_check.section_named(question, series["differs"]):
                 total_s = round(time.perf_counter() - t0, 4)
                 return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
                         "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},
@@ -866,7 +880,7 @@ class DemoEngine:
             import series_check
             passages = series_check.mark_same(passages, series)
         retrieval_s = time.perf_counter() - r0
-        llm_text = again = looked = own = None
+        llm_text = again = looked = own = kept = None
         q = {"id": "live", "question": question} | ({"said": chat.lends(question)} if chat else {})
         if s1 is not None:
             l0 = time.perf_counter()
@@ -895,16 +909,22 @@ class DemoEngine:
                 def given(ps: list[dict]) -> tuple:
                     return chat.put_in(lambda text: mvp4.messages(question, ps, chat=text, compare=compare), mvp4.MAX_TOKENS)
                 messages, *rest = given(passages)
-                if chat.own:
-                    more, own = self.own_passages(question, chat.own_words(question), route, passages)
+
+                def put_last(more: list[dict]) -> list[str]:
+                    nonlocal messages, passages
                     added = []
                     for p in more:  # one that would take room from the chat or from the reply is left out
                         longer, *left = given([*passages, p])
                         if left == rest:
                             messages, passages = longer, [*passages, p]
                             added.append(p["chunk_id"])
-                    own["added"] = added
+                    return added
+                if chat.own:
+                    more, own = self.own_passages(question, chat.own_words(question), route, passages)
+                    own["added"] = put_last(more)
                     retrieval_s += own["s"]
+                if chat.cited:
+                    kept = put_last(self.cited_passages(question, chat.cited, route, passages))
                 within["max_tokens"], chat.note["left_out"] = rest
                 if compare:
                     within["schema"], q["chat"] = mvp4.CHAT_SCHEMA, "\n\n".join(shown for _, shown in chat.before)
@@ -948,6 +968,8 @@ class DemoEngine:
             trace["lookagain"] = looked
         if own:  # DEXRAG_OWNWORDS: what the search with the customer's own words found beside the first, with the scores, and what was added
             trace["ownwords"] = own
+        if kept:  # DEXRAG_KEEP: the passages of the last answer that were put behind those of the search
+            trace["kept"] = kept
         if ans.get("completed"):  # DEXRAG_COMPLETE: the model's own words of each sentence the program added to (hr.citations)
             trace["completed"] = ans["completed"]
         if s1 is not None:  # S1 item 2: the decision table's row is the gate (spec F7)

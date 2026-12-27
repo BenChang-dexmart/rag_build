@@ -166,6 +166,12 @@ def saycond_on() -> bool:
     return os.environ.get("DEXRAG_SAYCOND") == "1"
 
 
+def keep_on() -> bool:
+    """DEXRAG_KEEP=1, beside what turn.py does with it: a line that prints the quote itself is not borrowed (_checked), and the series are not asked for over
+    an object the customer has not typed (demo/server.py)."""
+    return os.environ.get("DEXRAG_KEEP") == "1"
+
+
 def routes(qs: list[dict]) -> dict[str, list[str]]:
     """Question id -> routed products: the rule analyzer (DEXRAG_ROUTE=rule) or the gemma ID outputs."""
     if RULE:
@@ -788,7 +794,10 @@ def quoted_rows(c: dict, quote: str, text: str) -> list[tuple[int, int, int, boo
 
 
 def same_table_borrow(c: dict, quote: str, text: str, other: dict, line: str) -> bool:
-    """True only for another data row of the quote's own table (Fact-3 item 3)."""
+    """True only for another data row of the quote's own table (Fact-3 item 3). DEXRAG_KEEP: a line that prints the quote is its own row, also where
+    others print it too."""
+    if keep_on() and has(quote, line):
+        return False
     original, supplement = quoted_rows(c, quote, text), quoted_rows(other, line, text)
     for row in original:
         for extra in supplement:
