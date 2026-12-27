@@ -28,7 +28,9 @@ from pathlib import Path
 os.environ["HF_HUB_OFFLINE"] = "1"  # item 29, before any model import
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
-import look_again  # noqa: E402  (no engine module either)
+import asked  # noqa: E402  (no engine module either)
+import look_again  # noqa: E402
+import reply_language  # noqa: E402
 import turn  # noqa: E402  (the chat, no engine module)
 from deploy.config import Config, apply_env, hr_on, sha256_file, t48_conf  # noqa: E402
 
@@ -182,6 +184,7 @@ class T48Pipeline:
             return {"llm_ok": False}
 
     def run_request(self, req: dict) -> dict:
+        decided = reply_language.ANSWER_IN.set(req.get("lang"))  # DEXRAG_LANG, by the web process
         try:
             read = turn.read(req, self.engine)  # two model calls at most, also when the engine is asked twice; never raises
             chat = turn.talk(req, read.note, read.question)
@@ -197,7 +200,9 @@ class T48Pipeline:
                     if not read.question and len(q) > self.max_chars + (ASKED_FOR if (req.get("state") or {}).get("pending") else 0):
                         return {"status": "rejected_input", "error_class": "chars"}
                     m = req.get("mode") or self.default_mode  # the web always sends one; Flow-1: auto = no mode, the engine picks the flow
-                    if chat:
+                    if "lang" in req:
+                        q = asked.unmarked(q)
+                    elif chat:
                         q = turn.in_reply_language(q, req)
                     reply = self.ask_word(q, req["question"].strip(), state, self.engine, self.engine.ask(q, None if m == "auto" else m, **({"chat": chat} if chat else {})))
                     d = reply.get("dropped")  # think replies carry their own list; general: counted around mvp4.answer
@@ -216,6 +221,7 @@ class T48Pipeline:
                     return {"status": "error", "error_class": cls}
         finally:
             _CAPTURE.set(None)
+            reply_language.ANSWER_IN.reset(decided)  # this thread runs the next request too
 
 
 def _noted(reply: dict, note: dict | None) -> dict:

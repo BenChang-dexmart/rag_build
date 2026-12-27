@@ -12,6 +12,8 @@ with the reason; it is looked up as the model writes it or not at all. Only the 
 put behind it by the program, where the model left them out.
 With DEXRAG_HELD=1 (docs/briefs/2026-12-26/followups-spec.md; `held` in the chat) what is read here is the one record of the conversation: the steps behind it go
 by it (the language, the question of a reply that calls itself not understood, small talk after an ask-back, the product, a wish for a person).
+With DEXRAG_LANG=1 (reply_language.ANSWER_IN is set) the language of the reply is decided beside this step: no reading is refused for its language, and
+a message that only wishes for one (`wish` in the chat) has the question before it answered again.
 Three trials of part 乙, each by itself: DEXRAG_READSEARCH (READING_SEARCH: our reading is only what was searched with), DEXRAG_BACKCHECK (_gone_back:
 the model reads once more where its question goes back) and DEXRAG_NOWABOUT (`now` in the chat: the model is told what is spoken of).
 Whatever is not used, for any reason, goes the way it goes without the switch (deploy/worker.py)."""
@@ -27,6 +29,7 @@ from typing import NamedTuple
 
 import asked
 import desk
+import reply_language
 from deploy.config import MAX_MODEL_LEN
 
 PROMPT = Path(__file__).resolve().parent / "llm1_prompts" / "flow" / "turn_system.txt"
@@ -320,7 +323,7 @@ def _placed(question: str, other: str, about: list[str], names: Named, before: s
     if left_out and got and len(left_out) == len(subject) and not meant & (now | _wholes(subject)):
         return question, f"product: {', '.join(got)}, not {', '.join(subject)}"  # of an older message, and not what this one is about
     # not in the brackets the models of a series are put in (_models_beside)
-    return f"{question} ({('、' if desk.lang(question) == 'zh' else ', ').join(left_out)})" if left_out else question, None
+    return f"{question} ({('、' if desk.asked_in(question) == 'zh' else ', ').join(left_out)})" if left_out else question, None
 
 
 def check(question: str, other: str, about: list[str], words: str, chat_: dict, names: Named, state: dict, before: str) -> tuple[str, str | None]:
@@ -331,9 +334,10 @@ def check(question: str, other: str, about: list[str], words: str, chat_: dict, 
         return question, "empty" if not question else "too long"
     if other == "new" and desk._bare(question) != desk._bare(words) and desk._bare(question) in (desk._bare(x) for said in chat_["said"] for x in said):
         return question, "an old question called new"
-    wished = _wished(_of_a_language(words, [x for who, x in chat_["rows"] if who == CUSTOMER], chat_))
+    decided = reply_language.ANSWER_IN.get()  # DEXRAG_LANG: what the question is written in binds nothing
+    wished = None if decided else _wished(_of_a_language(words, [x for who, x in chat_["rows"] if who == CUSTOMER], chat_))
     searched_only = "whole" in chat_  # DEXRAG_CHATWRITE: no reply is written from the question, so its language and its numbers bind nothing
-    if not searched_only and desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
+    if not searched_only and not decided and desk.lang(question) not in (wished, desk.lang(before if asked.codes_only(words) else words)):
         return question, "another language"
     full, why = _placed(question, other, about, names, before)
     if why:
@@ -403,7 +407,7 @@ def take(raw: str, words: str, chat_: dict, names: Named, first: Taken | None = 
         why = None
         if question or first and first.question or _something_to_look_up(words, names):  # not of a message it has written a question for
             why = "none: there is something to look up"
-        elif re.search(asked._LANGUAGE, words, re.I) and (not first or first.why != IN_A_LANGUAGE or asked.language(words)[0] or asked.language_alone(asked.half(words))):
+        elif not reply_language.ANSWER_IN.get() and re.search(asked._LANGUAGE, words, re.I) and (not first or first.why != IN_A_LANGUAGE or asked.language(words)[0] or asked.language_alone(asked.half(words))):
             why = IN_A_LANGUAGE  # where no rule sees a wish, the model may stay with it
         return out._replace(other="none", why=why)
     if not got["understood"]:
@@ -654,11 +658,14 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
     note |= {"used": True, "other": got.other, "message_is": got.kind, "about": got.about, "holds": got.holds} | ({"carries_on": got.carries} if got.carries else {})
     if not question:
         waits = chat_["asks"] and desk.asks_made(state)
-        if waits and "held" in chat_ and got.kind == SMALL_TALK and (says := asked.read_reply(words)).clear and not says.no:  # not 不知道, 沒有
+        if chat_.get("wish") and got.kind == SMALL_TALK and not waits:  # DEXRAG_LANG
+            question = asked.plain(last)
+            return Read(question=question, note=note | {"heard": [typed, question]}) if last else Read(reply=desk.front_reply("language", words), note=note)
+        if waits and not chat_.get("wish") and "held" in chat_ and got.kind == SMALL_TALK and (says := asked.read_reply(words)).clear and not says.no:  # not 不知道, 沒有
             return Read(reply=desk.front_reply("nothing", words, None, {"last": last}) | {"state": state}, note=note)  # it waits on
         return Read(reply=server.asked_again(state, engine) if waits else desk.front_reply("nothing", words, None, {"last": last}), note=note)
     heard = [x for x in (typed, waiting, last if got.other == "same" else "", question) if x]  # what the safety sentence is decided on (desk.warned)
     note["heard"] = list(dict.fromkeys(heard))
-    if desk._bare(question) != desk._bare(words):
+    if desk._bare(question) != desk._bare(words) and reply_language.ANSWER_IN.get() in (None, desk.asked_in(question)):
         note["line"] = LINE[desk.lang(question)] + question
     return Read(question=question, state=state if got.other == "same" and state else None, note=note)

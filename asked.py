@@ -117,6 +117,12 @@ def plain(question: str) -> str:
     return language(question)[1] or question
 
 
+def unmarked(question: str) -> str:
+    """Without the marks the program puts behind a question for the language of the reply (follow_up, chosen, demo/server.py): with DEXRAG_LANG the
+    language is decided beside the question, which is only searched with."""
+    return re.sub(rf"（(?:請用|請改用|以)(?:{'|'.join(_IN.values())})回答）", "", question) or question
+
+
 # --- shared by the rules below ---
 # a number followed by one of these is a quantity, not a parameter or an object
 _LONG_UNIT = r"(?:rpm|r/min|k?hz|[kmu]s(?:ec)?|sec|ma|m?v(?:dc|ac)|mv|kw|mm|n[·.]?m|k?bps|kbit|bits?|pulses?|ppr|counts?)(?![A-Za-z])|°c|℃|%|度(?!數)"
