@@ -32,7 +32,7 @@ import door
 import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, nowabout_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, keep_on, nowabout_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -556,7 +556,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             if not recs or pending and pending not in (last, left.get("pending")):
                 return None
             return (turn.chat(recs, last, st) | ({"whole": turn.whole(recs, q)} if chatwrite_on(t48c) else {}) | ({"held": turn.held(recs)} if held_on(t48c) else {})
-                    | ({"now": turn.held(recs)} if nowabout_on(t48c) else {}))
+                    | ({"now": turn.held(recs)} if nowabout_on(t48c) else {}) | ({"keep": turn.keep(recs)} if keep_on(t48c) else {}))
         except Exception:  # noqa: BLE001 — the turn is then read by the rules
             return None
 

@@ -14,6 +14,8 @@ With DEXRAG_HELD=1 (docs/briefs/2026-12-26/followups-spec.md; `held` in the chat
 by it (the language, the question of a reply that calls itself not understood, small talk after an ask-back, the product, a wish for a person).
 Three trials of part 乙, each by itself: DEXRAG_READSEARCH (READING_SEARCH: our reading is only what was searched with), DEXRAG_BACKCHECK (_gone_back:
 the model reads once more where its question goes back) and DEXRAG_NOWABOUT (`now` in the chat: the model is told what is spoken of).
+With DEXRAG_KEEP=1 (docs/briefs/2026-12-27/swarm15-spec.md, K; `keep` in the chat) a message that goes on has what the last answer was cited from beside
+its own search (Talk.cited), and where no product is spoken of the protocol manual the customer named (_under).
 Whatever is not used, for any reason, goes the way it goes without the switch (deploy/worker.py)."""
 from __future__ import annotations
 
@@ -113,6 +115,15 @@ def held(records: list[dict]) -> dict:
         if note.get("used") and note.get("message_is") != SMALL_TALK and (about := [x for x in note.get("about") or () if x != NO_PRODUCT]):
             return {"about": about, "message": n}
     return {}
+
+
+def keep(records: list[dict]) -> dict:
+    """DEXRAG_KEEP: {"since": the number of the newest message that was read as a new question, or 1; "cited": the claims of the newest answer from there on}.
+    Nothing older belongs to what a message goes on with."""
+    read = [(r.get("trace") or {}).get("turn") or {} for r in records]
+    since = max((n for n, note in enumerate(read, 1) if note.get("used") and note.get("other") == "new"), default=1)
+    cited = next((r["claims"] for r in reversed(records[since - 1:]) if r.get("outcome") == "answer" and r.get("claims")), [])
+    return {"since": since, "cited": [{k: c[k] for k in ("doc_id", "pages", "quote")} for c in cited]}
 
 
 # --- what this step leaves to the rules (worker) ------------------------------------------------------------------------
@@ -433,9 +444,11 @@ def tokens(text: str) -> float:
 
 class Talk:
     """The chat behind an answer: the model is given what the customer saw. `note`: the record's, turn.read; `asks`: the question it made
-    of the chat, None where that is not used. `own`: the customer's message the latest one goes on from, "" for none (DEXRAG_OWNWORDS)."""
+    of the chat, None where that is not used. `own`: the customer's message the latest one goes on from, "" for none (DEXRAG_OWNWORDS).
+    `cited`: where the answer that this message goes on from was cited (keep), [] for a new question."""
 
-    def __init__(self, whole_: dict, note: dict, asks: str | None = None):
+    def __init__(self, whole_: dict, note: dict, asks: str | None = None, cited: list[dict] = ()):
+        self.cited = [*cited] if asks and (note or {}).get("other") == "same" else []
         self.before = [(str(typed), str(shown)) for typed, shown in whole_["before"]]
         self.latest, self.note = str(whole_["latest"]), note
         self.reading, self.own = "\n\n" + (READING_SEARCH if os.environ.get("DEXRAG_READSEARCH") == "1" else READING).format(asks) if asks else "", ""
@@ -450,12 +463,16 @@ class Talk:
         text = asked._models().sub(lambda m: m[0] if _meant(_products(m[0])) & _meant(meant) else " ", text)
         return _one_line(" ".join([*(name for name, what in meant.items() if not what & _meant(_products(text))), text]))
 
+    def typed(self) -> list[str]:
+        """The customer's messages, the latest one last."""
+        return [*(typed for typed, _ in self.before), self.latest]
+
     def lends(self, question: str) -> str:
         """Where a number or a name of the answer to `question` may come from beside its quote: the latest message, and the question that was
         searched with, without what the customer never typed. A number of an older message that the question has left behind belongs to
         what was asked then, another product or another item: the answer may not take it for a value of this one."""
         import mvp4
-        typed = "\n\n".join([*(typed for typed, _ in self.before), self.latest])  # two line ends: no number takes its unit from the next message
+        typed = "\n\n".join(self.typed())  # two line ends: no number takes its unit from the next message
         return self.latest + "\n\n" + mvp4.also_in(question, typed)
 
     def text(self, room: float, reading: bool = True) -> tuple[str, dict]:
@@ -487,7 +504,7 @@ class Talk:
 
 def talk(req: dict, note: dict | None, asks: str | None = None) -> Talk | None:
     try:
-        return Talk(req["chat"]["whole"], note, asks) if note is not None and "whole" in req["chat"] else None
+        return Talk(req["chat"]["whole"], note, asks, (req["chat"].get("keep") or {}).get("cited", ())) if note is not None and "whole" in req["chat"] else None
     except Exception:  # noqa: BLE001 — as read: a chat that cannot be read is none
         return None
 
@@ -518,6 +535,19 @@ def _spoken_of(newest_read: dict, names: Named) -> list[str]:
     newest = max((names.at[name][-1] for name in names.holds), default=0)
     since = [name for name in names.holds if names.at[name][-1] == newest > newest_read.get("message", 0)]
     return since or [name for name in newest_read.get("about", ()) if name in names.holds]
+
+
+def _under(question: str, about: list[str], words: str, chat_: dict, names: Named) -> str:
+    """DEXRAG_KEEP: the question of a message that goes on, with the protocol manual the customer named last put behind it, where neither the question nor
+    the reading has a product or a protocol. Not one named before a product, nor before the newest question that was read as a new one."""
+    import scope
+    route = asked._router().route
+    if "keep" not in chat_ or about != [NO_PRODUCT] or route(question):
+        return question
+    since = max([chat_["keep"]["since"], *(names.at[name][-1] + 1 for name in names.holds)])
+    typed = [*(said[0] for said in chat_["said"]), words][since - 1:]
+    named_ = next((found for x in reversed(typed) if (found := [f for f in route(x) if f in scope.PROTOCOL_FAMILIES])), [])
+    return f"{question} ({('、' if desk.lang(question) == 'zh' else ', ').join(asked._products()[f]['aliases'][0] for f in named_)})" if named_ else question
 
 
 # --- the step (worker) ------------------------------------------------------------------------------------------------
@@ -596,14 +626,19 @@ def read(req: dict, engine) -> Read:
     return got
 
 
-def _of_the_same(first: Taken, again: Taken, words: str, chat_: dict, names: Named, state: dict, before: str) -> str | None:
+def _of_the_same(first: Taken, again: Taken, words: str, chat_: dict, names: Named, state: dict, before: str) -> Taken | None:
     """DEXRAG_HELD: the message as typed, about the product spoken of, where the model twice says that it understands nothing and that there is no
-    product, and the chat has one: a message without a model is about the one before (operator 2026-12-25). None: not so, or it does not pass."""
+    product, and the chat has one: a message without a model is about the one before (operator 2026-12-25). None: not so, or it does not pass.
+    DEXRAG_KEEP: or about the protocol manual spoken of; and the message goes on, whatever the model called it."""
     lost = all(x.why == "not understood" and x.about == [NO_PRODUCT] for x in (first, again))
-    if "held" not in chat_ or not lost or names.now or not (about := _spoken_of(chat_["held"], names)):
+    if "held" not in chat_ or not lost or names.now:
         return None
-    question, why = check(words, "same", about, words, chat_, names, state, before)
-    return None if why else question
+    asks = _under(words, [NO_PRODUCT], words, chat_, names)
+    about = [NO_PRODUCT] if asks != words else _spoken_of(chat_["held"], names)
+    if not about:
+        return None
+    question, why = check(asks, "same", about, words, chat_, names, state, before)
+    return None if why else again._replace(about=about, question=question, **({"other": "same"} if "keep" in chat_ else {}))
 
 
 def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadline: float | None = None) -> Read:
@@ -644,11 +679,11 @@ def _read(typed: str, chat_: dict, sent: dict | None, engine, note: dict, deadli
             got = again
         elif _stands(why):  # that was all there was to say of the first: it is used
             note["second"] = again.why
-        elif (question := _of_the_same(got, again, words, chat_, names, state, waiting or last)):
-            got = again._replace(about=_spoken_of(chat_["held"], names), question=question)
+        elif (same := _of_the_same(got, again, words, chat_, names, state, waiting or last)):
+            got = same
         else:
             return Read(note=note | {"why": again.why})
-    question = got.question
+    question = _under(got.question, got.about, words, chat_, names) if got.question and got.other == "same" else got.question
     if chat_.get("person") and not (question and got.kind == "asks" and got.understood and {*got.about} - {NO_PRODUCT}):
         return Read(note=note | {"why": "a person", "message_is": got.kind})
     note |= {"used": True, "other": got.other, "message_is": got.kind, "about": got.about, "holds": got.holds} | ({"carries_on": got.carries} if got.carries else {})
