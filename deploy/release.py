@@ -60,7 +60,7 @@ T48_CODE = ("deploy", "retrieve.py", "embed.py", "mvp4.py", "reason.py", "flow.p
             "cases.py", "graph1.py", "alarm_words.py", "graph_r.py", "graph_r2.py", "llm1.py", "lookup_v3.py", "mvp_answer.py",
             "spec_v3.py", "tokenizer.py", "gen1_sets.py", "ingest.py", "corpus_v3",
             "desk.py", "confirmed_facts.json", "hr.py", "hr_registry.json",  # H1: not hr_list.json and build_hr.py, which only make the registry
-            "asked.py", "turn.py", "door.py", "reply_language.py", "wish.py", "look_again.py", "show_row.py", "typo.json", "scope.py", "series_check.py", "option_check.py", "strict_check.py", "infer_scope.py", "truth_check.py",
+            "asked.py", "turn.py", "door.py", "reply_language.py", "wish.py", "look_again.py", "show_row.py", "show_line.py", "typo.json", "scope.py", "series_check.py", "option_check.py", "strict_check.py", "infer_scope.py", "truth_check.py",
             # read by the modules above, most at import (deploy/tests/test_pins.py checks modules and files)
             "product_registry.json", "corpus.json", "terminology.json", "eval/results/GPU1_freeze.json",
             "docs/pdf-issues-firmware-mvp.md")
