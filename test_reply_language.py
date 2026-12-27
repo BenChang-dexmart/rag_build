@@ -54,7 +54,7 @@ PASTED_ZH = ("馬達處於不激磁狀態", "請勿在通電中打開上蓋，�
 
 
 @pytest.mark.parametrize("pasted", PASTED_EN)
-@pytest.mark.parametrize("own", ["{} 是什麼意思", "{} 怎麼處理", "{} 看不懂", "{}\n要怎麼 reset", "{} 怎麼辦 thanks", "這句是什麼意思 {}", "我這台一直跳 {}", "{} 翻譯", "畫面出現 {}"])
+@pytest.mark.parametrize("own", ["{} 是什麼意思", "{} 怎麼處理", "{} 看不懂", "{}\n要怎麼 reset", "{} 怎麼辦 thanks", "這句是什麼意思 {}", "我這台一直跳 {}", "{} 翻譯", "畫面出現 {}", "{} 處理方式", "{} 故障原因", "{} 一直出現", "{} 重開機無效"])
 def test_a_pasted_english_sentence_is_not_the_customers(pasted, own):
     """Without quotation marks, long or short beside the Chinese that asks about it, first in a chat or after Chinese."""
     assert rl.decide([], own.format(pasted), rl.NONE)[0] == rl.decide([ZH], own.format(pasted), rl.NONE)[0] == "zh"

@@ -82,13 +82,11 @@ def _judged(text: str) -> tuple[str | None, bool]:
     words = _words(text)
     en = sum(w in _EN for w in words) + len(_SHORT.findall(text))
     if _HAN.search(text):
-        zh, ends = len(_ZH.findall(text)), _ends(text, words)
-        if not en or zh and ends == ("zh", "zh"):
+        ends = _ends(text, words)
+        if not en or _ZH.search(text) and ends == ("zh", "zh"):
             return "zh", True
-        if not zh and ends[0] == ends[1]:
-            return "en", True  # Chinese names in an English sentence
-        whose = _whose(text) or ("en" if ends == ("en", "en") else None)
-        return whose or ("zh" if zh or ends[0] == "zh" else "en"), whose is not None  # not told: the chat so far says it
+        whose = _whose(text)  # where that is not told, the chat so far says it; with none, a sentence that is English at both ends is English
+        return whose or ("en" if ends == ("en", "en") else "zh"), whose is not None
     if sum(w in _OTHER or bool(_MARKED.search(w)) for w in words) > en:
         return "other", True
     words = [w for w in words if w not in _EITHER]
