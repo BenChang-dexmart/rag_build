@@ -802,6 +802,9 @@ def layout(reply: dict, question: str, again: dict | bool | None = None, pagelin
         s = out["sections"]  # the first note: under the answer, and no part of it for the claims, the page and turn.chat
         out |= packed("answer", out["lang"], s["answer"], [{"text": line, "item": None}, *s["notes"]], s["sources"], s["next"], out["options"])
         out["pageline"] = line  # the page draws it from here when it shows the reply whole (index.html appendAssistant)
+    if out["desk"] == "answer" and not reply.get("attached") and (under := trace.get("showline")):  # DEXRAG_SHOWLINE: right below the answer; a table attached says it whole
+        s = out["sections"]
+        out |= packed("answer", out["lang"], s["answer"], [*({"text": x, "item": None} for x in under), *s["notes"]], s["sources"], s["next"], out["options"])
     if n := ((trace.get("turn") or {}).get("left_out") or {}).get("messages"):  # turn.Talk.text
         s = out["sections"]
         out |= packed(out["desk"], out["lang"], s["answer"], [*s["notes"], UNREAD[out["lang"]].format(n=n)], s["sources"], s["next"], out["options"])
