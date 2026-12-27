@@ -463,17 +463,21 @@ class Talk:
         text = asked._models().sub(lambda m: m[0] if _meant(_products(m[0])) & _meant(meant) else " ", text)
         return _one_line(" ".join([*(name for name, what in meant.items() if not what & _meant(_products(text))), text]))
 
-    def typed(self) -> list[str]:
-        """The customer's messages, the latest one last."""
-        return [*(typed for typed, _ in self.before), self.latest]
+    def typed(self) -> str:
+        """The customer's messages, the latest one last. Two line ends: no number takes its unit from the next message."""
+        return "\n\n".join([*(typed for typed, _ in self.before), self.latest])
+
+    def has_typed(self, objects: list[str]) -> bool:
+        """Whether the customer typed one of `objects` (1601h), also by its digits alone (那 1601 呢): a number that means something else then
+        counts too, and the reply is the one without DEXRAG_KEEP."""
+        return any(re.search(rf"(?<!\d){k.removesuffix('h')}(?!\d)", asked.half(self.typed()), re.I) for k in objects)
 
     def lends(self, question: str) -> str:
         """Where a number or a name of the answer to `question` may come from beside its quote: the latest message, and the question that was
         searched with, without what the customer never typed. A number of an older message that the question has left behind belongs to
         what was asked then, another product or another item: the answer may not take it for a value of this one."""
         import mvp4
-        typed = "\n\n".join(self.typed())  # two line ends: no number takes its unit from the next message
-        return self.latest + "\n\n" + mvp4.also_in(question, typed)
+        return self.latest + "\n\n" + mvp4.also_in(question, self.typed())
 
     def text(self, room: float, reading: bool = True) -> tuple[str, dict]:
         """(the chat in `room` tokens, {"replies", "messages"}: how many were left out). Our own replies go first, the oldest before the others; a
@@ -537,17 +541,26 @@ def _spoken_of(newest_read: dict, names: Named) -> list[str]:
     return since or [name for name in newest_read.get("about", ()) if name in names.holds]
 
 
+# a bus that is none of the router's protocols; who types 485 alone means RS-485
+_OTHER_BUS = re.compile(rf"{asked._WIRE}|(?<![A-Za-z])ECAT(?![A-Za-z])|(?<![A-Za-z0-9.])(?:485|422|232)(?![A-Za-z0-9.])", re.I)
+_DENIES = re.compile(r"[不沒没無无非未別别]|\b(?:not?|never|without|instead of|rather than|cannot)\b|n['’]t\b", re.I)
+
+
 def _under(question: str, about: list[str], words: str, chat_: dict, names: Named) -> str:
     """DEXRAG_KEEP: the question of a message that goes on, with the protocol manual the customer named last put behind it, where neither the question nor
-    the reading has a product or a protocol. Not one named before a product, nor before the newest question that was read as a new one."""
+    the reading has a product or a protocol. Not one named before a product, nor before the newest question that was read as a new one. The message that
+    named a bus last decides: another bus, or a denial, which may be of the protocol (我們沒有用 CANopen), leaves the question as it is."""
     import scope
     route = asked._router().route
-    if "keep" not in chat_ or about != [NO_PRODUCT] or route(question):
+    if "keep" not in chat_ or about != [NO_PRODUCT] or route(question) or _OTHER_BUS.search(asked.half(question)):
         return question
     since = max([chat_["keep"]["since"], *(names.at[name][-1] + 1 for name in names.holds)])
-    typed = [*(said[0] for said in chat_["said"]), words][since - 1:]
-    named_ = next((found for x in reversed(typed) if (found := [f for f in route(x) if f in scope.PROTOCOL_FAMILIES])), [])
-    return f"{question} ({('、' if desk.lang(question) == 'zh' else ', ').join(asked._products()[f]['aliases'][0] for f in named_)})" if named_ else question
+    typed = [asked.half(x) for x in (*(said[0] for said in chat_["said"]), words)][since - 1:]
+    last = next((x for x in reversed(typed) if _OTHER_BUS.search(x) or scope.PROTOCOL_FAMILIES & {*route(x)}), "")
+    if not last or _OTHER_BUS.search(last) or _DENIES.search(last):
+        return question
+    names_ = [asked._products()[f]["aliases"][0] for f in route(last) if f in scope.PROTOCOL_FAMILIES]
+    return f"{question} ({('、' if desk.lang(question) == 'zh' else ', ').join(names_)})"
 
 
 # --- the step (worker) ------------------------------------------------------------------------------------------------

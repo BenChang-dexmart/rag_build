@@ -852,8 +852,7 @@ class DemoEngine:
             # the general section it means
             import series_check
             series = series_check.verdict(question)
-            typed = {k for x in chat.typed() for k in asked.keys(x)} if chat and mvp4.keep_on() else None  # of the reading, only what the customer typed
-            if series and series["differs"] and (typed is None or typed & {*series["differs"]}) and not series_check.section_named(question, series["differs"]):
+            if series and series["differs"] and (not (chat and mvp4.keep_on()) or chat.has_typed(series["differs"])) and not series_check.section_named(question, series["differs"]):
                 total_s = round(time.perf_counter() - t0, 4)
                 return {"status": "clarify", "reply": series_check.ask_back(series, mvp4.lang(question)), "claims": [],
                         "timings": {"retrieval_s": total_s, "llm_s": 0.0, "total_s": total_s},

@@ -156,6 +156,27 @@ def test_a_product_named_later_and_a_new_question_end_it(keep, between):
     assert looked_up(svc) == "外殼有多重"
 
 
+@pytest.mark.parametrize("first,typed,question", [
+    ("CANopen 的站號怎麼設", "那如果走485呢", "走 RS-485 時站號怎麼設？"), ("CANopen 的站號怎麼設", "換成 modbus 的話呢", "使用 Modbus 時站號怎麼設？"),
+    ("CANopen 的站號怎麼設", "那485的呢", "站號怎麼設？"), ("How do I set the node ID over CANopen?", "and over Modbus RTU?", "How do I set the station number over Modbus RTU?"),
+    ("我們沒有用canopen 是走485 鮑率怎麼改", "那站號呢", "站號怎麼改？"), ("我們沒有用 CANopen，鮑率怎麼改", "那站號呢", "站號怎麼改？"),
+    ("不是 CANopen，鮑率怎麼改", "那站號呢", "站號怎麼改？"), ("We don't use CANopen. How do I set the baud rate?", "and the station number?", "How do I set the station number?")])
+def test_another_bus_and_a_protocol_the_customer_does_not_use_are_no_subject(keep, first, typed, question):
+    svc = keep()
+    goes_on(svc, (typed, {"question": question} | NO_NAME), first=first, finds=(["canopen"], [GENERAL]))
+    assert looked_up(svc) == question and svc.records()[-1]["trace"]["turn"]["used"]
+
+
+def test_the_protocol_named_after_another_bus_counts_and_the_other_bus_ends_it(keep):
+    svc = keep()
+    back = ("那 CANopen 的呢", {"question": f"CANopen 的{ITEM}"} | NO_NAME)
+    over, on = ("那走485呢", {"question": f"走 RS-485 的{ITEM}"} | NO_NAME), (VAGUE, {"question": VAGUE} | NO_NAME)
+    goes_on(svc, over, on, first=f"CANopen 的{ITEM}", finds=(["canopen"], [GENERAL]))
+    assert looked_up(svc) == VAGUE
+    goes_on(svc, over, back, on, first=f"CANopen 的{ITEM}", finds=(["canopen"], [GENERAL]))
+    assert looked_up(svc) == f"{VAGUE} (CANopen)"
+
+
 # --- (c): the quote's own row ---
 def test_a_line_that_prints_the_quote_is_its_own_row_and_one_that_does_not_is_borrowed(monkeypatch):
     cell = "9: STOP-MODE2 D.00"  # of the inputs X1 to X5, a row each
@@ -169,7 +190,8 @@ def test_a_line_that_prints_the_quote_is_its_own_row_and_one_that_does_not_is_bo
 
 
 # --- (d): an object only our reading has typed ---
-@pytest.mark.parametrize("typed,asks", [("那要怎麼清掉", False), ("那 1003h 要怎麼清掉", True), ("那 0x1003 要怎麼清掉", True)])
+@pytest.mark.parametrize("typed,asks", [("那要怎麼清掉", False), ("那 11003 要怎麼清掉", False)] + [(f"那{x}要怎麼清掉", True) for x in (
+    "1003h", "0x1003", "1003", "1003 h", "1003hex", "1003的sub0", "１００３")])
 def test_the_series_are_asked_for_only_over_an_object_the_customer_typed(keep, typed, asks):
     for on in (False, True):
         svc = keep(on)
