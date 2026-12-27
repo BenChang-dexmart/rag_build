@@ -36,6 +36,13 @@ _OTHER = frozenset(  # the same of other languages in Latin letters, none of the
 _EITHER = frozenset("ok okay k yes yep no nope sure".split())  # typed in a chat of any language
 _MARKED = re.compile(r"[\u00df-\u024f\u1e00-\u1eff]")  # a letter of Vietnamese, German, French ...; a unit (µs, Ω) has none
 _SHORT = re.compile(r"[a-z]['’](?:s|t|re|m|ll|ve|d)\b", re.I)  # it's, don't
+# Where a message has a sentence in both languages, the customer's own is the one that asks, else the one that speaks of the customer or to us: what is
+# pasted in from a manual, a screen or a label does neither. (Chinese, English) each; the English is looked at between the Chinese.
+_BE_DO = r"(?:is|are|was|were|does|did|can|could|will|would|should|do|have|has|must|may)"
+_ASKS = (re.compile(r"什麼|甚麼|怎|嗎|呢|哪|多少|幾|如何|為何|誰|(\w)[不沒]\1"),
+         re.compile(rf"\bwhat(?:['’]?s)?\b(?! the\b)|\bwhy\b|\b(?:how|where|when)(?:['’]?s| {_BE_DO})\b|\bhow (?:much|many|long|far|often)\b|\bhow to\b[^.?]*\?|"
+                    rf"(?:^|[.;:!?])\s*(?:which|who)\b|(?:^|[.,;:!?]|\b(?:and|but|so|or)\b)\s*(?:is|are|does|did|{_BE_DO} (?:i|we|you|he|she|it|they|this|that|these|those|there|the|my|our))\b", re.I))
+_SPEAKS = (re.compile(r"(?<!自)我|幫|懂|你們|麻煩|請問|解釋|翻譯|意思"), re.compile(r"\b(?:i|im|my|me|we|our|us|explain|translate|tell)\b", re.I))
 _WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?")
 _SCRIPTS = {"LATIN", "CJK", "BOPOMOFO", "GREEK", "MICRO", "OHM", "KELVIN", "ANGSTROM", "MODIFIER"}  # of Chinese and English text and its units
 
@@ -52,10 +59,20 @@ def _words(text: str) -> list[str]:
     return out
 
 
-def _ends(text: str, words: list[str]) -> set[str]:
+def _ends(text: str, words: list[str]) -> tuple[str, str]:
     """The languages of the first and of the last word: a sentence closes round the words of the other language in it."""
     ends = [m[0] for m in re.finditer(r"[\u3400-\u9fff]|[A-Za-z]+", text) if _HAN.match(m[0]) or m[0].casefold() in words]
-    return {"zh" if _HAN.match(x) else "en" for x in (ends[0], ends[-1])}
+    return tuple("zh" if _HAN.match(x) else "en" for x in (ends[0], ends[-1]))
+
+
+def _whose(text: str) -> str | None:
+    """The language of the part that asks, or speaks for the customer; None where both do or neither."""
+    english = [x.strip() for x in re.split(r"[\u3000-\u9fff]+", text)]
+    for zh_rx, en_rx in (_ASKS, _SPEAKS):
+        zh, en = bool(zh_rx.search(text)), any(map(en_rx.search, english))
+        if zh or en:
+            return None if zh and en else "zh" if zh else "en"
+    return None
 
 
 def _judged(text: str) -> tuple[str | None, bool]:
@@ -66,9 +83,12 @@ def _judged(text: str) -> tuple[str | None, bool]:
     en = sum(w in _EN for w in words) + len(_SHORT.findall(text))
     if _HAN.search(text):
         zh, ends = len(_ZH.findall(text)), _ends(text, words)
-        if en and zh:
-            return ends.pop() if len(ends) == 1 else "en" if en > zh else "zh", True
-        return "en" if en else "zh", True
+        if not en or zh and ends == ("zh", "zh"):
+            return "zh", True
+        if not zh and ends[0] == ends[1]:
+            return "en", True  # Chinese names in an English sentence
+        whose = _whose(text) or ("en" if ends == ("en", "en") else None)
+        return whose or ("zh" if zh or ends[0] == "zh" else "en"), whose is not None  # not told: the chat so far says it
     if sum(w in _OTHER or bool(_MARKED.search(w)) for w in words) > en:
         return "other", True
     words = [w for w in words if w not in _EITHER]

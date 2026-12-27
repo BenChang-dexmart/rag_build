@@ -48,6 +48,29 @@ def test_the_language_of_a_sentence(text, want):
     assert rl.wrote(text) == want
 
 
+PASTED_EN = ("If the FREE input is ON, motor excitation is canceled.", "Do not turn off the power while saving.", "Sets the upper limit of the speed.",
+             "The brake is released when the motor is excited, which is indicated by the output.", "To start the motor, make sure that both of the inputs are set to ON.")
+PASTED_ZH = ("馬達處於不激磁狀態", "請勿在通電中打開上蓋，以免觸電", "設定速度的上限", "只有在停止後才可以更改")
+
+
+@pytest.mark.parametrize("pasted", PASTED_EN)
+@pytest.mark.parametrize("own", ["{} 是什麼意思", "{} 怎麼處理", "{} 看不懂", "{}\n要怎麼 reset", "{} 怎麼辦 thanks", "這句是什麼意思 {}", "我這台一直跳 {}", "{} 翻譯", "畫面出現 {}"])
+def test_a_pasted_english_sentence_is_not_the_customers(pasted, own):
+    """Without quotation marks, long or short beside the Chinese that asks about it, first in a chat or after Chinese."""
+    assert rl.decide([], own.format(pasted), rl.NONE)[0] == rl.decide([ZH], own.format(pasted), rl.NONE)[0] == "zh"
+
+
+@pytest.mark.parametrize("pasted", PASTED_ZH)
+@pytest.mark.parametrize("own", ["What does this mean: {}", "{} what does it mean?", "how do I fix {}", "my screen shows {}", "{} is on the label, is it true?", "{} how to fix it?"])
+def test_a_pasted_chinese_sentence_is_not_the_customers(pasted, own):
+    assert rl.decide([], own.format(pasted), rl.NONE)[0] == rl.decide([EN], own.format(pasted), rl.NONE)[0] == "en"
+
+
+def test_the_chat_says_it_where_a_message_does_not():
+    typed = "the screen shows 不能啟動"  # neither part asks or speaks for the customer
+    assert rl.wrote(typed) is None and [rl.decide(x, typed, rl.NONE)[0] for x in ([ZH], [EN], [])] == ["zh", "en", "zh"]
+
+
 # --- the decision ---
 def rec(question, label=rl.NONE, kind="answer"):
     return {"question": question, "trace": {"lang": {"wish": label}}, "view": {"body": {"desk": kind}}}
@@ -175,28 +198,45 @@ def test_a_mere_wish_has_the_question_before_it_answered_again(svc_with):
     svc.wishes = {EN_FROM_NOW: rl.ENGLISH}
     t = Talk(svc)
     t.say(f"DEV 的{ITEM}")
-    for says in ("lookup", "person"):
+    for says, offer in (("lookup", None), ("person", "engineering")):
         svc.says, svc.engine.said, svc.engine.asked[:] = says, NONE, []
         body = t.say(EN_FROM_NOW)
-        assert svc.engine.asked == [f"DEV 的{ITEM}"] and body["desk"] == "answer" and body["ticket_offer"] is None
+        assert svc.engine.asked == [f"DEV 的{ITEM}"] and body["desk"] == "answer" and body["ticket_offer"] == offer
         in_one_language(body, "en")
 
 
 @pytest.mark.parametrize("first", [None, "你好"])
-def test_a_wish_with_nothing_before_it_is_no_wish_for_a_person(svc_with, first):
+def test_a_wish_with_nothing_before_it_is_no_hand_over_form(svc_with, first):
     svc = svc_with()
-    svc.wishes, svc.says, svc.engine.said = {EN_FROM_NOW: rl.ENGLISH, "please, Chinese": rl.CHINESE}, "person", NONE
-    for typed, lg in ((EN_FROM_NOW, "en"), ("please, Chinese", "zh")):
+    svc.wishes, svc.says, svc.engine.said = {EN_FROM_NOW: rl.ENGLISH, "請用英文回答": rl.ENGLISH}, "person", NONE
+    for typed, offer in ((EN_FROM_NOW, "engineering"), ("請用英文回答", None)):  # a person is offered unless it is seen to be the wish alone
         t = Talk(svc)
         if first:
             t.say(first)
         body = t.say(typed)
-        assert body["desk"] == "language" and body["ticket_offer"] is None and not svc.engine.asked, body
-        in_one_language(body, lg)
+        assert body["desk"] == "language" and body["ticket_offer"] == offer and not svc.engine.asked, body
+        in_one_language(body, "en")
     svc.wishes = {f"{EN_FROM_NOW}，我要找工程師": rl.ENGLISH}  # a word of the desk for a person: it is one
     body = Talk(svc).say(f"{EN_FROM_NOW}，我要找工程師")
     assert body["desk"] == "human" and body["ticket_offer"]
     in_one_language(body, "en")
+
+
+@pytest.mark.parametrize("typed", ["My colleague only reads English. Can a technician call me back tomorrow?", "我主管只看英文，請你們派人打電話給他"])
+def test_a_person_wanted_together_with_a_language_can_be_reached(svc_with, typed):
+    """In words no rule of the desk knows: only the label says it."""
+    assert not desk.HUMAN.search(typed) and not desk.TRADE.search(typed)
+    svc = svc_with()
+    svc.wishes = {typed: rl.ENGLISH}
+    for first in (None, f"DEV 的{ITEM}"):
+        t = Talk(svc)
+        svc.says = "lookup"
+        if first:
+            t.say(first)
+        svc.says, svc.engine.said = "person", NONE
+        body = t.say(typed)
+        assert body["ticket_offer"] == "engineering"
+        in_one_language(body, "en")
 
 
 def test_the_wish_call_fails_or_is_late(svc_with, monkeypatch):

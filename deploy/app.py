@@ -661,9 +661,12 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if langs:  # the reply to an accident waits for no wish
             speaks = answer_in(recs, q, wish.read(wishes, q, 0 if taken == "danger" else wish.WAIT_S - (time.perf_counter() - pt0)))
             base |= {"lang": speaks["in"]}
-            if speaks["wish"] != reply_language.NONE and no_rule and taken != "danger" and why is None and (person or asked.language_alone(asked.half(q))):
-                # a language is all that is wished for, whatever the label says: what was asked is answered again in it, by the worker (turn.py)
-                person = asks_person = or_person = False
+            mere = bool(asked.language_alone(asked.half(q)))
+            if speaks["wish"] != reply_language.NONE and no_rule and taken != "danger" and why is None and (person or mere):
+                # no form for a wish for a language: what was asked is answered again in it, by the worker (turn.py). The label may still be right, so
+                # the reply offers a person beside it, unless the message is seen to be the wish alone
+                asks_person = person and not mere
+                person = or_person = False
                 taken = None if talk and talk["last"][1] or chat_of(u, talk, q, st, False) else "language"
         if taken == "danger":
             why = None  # answered whatever its length, the account's level or the rate limit
