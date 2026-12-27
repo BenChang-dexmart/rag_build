@@ -276,21 +276,93 @@
 
 <script>
 (function () {
+  // DEXRAG_LANG (`lang` in /api/session): what the page says around a reply is in the language of the newest one, as the service
+  // sent it (data.lang). Without the switch, and before any reply, Chinese. The texts of the hand-off form: trial-actions below.
+  const TEXT = {
+    clarify: { zh: "需要補充型號", en: "Model needed" }, detail: { zh: "需要補充資料", en: "More details needed" },
+    abstain: { zh: "手冊查無相關內容", en: "Not found in the manuals" }, engineer: { zh: "需工程人員確認", en: "An engineer has to confirm" },
+    urgent: { zh: "緊急", en: "Urgent" }, reading: { zh: "查閱手冊中", en: "Searching the manuals" },
+    error: { zh: "錯誤", en: "Error" }, systemError: { zh: "系統錯誤", en: "System error" }, unknown: { zh: "未知", en: "Unknown" },
+    inputAgain: { zh: "請重新輸入", en: "Please type it again" }, paused: { zh: "服務暫停", en: "Service paused" },
+    busy: { zh: "系統忙碌", en: "System busy" }, tooOften: { zh: "提問過於頻繁", en: "Too many questions" },
+    noAccess: { zh: "無使用權限", en: "No access" }, chatGone: { zh: "對話已移除", en: "Chat removed" },
+    noAnswerNow: { zh: "暫時無法回答", en: "Cannot answer right now" }, timeout: { zh: "回答逾時", en: "The answer took too long" },
+    starting: { zh: "系統啟動中", en: "System starting" }, analyzed: { zh: "已進一步分析", en: "Analyzed further" },
+    checked: { zh: "已核對 {n} 處引用", en: "Quotes checked: {n}" }, answered: { zh: "已回答", en: "Answered" },
+    asked: { zh: "您的問題", en: "Your question" }, replied: { zh: "助理回覆", en: "Reply" },
+    waiting: { zh: "正在查閱手冊", en: "Searching the manuals" }, waited: { zh: "，已等待 {s} 秒", en: ", {s} s so far" },
+    waitLonger: { zh: "。使用的人較多時會久一點，請稍候", en: ". It takes longer when many people are asking; please wait" },
+    page: { zh: "第 {p} 頁", en: "p. {p}" }, wideTable: { zh: "手冊表格，可左右捲動", en: "Table from the manual; scrolls sideways" },
+    readOff: { zh: "$1（依圖判讀，手冊未印名稱）", en: "$1 (read from the drawing; the manual prints no name)" },
+    evidence: { zh: "手冊依據（{n}）", en: "From the manuals ({n})" }, quote: { zh: "手冊原文", en: "In the manual" },
+    corrected: { zh: "上面有更正過的內容，手冊此頁印的是{was}。", en: "The text above holds a correction; this page of the manual prints {was}." },
+    printed: { zh: "「{x}」", en: "“{x}”" }, comma: { zh: "、", en: ", " },
+    source: { zh: "來源：{title} {page}", en: "Source: {title}, {page}" }, sourceNo: { zh: "來源 {n}：{title} {page}", en: "Source {n}: {title}, {page}" },
+    sourceHint: { zh: "{title}，{page}", en: "{title}, {page}" },
+    principle: { zh: "工程原理", en: "Principle" }, inference: { zh: "工程推論", en: "Inference" }, check: { zh: "建議檢查", en: "Suggested check" },
+    more: { zh: "顯示其餘 {n} 句手冊依據", en: "Show {n} more lines from the manuals" }, fewer: { zh: "收合手冊依據", en: "Show fewer" },
+    details: { zh: "說明", en: "Details" }, sources: { zh: "出處", en: "Sources" }, item: { zh: "（第 {n} 項）", en: "(Item {n}) " },
+    retry: { zh: "重試", en: "Try again" }, retryNew: { zh: "在新對話中再問", en: "Ask in a new chat" }, reopen: { zh: "重新開啟", en: "Open again" },
+    otherModel: { zh: "若您使用其他型號，直接輸入型號即可（例：DEV）。原問題：{q}", en: "If you use another model, just type it (for example DEV). Your question: {q}" },
+    addModel: { zh: "補充型號即可，會接在上一題後面：{q}", en: "Just type the model; it is added to your last question: {q}" },
+    sending: { zh: "查詢中…", en: "Searching…" }, send: { zh: "送出", en: "Send" },
+    llmDown: { zh: "系統目前沒辦法產生回答，這一題還沒有得到回答。請稍後再試。", en: "The system cannot produce an answer right now. This question has not been answered yet; please try again later." },
+    failed: { zh: "系統發生錯誤，這一題還沒有得到回答。請稍後再試。", en: "A system error occurred. This question has not been answered yet; please try again later." },
+    asText: { zh: "以純文字顯示", en: "Shown as plain text" },
+    asTextWhy: { zh: "這則回覆的版面無法正常顯示，以下是完整的文字內容。", en: "This reply cannot be laid out as usual. Its full text follows." },
+    maybeRunning: { zh: "剛才送出的問題可能還在查閱中。請過一分鐘再按「送出」，已完成的回答會直接顯示。",
+      en: "Your last question may still be being looked up. Press \"Send\" again in a minute; if the answer is ready, it is shown at once." },
+    away: { zh: "服務暫時無法使用", en: "The service is not available right now" },
+    awayWhy: { zh: "目前連不到服務，這一題還沒有得到回答。如果其他網站也打不開，請先檢查您的網路。",
+      en: "The service cannot be reached, so this question has not been answered yet. If other websites do not open either, please check your network first." },
+    unreadable: { zh: "回答無法顯示", en: "The answer cannot be shown" },
+    unreadableWhy: { zh: "收到的回覆不完整，無法顯示。請按「重試」再問一次。", en: "The reply arrived incomplete and cannot be shown. Press \"Try again\" to ask once more." },
+    unreadableTurn: { zh: "這一題的回答無法顯示。", en: "The answer to this question cannot be shown." },
+    pageError: { zh: "頁面發生問題", en: "The page has a problem" },
+    pageErrorWhy: { zh: "頁面發生問題，這一題還沒有得到回答。請按「重試」，或重新整理頁面。",
+      en: "The page had a problem, so this question has not been answered yet. Press \"Try again\" or reload the page." },
+    putBack: { zh: "您的問題已放回下方的輸入框。", en: "Your question is back in the box below." },
+    kept: { zh: "您的問題已保留，按「重試」即可再問。", en: "Your question has been kept; press \"Try again\" to ask it again." },
+    lastQuestion: { zh: "剛才的問題：{q}", en: "Your last question: {q}" },
+    watching: { zh: "服務暫時無法使用。系統會自動檢查，恢復後在這裡通知您。", en: "The service is not available right now. The page keeps checking and will tell you here when it is back." },
+    preparing: { zh: "服務正在準備中，還不能回答。可以使用時在這裡通知您。", en: "The service is starting and cannot answer yet. You will be told here when it is ready." },
+    backLogin: { zh: "服務已恢復，請重新登入後再問。您的問題會保留。", en: "The service is back. Please log in again before you ask; your question is kept." },
+    loginAgain: { zh: "重新登入", en: "Log in again" },
+    backAnswered: { zh: "服務已恢復，剛才那一題的回答已經顯示在上方。", en: "The service is back. The answer to your last question is shown above." },
+    back: { zh: "服務已恢復，可以再問了。", en: "The service is back; you can ask again." },
+    notLoggedOut: { zh: "登出未完成：目前連不到服務，請稍後再試。", en: "You are not logged out: the service cannot be reached. Please try again later." },
+    notOpened: { zh: "對話無法開啟", en: "The chat cannot be opened" },
+    notOpenedAway: { zh: "目前連不到服務，這段對話還無法開啟。對話內容沒有遺失。", en: "The service cannot be reached, so this chat cannot be opened yet. Nothing in it is lost." },
+    notOpenedWhy: { zh: "這段對話暫時無法開啟，請稍後再試。對話內容沒有遺失。", en: "This chat cannot be opened right now; please try again later. Nothing in it is lost." },
+    today: { zh: "今天", en: "Today" }, yesterday: { zh: "昨天", en: "Yesterday" }, earlier: { zh: "更早", en: "Earlier" },
+    remove: { zh: "從清單移除", en: "Remove from the list" }, removeThis: { zh: "從清單移除：{title}", en: "Remove from the list: {title}" },
+    cancel: { zh: "取消", en: "Cancel" }, notRemoved: { zh: "未移除，請再試一次", en: "Not removed; try again" },
+    notice: { zh: "提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。",
+      en: "Questions are recorded with your name to improve our technical documents. Please do not enter personal data of customers." },
+    helpful: { zh: "有幫助", en: "Helpful" }, notHelpful: { zh: "沒幫助", en: "Not helpful" }, rated: { zh: "已收到回饋，謝謝。", en: "Thank you for your feedback." },
+    ratedLong: { zh: "意見太長（上限 2000 字）。", en: "Your comment is too long (2000 characters at most)." },
+    notRated: { zh: "回饋未送出，請稍後再試。", en: "Your feedback was not sent; please try again later." },
+    category: { zh: "類別", en: "Category" }, choose: { zh: "請選擇", en: "Please choose" }, wrongKind: { zh: "問題類別（選填）", en: "Kind of problem (optional)" },
+    wrongWhat: { zh: "哪裡不對？（選填，請勿貼上客戶個人資料）", en: "What is wrong? (optional; no personal data of customers, please)" },
+    noChats: { zh: "目前沒有對話", en: "No chats yet" }, olderChats: { zh: "顯示更早的對話", en: "Show older chats" }
+  };
+  let lang = "zh", langOn = false;
+  function tr(pair, values) { return pair[lang].replace(/\{(\w+)\}/g, function (whole, name) { return values[name]; }); }
   const STATUS = {
-    clarify: { text: "需要補充型號", cls: "tag-clarify" },
-    abstain: { text: "手冊查無相關內容", cls: "tag-abstain" },
-    busy: { text: "查閱手冊中", cls: "tag-busy" },
-    error: { text: "錯誤", cls: "tag-error" }
+    clarify: { text: TEXT.clarify, cls: "tag-clarify" },
+    abstain: { text: TEXT.abstain, cls: "tag-abstain" },
+    busy: { text: TEXT.reading, cls: "tag-busy" },
+    error: { text: TEXT.error, cls: "tag-error" }
   };
   // the service desk (desk.py): the tag of each kind of reply; the kinds without one need no tag
-  const DESK_STATUS = { model: STATUS.clarify, detail: { text: "需要補充資料", cls: "tag-clarify" }, notfound: STATUS.abstain, rejected: { text: "請重新輸入", cls: "tag-clarify" },
-    highrisk: { text: "需工程人員確認", cls: "tag-clarify" }, engineer: { text: "需工程人員確認", cls: "tag-clarify" },
-    danger: { text: "緊急", cls: "tag-error" }, trouble: { text: "系統錯誤", cls: "tag-error" } };
+  const DESK_STATUS = { model: STATUS.clarify, detail: { text: TEXT.detail, cls: "tag-clarify" }, notfound: STATUS.abstain, rejected: { text: TEXT.inputAgain, cls: "tag-clarify" },
+    highrisk: { text: TEXT.engineer, cls: "tag-clarify" }, engineer: { text: TEXT.engineer, cls: "tag-clarify" },
+    danger: { text: TEXT.urgent, cls: "tag-error" }, trouble: { text: TEXT.systemError, cls: "tag-error" } };
   // a turn the service did not answer: the tag says which of these happened
-  const REFUSED = { rejected_busy: "系統忙碌", rejected_rate: "提問過於頻繁", rejected_input: "請重新輸入", refused_guard: "服務暫停",
-    refused_level: "無使用權限", outside_hours: "服務暫停", not_found: "對話已移除", error_llm: "暫時無法回答", error_timeout: "回答逾時",
-    error_internal: "系統錯誤", WorkerUnavailable: "系統啟動中" };
-  const refusedTag = function (data) { return Object.hasOwn(REFUSED, data.status) ? REFUSED[data.status] : "系統錯誤"; };
+  const REFUSED = { rejected_busy: TEXT.busy, rejected_rate: TEXT.tooOften, rejected_input: TEXT.inputAgain, refused_guard: TEXT.paused,
+    refused_level: TEXT.noAccess, outside_hours: TEXT.paused, not_found: TEXT.chatGone, error_llm: TEXT.noAnswerNow, error_timeout: TEXT.timeout,
+    error_internal: TEXT.systemError, WorkerUnavailable: TEXT.starting };
+  const refusedTag = function (data) { return tr(Object.hasOwn(REFUSED, data.status) ? REFUSED[data.status] : TEXT.systemError); };
   const $ = function (id) { return document.getElementById(id); };
   const input = $("question-input"), countEl = $("char-count"), form = $("ask-form"), submitBtn = $("submit-btn");
   const messages = $("messages"), welcome = $("welcome"), scroller = $("scroller");
@@ -340,9 +412,9 @@
 
   function pageLabel(value) {
     if (Array.isArray(value) && value.length) {
-      return value.length > 1 && value[0] !== value[1] ? "第 " + value[0] + "–" + value[1] + " 頁" : "第 " + value[0] + " 頁";
+      return tr(TEXT.page, { p: value.length > 1 && value[0] !== value[1] ? value[0] + "–" + value[1] : value[0] });
     }
-    return typeof value === "number" ? "第 " + value + " 頁" : String(value || "");
+    return typeof value === "number" ? tr(TEXT.page, { p: value }) : String(value || "");
   }
   function node(tag, className, text) {
     const result = document.createElement(tag);
@@ -357,7 +429,7 @@
       const wide = frame.scrollWidth - frame.clientWidth > 2;
       box.classList.toggle("before", wide && frame.scrollLeft > 2);
       box.classList.toggle("after", wide && frame.scrollWidth - frame.clientWidth - frame.scrollLeft > 2);
-      if (wide) { frame.tabIndex = 0; frame.setAttribute("role", "region"); frame.setAttribute("aria-label", "手冊表格，可左右捲動"); }
+      if (wide) { frame.tabIndex = 0; frame.setAttribute("role", "region"); frame.setAttribute("aria-label", tr(TEXT.wideTable)); }
       else ["tabindex", "role", "aria-label"].forEach(function (a) { frame.removeAttribute(a); });
     }
     frame.addEventListener("scroll", mark, { passive: true });
@@ -379,12 +451,12 @@
   // Remarks we wrote into the text of the manuals are not the manual's words: retrieve.NOTE_RX, and [圖], [判讀] as hr.unmarked puts it
   const REMARK = /[ \t]*\[(?:(?:待確認|來源遮擋|手冊不一致|手冊疑似錯誤|中英版不一致)[:：]|原印 |截圖印 |依新版規格書 )[^\]]*\]/g;
   function printedText(text) {
-    return String(text).replace(REMARK, "").replace(/\[圖\][ \t]*/g, "").replace(/\[判讀\]\s*([^|\n]*[^|\s])/g, "$1（依圖判讀，手冊未印名稱）");
+    return String(text).replace(REMARK, "").replace(/\[圖\][ \t]*/g, "").replace(/\[判讀\]\s*([^|\n]*[^|\s])/g, tr(TEXT.readOff));
   }
   function correctedFrom(text) {  // what the page prints where the text holds a corrected value: [原印 X，依 Y 修正] -> 「X」
     const was = (String(text).match(REMARK) || []).map(function (m) { return /\[(?:原印|截圖印) (.*?)(?:[，,；]\s*(?:依|操作員).*)?\]$/.exec(m); }).filter(Boolean)
-      .map(function (m) { return m[1][0] === "「" ? m[1] : "「" + m[1] + "」"; });
-    return was.filter(function (x, i) { return was.indexOf(x) === i; }).join("、");
+      .map(function (m) { return m[1][0] === "「" ? m[1] : tr(TEXT.printed, { x: m[1] }); });
+    return was.filter(function (x, i) { return was.indexOf(x) === i; }).join(tr(TEXT.comma));
   }
   function quoteText(target, text) {  // the manual's words; its table rows ("a | b") as cells
     let table = null;
@@ -427,10 +499,10 @@
       if (ev.text) item.appendChild(node("p", ev.extra || !ev.quote ? "ev-claim" : "ev-claim beside", ev.text));
       if (ev.quote) {
         const quote = item.appendChild(node("div", "ev-quote"));
-        quote.appendChild(node("div", "ev-quote-label", "手冊原文"));
+        quote.appendChild(node("div", "ev-quote-label", tr(TEXT.quote)));
         quoteText(quote, ev.quote);
         const was = correctedFrom(ev.quote);
-        if (was) item.appendChild(node("p", "ev-claim", "上面有更正過的內容，手冊此頁印的是" + was + "。"));
+        if (was) item.appendChild(node("p", "ev-claim", tr(TEXT.corrected, { was: was })));
       }
       if (ev === chosen) { item.classList.add("active"); active = item; }
       panelList.appendChild(item);
@@ -443,7 +515,7 @@
     document.body.classList.add("panel-open");
     if (trigger) (trigger.closest(".line") || trigger).scrollIntoView({ behavior: "instant", block: "nearest" });  // the lines have moved
     scrim.classList.toggle("hidden", panelDocks());
-    panelTitle.textContent = "手冊依據（" + answer.evidence.length + "）";
+    panelTitle.textContent = tr(TEXT.evidence, { n: answer.evidence.length });
     if (active) panelList.scrollTop = active.offsetTop - 8;
     else panelList.scrollTop = 0;
     // Focus after the panel becomes visible, so screen readers and keyboards land in it.
@@ -540,7 +612,7 @@
   function refButton(answer, ev) {
     const button = refTo("button", (answer.numbered ? "[" + ev.label + "] " : "") + ev.title, ev.page);
     button.type = "button";
-    button.setAttribute("aria-label", "來源：" + ev.title + " " + ev.page);
+    button.setAttribute("aria-label", tr(TEXT.source, ev));
     button.addEventListener("click", function () { openPanel(answer, ev, button); });
     return button;
   }
@@ -554,8 +626,8 @@
     if (!ev) return document.createTextNode("[" + label + "]");
     const button = node("button", "cite", label);
     button.type = "button";
-    button.setAttribute("aria-label", "來源 " + label + "：" + ev.title + " " + ev.page);
-    button.title = ev.title + "，" + ev.page;
+    button.setAttribute("aria-label", tr(TEXT.sourceNo, { n: label, title: ev.title, page: ev.page }));
+    button.title = tr(TEXT.sourceHint, ev);
     button.addEventListener("click", function () { openPanel(answer, ev, button); });
     return button;
   }
@@ -566,7 +638,7 @@
       else if (part) say(target, part);
     });
   }
-  const KIND_LABEL = { principle: "工程原理", inference: "工程推論", check: "建議檢查" };
+  const KINDS = ["principle", "inference", "check"];
   function collapseRuns(reply) {
     // Runs of more than 5 cited lines show the first 4; the rest stay one click away (and in the evidence panel).
     const kids = Array.prototype.slice.call(reply.children);
@@ -575,14 +647,14 @@
       if (run.length > 5) {
         const extra = run.slice(4);
         extra.forEach(function (el) { el.classList.add("hidden"); });
-        const more = node("button", "small more-toggle", "顯示其餘 " + extra.length + " 句手冊依據");
+        const rest = tr(TEXT.more, { n: extra.length }), fewer = tr(TEXT.fewer), more = node("button", "small more-toggle", rest);
         more.type = "button";
         more.setAttribute("aria-expanded", "false");
         more.addEventListener("click", function () {
           const open = more.getAttribute("aria-expanded") !== "true";
           extra.forEach(function (el) { el.classList.toggle("hidden", !open); });
           more.setAttribute("aria-expanded", open ? "true" : "false");
-          more.textContent = open ? "收合手冊依據" : "顯示其餘 " + extra.length + " 句手冊依據";
+          more.textContent = open ? fewer : rest;
         });
         run[run.length - 1].after(more);
       }
@@ -602,10 +674,10 @@
         appendRich(el.appendChild(node("div", "say")), (row.num ? row.num + ". " : "") + row.text, answer);
         el.appendChild(node("div", "refs")).appendChild(refButton(answer, answer.evidence.find(function (e) { return e.label === row.label; })));
         el.dataset.cited = "1";
-      } else if (KIND_LABEL[row.type]) {
+      } else if (KINDS.includes(row.type)) {
         el = node("div", "kind");
         const no = row.type === "principle" ? (row.text.match(/^[^：:\d]*(\d+)/) || [])[1] : null;
-        el.appendChild(node("span", "label", KIND_LABEL[row.type] + (no ? " " + no : "")));
+        el.appendChild(node("span", "label", tr(TEXT[row.type]) + (no ? " " + no : "")));
         const body = node("span");
         appendRich(body, row.text.replace(/^[^：:]*[：:]\s*/, ""), answer);
         el.appendChild(body);
@@ -624,7 +696,7 @@
     });
     if (!rest.length) return null;
     const box = node("div", "part"), refs = node("div", "refs");
-    box.appendChild(node("h3", "part-name", "出處"));
+    box.appendChild(node("h3", "part-name", tr(TEXT.sources)));
     rest.forEach(function (ev) { refs.appendChild(refButton(answer, ev)); });
     box.appendChild(refs);
     return box;
@@ -659,7 +731,7 @@
   }
   // Each answer sentence with its manual and page beside it; a source without a sentence of its own is listed below.
   function renderDesk(data, answer, retry, choose) {
-    const s = data.sections, en = data.lang === "en", reply = node("div", "reply"), beside = new Set();
+    const s = data.sections, own = data.lang === "en" ? "en" : "zh", reply = node("div", "reply"), beside = new Set();
     const numbered = s.notes.some(function (n) { return n.item !== null; });  // a note names a sentence by its number
     const lines = s.answer.length ? reply.appendChild(node(s.answer.length > 1 ? "ol" : "div")) : null;
     s.answer.forEach(function (a, i) {
@@ -674,25 +746,25 @@
       });
       if (refs.childElementCount) el.appendChild(refs);
     });
-    function part(zh, name, items, fill) {
+    function part(name, items, fill) {
       if (!items.length) return;
       const box = reply.appendChild(node("div", "part"));
-      if (zh) box.appendChild(node("h3", "part-name", en ? name : zh));
+      if (name) box.appendChild(node("h3", "part-name", name[own]));
       fill(box);
     }
-    part("說明", "Details", s.notes, function (box) {
+    part(TEXT.details, s.notes, function (box) {
       s.notes.forEach(function (n) {
-        const item = n.item === null ? "" : en ? "(Item " + n.item + ") " : "（第 " + n.item + " 項）";
+        const item = n.item === null ? "" : TEXT.item[own].replace("{n}", n.item);
         if (/^(注意|Note)[：:]/.test(n.text)) box.appendChild(node("div", "note", item + n.text));
         else manualText(box, item + n.text);
       });
     });
     const others = s.sources.filter(function (src) { return !beside.has(src.n); });
-    part("出處", "Sources", others, function (box) {
+    part(TEXT.sources, others, function (box) {
       const refs = box.appendChild(node("div", "refs"));
       others.forEach(function (src) { refs.appendChild(refTo("div", src.title, src.page)); });
     });
-    part("", "", s.next, function (box) {
+    part(null, s.next, function (box) {
       s.next.forEach(function (t) { box.appendChild(node("div", "row", t)); });
       const chips = node("div", asksBack(data) ? "chips ask" : "chips");
       function chip(text, act) {
@@ -702,7 +774,7 @@
         chips.appendChild(b);
       }
       (data.options || []).forEach(function (m) { chip(m, function () { choose(m); }); });
-      if (data.desk === "trouble") chip("重試", retry);
+      if (data.desk === "trouble") chip(tr(TEXT.retry), retry);
       if (chips.childElementCount) box.appendChild(chips);
     });
     return reply;
@@ -713,7 +785,7 @@
   // ---- Messages ----
   function appendUser(turn) {
     const article = node("article", "message user");
-    article.setAttribute("aria-label", "您的問題");
+    article.setAttribute("aria-label", tr(TEXT.asked));
     article.appendChild(node("div", "bubble")).appendChild(node("h2", turn.length > 60 ? "asked long" : "asked", turn));
     messages.appendChild(article);
     updateWelcome();
@@ -722,15 +794,15 @@
   }
   function assistantBase(status, analyzed, busyBubble, verified) {
     const article = node("article", "message assistant" + (busyBubble ? " typing" : ""));
-    article.setAttribute("aria-label", "助理回覆");
+    article.setAttribute("aria-label", tr(TEXT.replied));
     const bubble = node("div", "bubble");
     const head = node("div", "assistant-head");
-    if (analyzed) head.appendChild(node("span", "tag tag-think", "已進一步分析"));
+    if (analyzed) head.appendChild(node("span", "tag tag-think", tr(TEXT.analyzed)));
     if (status === "answer") {
-      head.appendChild(node("span", "tag tag-verified", verified > 0 ? "已核對 " + verified + " 處引用" : "已回答"));
+      head.appendChild(node("span", "tag tag-verified", verified > 0 ? tr(TEXT.checked, { n: verified }) : tr(TEXT.answered)));
     } else if (!busyBubble) {
-      const info = STATUS[status] || { text: status || "未知", cls: "tag-abstain" };
-      head.appendChild(node("span", "tag " + info.cls + " status-tag", info.text));
+      const info = STATUS[status];
+      head.appendChild(node("span", "tag " + (info ? info.cls : "tag-abstain") + " status-tag", info ? tr(info.text) : status || tr(TEXT.unknown)));
     }
     bubble.appendChild(head);
     article.appendChild(bubble);
@@ -744,7 +816,7 @@
     const dots = node("span", "dots");
     dots.appendChild(node("span")); dots.appendChild(node("span")); dots.appendChild(node("span"));
     indicator.appendChild(dots);
-    const label = "正在查閱手冊";
+    const label = tr(TEXT.waiting);
     const text = document.createTextNode(label);
     indicator.appendChild(text);
     view.bubble.appendChild(node("div", "reply")).appendChild(indicator);
@@ -752,7 +824,7 @@
     const timer = window.setInterval(function () {
       if (!document.body.contains(view.article)) { window.clearInterval(timer); return; }
       const s = Math.floor((Date.now() - started) / 1000);
-      text.nodeValue = label + "，已等待 " + s + " 秒" + (s < 20 ? "" : "。使用的人較多時會久一點，請稍候");
+      text.nodeValue = label + tr(TEXT.waited, { s: s }) + (s < 20 ? "" : tr(TEXT.waitLonger));
     }, 1000);
     scrollNewest(view.article);
     return view.article;
@@ -766,15 +838,37 @@
   // no list of words holds every cry for help: this line is always there with the desk on, in the language of the newest reply
   const safety = $("safety"), SAFETY = { "zh-Hant": safety.textContent,
     en: "Someone hurt, or a drive smoking or out of control: cut the power, keep clear, and call 119 in an emergency." };
+  function setSafety(of) {
+    safety.lang = of === "en" ? "en" : "zh-Hant";
+    safety.textContent = SAFETY[safety.lang];
+  }
+  // The fixed parts of the page, each with its English; the Chinese is what the page itself holds
+  const CHROME = [["#side-toggle", "", "History"], [".name, .rail h1", "", "Technical support"], [".new", "", "New chat"],
+    ["#sidebar", "aria-label", "Your chats"], ["#side-head h2", "", "Your chats"], ["#side-close", "", "Close"], ["#side-close", "aria-label", "Close the list of chats"],
+    ['#side-foot a[href="/tickets"]', "", "My requests"], ["#logout", "", "Log out"],
+    ["#question-input", "placeholder", "Type your question"], ["#question-input", "aria-label", "Question"],
+    [".fine span:first-child", "", "Answers are based on the product manuals; for specifications, the original manual applies. "], ["#trial-notice", "", TEXT.notice.en],
+    ["#ev-close", "", "Close"], ["#ev-close", "aria-label", "Close the evidence"], ["#ev-list", "aria-label", "Quoted passages"]
+  ].map(function (x) {
+    const at = Array.from(document.querySelectorAll(x[0]));
+    return { at: at, attribute: x[1], en: x[2], zh: x[1] ? at[0].getAttribute(x[1]) : at[0].textContent };
+  });
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next;
+    CHROME.forEach(function (c) { c.at.forEach(function (el) { if (c.attribute) el.setAttribute(c.attribute, c[lang]); else el.textContent = c[lang]; }); });
+    setSafety(lang);
+    setBusy(busy);
+    if (listLoaded && !sideList.querySelector(".side-confirm")) drawList();
+  }
   function appendDesk(data, question, state) {
     const answer = deskAnswer(data, question);
     if (!answer) return null;
-    safety.lang = data.lang === "en" ? "en" : "zh-Hant";
-    safety.textContent = SAFETY[safety.lang];
+    setSafety(data.lang);
     const view = assistantBase(data.desk === "answer" ? "answer" : "desk", false, false, answer.verified);
     if (data.desk !== "answer") {
-      const tag = view.bubble.querySelector(".status-tag"), info = data.desk === "trouble" ? { text: refusedTag(data), cls: "tag-error" } : DESK_STATUS[data.desk];
-      if (info) { tag.textContent = info.text; tag.className = "tag " + info.cls + " status-tag"; } else tag.remove();
+      const tag = view.bubble.querySelector(".status-tag"), info = DESK_STATUS[data.desk];
+      if (info) { tag.textContent = data.desk === "trouble" ? refusedTag(data) : tr(info.text); tag.className = "tag " + info.cls + " status-tag"; } else tag.remove();
     }
     appendWarning(view.bubble, data);
     // a model picked under this reply answers its question, also when others were asked since
@@ -836,9 +930,7 @@
       pendingState = null;
     }
     if (!pendingState || !assistantMessage || quiet) return;
-    const hint = pendingState.inferred
-      ? "若您使用其他型號，直接輸入型號即可（例：DEV）。原問題：" + pendingState.pending
-      : "補充型號即可，會接在上一題後面：" + pendingState.pending;
+    const hint = tr(pendingState.inferred ? TEXT.otherModel : TEXT.addModel, { q: pendingState.pending });
     const bubble = assistantMessage.querySelector(".bubble");
     bubble.insertBefore(node("div", "followup-hint", hint), bubble.querySelector(".trial-actions"));
     scrollNewest(assistantMessage);
@@ -859,6 +951,7 @@
     account = session && session.username || "";
     accountName = session && session.display_name || account;
     withList = !!(csrfToken && session.desk);
+    langOn = !!(csrfToken && session.lang);
     served = csrfToken ? "service" : "alone";
     sessionKnown();
   }
@@ -901,10 +994,21 @@
 
   // trial-actions begin (Cloud-Trial-1 CT-8', CT-7', CT-11(b); deploy/tests/test_tickets.py checks it). Shown only behind
   // the service (a session CSRF token): demo/server.py serves this page without /api/session, /api/feedback or /api/tickets.
-  const TRIAL_NOTICE = "提問會連同您的姓名記錄，用於改善技術文件；請勿貼上客戶個人資料。";
-  const FEEDBACK_CATEGORIES = [["wrong_fact", "內容有誤"], ["wrong_product", "產品不對"], ["missing_info", "缺少資訊"],
-    ["not_in_docs", "手冊沒有"], ["outdated_doc", "資料過舊"], ["bad_citation", "引用不對"], ["unclear", "看不懂"], ["other", "其他"]];
-  const TICKET_CATEGORIES = [["engineering", "技術（工程）"], ["sales", "業務"]];
+  Object.assign(TEXT, {  // the buttons and the form of the hand-off: with the hand-off by mail those of human_mail.js
+    hand: { zh: "轉人工", en: "Hand over to a person" }, handAdvised: { zh: "建議轉人工", en: "Suggested: hand over to a person" },
+    notHanded: { zh: "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。",
+      en: "This question has not been handed over yet. Press \"Suggested: hand over to a person\", then \"Create ticket\"." },
+    ticketSend: { zh: "建立工單", en: "Create ticket" }, ticketNote: { zh: "補充說明（選填）", en: "Anything to add (optional)" },
+    ticketTo: { zh: "轉給同仁處理。", en: "Our staff will handle it. " },
+    ticketMade: { zh: "已建立工單 {ticket}，回覆會出現在「我的工單」。", en: "Ticket {ticket} has been created. The reply will appear under \"My requests\"." },
+    ticketThere: { zh: "這一題已有工單 {ticket}，回覆會出現在「我的工單」。", en: "This question already has ticket {ticket}. The reply will appear under \"My requests\"." },
+    ticketFailed: { zh: "工單未建立，請稍後再試。", en: "The ticket was not created; please try again later." }
+  });
+  const FEEDBACK_CATEGORIES = [["wrong_fact", { "zh": "內容有誤", "en": "Something is wrong" }], ["wrong_product", { "zh": "產品不對", "en": "Wrong product" }],
+    ["missing_info", { "zh": "缺少資訊", "en": "Something is missing" }], ["not_in_docs", { "zh": "手冊沒有", "en": "Not in the manuals" }],
+    ["outdated_doc", { "zh": "資料過舊", "en": "Out of date" }], ["bad_citation", { "zh": "引用不對", "en": "Wrong source" }],
+    ["unclear", { "zh": "看不懂", "en": "Hard to understand" }], ["other", { "zh": "其他", "en": "Other" }]];
+  const TICKET_CATEGORIES = [["engineering", { "zh": "技術（工程）", "en": "Technical (engineering)" }], ["sales", { "zh": "業務", "en": "Sales" }]];
   sessionReady.then(function () {
     if (!csrfToken) return;
     $("trial-notice").classList.remove("hidden");
@@ -923,7 +1027,7 @@
   function selectOf(options, value, blank) {
     const sel = document.createElement("select");
     if (blank) sel.appendChild(new Option(blank, ""));
-    options.forEach(function (o) { sel.appendChild(new Option(o[1], o[0], false, o[0] === value)); });
+    options.forEach(function (o) { sel.appendChild(new Option(tr(o[1]), o[0], false, o[0] === value)); });
     return sel;
   }
   function field(box, label, el) {
@@ -937,10 +1041,10 @@
     if (!csrfToken || !data || !data.request_id) return;
     const rid = data.request_id;
     const row = node("div", "trial-actions");
-    const up = node("button", "act", "有幫助");
-    const down = node("button", "act", "沒幫助");
-    const hand = node("button", data.ticket_offer && !asksBack(data) ? "act offer" : "act", data.ticket_offer && !data.sections ? "建議轉人工" : "轉人工");
-    const msg = node("span", "trial-msg", data.route === "hr_handoff" && !data.sections ? "這一題尚未轉交。請按「建議轉人工」，再按「建立工單」。" : "");
+    const up = node("button", "act", tr(TEXT.helpful));
+    const down = node("button", "act", tr(TEXT.notHelpful));
+    const hand = node("button", data.ticket_offer && !asksBack(data) ? "act offer" : "act", tr(data.ticket_offer && !data.sections ? TEXT.handAdvised : TEXT.hand));
+    const msg = node("span", "trial-msg", data.route === "hr_handoff" && !data.sections ? tr(TEXT.notHanded) : "");
     [up, down, hand].forEach(function (b) { b.type = "button"; row.appendChild(b); });
     row.appendChild(msg);
     let box = null;
@@ -962,7 +1066,7 @@
     async function rate(rating, category, text) {
       const r = await postJSON("/api/feedback", { request_id: rid, rating: rating, category: category || null,
                                                   correction_text: text || null });
-      msg.textContent = r.status === 200 ? "已收到回饋，謝謝。" : (r.status === 413 ? "意見太長（上限 2000 字）。" : "回饋未送出，請稍後再試。");
+      msg.textContent = tr(r.status === 200 ? TEXT.rated : r.status === 413 ? TEXT.ratedLong : TEXT.notRated);
       if (r.status === 200) { up.classList.toggle("picked", rating === "up"); down.classList.toggle("picked", rating === "down"); if (box && box.dataset.kind === "feedback") close(); }
     }
     function ticketBox(source) {
@@ -970,39 +1074,39 @@
       const cat = selectOf(TICKET_CATEGORIES, data.ticket_offer || "engineering");
       const note = document.createElement("textarea");
       note.maxLength = 2000; note.rows = 2;
-      const send = node("button", "primary", "建立工單");
+      const send = node("button", "primary", tr(TEXT.ticketSend));
       send.type = "button";
       send.addEventListener("click", async function () {
         send.disabled = true;
-        const r = await postJSON("/api/tickets", { request_id: rid, category: cat.value, ticket_note: note.value || null, source: source });
+        const r = await postJSON("/api/tickets", { request_id: rid, category: cat.value, ticket_note: note.value || null, source: source, lang: lang });
         send.disabled = false;
         if (r.status === 200 || r.status === 409) {
-          msg.textContent = (r.status === 200 ? "已建立工單 " : "這一題已有工單 ") + (r.data.ticket || "") + "，回覆會出現在「我的工單」。";
+          msg.textContent = tr(r.status === 200 ? TEXT.ticketMade : TEXT.ticketThere, { ticket: r.data.ticket || "" });
           hand.disabled = true;
           close();
         } else {
-          msg.textContent = typeof r.data.message === "string" ? r.data.message : "工單未建立，請稍後再試。";
+          msg.textContent = typeof r.data.message === "string" ? r.data.message : tr(TEXT.ticketFailed);
         }
       });
-      field(box, "類別", cat);
-      field(box, "補充說明（選填）", note);
-      box.appendChild(node("div", "trial-note", "轉給同仁處理。" + TRIAL_NOTICE));
+      field(box, tr(TEXT.category), cat);
+      field(box, tr(TEXT.ticketNote), note);
+      box.appendChild(node("div", "trial-note", tr(TEXT.ticketTo) + tr(TEXT.notice)));
       box.appendChild(node("div", "buttons")).appendChild(send);
       show();
     }
     up.addEventListener("click", function () { rate("up"); });
     down.addEventListener("click", function () {
       if (!open("feedback")) return;
-      const cat = selectOf(FEEDBACK_CATEGORIES, "", "請選擇");
+      const cat = selectOf(FEEDBACK_CATEGORIES, "", tr(TEXT.choose));
       const text = document.createElement("textarea");
       text.maxLength = 2000; text.rows = 2; 
-      const send = node("button", "primary", "送出");
-      const toHand = node("button", "act", "轉人工");
+      const send = node("button", "primary", tr(TEXT.send));
+      const toHand = node("button", "act", tr(TEXT.hand));
       send.type = "button"; toHand.type = "button";
       send.addEventListener("click", function () { rate("down", cat.value, text.value); });
       toHand.addEventListener("click", function () { rate("down", cat.value, text.value).then(function () { ticketBox("feedback"); }); });
-      field(box, "問題類別（選填）", cat);
-      field(box, "哪裡不對？（選填，請勿貼上客戶個人資料）", text);
+      field(box, tr(TEXT.wrongKind), cat);
+      field(box, tr(TEXT.wrongWhat), text);
       const buttons = box.appendChild(node("div", "buttons"));
       buttons.appendChild(send);
       buttons.appendChild(toHand);
@@ -1011,7 +1115,7 @@
     hand.addEventListener("click", function () { ticketBox("reply"); });
     if (data.rating) (data.rating === "up" ? up : down).classList.add("picked");
     if (data.ticket) {  // a replay: the ticket made then
-      msg.textContent = "已建立工單 " + data.ticket + "，回覆會出現在「我的工單」。";
+      msg.textContent = tr(TEXT.ticketMade, data);
       hand.disabled = true;
     } else if (data.ticket_offer && /^desk_(human|sales|danger)$/.test(data.route || "")) ticketBox("reply");  // asked for: the form is open
     bubble.appendChild(row);
@@ -1020,20 +1124,21 @@
 
   function setBusy(value) {
     busy = value;
-    submitBtn.textContent = busy ? "查詢中…" : "送出";
+    submitBtn.textContent = tr(busy ? TEXT.sending : TEXT.send);
     updateCount();
   }
   const shownReplies = new Set();  // request ids: an answer found later is new only when it is not one of these
   // One reply on the page, live or from an earlier conversation, and the open question it leaves
   function showReply(ok, data, turn, requestState) {
+    if (langOn) setLang(data.lang === "en" ? "en" : "zh");
     if (!ok && data.sections) {  // the service desk's own words for it (desk.py)
       appendDesk(data, turn, requestState);
       if (requestState) setPending(requestState);
       return;
     }
     if (!ok) {  // the service's fixed message when it sends one (Prod-1 item 6)
-      const said = data.status === "error_llm" ? "系統目前沒辦法產生回答，這一題還沒有得到回答。請稍後再試。" : data.message;
-      appendError(refusedTag(data), [typeof said === "string" && said ? said : "系統發生錯誤，這一題還沒有得到回答。請稍後再試。"]);
+      const said = data.status === "error_llm" ? tr(TEXT.llmDown) : data.message;
+      appendError(refusedTag(data), [typeof said === "string" && said ? said : tr(TEXT.failed)]);
       return;
     }
     if (data.request_id) shownReplies.add(data.request_id);
@@ -1062,7 +1167,7 @@
     while (messages.childElementCount > before) messages.lastElementChild.remove();
     const text = [data.text, data.reply, data.message].find(function (t) { return typeof t === "string" && t.trim(); });
     if (!text) return false;
-    const article = appendError("以純文字顯示", ["這則回覆的版面無法正常顯示，以下是完整的文字內容。"].concat(text.split("\n").filter(function (line) { return line.trim(); })));
+    const article = appendError(tr(TEXT.asText), [tr(TEXT.asTextWhy)].concat(text.split("\n").filter(function (line) { return line.trim(); })));
     if (typeof data.warning === "string") appendWarning(article.querySelector(".bubble"), data);
     setPending(data.state && data.state.pending ? data.state : ok ? null : requestState);
     return true;
@@ -1102,20 +1207,20 @@
     const found = await findAnswer(ask).catch(function () { return null; });
     if (busy || failed !== ask) return;
     if (found) showFound(ask, found);
-    else showNote("剛才送出的問題可能還在查閱中。請過一分鐘再按「送出」，已完成的回答會直接顯示。");
+    else showNote(tr(TEXT.maybeRunning));
   }
   const FAILED = {
-    down: ["服務暫時無法使用", "目前連不到服務，這一題還沒有得到回答。如果其他網站也打不開，請先檢查您的網路。"],
-    unreadable: ["回答無法顯示", "收到的回覆不完整，無法顯示。請按「重試」再問一次。"],
-    page: ["頁面發生問題", "頁面發生問題，這一題還沒有得到回答。請按「重試」，或重新整理頁面。"]
+    down: [TEXT.away, TEXT.awayWhy],
+    unreadable: [TEXT.unreadable, TEXT.unreadableWhy],
+    page: [TEXT.pageError, TEXT.pageErrorWhy]
   };
   function fail(ask, why, user) {
     const here = document.body.contains(user), back = putBack(ask.question);  // here: the page has not moved on since
-    const kept = back ? "您的問題已放回下方的輸入框。" : "您的問題已保留，按「重試」即可再問。";
-    const lines = [FAILED[why][1], kept];
-    if (!here) lines.unshift("剛才的問題：" + ask.question);
+    const kept = tr(back ? TEXT.putBack : TEXT.kept);
+    const lines = [tr(FAILED[why][1]), kept];
+    if (!here) lines.unshift(tr(TEXT.lastQuestion, { q: ask.question }));
     const mine = Object.assign(ask, { lost: why === "down", user: user });
-    mine.error = appendError(FAILED[why][0], lines, "重試", function () { retry(mine); });
+    mine.error = appendError(tr(FAILED[why][0]), lines, tr(TEXT.retry), function () { retry(mine); });
     failed = mine;
     holdDraft(ask.question, ask.state, why === "down" ? ask : null);
     if (here) setPending(ask.state);
@@ -1130,12 +1235,12 @@
     mine.conversation = data.conversation_id || ask.conversation;
     failed = mine;
     if (!data.sections && data.status !== "rejected_input" && data.status !== "refused_level") {
-      const chips = node("div", "chips ask"), again = chips.appendChild(node("button", "chip", data.status === "not_found" ? "在新對話中再問" : "重試"));
+      const chips = node("div", "chips ask"), again = chips.appendChild(node("button", "chip", tr(data.status === "not_found" ? TEXT.retryNew : TEXT.retry)));
       again.type = "button";
       again.addEventListener("click", function () { retry(mine); });
       mine.error.querySelector(".reply").appendChild(chips);
     }
-    if (data.status === "WorkerUnavailable" || data.status === "error_llm") watchService(PREPARING);
+    if (data.status === "WorkerUnavailable" || data.status === "error_llm") watchService(TEXT.preparing);
   }
   // The answer may have been finished after the connection broke: it is then in the account's conversations.
   async function findAnswer(ask) {
@@ -1208,30 +1313,29 @@
       return response.ok || response.status === 404 ? "ready" : data && data.ready === false ? "starting" : "down";
     } catch (error) { return "down"; }
   }
-  const AWAY = "服務暫時無法使用。系統會自動檢查，恢復後在這裡通知您。", PREPARING = "服務正在準備中，還不能回答。可以使用時在這裡通知您。";
   async function watchService(first) {
     const run = ++watching;
-    showNote(first || AWAY);
+    showNote(tr(first || TEXT.watching));
     for (;;) {
       const state = await probe();
       if (run !== watching) return;
       if (state === "ready" && await openSession(true).then(function () { return true; }, function () { return false; })) break;
       if (run !== watching) return;
-      showNote(state === "starting" ? PREPARING : AWAY);
+      showNote(tr(state === "starting" ? TEXT.preparing : TEXT.watching));
       await new Promise(function (resolve) { window.setTimeout(resolve, 5000); });
       if (run !== watching) return;
     }
     if (run !== watching) return;
-    if (served === "login") { showNote("服務已恢復，請重新登入後再問。您的問題會保留。", true, "重新登入", goToLogin); return; }
+    if (served === "login") { showNote(tr(TEXT.backLogin), true, tr(TEXT.loginAgain), goToLogin); return; }
     const ask = failed, page = conversationId;
     const found = ask && ask.lost && !busy ? await findAnswer(ask).catch(function () { return null; }) : null;
     if (run !== watching) return;
     if (found && !busy && ask === failed && page === conversationId) {
-      showNote("服務已恢復，剛才那一題的回答已經顯示在上方。", true);
+      showNote(tr(TEXT.backAnswered), true);
       showFound(ask, found);
       return;
     }
-    showNote("服務已恢復，可以再問了。", true);
+    showNote(tr(TEXT.back), true);
     if (unopened && !busy && !failed) openConversation(unopened, true);
   }
 
@@ -1315,6 +1419,7 @@
   }
   function newChat() {
     clearPage();
+    setLang("zh");
     if (withList) setCurrent(null);
     closeDrawer();
     input.focus();
@@ -1322,7 +1427,7 @@
   }
   Array.prototype.forEach.call(document.querySelectorAll(".new"), function (b) { b.addEventListener("click", newChat); });
   $("logout").addEventListener("click", async function () {  // the token may be another tab's by now
-    try { await openSession(true); } catch (error) { showNote("登出未完成：目前連不到服務，請稍後再試。"); closeDrawer(); return; }
+    try { await openSession(true); } catch (error) { showNote(tr(TEXT.notLoggedOut)); closeDrawer(); return; }
     ["dexrag-conversation", DRAFT].forEach(function (k) { keep(k, null); });
     if (served === "login") { window.location.href = "/login"; return; }
     const out = document.createElement("form"), token = document.createElement("input");
@@ -1336,7 +1441,6 @@
   // ---- The account's conversations (deploy/conversations.py) ----
   const sideList = $("side-list"), sideScrim = $("side-scrim"), sideToggle = $("side-toggle");
   const REMOVE_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>';
-  const GROUPS = { today: "今天", yesterday: "昨天", earlier: "更早" };
   let listed = [], listLoaded = false, nextPage = null, listRun = 0;
   function recall(key) { try { return window.sessionStorage.getItem(key); } catch (e) { return null; } }
   function keep(key, value) {
@@ -1400,11 +1504,11 @@
     open.appendChild(node("span", "side-date", dayLabel(x.date)));
     open.addEventListener("click", function () { closeDrawer(); if (x.id !== currentId) openConversation(x.id); });
     remove.innerHTML = REMOVE_SVG;
-    remove.title = "從清單移除";
-    remove.setAttribute("aria-label", "從清單移除：" + x.title);
+    remove.title = tr(TEXT.remove);
+    remove.setAttribute("aria-label", tr(TEXT.removeThis, x));
     remove.addEventListener("click", function () {
       const box = node("div", "side-confirm"), buttons = node("div", "side-confirm-row");
-      const yes = node("button", "small yes", "從清單移除"), no = node("button", "small", "取消");
+      const yes = node("button", "small yes", tr(TEXT.remove)), no = node("button", "small", tr(TEXT.cancel));
       yes.type = no.type = "button";
       box.appendChild(node("span", "side-title", x.title));
       buttons.appendChild(yes); buttons.appendChild(no);
@@ -1419,7 +1523,7 @@
         yes.disabled = true;
         const r = await postJSON("/api/conversations/" + x.id + "/remove", {});
         if (r.status === 401 || r.status === 403) { goToLogin(); return; }
-        if (r.status !== 200 && r.status !== 404) { yes.disabled = false; yes.textContent = "未移除，請再試一次"; return; }
+        if (r.status !== 200 && r.status !== 404) { yes.disabled = false; yes.textContent = tr(TEXT.notRemoved); return; }
         if (x.id === currentId) newChat();
         listed = listed.filter(function (y) { return y.id !== x.id; });
         drawList();
@@ -1435,12 +1539,12 @@
     sideList.replaceChildren();
     let group = null;
     listed.forEach(function (x) {
-      if (x.group !== group) { group = x.group; sideList.appendChild(node("div", "side-group", GROUPS[group])); }
+      if (x.group !== group) { group = x.group; sideList.appendChild(node("div", "side-group", tr(TEXT[group]))); }
       sideList.appendChild(sideItem(x));
     });
-    if (!listed.length) sideList.appendChild(node("div", "side-empty", "目前沒有對話"));
+    if (!listed.length) sideList.appendChild(node("div", "side-empty", tr(TEXT.noChats)));
     if (nextPage) {
-      const more = node("button", "small side-more", "顯示更早的對話");
+      const more = node("button", "small side-more", tr(TEXT.olderChats));
       more.type = "button";
       more.addEventListener("click", function () { more.disabled = true; loadList(nextPage); });
       sideList.appendChild(more);
@@ -1480,9 +1584,8 @@
       currentId = null;  // a question asked now starts a conversation; a reload still opens this one
       markCurrent();
       unopened = id;
-      appendError(down ? "服務暫時無法使用" : "對話無法開啟",
-                  [down ? "目前連不到服務，這段對話還無法開啟。對話內容沒有遺失。" : "這段對話暫時無法開啟，請稍後再試。對話內容沒有遺失。"],
-                  "重新開啟", function () { openConversation(id, true); });
+      appendError(tr(down ? TEXT.away : TEXT.notOpened), [tr(down ? TEXT.notOpenedAway : TEXT.notOpenedWhy)],
+                  tr(TEXT.reopen), function () { openConversation(id, true); });
       if (down) watchService();
       return;
     }
@@ -1492,7 +1595,7 @@
         setPending(null);
         appendUser(t.question);
         if (!display(t.code < 400, Object.assign({}, t.reply, { ticket: t.ticket, rating: t.rating }), t.question, t.state)) {
-          appendError("回答無法顯示", ["這一題的回答無法顯示。"]);
+          appendError(tr(TEXT.unreadable), [tr(TEXT.unreadableTurn)]);
         }
       });
     } finally { replaying = false; }

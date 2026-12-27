@@ -29,7 +29,7 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
                      "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_OWNWORDS", "DEXRAG_DOOR",
                      "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT", "DEXRAG_PAGELINE",
                      "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE", "DEXRAG_SHOWROW", "DEXRAG_BEARING", "DEXRAG_SAYCOND", "DEXRAG_HELD",
-                     "DEXRAG_READSEARCH", "DEXRAG_BACKCHECK", "DEXRAG_NOWABOUT")  # item 8: every DEXRAG_* the
+                     "DEXRAG_READSEARCH", "DEXRAG_BACKCHECK", "DEXRAG_NOWABOUT", "DEXRAG_LANG")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -64,7 +64,9 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # DEXRAG_HELD absent = the steps behind the understanding step may decide otherwise than it did (the language of the reply, the question or the ask-back
 # that waits, the product, a person), off until the host has measured it; read by the web process, held_on, turn.held; without DEXRAG_TURN it does little;
 # DEXRAG_READSEARCH, DEXRAG_BACKCHECK, DEXRAG_NOWABOUT absent = the same step without the three trials of followups-spec.md, part 乙, each by itself: the writing step is told that
-# our reading is only what was searched with; the model reads once more where its question goes back to an older product, axis or number; it is told what is spoken of)
+# our reading is only what was searched with; the model reads once more where its question goes back to an older product, axis or number; it is told what is spoken of;
+# DEXRAG_LANG absent = the page and its forms are Chinese whatever language the reply is in, off until the host has measured it; read by the web
+# process, lang_on)
 # The one place that names the answer model of the service and of every GPU run: a key of llm1_host.MODELS (repo, revision,
 # engine arguments). gpu_prod1.py, eval/run2/s5.py, gpu_flow1.sh, gpu_demo.sh and cloudtrial/pack.py read it; the rollback
 # to "qwen3.8-27b-fp8" is this line only.
@@ -169,6 +171,11 @@ def held_on(conf: dict) -> bool:
 def nowabout_on(conf: dict) -> bool:
     """The understanding step is told what the chat is about now, by its own newest reading (followups-spec.md, part 乙, 3)."""
     return conf["env"].get("DEXRAG_NOWABOUT") == "1"
+
+
+def lang_on(conf: dict) -> bool:
+    """One language for the whole reply and for what the page says around it (docs/briefs/2026-12-27/swarm15-spec.md, L and P)."""
+    return conf["env"].get("DEXRAG_LANG") == "1"
 
 
 def door_on(conf: dict) -> bool:

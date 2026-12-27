@@ -920,10 +920,19 @@ MAILED = tuple((re.compile(a), b) for a, b in (
     (r"Create a ticket and (?:an engineer|our sales team) will take it from there", "Send your question to our staff")))
 
 
-def mailed(out: dict) -> dict:
+# --- DEXRAG_LANG: the page has English buttons in an English chat, so the English sentences name those (index.html, human_mail.js) --
+ENGLISH = tuple((re.compile(a), b) for a, b in (
+    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r'\1ress "Hand over to a person" and create a ticket'),
+    (r"press 建立工單 \(create ticket\)", 'press "Create ticket"'),
+    (r"([Pp])ress 寄給真人處理 \(send to a person\)", r'\1ress "Send to a person"'),
+    (r"Try again in a moment \(重試\)", 'Press "Try again" in a moment')))
+
+
+def mailed(out: dict, names: tuple = MAILED) -> dict:
+    """The reply with the buttons named as its page has them."""
     def say(x):
         if isinstance(x, str):
-            for rx, new in MAILED:
+            for rx, new in names:
                 x = rx.sub(new, x)
             return x
         return {k: say(v) for k, v in x.items()} if isinstance(x, dict) else [say(v) for v in x] if isinstance(x, list) else x

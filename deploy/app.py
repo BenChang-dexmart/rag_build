@@ -32,7 +32,7 @@ import door
 import turn
 from deploy import conversations, docgap, inputs, logstore, mail, tickets, worker
 from deploy.auth import COOKIE, PRE_COOKIE, ROLES, Auth, AuthError
-from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, nowabout_on, utcnow
+from deploy.config import LEVELS, REPO, TZ, Config, iso, level_rank, T48_MODES, desk_on, hr_on, human_mail_on, pageline_on, t48_conf, turn_on, chatwrite_on, door_on, held_on, lang_on, nowabout_on, utcnow
 
 CATEGORIES = ("wrong_fact", "wrong_product", "missing_info", "not_in_docs", "outdated_doc", "bad_citation", "unclear", "other")
 ERRATA_CATEGORIES = ("wrong_fact", "outdated_doc", "bad_citation")  # item 23
@@ -238,7 +238,9 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     desk_c = t48c["contact"] if t48 and desk_on(t48c) else None  # the service desk (desk.py), its contact lines; None = off
     mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
     doors = t48 and door_on(t48c)  # what a message is, read by the model (door.py)
-    say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
+    english = t48 and lang_on(t48c)  # the page follows the language of the newest reply
+    buttons = (desk.MAILED if mail_conf else ()) + (desk.ENGLISH if english else ())
+    say = lambda reply: desk.mailed(reply, buttons)  # noqa: E731 — its sentences name the buttons of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -789,7 +791,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
             st = data["state"] if isinstance(data.get("state"), dict) else {}
             said = [inputs.clean(inputs.utf8_safe(x)) for x in (data.get("question"), st.get("pending")) if isinstance(x, str)]
             lg = desk.lang(" ".join(said))
-            body |= desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]])
+            body |= say(desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]]))
             if any(desk.danger(x) for x in said):
                 body |= {"warning": desk.SAFETY[lg], "text": desk.SAFETY[lg] + "\n\n" + body["text"]}
         return 503, body, {"Retry-After": "60"}
@@ -856,7 +858,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if u is None:
             return JSONResponse({"error": "login"}, status_code=401)
         return ({"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
-                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}))  # what /api/ask accepts; deploy.load reads it
+                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}) | ({"lang": True} if english else {}))  # what /api/ask accepts; deploy.load reads it
 
     # --- feedback (item 18) ---
     def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:
