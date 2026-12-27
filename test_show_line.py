@@ -22,6 +22,7 @@ BRAKE_ROW = next(x for x in BRAKE["text"].split("\n") if x.startswith("| 06-29 "
 FREE = next(c for c in CHUNKS.values() if c["doc_id"] == "ev-um" and c["text"].startswith("## [5] FREE"))
 DIVIDER = next(c for c in CHUNKS.values() if c["doc_id"] == "m1-um-zh" and "除數應至少為100" in c["text"])
 FUNCTIONS = chunk("afs-ss-en", "| Output | 14 |")
+STATES = next(c for c in CHUNKS.values() if c["doc_id"] == "bvp-com-zh" and "馬達狀態說明" in (c["section_title"] or "") and "| STOP |" in c["text"])
 CLOSED = next(c for c in CHUNKS.values() if c["doc_id"] == "omx-mit" and "Byte[2] = p[7:0]" in c["text"])
 NONE = '{"status": "insufficient", "claims": []}'
 
@@ -105,6 +106,17 @@ def test_a_line_counts_where_it_limits_what_is_said(part, sentence, shown):
     assert show_line._condition(part, sentence, sentence) is shown
 
 
+@pytest.mark.parametrize("q,quoted,claim,rating", [
+    ("DEV 的數位輸出外面接電最高可以幾伏？", "5 至 60 VDC 100 mA", "DEV 的數位輸出最高可使用 60 VDC。", "100 mA"),
+    ("DEV 的數位輸出用內部電源是幾伏？", "帶內部 5VDC (25mA) 的電晶體輸出", "DEV 的數位輸出使用內部電源時為 5VDC。", "25mA")], ids=["the line listed", "the line beside it"])
+def test_a_rating_the_manuals_print_differently_comes_with_its_notice(q, quoted, claim, rating):
+    c = chunk("dev-um-zh", quoted)
+    r = ask(q, c, said((claim, next(x for x in c["text"].split("\n") if quoted in x))))
+    line, notice = r["trace"]["showline"]
+    assert rating in line and notice.startswith("注意：DEV 的數位輸出電流") and "3 mA" in notice and notice not in r["reply"]
+    assert [x["text"] for x in desk.layout(r, q)["sections"]["notes"]][:2] == [line, notice]
+
+
 def test_a_line_for_another_variant_is_not_shown():
     assert show_line._variant("EVDR-K045CQ□ 24VDC 2A 以下", "EVDR-N045CQ 最大電流為 2A。") and not show_line._variant("24VDC 2A 以下", "EVDR-N045CQ 最大電流為 2A。")
 
@@ -118,11 +130,17 @@ def test_the_place_of_a_sentence_taken_out_for_its_number_is_shown():
     assert len(r["claims"]) == 1 and any("Byte[2] = p[7:0]" in x for x in r["trace"]["showline"]) and "987" not in "".join(r["trace"]["showline"])
 
 
+def test_a_row_the_editors_corrected_is_not_called_the_manuals_own_words():
+    c = chunk("dev-um-zh", "[原印 20~70VDC")
+    row = next(x for x in c["text"].split("\n") if "[原印 20~70VDC" in x)
+    dropped = [{"passage": 1, "quote": row, "text": "電源電壓為 24~70VDC，最大 987 V。", "reason": "numbers not in quote: ['987']"}]
+    assert show_line.lines("DEV 的電源電壓？", {"reply": "", "claims": [], "dropped": dropped}, [mvp4.passage(c["chunk_id"], CHUNKS)]) == []
+
+
 # --- (c) what the customer does to the machine ---------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("question,c,printed", [
     ("在 EV 上把 FREE 輸入設為 ON 會怎樣？", FREE, "馬達喪失所有保持力"),
-    ("在 M1 上將 SPD-OUT 分頻器設定為 50 會怎樣？", DIVIDER, "除數應至少為100"),
-    ("AFS 的煞車輸出改成 14 號功能會怎樣？", FUNCTIONS, "MBRAKE-RELEASE is always")], ids=["block", "remark of a long block", "number"])
+    ("在 M1 上將 SPD-OUT 分頻器設定為 50 會怎樣？", DIVIDER, "除數應至少為100")], ids=["block", "remark of a long block"])
 def test_an_action_gets_the_place_about_its_function(off, question, c, printed):
     a = question, c, NONE
     r = ask(*a, chat=Chat(desk.DOES))
@@ -133,7 +151,7 @@ def test_an_action_gets_the_place_about_its_function(off, question, c, printed):
 
 
 @pytest.mark.parametrize("question,c", [
-    ("在 EV 上把加速旋鈕轉到底會怎樣？", FREE), ("AFS 的電壓改成 14 V 會怎樣？", FUNCTIONS), ("AFS 的 14-14 改掉會怎樣？", FUNCTIONS), ("AFS 改成 99 會怎樣？", FUNCTIONS)],
-    ids=["another part", "a quantity", "a parameter", "no such number"])
+    ("在 EV 上把加速旋鈕轉到底會怎樣？", FREE), ("AFS 的電壓改成 14 V 會怎樣？", FUNCTIONS),
+    ("BVP 停止時保持力設定為 0，車停在斜坡上會怎樣？", STATES)], ids=["another part", "a quantity", "the number of another thing: state 0, brake locked"])
 def test_an_action_the_passage_does_not_name_stays_not_found(question, c):
     assert ask(question, c, NONE, chat=Chat(desk.DOES))["status"] == "abstain"

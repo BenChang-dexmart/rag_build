@@ -2,7 +2,7 @@
 manual's words, with its page. No model is asked and no sentence of the model's is changed. Three cases:
 (a) `lines`: the place a kept sentence quotes prints a condition of its value, or a second rating beside it (60 VDC, 100 mA), and the reply has it
 nowhere; (b) `lines`: a sentence whose quote is printed was taken out for a number, and others stayed; (c) `about`: the customer says what he does to
-the machine, the model says the passages have no answer, and the first of them is about that very function.
+the machine, the model says the passages have no answer, and the first of them has a part headed by the function he names.
 What is said is compared by numbers and words, so a line in the other language is shown for its numbers or a ban alone."""
 from __future__ import annotations
 
@@ -151,11 +151,10 @@ def _from(part: str, sentence: str, question: str, said: str) -> bool:
             and (any(not _has(n, said_) for n in _numbers(part)) or any(x[0] not in said for x in _CODE.finditer(part)) or _unsaid(part, said)))
 
 
-def _lost(d: dict, question: str, said: str, chunks: list[dict], lg: str) -> list[tuple[str, str]]:
+def _lost(d: dict, question: str, said: str, c: dict, got: list[dict]) -> list[tuple[str, str]]:
     """What a sentence that was taken out was made from: the row under its column names where that is short, else its lines. None for a pin of a
-    connector, which means nothing without the drawing, nor for what show_row would not show."""
-    c, got = chunks[d["passage"] - 1], show_row.places(d, chunks, lg)
-    if mvp4.connectors(d["text"]) or not all(show_row._for_motor(x, question) and not show_row._elsewhere(question, x) for x in got):
+    connector, which means nothing without the drawing, nor where the editors remarked on the place: what they corrected is not what it prints."""
+    if mvp4.connectors(d["text"]) or any(retrieve.NOTE_RX.search(x["quote"]) for x in got):
         return []
     parts = [(label, x) for label, x in _parts(d["quote"], d["text"], c) if label is not None and not _variant(x, d["text"]) and _from(x, d["text"], question, said)]
     if len(got) == 1 and "row" in got[0] and len(got[0]["text"]) <= LONG and _from(got[0]["text"], d["text"], question, said):
@@ -163,18 +162,32 @@ def _lost(d: dict, question: str, said: str, chunks: list[dict], lg: str) -> lis
     return parts if len(parts) == 1 else []  # several: nothing says which of them the sentence was about
 
 
+def _notices(text: str, got: list[dict], lg: str) -> list[str]:
+    """What any answer that states `text` of these places says with it: another page prints another value. The list of these names one line of a page,
+    and its notice may speak of the next one too (100 mA from outside, 25 mA from inside): then it holds for `text`,
+    two values or more, all of which it gives."""
+    values = lambda x: {re.sub(r"[\s,]", "", m[0]).casefold() for m in _QUANTITY.finditer(_plain(x))}  # noqa: E731
+    pages = [(v.get("doc_id", e["doc_id"]), v["page"], e) for e in mvp4.page_conflicts() if "notice" in e and "about" in e for v in e["values"]]
+    return ([n for x in got for row in x.get("rows", [x]) for _, n in mvp4.claim_notices(lg, row | {"text": text})]
+            + [e["notice"][lg] for x in got for doc, page, e in pages if doc == x["cite"][0] and x["cite"][1] <= page <= x["cite"][2]
+               and re.search(e["about"], text, re.I) and len(values(text)) > 1 and values(text) <= values(e["notice"][lg])])
+
+
 def lines(question: str, ans: dict, chunks: list[dict]) -> list[str]:
-    """What stands under an answer: at most one line for each of its sentences, and for each that was taken out for a number alone; none of
-    the latter when one of them rests on a hand-over table (hr.apply reads the sentences that stayed)."""
+    """What stands under an answer: at most one line for each of its sentences, and for each that was taken out for a number alone, with the notices
+    it needs; none of the latter when one of them rests on a hand-over table (hr.apply reads the sentences that stayed), and none of a place
+    show_row would not show."""
     import infer_scope
     lg, out, shown = mvp4.lang(question), [], []
     said = "\n".join([question, *(x["text"] for x in ans["claims"])])
     lost = [d for d in ans["dropped"] if d["reason"].startswith("number")]
     lost = [] if infer_scope.high_risk_dropped(question, lost, chunks) else lost
     for cl in [*ans["claims"], *lost]:
-        c = chunks[cl["passage"] - 1]
+        c, got = chunks[cl["passage"] - 1], show_row.places(cl, chunks, lg)
+        if not got or not all(show_row._for_motor(x, question) and not show_row._elsewhere(question, x) for x in got):
+            continue
         if "reason" in cl:
-            parts = _lost(cl, question, said, chunks, lg)
+            parts = _lost(cl, question, said, c, got)
         else:
             parts = [(label or "", x) for label, x in _parts(cl["quote"], cl["text"], c) if not _variant(x, cl["text"]) and _condition(x, cl["text"], said)]
         parts = [(label, x) for label, x in parts if not any(_close(y) in _close(x) for y in shown)]
@@ -186,16 +199,15 @@ def lines(question: str, ans: dict, chunks: list[dict]) -> list[str]:
         text = show_row._clean((": " if lg == "en" else "：").join(filter(None, [label, "；".join(x.lstrip("- ").rstrip("。") for x in rest)])), lg).replace("\n", " ")
         if len(text) <= LONG and not (lg == "en" and _CHINESE.search(text)):
             shown += [x for _, x in parts]
-            out.append(SAYS[lg].format(text=text, at=mvp4.where(lg, *(cl.get("cite") or mvp4.cite_of(c, ws(cl["quote"]), cl["text"])))))
-    return out[:MOST]
+            line = SAYS[lg].format(text=text, at=mvp4.where(lg, *(cl.get("cite") or mvp4.cite_of(c, ws(cl["quote"]), cl["text"]))))
+            out.append([line, *(n for n in _notices(text, got, lg) if n not in ans["reply"])])
+    return list(dict.fromkeys(x for line in out[:MOST] for x in line))
 
 
 # --- what the customer does to the machine --------------------------------------------------------------------------------------------
 
 _LABEL = re.compile(r"\s*(?:-\s*)?(?:#+\s*)?(?:[\d.]+\s+)*\[\d+\]\s*(.+)")  # [5] FREE 輸入: the part of a section that one function has
 _NAME = re.compile(r"[A-Z][A-Z0-9]*(?:\s*[-_]\s*[A-Z0-9]+)*(?![a-z])")
-_NUMBERED = re.compile(r"no\.?|id|(?:功能)?編號", re.I)
-_SETTING = re.compile(r"(?<!\d)\d\d-\d\d(?!\d)")
 
 
 def _names(text: str) -> set[str]:
@@ -221,26 +233,16 @@ def _block(question: str, c: dict) -> str | None:
     return "\n".join(lines[k] for k in body)
 
 
-def _numbered(question: str, c: dict) -> str | None:
-    """The one row of the passage whose number (function 14) the question gives, where that number is no quantity and no part of a parameter's."""
-    lines = c["text"].split("\n")
-    given, hits = _numbers(_QUANTITY.sub(" ", _SETTING.sub(" ", _plain(question)))), []
-    for k, head in show_row._heads(c).items():
-        pairs = zip(lookup_v3.cells(lines[head]), lookup_v3.cells(lines[k]))
-        if any(_NUMBERED.fullmatch(name) and re.fullmatch(r"\d+", x) and float(x) in given for name, x in pairs):
-            hits.append(lines[k])
-    return hits[0] if len(hits) == 1 else None
-
-
 def about(question: str, raw: str | None, ans: dict, chunks: list[dict]) -> dict | None:
-    """The answer in place of "not found" where the customer says what he does to the machine and the first passage is about that very function: its
-    place in the manual, printed as show_row prints one. None where the model did answer."""
+    """The answer in place of "not found" where the customer says what he does to the machine and the first passage has a part about the function he
+    names: that part, printed as show_row prints one. A number alone (I set it to 0) names no function: the row it hits may be of something else.
+    None where the model did answer."""
     try:
         if ans["status"] != "abstain" or json.loads(raw)["status"] != "insufficient" or not chunks:
             return None
     except (ValueError, KeyError, TypeError):
         return None
-    quote = _block(question, chunks[0]) or _numbered(question, chunks[0])
+    quote = _block(question, chunks[0])
     place = {"passage": 1, "quote": quote, "text": "", "reason": "about"}
     got = show_row.reply(question, '{"status": "answer"}', ans | {"dropped": [place]}, chunks) if quote else None
     return got and got | {"dropped": ans["dropped"]}
