@@ -32,6 +32,12 @@ OUT=/data/Dexmart/rag/gpu_job/sys1/demo
 PORT=8810 MAILPORT=8812 SSHPORT=2223 UNIT=dexmart-demo-tunnel
 ports() { echo "$PORT" "$SSHPORT"; if [ -e "$OUT/mail-page" ]; then echo "$MAILPORT"; fi; }  # what the tunnel window holds
 on_host() { ssh -p "$SSHPORT" "${SSHO[@]}" ubuntu@127.0.0.1 "$@"; }
+# the line to the host was lost while a start waits: a new window in place of the dead or hung one; the host works on by itself
+new_line() {
+  echo "$(date +%H:%M:%S) demo: the line to the host was lost: opening it again"
+  tunnel_open "$UNIT" "$SELF" $(ports) || true
+  for _ in $(seq 1 15); do on_host true 2>/dev/null && break; sleep 2; done  # a slow new line is not a lost one
+}
 SELF=$(readlink -f "$0")
 helper_loaded=1
 source /data/Dexmart/rag/laptop_win.sh || helper_loaded=0
@@ -205,7 +211,11 @@ if [ "$MODE" = redeploy ]; then
   KEEP="rm -f work/public/job.log" FLAG=--redeploy
 fi
 on_host "mkdir -p $HOST; rm -f $HOST/work/RESULT"
-scp -P "$SSHPORT" "${SSHO[@]}" "$T/up/engine.tgz" "$T/up/index.tgz" "$T/up/demo.sha256" "ubuntu@127.0.0.1:$HOST/"
+for i in 1 2 3; do
+  scp -P "$SSHPORT" "${SSHO[@]}" "$T/up/engine.tgz" "$T/up/index.tgz" "$T/up/demo.sha256" "ubuntu@127.0.0.1:$HOST/" && break
+  [ "$i" -lt 3 ] || { echo 'demo: the upload failed three times'; exit 1; }
+  new_line
+done
 args=
 for s in "${SETS[@]}"; do args+=" --set $(printf %q "$s")"; done
 on_host "set -e; cd $HOST; exec 9>lock; flock -n 9; sha256sum --quiet -c demo.sha256; $KEEP; mkdir -p -m 700 work/private
@@ -213,7 +223,7 @@ on_host "set -e; cd $HOST; exec 9>lock; flock -n 9; sha256sum --quiet -c demo.sh
   HF_HUB_OFFLINE=1 setsid nohup /home/ubuntu/rag/.venv-llm/bin/python engine/eval/sys1/demo_host.py up --work $HOST/work --engine $HOST/engine \
     --commit $COMMIT $FLAG $args </dev/null >>driver.out 2>&1 &"
 STARTED=1
-end=$(( $(date +%s) + 40 * 60 )) shown=0 r=
+end=$(( $(date +%s) + 40 * 60 )) shown=0 r= lost=0
 while [ -z "$r" ]; do
   [ "$(date +%s)" -lt "$end" ] || { echo 'demo: no result after 40 minutes'; exit 1; }
   sleep 5
@@ -221,6 +231,8 @@ while [ -z "$r" ]; do
     tail -n +$(( shown + 1 )) <<<"$log" | sed '/^$/d'
     shown=$(grep -c . <<<"$log" || true)
     r=$(grep -E '^(ok|failed)' <<<"$log" || true)
+    lost=0
+  elif [ $(( ++lost % 4 )) = 0 ]; then new_line  # up to 80 s without an answer
   fi
 done
 # a --redeploy without the mail, ready or failed: demo_host.py ends the mail of the earlier start just before its install

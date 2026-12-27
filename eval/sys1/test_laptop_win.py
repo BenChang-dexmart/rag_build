@@ -52,7 +52,8 @@ case "$*" in
   *--version*) echo fake-aws ;;
   *"ec2 stop-instances"*) if [ "$FAKE_MODE" = expired ]; then echo "Token has expired" >&2; exit 255; fi ;;
   *"ec2 wait instance-stopped"*) if [ "$FAKE_MODE" = wait_fail ]; then exit 255; fi ;;
-  *"sts get-caller-identity"*) [ "$FAKE_MODE" = expired ] && { echo "Token has expired" >&2; exit 255; }; echo '{}' ;;
+  *"sts get-caller-identity"*) [ "$FAKE_MODE" = expired ] && { echo "Token has expired" >&2; exit 255; }
+      [ "$FAKE_MODE" = one_miss ] && [ ! -e "$FAKE/missed" ] && { touch "$FAKE/missed"; echo "Could not connect to the endpoint URL" >&2; exit 255; }; echo '{}' ;;
   *"ec2 start-instances"*) case "$FAKE_MODE" in
       capacity) echo "An error occurred (InsufficientInstanceCapacity) when calling StartInstances" >&2; exit 254 ;;
       capacity_once) if [ -e "$FAKE/asked" ]; then echo pending; else touch "$FAKE/asked"
@@ -66,14 +67,18 @@ esac''',
     "ssh": r'''echo "FAKE-SSH $*" >>"$FAKE/calls"
 if [ "$FAKE_MODE" = records ]; then exec tar cz -C "$FAKE/records" .; fi
 if [ "$FAKE_MODE" = extend ]; then exit 0; fi
-p=22 L=
+p=22 L= last=${!#}
 while [ $# -gt 0 ]; do case "$1" in -p) p=$2; shift ;; -L) l=${2#127.0.0.1:}; L=$L${L:+,}${l%%:*}; shift ;; esac; shift; done
 if [ -n "$L" ]; then exec "$FAKE_PY" "$FAKE/forward.py" "$L" "$p"; fi
 [ -e "$FAKE/ssh_dead" ] && exit 255
 if [ "$FAKE_MODE" = install_fails ]; then printf '12:00:00 install: start\nfailed (install)\n'; exit 0; fi
+case "$FAKE_MODE:$last" in line_lost:cat*|upload_once:cat*)  # the installation's log: no answer until the window was opened anew
+  if [ "$FAKE_MODE" = line_lost ]; then n=$(cat "$FAKE/asked" 2>/dev/null || echo 0); echo $((n + 1)) >"$FAKE/asked"; [ "$n" -ge 4 ] || exit 255; fi
+  printf '12:00:00 install: start\nfailed (install)\n'; exit 0 ;; esac
 if [ "$FAKE_MODE" = refused ]; then printf '12:00:00 preflight: complete\nfailed (Refused)\n'; exit 0; fi
 exec "$FAKE_PY" -c "import socket,sys; socket.create_connection(('127.0.0.1', $p), 2)" 2>/dev/null''',
-    "scp": 'echo "FAKE-SCP $*" >>"$FAKE/calls"; case "$FAKE_MODE" in install_fails|refused) exit 0 ;; esac; exit 1',
+    "scp": '''echo "FAKE-SCP $*" >>"$FAKE/calls"
+case "$FAKE_MODE" in install_fails|refused|line_lost) exit 0 ;; upload_once) [ -e "$FAKE/sent" ] && exit 0; touch "$FAKE/sent" ;; esac; exit 1''',
     # keeps a copy of what demo_up.sh packs (its trap removes the pack directory)
     "sha256sum": 'mkdir -p "$FAKE/keep"; cp -- *.tgz "$FAKE/keep/" 2>/dev/null; exec /usr/bin/sha256sum "$@"',
 }
@@ -196,6 +201,9 @@ class Laptop(unittest.TestCase):
         self.assertEqual(rc, 2, out)
         self.assertNotIn("start-instances", self.calls())
         self.assertIn("FAKE-AWS", self.calls())  # the fake, not the real aws, answered
+        rc, out = self.sh(GPU_UP, "00:00", mode="one_miss")  # one lost call is not an expired login
+        self.assertEqual((rc, "expired" in out), (0, False), out)
+        self.assertEqual(self.sh(DEMO_UP, "--tunnel-close")[0], 0)
         rc, out = self.sh(GPU_UP, "00:00", mode="capacity")
         self.assertEqual((rc, "gave up" in out), (1, True), out)
         rc, out = self.sh(GPU_UP, mode="other")
@@ -251,6 +259,17 @@ class Laptop(unittest.TestCase):
             note.write_text("")
             rc, out = self.sh(script, "--redeploy", "HEAD", "--set", "DEXRAG_DESK=1", mode=mode)
             self.assertEqual((rc, "demo: failed (" in out, note.exists()), (1, True, stays), out)
+
+    def test_a_lost_line_is_opened_again_while_a_start_waits(self):
+        """The upload that fails once is sent again; an installation that stops answering is asked through a new window."""
+        folder = tempfile.TemporaryDirectory(prefix="demoup.", dir=REPO / "eval")
+        self.addCleanup(folder.cleanup)
+        script = self.launcher_copy(DEMO_UP, folder=Path(folder.name))
+        for mode, uploads in (("upload_once", 2), ("line_lost", 1)):
+            (self.d / "calls").write_text("")
+            rc, out = self.sh(script, "--redeploy", "HEAD", "--set", "DEXRAG_DESK=1", mode=mode)
+            self.assertEqual((rc, "demo: failed (install)" in out), (1, True), out)  # the fake host's own result was read
+            self.assertEqual((self.calls().count("FAKE-SCP"), out.count("the line to the host was lost")), (uploads, 1), out)
 
     def test_port_8812_matters_only_with_the_mail(self):
         p = subprocess.Popen([str(PY), str(self.d / "plugin.py"), "8812"])

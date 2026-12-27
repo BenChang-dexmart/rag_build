@@ -33,9 +33,11 @@ fi
 UNTIL=$(date -d "${1:-+90 min}" +%s) || { echo "gpu_up: bad time '${1:-}'"; exit 3; }
 RETRY_S=${GPU_UP_RETRY_S:-90}
 
-if ! aws "${A[@]}" sts get-caller-identity >/dev/null 2>&1; then
-  echo "gpu_up: AWS login expired. The operator runs:  aws sso login --profile isaac"; exit 2
-fi
+for i in 1 2 3; do  # one failed call is not an expired login: the Wi-Fi drops now and then (12-27)
+  aws "${A[@]}" sts get-caller-identity >/dev/null 2>&1 && break
+  [ "$i" -lt 3 ] || { echo "gpu_up: AWS login expired, or no network. The operator runs:  aws sso login --profile isaac"; exit 2; }
+  sleep "${GPU_UP_WAIT_S:-10}"
+done
 if listening 2222 && ! tunnel_alive dexmart-ssh22; then  # before the host costs anything
   echo "gpu_up: port 2222 is held by another program; host not started"; exit 4
 fi
