@@ -29,6 +29,7 @@ from pathlib import Path
 import asked
 import mvp3_gpu as m3  # exits without DEXRAG_MVP=3
 import mvp_index
+import reply_language
 import retrieve
 
 ROOT = m3.ROOT
@@ -109,7 +110,12 @@ SPACED_IDENTIFIER_RX = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z]+)\s+(\d+(?:\.\d+)
 
 
 def lang(text: str) -> str:
-    """The language of the reply to a question: the one it asks for, else the one it is written in; Chinese for a code alone (MB-)."""
+    """The language of the reply to a question: the one decided for the request (DEXRAG_LANG), else asked_in."""
+    return reply_language.ANSWER_IN.get() or asked_in(text)
+
+
+def asked_in(text: str) -> str:
+    """The language a question asks for, else the one it is written in; Chinese for a code alone (MB-)."""
     return "zh" if asked.codes_only(text) and not asked.language(text)[0] else written(text)
 
 
@@ -227,7 +233,7 @@ def exact(question: str, products: list[str], ids: list[str], by_id: dict[str, d
     own = {(r["doc_id"], k) for r in found for k in asked_keys & set(r["key"]) if lookup_v3.names_itself(k, r)}
     found = [r for r in found if any((r["doc_id"], k) not in own or lookup_v3.names_itself(k, r) for k in asked_keys & set(r["key"]))]
     hits = [r for r in found if (r["doc_id"], r["page"]) not in held]
-    other, seen, rank = "-en" if lang(question) == "zh" else "-zh", collections.Counter(), {}
+    other, seen, rank = "-en" if asked_in(question) == "zh" else "-zh", collections.Counter(), {}
     for r in hits:  # rows of the question's language first, then one row per product in turn
         rank[r["id"]] = (r["doc_id"].endswith(other), seen[r["product"]])
         seen[r["product"]] += 1
@@ -557,6 +563,11 @@ SEPARATE = "   condition as separate claims.\n"  # the end of their rule 3; sayc
 SCREENSHOT = "\n截圖上的值是畫面顯示，不是規格、預設或建議值。"
 
 
+def one_language(name: str) -> str:
+    """DEXRAG_LANG: the line that keeps the model's sentences in the language of the reply; the chat before it may be in the other one."""
+    return "\n" + (PROMPTS / "one_language.txt").read_text("utf-8").replace("{{LANG_NAME}}", name) if reply_language.ANSWER_IN.get() else ""
+
+
 def asked_from(chat: str) -> str:
     """What stands where the question stood when the answer is written from the chat."""
     return f"{chat}\n\n" + (PROMPTS / ("chat_line_complete.txt" if complete_on() else "chat_line.txt")).read_text("utf-8").strip()
@@ -582,7 +593,7 @@ def messages(question: str, chunks: list[dict], rows: bool = False, cases: bool 
         said = said.replace(NO_ANSWER, NO_ANSWER + (PROMPTS / "bearing.txt").read_text("utf-8"), 1)
     if saycond_on() and not (rows or cases):
         said = said.replace(SEPARATE, SEPARATE + (PROMPTS / "saycond.txt").read_text("utf-8"), 1)
-    return [{"role": "system", "content": said
+    return [{"role": "system", "content": said + one_language(name)
              + (SCREENSHOT if evctx() else "")},
             {"role": "user", "content": user}]
 

@@ -49,11 +49,11 @@ def given(records: list[dict], latest: str) -> list[dict]:
             {"role": "user", "content": "\n".join(["Chat so far:", *chat, "", "The customer's LAST message:", latest])}]
 
 
-def call(model: str, messages: list[dict], timeout: float) -> str:
-    """As DemoEngine.call_llm (demo/server.py), the same port."""
+def call(model: str, messages: list[dict], timeout: float, schema: dict = SCHEMA, max_tokens: int = MAX_TOKENS) -> str:
+    """As DemoEngine.call_llm (demo/server.py), the same port. `schema`, `max_tokens`: of wish.py."""
     url = (os.environ.get("DEMO_LLM_URL") or "http://127.0.0.1:8000").rstrip("/")
-    payload = {"model": model, "messages": messages, "temperature": 0, "seed": 0, "max_tokens": MAX_TOKENS, "chat_template_kwargs": TEMPLATE,
-               "response_format": {"type": "json_schema", "json_schema": {"name": "door", "schema": SCHEMA}}}
+    payload = {"model": model, "messages": messages, "temperature": 0, "seed": 0, "max_tokens": max_tokens, "chat_template_kwargs": TEMPLATE,
+               "response_format": {"type": "json_schema", "json_schema": {"name": "door", "schema": schema}}}
     req = urllib.request.Request(f"{url}/v1/chat/completions", data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]

@@ -29,7 +29,7 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
                      "DEXRAG_RRONCE", "DEXRAG_CASES", "DEXRAG_DETAIL", "DEXRAG_TURN", "DEXRAG_CHATWRITE", "DEXRAG_OWNWORDS", "DEXRAG_DOOR",
                      "DEXRAG_HRANSWER", "DEXRAG_AGAIN", "DEXRAG_STRICT", "DEXRAG_PAGELINE",
                      "DEXRAG_LOOKAGAIN", "DEXRAG_COMPLETE", "DEXRAG_SHOWROW", "DEXRAG_BEARING", "DEXRAG_SAYCOND", "DEXRAG_HELD",
-                     "DEXRAG_READSEARCH", "DEXRAG_BACKCHECK", "DEXRAG_NOWABOUT")  # item 8: every DEXRAG_* the
+                     "DEXRAG_READSEARCH", "DEXRAG_BACKCHECK", "DEXRAG_NOWABOUT", "DEXRAG_LANG")  # item 8: every DEXRAG_* the
 # engine reads, pinned absent unless set below (DEXRAG_S1 absent = the S1 gate on, the shipped setting since S4,
 # 2026-12-09; mvp4.s1_on; DEXRAG_ONESERIES absent = W2 on, the shipped setting since Gate-4 prep, 2026-12-16,
 # infer_scope.one_series_on; DEXRAG_ROWNUM absent = C row numbers off until GPU run 3 measures them, mvp4.rownum_on;
@@ -61,6 +61,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # DEXRAG_BEARING absent = the writing step is not told that a printed limit, value, setting or warning answers a may-I, same-or-not or
 # what-happens question, off until the host has measured it, mvp4.bearing_on;
 # DEXRAG_SAYCOND absent = the writing step is not told to say the condition its own quote prints, off until the host has measured it, mvp4.saycond_on;
+# DEXRAG_LANG absent = each step tells the language of the reply from the question it has; on, it is decided once, reply_language.py, off until the host
+# has measured it; read by the web process, lang_on, which gives it to the worker with the request;
 # DEXRAG_HELD absent = the steps behind the understanding step may decide otherwise than it did (the language of the reply, the question or the ask-back
 # that waits, the product, a person), off until the host has measured it; read by the web process, held_on, turn.held; without DEXRAG_TURN it does little;
 # DEXRAG_READSEARCH, DEXRAG_BACKCHECK, DEXRAG_NOWABOUT absent = the same step without the three trials of followups-spec.md, part 乙, each by itself: the writing step is told that
@@ -130,6 +132,8 @@ def t48_conf(release: dict) -> dict:
         raise SystemExit(f"t48 release: {', '.join(beside)} still read the question, not the chat of DEXRAG_CHATWRITE; refusing to start")
     if conf["env"].get("DEXRAG_OWNWORDS") == "1" and not chatwrite_on(conf):  # it adds to the chat the answer is written from
         raise SystemExit("t48 release: DEXRAG_OWNWORDS needs DEXRAG_TURN=1 and DEXRAG_CHATWRITE=1; refusing to start")
+    if lang_on(conf) and not desk_on(conf):  # the replies it is decided for are laid out by the desk
+        raise SystemExit("t48 release: DEXRAG_LANG needs DEXRAG_DESK=1; refusing to start")
     if pageline_on(conf) and not desk_on(conf):  # the line stands in the desk's layout
         raise SystemExit("t48 release: DEXRAG_PAGELINE needs DEXRAG_DESK=1; refusing to start")
     return conf
@@ -174,6 +178,11 @@ def nowabout_on(conf: dict) -> bool:
 def door_on(conf: dict) -> bool:
     """What a message is, an accident, a wish for a person or a question for the manuals, is read from the whole chat by the model (door.py)."""
     return conf["env"].get("DEXRAG_DOOR") == "1"
+
+
+def lang_on(conf: dict) -> bool:
+    """The language of the whole reply is decided once, from what the customer typed and wished for (reply_language.py, wish.py)."""
+    return conf["env"].get("DEXRAG_LANG") == "1"
 
 
 def pageline_on(conf: dict) -> bool:
