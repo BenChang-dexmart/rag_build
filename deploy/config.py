@@ -61,8 +61,8 @@ ENGINE_ENV_ABSENT = ("DEXRAG_REASON", "DEXRAG_REASON_THINK", "DEXRAG_GRAPH", "DE
 # DEXRAG_BEARING absent = the writing step is not told that a printed limit, value, setting or warning answers a may-I, same-or-not or
 # what-happens question, off until the host has measured it, mvp4.bearing_on;
 # DEXRAG_SAYCOND absent = the writing step is not told to say the condition its own quote prints, off until the host has measured it, mvp4.saycond_on;
-# DEXRAG_LANG absent = each step tells the language of the reply from the question it has; on, it is decided once, reply_language.py, off until the host
-# has measured it; read by the web process, lang_on, which gives it to the worker with the request;
+# DEXRAG_LANG absent = each step tells the language of the reply from the question it has; on, it is decided once, reply_language.py, and
+# the page and its forms follow it; off until the host has measured it; read by the web process, lang_on, which gives it to the worker with the request;
 # DEXRAG_HELD absent = the steps behind the understanding step may decide otherwise than it did (the language of the reply, the question or the ask-back
 # that waits, the product, a person), off until the host has measured it; read by the web process, held_on, turn.held; without DEXRAG_TURN it does little;
 # DEXRAG_READSEARCH, DEXRAG_BACKCHECK, DEXRAG_NOWABOUT absent = the same step without the three trials of followups-spec.md, part 乙, each by itself: the writing step is told that
@@ -181,7 +181,7 @@ def door_on(conf: dict) -> bool:
 
 
 def lang_on(conf: dict) -> bool:
-    """The language of the whole reply is decided once, from what the customer typed and wished for (reply_language.py, wish.py)."""
+    """The language of the whole reply is decided once, from what the customer typed and wished for (reply_language.py, wish.py); the page follows it."""
     return conf["env"].get("DEXRAG_LANG") == "1"
 
 

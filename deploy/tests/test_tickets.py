@@ -286,9 +286,9 @@ class TestPage(unittest.TestCase):
         html = (REPO / "demo" / "static" / "index.html").read_text("utf-8")
         self.assertEqual(html.count(A.NOTICE), 2)  # the bar and the ticket box
         block = re.search(r"// trial-actions begin.*?// trial-actions end", html, re.S)[0]
-        cats = re.findall(r'\["(\w+)", "[^"]+"\]', re.search(r"FEEDBACK_CATEGORIES = (\[.*?\]\]);", block, re.S)[1])
+        cats = re.findall(r'\["(\w+)", \{ "zh": "[^"]+", "en": "[^"]+" \}\]', re.search(r"FEEDBACK_CATEGORIES = (\[.*?\]\]);", block, re.S)[1])
         self.assertEqual(tuple(cats), A.CATEGORIES)
-        tcat = re.findall(r'\["(\w+)", "[^"]+"\]', re.search(r"TICKET_CATEGORIES = (\[.*?\]\]);", block, re.S)[1])
+        tcat = re.findall(r'\["(\w+)", \{ "zh": "[^"]+", "en": "[^"]+" \}\]', re.search(r"TICKET_CATEGORIES = (\[.*?\]\]);", block, re.S)[1])
         self.assertEqual(tuple(tcat), tickets.CATEGORIES)
         self.assertNotIn("cited_wrong", block)
         self.assertNotIn("style=", block)  # CSP: no inline style attributes

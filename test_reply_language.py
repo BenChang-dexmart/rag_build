@@ -336,13 +336,13 @@ def test_the_fixed_sentences_of_the_desk_and_the_engine(monkeypatch):
                     {"status": "abstain", "reply": mvp4.ABSTAIN[lg], "trace": {"route": ["dev"], "detail": {"kind": "item", "blink": False}}},
                     {"status": "abstain", "reply": mvp4.ABSTAIN[lg], "trace": {"route": ["dev"], "turn": {"message_is": desk.DOES, "left_out": {"messages": 3}}}}]
         for r in replies:
-            in_one_language(desk.in_english(desk.mailed(desk.layout(base | r, question))), lg)
+            in_one_language(desk.mailed(desk.layout(base | r, question), desk.MAILED + desk.ENGLISH), lg)
         for kind in desk.FRONT:
             for read in (False, True) if kind in ("human", "sales") else (False,):
-                in_one_language(desk.in_english(desk.front_reply(kind, question, {"phone": "1"}, {"pending": question}, read)) | {"message": ""}, lg)
-                in_one_language(desk.in_english(desk.mailed(desk.front_reply(kind, question, None, None, read))), lg)
+                in_one_language(desk.mailed(desk.front_reply(kind, question, {"phone": "1"}, {"pending": question}, read), desk.ENGLISH) | {"message": ""}, lg)
+                in_one_language(desk.mailed(desk.front_reply(kind, question, None, None, read), desk.MAILED + desk.ENGLISH), lg)
         for cls in desk.TROUBLE:
-            in_one_language(desk.in_english(desk.trouble(cls, question)), lg)
+            in_one_language(desk.mailed(desk.trouble(cls, question), desk.ENGLISH), lg)
         for why in ("empty", "chars", "encoding"):
             in_one_language(desk.rejected(why, question, 500), lg)
         assert desk.not_an_accident(question, None)["options"] == [desk.NO_ACCIDENT[lg]]

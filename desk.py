@@ -928,17 +928,16 @@ MAILED = tuple((re.compile(a), b) for a, b in (
     (r"Create a ticket and (?:an engineer|our sales team) will take it from there", "Send your question to our staff")))
 
 
-# DEXRAG_LANG: the page's buttons are in the language of the reply too, so an English one names them in English
-ENGLISH_NAMES = tuple((re.compile(a), b) for a, b in (
-    (r"寄給真人處理 \(send to a person\)", '"Send to a person"'),
-    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r'\1ress "Send to a person" and create a ticket'),
+# --- DEXRAG_LANG: the page has English buttons in an English chat, so the English sentences name those (index.html, human_mail.js) --
+ENGLISH = tuple((re.compile(a), b) for a, b in (
+    (r"([Pp])ress 轉人工 and create a ticket \(建立工單\)", r'\1ress "Hand over to a person" and create a ticket'),
     (r"press 建立工單 \(create ticket\)", 'press "Create ticket"'),
-    (r"\(重試\)", '(press "Retry")')))
+    (r"([Pp])ress 寄給真人處理 \(send to a person\)", r'\1ress "Send to a person"'),
+    (r"Try again in a moment \(重試\)", 'Press "Try again" in a moment')))
+
+
+# DEXRAG_LANG: asked for a language we cannot write
 ONLY_TWO = {"zh": "這裡只能用中文或英文回答。", "en": "I can answer in Chinese or in English only."}
-
-
-def in_english(out: dict) -> dict:
-    return mailed(out, ENGLISH_NAMES) if out.get("lang") == "en" else out
 
 
 def only_two(out: dict) -> dict:
@@ -948,7 +947,8 @@ def only_two(out: dict) -> dict:
     return out | new | ({"text": out["warning"] + "\n\n" + new["text"]} if "warning" in out else {})
 
 
-def mailed(out: dict, names=MAILED) -> dict:
+def mailed(out: dict, names: tuple = MAILED) -> dict:
+    """The reply with the buttons named as its page has them."""
     def say(x):
         if isinstance(x, str):
             for rx, new in names:

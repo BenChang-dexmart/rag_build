@@ -62,7 +62,7 @@ MSG_EN = {"rejected_input": "The question is too long; please shorten it.", "emp
           "refused_guard": "The service is paused. Please try again later.", "invalid": "The input could not be read.",
           "level": "Your account has no access to this service.", "error_llm": "The language model cannot be reached. Please try again in a moment.",
           "error_timeout": "The answer took too long. Please try again in a moment.", "error_internal": "A system error. Please try again in a moment.",
-          "conversation": "This conversation is no longer in the list. Please start a new one and ask again.",
+          "conversation": "This conversation is no longer in the list. Please press \"New chat\" and ask again.",
           "WorkerUnavailable": "The system is starting. Please try again in a moment."}  # DEXRAG_LANG; the same keys as t48 uses of MSG
 
 
@@ -255,9 +255,8 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
     mail_conf = mail.load_conf(cfg.mail_config) if t48 and human_mail_on(t48c) else None  # cases go by mail; None = off
     doors = t48 and door_on(t48c)  # what a message is, read by the model (door.py)
     langs = t48 and lang_on(t48c)  # the language of the reply is decided once (reply_language.py)
-    say = desk.mailed if mail_conf else lambda reply: reply  # its sentences name the button of the page
-    if langs:
-        say = lambda reply, named=say: desk.in_english(named(reply))  # noqa: E731
+    buttons = (desk.MAILED if mail_conf else ()) + (desk.ENGLISH if langs else ())
+    say = lambda reply: desk.mailed(reply, buttons)  # noqa: E731 — its sentences name the buttons of the page
     modes = ("auto",) if t48 and hr_on(t48c) else T48_MODES  # H1: general / think would pass the hand-off by
     # t48: no Checker (gte-rr / granite tokenizers, absent on the GPU host) and no search import (item 2)
     checker = checker or (None if t48 else inputs.Checker(cfg.hf_cache, cfg.max_chars, cfg.rr_token_cap))
@@ -847,8 +846,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
                 answer_in([{"question": x} for x in said[1:]], first, wish.read(None, first, 0))
                 body["message"] = msg("error_internal")
             lg = desk.lang(" ".join(said))
-            body |= desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]])
-            body = desk.in_english(body) if langs else body
+            body |= say(desk.packed("trouble", lg, [desk.CANNOT[lg] + UNRECORDED[lg][0]], [UNRECORDED[lg][1], *desk._contact(desk_c, lg)], nxt=[desk.RETRY[lg]]))
             if any(desk.danger(x) for x in said):
                 body |= {"warning": desk.SAFETY[lg], "text": desk.SAFETY[lg] + "\n\n" + body["text"]}
         return 503, body, {"Retry-After": "60"}
@@ -915,7 +913,7 @@ def create_app(cfg: Config, release: dict, *, clock=utcnow, checker=None, worker
         if u is None:
             return JSONResponse({"error": "login"}, status_code=401)
         return ({"username": u["username"], "display_name": u["display_name"], "role": u["role"], "csrf": s["csrf"]}
-                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}))  # what /api/ask accepts; deploy.load reads it
+                | ({"modes": list(modes)} if t48 else {}) | ({"desk": True} if desk_c is not None else {}) | ({"lang": True} if langs else {}))  # what /api/ask accepts; deploy.load reads it
 
     # --- feedback (item 18) ---
     def handle_feedback(u: dict, f: dict) -> tuple[int, dict]:
