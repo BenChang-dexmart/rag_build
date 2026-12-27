@@ -31,7 +31,7 @@ class TestTexts(unittest.TestCase):
         self.assertIn("DEXRAG_LANG", ENGINE_ENV_ABSENT)
         self.assertIsNone(T48["env"]["DEXRAG_LANG"])
         self.assertFalse(lang_on(t48_conf({})))
-        self.assertTrue(lang_on(t48_conf({"t48": {"env": LANG}})))
+        self.assertTrue(lang_on(t48_conf({"t48": {"env": LANG | {"DEXRAG_DESK": "1"}}})))
 
     def test_every_text_has_both_languages_and_is_there_once(self):
         for by_mail in (False, True):

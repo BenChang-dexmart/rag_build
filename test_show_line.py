@@ -29,7 +29,7 @@ NONE = '{"status": "insufficient", "claims": []}'
 
 class Chat:
     """turn.Talk, as far as the fact route asks it."""
-    latest, before, own = "那我這樣做了", [["前一句", "前一個回答"]], None
+    latest, before, own, cited = "那我這樣做了", [["前一句", "前一個回答"]], None, []
 
     def __init__(self, kind):
         self.note = {"message_is": kind}
