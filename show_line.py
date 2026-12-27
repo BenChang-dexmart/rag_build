@@ -1,8 +1,9 @@
 """DEXRAG_SHOWLINE=1 (docs/briefs/2026-12-27/swarm15-spec.md, part S): under a reply stands what the manual prints and the reply leaves out, in the
-manual's words, with its page. No model is asked and no sentence of the model's is changed. Three cases:
-(a) `lines`: the place a kept sentence quotes prints a condition of its value, or a second rating beside it (60 VDC, 100 mA), and the reply has it
-nowhere; (b) `lines`: a sentence whose quote is printed was taken out for a number, and others stayed; (c) `about`: the customer says what he does to
-the machine, the model says the passages have no answer, and the first of them has a part headed by the function he names.
+manual's words, with its page. No model is asked and no sentence of the model's is changed. Two cases:
+(a) `lines`: the place a sentence quotes prints a condition of its value, or a second rating beside it (60 VDC, 100 mA), and the reply has it
+nowhere; (b) `about`: the customer says what they do to the machine, the model says the passages have no answer, and the first of them has a part
+headed by the function named. A sentence the check took out gets no line: what it was made from could not be told surely enough (it once printed
+another option of the list than the one asked for).
 What is said is compared by numbers and words, so a line in the other language is shown for its numbers or a ban alone."""
 from __future__ import annotations
 
@@ -144,24 +145,6 @@ def _close(text: str) -> str:
     return re.sub(r"\s|<br>", "", _plain(retrieve.opened(text)))
 
 
-def _from(part: str, sentence: str, question: str, said: str) -> bool:
-    """The sentence was made from this line, which has a number the question does not lend or half of its words there, and the reply does not give it."""
-    words, said_ = _words(part), _numbers(said)
-    return (bool(words) and (bool((_numbers(part) & _numbers(sentence)) - _numbers(question)) or len(words) > 1 and 2 * len(words & _words(sentence)) >= len(words))
-            and (any(not _has(n, said_) for n in _numbers(part)) or any(x[0] not in said for x in _CODE.finditer(part)) or _unsaid(part, said)))
-
-
-def _lost(d: dict, question: str, said: str, c: dict, got: list[dict]) -> list[tuple[str, str]]:
-    """What a sentence that was taken out was made from: the row under its column names where that is short, else its lines. None for a pin of a
-    connector, which means nothing without the drawing, nor where the editors remarked on the place: what they corrected is not what it prints."""
-    if mvp4.connectors(d["text"]) or any(retrieve.NOTE_RX.search(x["quote"]) for x in got):
-        return []
-    parts = [(label, x) for label, x in _parts(d["quote"], d["text"], c) if label is not None and not _variant(x, d["text"]) and _from(x, d["text"], question, said)]
-    if len(got) == 1 and "row" in got[0] and len(got[0]["text"]) <= LONG and _from(got[0]["text"], d["text"], question, said):
-        return [("", got[0]["text"].replace("\n　", " ").replace("\n", "｜"))]
-    return parts if len(parts) == 1 else []  # several: nothing says which of them the sentence was about
-
-
 def _notices(text: str, got: list[dict], lg: str) -> list[str]:
     """What any answer that states `text` of these places says with it: another page prints another value. The list of these names one line of a page,
     and its notice may speak of the next one too (100 mA from outside, 25 mA from inside): then it holds for `text`,
@@ -174,29 +157,21 @@ def _notices(text: str, got: list[dict], lg: str) -> list[str]:
 
 
 def lines(question: str, ans: dict, chunks: list[dict]) -> list[str]:
-    """What stands under an answer: at most one line for each of its sentences, and for each that was taken out for a number alone, with the notices
-    it needs; none of the latter when one of them rests on a hand-over table (hr.apply reads the sentences that stayed), and none of a place
-    show_row would not show."""
-    import infer_scope
+    """What stands under an answer: at most one line for each of its sentences, with the notices it needs, and none of a place show_row would not show."""
     lg, out, shown = mvp4.lang(question), [], []
     said = "\n".join([question, *(x["text"] for x in ans["claims"])])
-    lost = [d for d in ans["dropped"] if d["reason"].startswith("number")]
-    lost = [] if infer_scope.high_risk_dropped(question, lost, chunks) else lost
-    for cl in [*ans["claims"], *lost]:
+    for cl in ans["claims"]:
         c, got = chunks[cl["passage"] - 1], show_row.places(cl, chunks, lg)
         if not got or not all(show_row._for_motor(x, question) and not show_row._elsewhere(question, x) for x in got):
             continue
-        if "reason" in cl:
-            parts = _lost(cl, question, said, c, got)
-        else:
-            parts = [(label or "", x) for label, x in _parts(cl["quote"], cl["text"], c) if not _variant(x, cl["text"]) and _condition(x, cl["text"], said)]
+        parts = [(label or "", x) for label, x in _parts(cl["quote"], cl["text"], c) if not _variant(x, cl["text"]) and _condition(x, cl["text"], said)]
         parts = [(label, x) for label, x in parts if not any(_close(y) in _close(x) for y in shown)]
         if not parts:
             continue
         label = parts[-1][0]  # the longest of its row; what stands in another row would read as printed for this one
         parts = [x for x in parts if label.startswith(x[0])]
         rest = [x for _, x in parts if x not in label]
-        text = show_row._clean((": " if lg == "en" else "：").join(filter(None, [label, "；".join(x.lstrip("- ").rstrip("。") for x in rest)])), lg).replace("\n", " ")
+        text = show_row._clean((": " if lg == "en" else "：").join(filter(None, [label, "；".join(re.sub(r"^-\s+", "", x).rstrip("。") for x in rest)])), lg).replace("\n", " ")
         if len(text) <= LONG and not (lg == "en" and _CHINESE.search(text)):
             shown += [x for _, x in parts]
             line = SAYS[lg].format(text=text, at=mvp4.where(lg, *(cl.get("cite") or mvp4.cite_of(c, ws(cl["quote"]), cl["text"]))))

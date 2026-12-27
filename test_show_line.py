@@ -121,23 +121,7 @@ def test_a_line_for_another_variant_is_not_shown():
     assert show_line._variant("EVDR-K045CQ□ 24VDC 2A 以下", "EVDR-N045CQ 最大電流為 2A。") and not show_line._variant("24VDC 2A 以下", "EVDR-N045CQ 最大電流為 2A。")
 
 
-# --- (b) a sentence taken out for a number ---------------------------------------------------------------------------------------------------
-def test_the_place_of_a_sentence_taken_out_for_its_number_is_shown():
-    q = "OMX MIT 回傳的位置在第幾個 byte？"
-    high = next(x.strip() for x in CLOSED["text"].split("\n") if "p[15:8]" in x)
-    low = next(x.strip() for x in CLOSED["text"].split("\n") if "Byte[2] = p[7:0]" in x)
-    r = ask(q, CLOSED, said(("位置的高位元 p[15:8] 放在 Byte[1]。", high), ("位置的低 987 位元 p[7:0] 放在 Byte[2]。", low)))
-    assert len(r["claims"]) == 1 and any("Byte[2] = p[7:0]" in x for x in r["trace"]["showline"]) and "987" not in "".join(r["trace"]["showline"])
-
-
-def test_a_row_the_editors_corrected_is_not_called_the_manuals_own_words():
-    c = chunk("dev-um-zh", "[原印 20~70VDC")
-    row = next(x for x in c["text"].split("\n") if "[原印 20~70VDC" in x)
-    dropped = [{"passage": 1, "quote": row, "text": "電源電壓為 24~70VDC，最大 987 V。", "reason": "numbers not in quote: ['987']"}]
-    assert show_line.lines("DEV 的電源電壓？", {"reply": "", "claims": [], "dropped": dropped}, [mvp4.passage(c["chunk_id"], CHUNKS)]) == []
-
-
-# --- (c) what the customer does to the machine ---------------------------------------------------------------------------------------------
+# --- (b) what the customer does to the machine ---------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("question,c,printed", [
     ("在 EV 上把 FREE 輸入設為 ON 會怎樣？", FREE, "馬達喪失所有保持力"),
     ("在 M1 上將 SPD-OUT 分頻器設定為 50 會怎樣？", DIVIDER, "除數應至少為100")], ids=["block", "remark of a long block"])
