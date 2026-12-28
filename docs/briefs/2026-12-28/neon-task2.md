@@ -20,9 +20,11 @@ ACCEPTANCE
 2. 修改後，在工作副本跑：
    C:\data\Dexmart\rag\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider eval/sys1/test_laptop_win.py
    和修改前比不可以有新的失敗。修改前的結果：C:\data\tmp\dx\neon-base\n2\base.txt。先設 PYTHONUTF8=1。
-   這組測試會在筆電上開幾個主控台視窗，是正常的；不要同時跑兩次。
+   修改前（2026-12-28，整組 20 分 56 秒）：24 過、1 失敗。失敗的是 test_gpu_up_exit_codes：走到「ssh 一直連不上」那一步時，gpu_up.sh 超過測試給的 300 秒（單獨重跑也一樣，紀錄 base-exit-codes-alone.txt）。這是原本就有的失敗，不在這張單的範圍：不要改這個測試、不要改它的時間上限、不要為了讓它過而改 gpu_up.sh。修改後它可以照樣失敗，但失敗的原因要相同；如果你的修正讓它通過了，照實回報。
+   這組測試會在筆電上開真的主控台視窗，並佔用 2222、2223、8810、8812 這幾個 port，所以只能一項接一項跑，不能平行、不能同時跑兩次；整組超過 10 分鐘，逾時請設 30 分鐘以上。開發時先只跑你新加的測試，最後才跑整組一次。
 3. bash -n laptop_win.sh 沒有錯誤。
 4. 產品程式的改動以 10 行內為目標；超過要說明原因。
+5. 只量不改：連線視窗開著時，tunnel_alive 一次要幾秒、時間花在哪一步（沒有視窗時 PM 量到約 1.7 秒）。標明【事實】或【推測】。
 
 CONSTRAINTS
 - 不要改 C:\data\Dexmart\rag 主目錄，也不要改其他工作副本。
