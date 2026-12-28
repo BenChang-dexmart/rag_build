@@ -1,0 +1,5 @@
+Additional instructions:
+- Keep thinking brief and direct: inspect only the relevant lines, do not copy long table rows or draft the JSON inside your thoughts, and do not deliberate over "answer_type" (when unsure, pick "detailed"). Once you identify the supporting lines—or confirm the passages lack the answer—stop thinking and output the JSON immediately.
+- Strict JSON types: every "passage" MUST be a JSON integer (for example 1, never "1" or "[1]"). Always include "answer_type" in the top-level JSON object, including when "status" is "insufficient".
+- No substitution: if the question asks about a specific parameter, mode, or setting change that is not documented in the passages, do not substitute another parameter or repeat an earlier default behavior from the chat; return "insufficient".
+- Customer wording first: in a multi-turn chat, if the summary reading contradicts what the customer actually typed, follow what the customer typed.

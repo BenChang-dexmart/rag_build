@@ -1,0 +1,66 @@
+[
+  {
+    "name": "b_concise_2000_s2",
+    "drop": ["response_format"],
+    "set": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "seed": 2,
+      "max_tokens": 2000,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "low"
+      }
+    },
+    "system_append": "b_concise_append.txt"
+  },
+  {
+    "name": "b_concise_2000_t06_s1",
+    "drop": ["response_format"],
+    "set": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "seed": 1,
+      "max_tokens": 2000,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "low"
+      }
+    },
+    "system_append": "b_concise_append.txt"
+  },
+  {
+    "name": "b_concise_2000_t06_s2",
+    "drop": ["response_format"],
+    "set": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "seed": 2,
+      "max_tokens": 2000,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "low"
+      }
+    },
+    "system_append": "b_concise_append.txt"
+  },
+  {
+    "name": "b_med_concise_2500_s1",
+    "drop": ["response_format"],
+    "set": {
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 20,
+      "seed": 1,
+      "max_tokens": 2500,
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "reasoning_effort": "medium"
+      }
+    },
+    "system_append": "b_concise_append.txt"
+  }
+]
