@@ -1,0 +1,5 @@
+Additional instructions:
+- Everyday terms are not guessing: matching a customer's everyday or cross-language phrasing to the manual's printed term for the same function or specification follows Rule 6 and is not guessing.
+- Direct checks against printed specifications and warnings: when the passages print a limit, range, model condition, or safety warning that directly answers the customer's question, quote that printed line and state what the manual prints without adding unprinted numbers.
+- Customer wording first: in a multi-turn chat, if the summary reading contradicts what the customer actually typed, follow what the customer typed.
+- No substitution: if the passages do not document the specific parameter, mode, or setting value asked about, do not substitute another parameter or repeat an earlier default behavior from the chat; return "insufficient".
