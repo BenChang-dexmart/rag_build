@@ -91,14 +91,20 @@ def describe(pid):
     except psutil.Error:
         return f"pid {pid}"
 
+def pname(p):
+    try:
+        return p.name().lower()
+    except psutil.Error:
+        return None
+
 if act == "listening":
     sys.exit(0 if held({int(args[0])}) else 1)
 if act == "alive":  # a program runs in the window besides its console and its bash
     roots, procs = tree()
-    sys.exit(0 if any(pid not in roots and p.name().lower() != "conhost.exe" for pid, p in procs.items()) else 1)
+    sys.exit(0 if any(pid not in roots and pname(p) not in (None, "conhost.exe") for pid, p in procs.items()) else 1)
 if act == "reap":  # everything the window started, the window itself stays
     roots, procs = tree()
-    kill([p for pid, p in procs.items() if pid not in roots and p.name().lower() != "conhost.exe"])
+    kill([p for pid, p in procs.items() if pid not in roots and pname(p) not in (None, "conhost.exe")])
     sys.exit(0)
 if act == "close":
     ports, ok = {int(p) for p in args}, True

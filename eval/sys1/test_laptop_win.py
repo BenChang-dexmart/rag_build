@@ -520,5 +520,110 @@ class Laptop(unittest.TestCase):
         self.assertNotIn(b"\r\n", sh)  # the host gets LF
 
 
+class TunnelPy(unittest.TestCase):
+    """Deterministic tests for _TUNNEL_PY in laptop_win.sh when a process exits between tree() and p.name()."""
+
+    DRIVER = r"""
+import atexit, json, os, subprocess, sys, types, psutil
+code, act, spec_json = sys.argv[1], sys.argv[2], sys.argv[3]
+spec = json.loads(spec_json)
+killed = []
+atexit.register(lambda: print("KILLED=" + json.dumps(killed)))
+
+EXC = {"NoSuchProcess": psutil.NoSuchProcess, "AccessDenied": psutil.AccessDenied, "ZombieProcess": psutil.ZombieProcess}
+
+class FakeProc:
+    def __init__(self, pid, info):
+        self.pid = pid
+        self._info = info
+    def name(self):
+        err = self._info.get("name_err")
+        if err in EXC:
+            raise EXC[err](self.pid)
+        if err == "RuntimeError":
+            raise RuntimeError("unexpected")
+        return self._info["name"]
+    def cmdline(self):
+        return self._info.get("cmdline", [])
+    def is_running(self):
+        return True
+    def children(self, recursive=True):
+        return []
+    def kill(self):
+        killed.append(self.pid)
+
+fake_procs = {int(pid): FakeProc(int(pid), info) for pid, info in spec["procs"].items()}
+real_process = psutil.Process
+stub = types.SimpleNamespace(**psutil.__dict__)
+stub.Process = lambda pid=None: fake_procs[pid] if pid in fake_procs else real_process(pid)
+stub.process_iter = lambda attrs=None: [fake_procs[pid] for pid in spec["iter_pids"]]
+stub.wait_procs = lambda procs, timeout=None: (list(procs), [])
+sys.modules["psutil"] = stub
+subprocess.run = lambda *a, **k: types.SimpleNamespace(stdout=" ".join(str(p) for p in spec["console_pids"]))
+os.environ["TUNNEL_NAME"] = "dexmart-ssh22"
+sys.argv = ["-c", act, *spec.get("args", [])]
+exec(compile(code, "<tunnel_py>", "exec"), {"__name__": "__main__"})
+"""
+
+    def run_tunnel_py(self, act, procs, console_pids, args=()):
+        import json
+        text = (REPO / "laptop_win.sh").read_text(encoding="utf-8")
+        start = text.index("_TUNNEL_PY='\n") + len("_TUNNEL_PY='\n")
+        end = text.index("\n'\n", start)
+        code = text[start:end]
+        spec = {
+            "procs": {str(pid): info for pid, info in procs.items()},
+            "iter_pids": [1001],
+            "console_pids": list(console_pids),
+            "args": list(args),
+        }
+        p = subprocess.run([str(PY), "-c", self.DRIVER, code, act, json.dumps(spec)],
+                           capture_output=True, text=True, timeout=30, encoding="utf-8", errors="replace")
+        killed = None
+        for line in p.stdout.splitlines():
+            if line.startswith("KILLED="):
+                killed = json.loads(line.removeprefix("KILLED="))
+        return p.returncode, p.stdout, p.stderr, killed
+
+    def base_procs(self):
+        return {
+            1001: {"name": "bash.exe", "cmdline": ["bash.exe", "gpu_up.sh", "--tunnel-run", "dexmart-ssh22"]},
+            1002: {"name": "conhost.exe", "cmdline": ["conhost.exe"]},
+        }
+
+    def test_alive_ignores_exited_process_when_another_runs(self):
+        procs = self.base_procs() | {
+            1003: {"name_err": "NoSuchProcess"},
+            1004: {"name": "ssh.exe"},
+        }
+        rc, _, err, _ = self.run_tunnel_py("alive", procs, (1001, 1002, 1003, 1004))
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(err, "")
+
+    def test_alive_returns_not_alive_when_only_exited_process_seen(self):
+        for err_kind in ("NoSuchProcess", "AccessDenied", "ZombieProcess"):
+            with self.subTest(err_kind=err_kind):
+                procs = self.base_procs() | {1003: {"name_err": err_kind}}
+                rc, _, err, _ = self.run_tunnel_py("alive", procs, (1001, 1002, 1003))
+                self.assertEqual(rc, 1, err)
+                self.assertEqual(err, "")
+
+    def test_reap_ignores_exited_process_and_kills_remaining(self):
+        procs = self.base_procs() | {
+            1003: {"name_err": "NoSuchProcess"},
+            1004: {"name": "ssh.exe"},
+        }
+        rc, _, err, killed = self.run_tunnel_py("reap", procs, (1001, 1002, 1003, 1004))
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(err, "")
+        self.assertEqual(killed, [1004])
+
+    def test_alive_does_not_swallow_non_psutil_error(self):
+        procs = self.base_procs() | {1003: {"name_err": "RuntimeError"}}
+        rc, _, err, _ = self.run_tunnel_py("alive", procs, (1001, 1002, 1003))
+        self.assertNotEqual(rc, 0)
+        self.assertIn("RuntimeError: unexpected", err)
+
+
 if __name__ == "__main__":
     unittest.main()
