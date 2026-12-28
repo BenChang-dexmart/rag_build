@@ -90,7 +90,8 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] 第二輪量測（Neon 的四組，316 題，約 35 分鐘、US$2）：線已寫定 `docs/briefs/2026-12-28/arms2-spec.md`；排在 12-29 彩排通過後同一次開機。
 - [ ] （不派，操作員 12-28 晚：Neon 用現有資料做系統，資料有誤已知、不影響系統開發）資料待辦：`corpus_v3/ai_rulings.json` 第 497、508 行英文把「適用位置不同」寫成 different functions；單子 `neon-task10.md` 留著，哪天整理資料時用。
 - [ ] Neon N11：說「沒有」時低強度思考再問一次，做成 `DEXRAG_LOOKAGAIN=think`（預設關）；單 `docs/briefs/2026-12-28/neon-task11.md`，工作副本 `sys-neon11`（待操作員貼）。交回後 claude_2 重跑測試、對 158 則真實回覆的重放數字、另一位審查者；過了排進下一次開機，用真的服務量（取代只量請求的第二輪，或兩個一起）。
-- [ ] Neon N12（單未寫）：轉真人的信 3 項、服務 5 項、畫面 5 項（清單見 12-28 對話；`deploy/tests/test_tickets.py` 在這台筆電 12 項失敗，寫單前先查原因）。
+- [ ] Neon N12a／N12b／N12c（單已寫，待操作員貼）：信 3 項、服務 5 項、畫面 5 項；`docs/briefs/2026-12-28/neon-task12a.md`、`12b`、`12c`。
+  - `deploy/tests/test_tickets.py` 在這台 12 項失敗的原因：Windows 的 Python 沒有 `socket.AF_UNIX`，worker 起不來；這台也沒有 WSL、docker。會啟動 worker 的測試只能在主機上跑（claude_2 驗收時跑）。
 - [ ] 會議後的實驗候選（Gemini 提，已核對）：`think.py` 沒設 `reasoning_effort`，用的是預設 xhigh；改 low 只補問 `insufficient` 沒量過。先抄原文再判斷能不能答（`status` 不放第一欄）沒找到量過的紀錄。FP8 不列（12-20 量過，594 對 593）。等 Codex 意見一起定。
 - [ ] 沒有「嗎」的新問題被接到上一題：問完過壓後打「OMS2E 是走 CAN」，被理解成問 CAN 通訊時的過壓，答 63 VDC；加「嗎」就答對。
 - [x] Neon N5（只讀清點理解流程）2026-12-28：四張表收在 `docs/briefs/2026-12-28/neon5-inventory.md`（順序、51 條規則、74 個 `DEXRAG_` 開關、9 件重複判斷的事）；沒改任何檔案。claude_2 抽查 5 處「走不到」的依據（`turn.py:350-356`、`turn.py:432`、`worker.py:203`、`config.py:110`、`server.py:821`）都對，開關數和自己數的一樣。展示版裡走不到的有：模型改寫的「憑空多出數字」檢查與語言檢查（被 `DEXRAG_CHATWRITE`／`DEXRAG_LANG` 跳過）、`BACKCHECK`、`OWNWORDS`、`NOWABOUT`、`think`／`general`／`REASON` 模式。會議後精簡流程用。未驗：`"lang" in req` 恆真這一句。
