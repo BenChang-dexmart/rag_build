@@ -90,6 +90,7 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] 第二輪量測（Neon 的四組，316 題，約 35 分鐘、US$2）：線已寫定 `docs/briefs/2026-12-28/arms2-spec.md`；排在 12-29 彩排通過後同一次開機。
 - [ ] （不派，操作員 12-28 晚：Neon 用現有資料做系統，資料有誤已知、不影響系統開發）資料待辦：`corpus_v3/ai_rulings.json` 第 497、508 行英文把「適用位置不同」寫成 different functions；單子 `neon-task10.md` 留著，哪天整理資料時用。
 - [ ] Neon N11：說「沒有」時低強度思考再問一次，做成 `DEXRAG_LOOKAGAIN=think`（預設關）；單 `docs/briefs/2026-12-28/neon-task11.md`，工作副本 `sys-neon11`（待操作員貼）。交回後 claude_2 重跑測試、對 158 則真實回覆的重放數字、另一位審查者；過了排進下一次開機，用真的服務量（取代只量請求的第二輪，或兩個一起）。
+  - 2026-12-28 晚交回：測試 454 過、158 則真實回覆重讀與 claude_2 的結果逐則相同。獨立審查未過一項（被切斷的思考裡的草稿會被當成答案；單子寫錯）→ 補修單 `docs/briefs/2026-12-28/neon-task11b.md`（待貼）。
 - [ ] Neon N12a／N12b／N12c（單已寫，待操作員貼）：信 3 項、服務 5 項、畫面 5 項；`docs/briefs/2026-12-28/neon-task12a.md`、`12b`、`12c`。
   - `deploy/tests/test_tickets.py` 在這台 12 項失敗的原因：Windows 的 Python 沒有 `socket.AF_UNIX`，worker 起不來；這台也沒有 WSL、docker。會啟動 worker 的測試只能在主機上跑（claude_2 驗收時跑）。
 - [ ] 會議後的實驗候選（Gemini 提，已核對）：`think.py` 沒設 `reasoning_effort`，用的是預設 xhigh；改 low 只補問 `insufficient` 沒量過。先抄原文再判斷能不能答（`status` 不放第一欄）沒找到量過的紀錄。FP8 不列（12-20 量過，594 對 593）。等 Codex 意見一起定。

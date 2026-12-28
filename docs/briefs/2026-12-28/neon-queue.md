@@ -54,3 +54,5 @@
 - N11（寫好，待貼）：說「沒有」時用低強度思考再問一次，做成 `DEXRAG_LOOKAGAIN=think`（預設關），`neon-task11.md`，工作副本 `C:\data\tmp\dx\sys1\neon11`。之後：N12 服務／信／畫面的 13 項（單未寫）。
 - N11 交回（2026-12-28 晚）：claude_2 重跑 8 個測試檔 454 過（與報告一致）；158 則真實回覆用新程式重讀，逐則與 claude_2 自己先前的結果相同（b1 28／27／24、b2 29／26／24）。獨立審查進行中。
 - N12a（信 3 項）、N12b（服務 5 項）、N12c（畫面 5 項）寫好待貼：`neon-task12a.md`、`neon-task12b.md`、`neon-task12c.md`，工作副本 `neon12a`、`neon12b`、`neon12c`。這台筆電沒有 AF_UNIX／WSL／docker：會啟動 worker 的測試（`deploy/tests/test_tickets.py` 等）只能在主機上跑，由 claude_2 跑。
+- N11 獨立審查（`reviewer`，2026-12-28 晚）：**未過，一項**。思考到一半被上限切斷的回覆沒有 `</think>`，照單子第 4 點會把思考裡的草稿當答案（審查者重現；真實資料 158 則裡 43 則是這種，1 則被撿到片段、因格式不合才沒用上）。是單子寫錯（claude_2），不是實作錯。另：新測試沒有涵蓋這種情況、by_case 的第三種 status 會被丟掉。補修單 `neon-task11b.md`：改用伺服器回的 finish_reason 判斷，只在量過的兩種格式上問。
+- 上機要確認（審查者列）：`budget_s.general` 60 秒時新問法永遠不會問（需要 70＋30 秒），只有 `auto`／`think`（240 秒）會；90 秒的思考呼叫在 4 人同時用時佔住模型多久；vLLM 是否一直把思考放在 content 裡。
