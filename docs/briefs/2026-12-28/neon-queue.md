@@ -56,3 +56,4 @@
 - N12a（信 3 項）、N12b（服務 5 項）、N12c（畫面 5 項）寫好待貼：`neon-task12a.md`、`neon-task12b.md`、`neon-task12c.md`，工作副本 `neon12a`、`neon12b`、`neon12c`。這台筆電沒有 AF_UNIX／WSL／docker：會啟動 worker 的測試（`deploy/tests/test_tickets.py` 等）只能在主機上跑，由 claude_2 跑。
 - N11 獨立審查（`reviewer`，2026-12-28 晚）：**未過，一項**。思考到一半被上限切斷的回覆沒有 `</think>`，照單子第 4 點會把思考裡的草稿當答案（審查者重現；真實資料 158 則裡 43 則是這種，1 則被撿到片段、因格式不合才沒用上）。是單子寫錯（claude_2），不是實作錯。另：新測試沒有涵蓋這種情況、by_case 的第三種 status 會被丟掉。補修單 `neon-task11b.md`：改用伺服器回的 finish_reason 判斷，只在量過的兩種格式上問。
 - 上機要確認（審查者列）：`budget_s.general` 60 秒時新問法永遠不會問（需要 70＋30 秒），只有 `auto`／`think`（240 秒）會；90 秒的思考呼叫在 4 人同時用時佔住模型多久；vLLM 是否一直把思考放在 content 裡。
+- N11b 完成、驗收通過（2026-12-28 晚）：claude_2 重跑 8 檔 462 過；用假的伺服器回應在 call_llm 這一層重現審查者的例子（被切斷＋思考裡有草稿）→ 丟 TruncatedReply、第一次的回覆照舊；沒帶 sampling 的路不變；158 則重放 answer／insufficient／cut ＝ b1 28／27／24、b2 29／26／24，被切斷的 48 則都沒有走到找 JSON。沒有再請第二位審查（補修 12 行，針對的那一項已重現關閉）。分支 `sys-neon11` 已 commit，未併；真主機未驗。

@@ -96,3 +96,72 @@
 2. **Linux-only deploy 測試未於 Linux 實跑**：`deploy/tests/test_t48.py` 與 `deploy/tests/test_concurrent.py` 在 Windows 下因 `deploy/worker.py:275` 使用 `socket.AF_UNIX` 及路徑分隔符而無法完整通過（20 passed / 36 failed / 1 skipped），需於 Linux 主機補跑驗證 worker 整合、release manifest pin 與併發佇列行為。
 3. **`deploy/tests/test_pins.py` 的 `running_service` 測試未跑**：該測試需連線上線中服務，依單據規範未連線外部主機。
 4. **未於實機驗證 `DEXRAG_LOOKAGAIN=think` 與 `DEXRAG_CHATWRITE`/`KEEP`/`HELD`/`COMPLETE` 並開之端到端推論品質與耗時**（屬第 5 節真主機量測項目）。
+
+---
+
+## 第二輪（N11b）
+
+續接工作副本 `C:\data\tmp\dx\sys1\neon11`（分支 `sys-neon11`；未 commit／merge／push，主目錄 `C:\data\Dexmart\rag` 未動）。補修獨立審查指出的「模型思考遭字數上限切斷、回覆不含 `</think>` 時，草稿內 JSON 被誤讀為答案」風險，並限制僅在量測過的兩種 schema 啟動 `think` 模式。
+
+### 1. 改動（檔案、行數、說明）
+
+`git -C C:\data\tmp\dx\sys1\neon11 status -s` 仍僅 4 檔（全檔 UTF-8、LF、無 CRLF；累計自 `master` 為 `3 files changed, 528 insertions(+), 5 deletions(-)` 另加空檔 `thinkagain_append.txt`）：
+
+| 檔案 | N11b 增量（累計自 master） | 實際行號與內容說明 |
+|---|---|---|
+| `demo/server.py` | `+4 / -1`（累計 `+10 / -3`） | **L780–783（`DemoEngine.call_llm`）**：僅於 `sampling is not None` 分支（解析 HTTP JSON 後）檢查 `choice.get("finish_reason") != "stop"`，非 `"stop"`（含 `"length"` 或缺少欄位）即丟出 `look_again.TruncatedReply(choice.get("finish_reason"))`。`sampling is None` 與 `self.replay` 路徑完全不變（payload bytes、回傳值、例外皆不變）。 |
+| `look_again.py` | `+8 / -0`（累計 `+152 / -2`） | **L36–37**：新增專屬例外 `class TruncatedReply(Exception)`。<br>**L259–261（`_run_think`）**：開頭檢查 `if form not in (mvp4.SCHEMA, mvp4.CHAT_SCHEMA): return None, None, note \| {"why": "form", "s": ...}`，對 `by_case`（`CASES_SCHEMA`）與 `rownum`（`fact_schema()`）等未量測格式直接跳過、不送第二次請求。<br>**L285–286（`_run_think`）**：於 `except Exception` 前補接 `except TruncatedReply: note["why"] = "cut"`，保留第一次回覆、`used=False`、記 `why="cut"`（不記 `error`）。未加重試、未從文字內容猜測切斷。 |
+| `test_look_again.py` | `+126 / -0`（累計 `+366 / -0`） | 追加 8 個新測試案例覆蓋 Acceptance #1a–#1g（見下述既有斷言說明）。 |
+| `C:\data\tmp\dx\neon-base\n11\replay_n9.py` | repo 外腳本更新 | 呼叫 `parse_think_reply` 前先依 `finish != "stop"` 攔截記為 `cut`，確認被切斷回覆絕不進入 JSON 解析。 |
+
+- **既有斷言改動說明**：
+  - `master` 原有 81 個既有測試斷言：**0 處修改、0 處刪除**（`git diff test_look_again.py` 為純新增 `+366 / -0`）。
+  - 僅於 N11 自寫測試 `test_call_llm_payload_bytes_unchanged_without_sampling_and_think_sampling_drops_response_format` 的假 HTTP 回應 `_Resp.read()` 補上 `"finish_reason": "stop"`（因 N11b 規定帶 `sampling` 且缺少 `finish_reason` 視為被切斷丟 `TruncatedReply`；缺欄行為另由專屬 1d 測試驗證，該測試原有斷言本體未改）。
+
+### 2. 修改前的失敗訊息（N11b TDD Red）
+
+先於 `test_look_again.py` 追加 N11b 的 8 個測試案例（尚未修改 `demo/server.py` 與 `look_again.py`），執行：
+
+`PYTHONUTF8=1 DEXRAG_MVP=3 pytest -q -p no:cacheprovider --tb=line test_look_again.py`
+
+結果：**`4 failed, 84 passed in 2.59s`**（1a、1d、1e 兩項如期紅燈，重現審查者所指問題；1b、1c、1f、1g 原已通過）：
+
+- `test_n11b_truncated_draft_inside_thinking_is_cut_not_used`（1a，審查者草稿截斷情境）：`AssertionError` — `{'status': 'answer'} != {'status': 'abstain'}`（被切斷草稿遭誤判為有效答案）
+- `test_n11b_missing_finish_reason_treated_as_cut`（1d，回應缺 `finish_reason`）：`AssertionError` — `{'status': 'answer'} != {'status': 'abstain'}`
+- `test_n11b_unsupported_schema_skips_second_call_with_why_form[DEXRAG_CASES]`（1e）：`AssertionError: assert (2 == 1)`（送出了第二次請求）
+- `test_n11b_unsupported_schema_skips_second_call_with_why_form[DEXRAG_ROWNUM]`（1e）：`AssertionError: assert (2 == 1)`（送出了第二次請求）
+
+### 3. 測試數字（8 檔前後對照）
+
+執行環境：Windows、`PYTHONUTF8=1`、`DEXRAG_MVP=3`、`C:\data\Dexmart\rag\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider`（由 verifier 獨立實跑）：
+
+| 測試群組 | 原 master | N11 後 | N11b 後（獨立實跑） | 差異 |
+|---|---:|---:|---:|---|
+| `test_look_again.py` + `test_again.py` + `test_chatwrite.py` + `test_ownwords.py` | 140 passed | 165 passed | **173 passed**（30.74s） | 較 N11 **+8 passed**（`test_look_again.py` + `test_again.py` 106 → 114） |
+| `test_turn.py` | 156 passed | 156 passed | **156 passed**（46.91s） | 0 退化 |
+| `test_followups.py` + `test_held.py` + `test_keep.py` | 133 passed | 133 passed | **133 passed**（62.37s） | 0 退化 |
+| **8 檔合計** | **429 passed, 0 failed** | **454 passed, 0 failed** | **462 passed, 0 failed** | **較 N11 +8 passed、0 failed** |
+
+### 4. Acceptance #2：158 則真實回覆重放表（含 `finish != "stop"` → `cut` 閘門）
+
+- 腳本：`C:\data\tmp\dx\neon-base\n11\replay_n9.py`
+- 實跑指令：`PYTHONUTF8=1 DEXRAG_MVP=3 C:\data\Dexmart\rag\.venv\Scripts\python.exe C:\data\tmp\dx\neon-base\n11\replay_n9.py`（exit 0，verifier 獨立重跑核對無誤）
+
+| 項目 | `b1`（79 則） | `b2`（79 則） | 合計（158 則） |
+|---|---:|---:|---:|
+| 讀出 `answer` | **28** | **29** | **57** |
+| 讀出 `insufficient` | **27** | **26** | **53** |
+| 被切斷（`finish != "stop"` → `cut`） | **24** | **24** | **48** |
+| 格式不合（`finish == "stop"` 但未過 schema） | **0** | **0** | **0** |
+| 被切斷者進入 `parse_think_reply` 則數 | **0** | **0** | **0** |
+| 實際呼叫 `parse_think_reply` 則數 | **55** | **55** | **110** |
+| 寬讀：`passage` 字串轉整數 | **24 則**（37 條 claims） | **23 則**（40 條 claims） | **47 則**（77 條 claims） |
+| 寬讀：補 `answer_type` | **2 則**（皆為 `insufficient`） | **5 則**（皆為 `insufficient`） | **7 則** |
+| 與 `n9/cases.jsonl` 結果差異 | **0** | **0** | **0** |
+
+核對結果：`answer`（28 / 29）、`insufficient`（27 / 26）、被切斷（24 / 24）則數與第一輪完全一致，且 48 則被切斷回覆全數由 `finish != "stop"` 閘門直接記為 `cut`，**0 則進入 `parse_think_reply` 找 JSON**（包含 `c186 b2` 等 5 則含草稿 `{...}` 之截斷回覆）。
+
+### 5. 沒驗的
+
+1. **真主機 vLLM 回應的 `finish_reason` 實測**：未對真實 GPU／vLLM 送出請求；實機上開啟 `reasoning_effort="low"` 與 `max_tokens=1500` 時，vLLM 觸頂截斷是否一律回 `"length"`、以及啟用 reasoning parser 時 `finish_reason="stop"` 與無 `</think>` 的實際回傳結構，待真主機量測確認。
+2. **N11 第一輪已列之實機與 Linux-only 項目仍待後續驗證**：4 人併發尾端延遲與 `t48` budget 互動、固定 `seed=1` 於 vLLM 動態批處理下之重現性、與 `DEXRAG_CHATWRITE`/`KEEP`/`HELD`/`COMPLETE` 同開交互、`thinkagain_append.txt` 填入指示字後的表現，以及 Linux-only 的 `deploy/tests/test_t48.py`、`deploy/tests/test_concurrent.py` 與 `test_pins.py::running_service`。
