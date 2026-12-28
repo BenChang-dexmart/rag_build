@@ -63,3 +63,6 @@
   - 新開關全關時與起點相同（審查者讀過）；新的說明文字沒有題目或型號的字（審查者對過 79 題）。
   - 已 commit：`sys-neon12a` `01bf112`、`sys-neon12b` `c1ea1bc`、`sys-neon12c` `f7cbaf3`、`sys-neon14` `4f454b5`；`neon15` 等補修後再 commit。補修單 `neon-task20b.md`（八項）。報告在 `n20/`。
   - **都沒有在 Linux 或主機上跑過。**
+- N20b 完成、驗收通過（2026-12-28 深夜）：claude_2 重跑 neon15 525 過 3 跳過、neon14 202 過、neon12b 88 過、neon12c 133 過 15 跳過；`FLOW_SKIP_ANSWER` 在 neon15 與 host-kit 都 grep 不到；兩個分支的 TruncatedReply 相同；不拆行規則實際試過 12 種寫法（一長串 0x 代碼不再被包住）。五個分支都已 commit。沒有再請審查者（第 1 項是刪除，其餘各十幾行，claude_2 逐項讀過）。
+  - 第 7 項的做法是照例外類別分「重啟治不好的」（檔案不在、設定錯、程式錯：留著服務、回報錯誤類別）與其他（結束讓 systemd 重啟）。分類表是 Neon 的判斷，哪些錯實際會出現要上主機才知道。
+  - **Linux 與主機都還沒跑。**

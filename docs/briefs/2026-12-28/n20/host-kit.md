@@ -14,8 +14,8 @@
    - `sys-neon12c`（方向 5 畫面：`desk.py`, `demo/static/index.html`, `test_desk.py`, `test_door.py`, `deploy/tests/test_page.py`）
    - 以上 3 支**零檔案重疊**，可直接依序合併。
 2. **再併兩個預設關閉開關分支**：`sys-neon14`（起點 `sys-neon11`）＋ `sys-neon15`（起點 `sys-neon13`）。
-   - **交會點 1（`look_again.py` 與 `demo/server.py` `call_llm`）**：兩支皆新增 `sampling: dict | None = None` 與 `look_again.TruncatedReply`。合併時請保留 `sys-neon15` 的兩參數簽名 `class TruncatedReply(Exception)`（`__init__(self, finish_reason: str | None, content: str = "")`），因預設 `content=""` 與 `sys-neon14` 完全相容，且 `turn._read()` 會把截斷原文寫入 `note["said"]` 方便查錯；`demo/server.py:call_llm` 則保留 `raise look_again.TruncatedReply(choice.get("finish_reason"), content or "")`。
-   - **交會點 2（`deploy/config.py` `ENGINE_ENV_ABSENT`）**：合併後確認 9 個新開關全部在 `ENGINE_ENV_ABSENT` 內（Track 1 的 6 個：`DEXRAG_THINK_MAX_TOKENS`, `DEXRAG_THINK_TEMP`, `DEXRAG_THINK_EFFORT`, `DEXRAG_THINK_APPEND`, `DEXRAG_OFF_ALIGN`, `DEXRAG_SHOWCOND`；Track 2 的 3 個：`DEXRAG_TURN_V2`, `DEXRAG_TURN_THINK`, `DEXRAG_FLOW_SKIP_ANSWER`）。
+   - **交會點 1（`look_again.py` 與 `demo/server.py` `call_llm`）**：兩支的 `TruncatedReply(finish_reason: str | None = None, content: str = "")` 與 `demo/server.py:call_llm` 已統一為完全相同的簽名與拋出方式，合併任一邊皆相容。
+   - **交會點 2（`deploy/config.py` `ENGINE_ENV_ABSENT`）**：合併後確認 8 個新開關全部在 `ENGINE_ENV_ABSENT` 內（Track 1 的 6 個：`DEXRAG_THINK_MAX_TOKENS`, `DEXRAG_THINK_TEMP`, `DEXRAG_THINK_EFFORT`, `DEXRAG_THINK_APPEND`, `DEXRAG_OFF_ALIGN`, `DEXRAG_SHOWCOND`；Track 2 的 2 個：`DEXRAG_TURN_V2`, `DEXRAG_TURN_THINK`）。
 
 ---
 
@@ -110,17 +110,19 @@ python3 eval/sys1/arms.py make n9/base.jsonl n20/arms/n20_batch2_push47.json /tm
 
 | 測試項目 | 開關組合 | 量測樣本 | 預期結果 | 淘汰／證偽線 |
 |---|---|---|---|---|
-| **1B 條件補齊** | `DEXRAG_SHOWLINE=1 DEXRAG_SHOWCOND=1`（對照僅 `SHOWLINE=1`） | 第 12 場漏條件樣本＋中英跨語接線／電壓／撥碼題 | 0 額外 LLM、0 拒答退化；補齊數值後條件、跨語條件與相鄰前置／NOTE 列 | 觸發洗版率過高（人工抽檢判定干擾閱讀）或誤補無關行 |
-| **2a 非問句陳述** | `DEXRAG_TURN_V2=1`（配展示版開關） | 含 `OMS2E 是走 CAN` 之多輪集＋第 15 場 199 則多輪＋`DOES` 樣本 | 陳述句切 `other="new"` 並正確查詢或命中 `confirmed_facts`；原 183 則正確延續不誤切；`DOES` 停機警語召回不降 | 原正確延續誤切 `new` 造成漏答增加 **> 2%**，或任何 `DOES` 漏掉安全警語 |
+| **1B 條件補齊** | `DEXRAG_SHOWLINE=1 DEXRAG_SHOWCOND=1`（對照僅 `SHOWLINE=1`） | 第 12 場漏條件樣本＋中英跨語接線／電壓／撥碼題 | 0 額外 LLM、0 拒答退化；補齊數值後條件、跨語條件與同項目相鄰前置／NOTE 列 | 觸發洗版率過高（人工抽檢判定干擾閱讀）、**印了別的項目的條件**，或**跨兩頁段落時頁碼不符** |
+| **2a 非問句陳述（單開）** | `DEXRAG_TURN_V2=1`（配展示版開關，不開 `DEXRAG_READSEARCH`） | 含 `OMS2E 是走 CAN` 之多輪集＋第 15 場 199 則多輪＋`DOES` 樣本 | 單獨量 `turn_system_v2.txt` 效果：陳述句切 `other="new"` 並正確查詢或命中 `confirmed_facts`；原 183 則正確延續不誤切；`DOES` 停機警語召回不降 | 原正確延續誤切 `new` 造成漏答增加 **> 2%**，或任何 `DOES` 漏掉安全警語 |
+| **2a+RS 合開對照** | `DEXRAG_TURN_V2=1 DEXRAG_READSEARCH=1` | 同上 | 與單開 `DEXRAG_TURN_V2=1` 對照，分離 `READING_SEARCH` 的獨立貢獻 | 同上 |
 | **2b 錯字思考重試** | `DEXRAG_TURN_THINK=1`（配展示版開關） | `Dve過鴨報警是幾福特` → `DEV` / `對 是 DEV` 及其他多錯字追問集 | 第 2 次低強度思考解碼成功（如查得 DEV 過壓 85 VDC）；正常首輪 0 額外延遲；`finish_reason="length"` 時正確記 `why="cut"` 不撿草稿 | 錯字追問仍大量截斷無法解碼，或觸發率過高拖垮 p95 |
-| **2c 省去冗餘 flow** | `DEXRAG_FLOW_SKIP_ANSWER=1`（須配 `DEXRAG_HR=1`） | 真主機實測對話抽樣 | `status="answer"` 且 `dropped=[]`、無業務詞之題目平均省 **0.7–1.2 秒／題**，回覆品質零退化 | 原本靠 `flow.control` 補掛 `HANDOFF_LINE` 的偏題案例顯著增加 |
-| **全開併發壓測（關鍵！）** | 勝出之 `LOOKAGAIN=think` 參數 ＋ `SHOWCOND=1` ＋ `TURN_V2=1` ＋ `TURN_THINK=1` ＋ `FLOW_SKIP_ANSWER=1` ＋ 現有 `CHATWRITE`/`KEEP`/`HELD`/`COMPLETE` | **同時 4 位使用者**併發送出混合題（含單輪、多輪追問 `CHAT_SCHEMA`、觸發思考題） | 確認：(1) 4 人併發 p50/p95 延遲與 `t48` budget 504 率；(2) `vLLM` 動態批處理下 `seed=1` 重現性；(3) `finish_reason` 觸頂必回 `"length"` 被 `TruncatedReply` 攔截；(4) `turn` 思考後剩餘時間是否常低於 `THINK_NEED_S + AFTER_S`（100s）導致 `look_again` 被跳過 | 4 人併發頻繁 504、任何未閉合草稿外洩、或 `CHAT_SCHEMA` 寬讀失敗率過高 |
+| **全開併發壓測（關鍵！）** | 勝出之 `LOOKAGAIN=think` 參數 ＋ `SHOWCOND=1` ＋ `TURN_V2=1` ＋ `TURN_THINK=1` ＋ 現有 `CHATWRITE`/`KEEP`/`HELD`/`COMPLETE` | **同時 4 位使用者**併發送出混合題（含單輪、多輪追問 `CHAT_SCHEMA`、觸發思考題） | 確認：(1) 4 人併發 p50/p95 延遲與 `t48` budget 504 率；(2) `vLLM` 動態批處理下 `seed=1` 重現性；(3) `finish_reason` 觸頂必回 `"length"` 被 `TruncatedReply` 攔截；(4) `turn` 思考後剩餘時間是否常低於 `THINK_NEED_S + AFTER_S`（100s）導致 `look_again` 被跳過 | 4 人併發頻繁 504、任何未閉合草稿外洩、或 `CHAT_SCHEMA` 寬讀失敗率過高 |
 
 ---
 
 ## 五、Phase 4：Linux 實機部署與無人值守驗證（Track 4 P1–P3）
 
 1. **P3（`install.sh` `--checksum`）**：於實機修改某支 `.py` 同大小內容並將 mtime 調回與原檔相同後重跑 `install.sh`，驗證 `/opt/dexmart-rag/app/` 內該檔內容確實更新。
-2. **P1（worker 啟動失敗自動重啟）**：刻意製造 worker 啟動例外（非 `SystemExit`），驗證 `journalctl` 印出 `worker: start failed (<ErrorClass>); exiting`、exit code = 1、systemd 依 `Restart=on-failure` + `RestartSec=5` 重啟；期間瀏覽器／API 收到 HTTP 503 + `系統啟動中，請稍後再試`（非 500）。
+2. **P1（worker 啟動失敗分流）**：
+   - 暫時性錯誤（如 `RuntimeError`）：驗證 `journalctl` 印出 `worker: transient start failed (<ErrorClass>); exiting`、exit code = 1、systemd 依 `Restart=on-failure` + `RestartSec=5` 自動重啟恢復；期間 `/api/ask` 回 HTTP 503 + `系統啟動中，請稍後再試`。
+   - 永久性錯誤（如索引檔遺失 `FileNotFoundError`）：驗證 worker 不退出重載模型，`/readyz` 回 HTTP 503 且 `workers.L3` 顯示 `"state": "error", "reason": "FileNotFoundError"`，客人 `/api/ask` 仍收到 HTTP 503 + `系統啟動中，請稍後再試`。
 3. **P2（重啟不登出）**：登入帳號操作超過 61 秒後執行 `systemctl restart dexmart-rag-web.service`，驗證 `sessions.json` 的 `last` 已更新且使用者重整頁面仍在登入狀態。
 4. **A4（郵件實寄檢視）**：透過真實 SMTP 寄送一封含 Markdown 表格與 `<br>` 之案件信，於 Outlook 與 Gmail 確認 `<table>` 框線、換行與主旨（A2）／燈號次數（A3）版面正常。
