@@ -83,6 +83,13 @@ claude_2 開始或完成一件事就更新這個檔。（右側面板 mod 已於
 - [ ] 會議後的實驗候選（Gemini 提，已核對）：`think.py` 沒設 `reasoning_effort`，用的是預設 xhigh；改 low 只補問 `insufficient` 沒量過。先抄原文再判斷能不能答（`status` 不放第一欄）沒找到量過的紀錄。FP8 不列（12-20 量過，594 對 593）。等 Codex 意見一起定。
 - [ ] 沒有「嗎」的新問題被接到上一題：問完過壓後打「OMS2E 是走 CAN」，被理解成問 CAN 通訊時的過壓，答 63 VDC；加「嗎」就答對。
 - [x] Neon N5（只讀清點理解流程）2026-12-28：四張表收在 `docs/briefs/2026-12-28/neon5-inventory.md`（順序、51 條規則、74 個 `DEXRAG_` 開關、9 件重複判斷的事）；沒改任何檔案。claude_2 抽查 5 處「走不到」的依據（`turn.py:350-356`、`turn.py:432`、`worker.py:203`、`config.py:110`、`server.py:821`）都對，開關數和自己數的一樣。展示版裡走不到的有：模型改寫的「憑空多出數字」檢查與語言檢查（被 `DEXRAG_CHATWRITE`／`DEXRAG_LANG` 跳過）、`BACKCHECK`、`OWNWORDS`、`NOWABOUT`、`think`／`general`／`REASON` 模式。會議後精簡流程用。未驗：`"lang" in req` 恆真這一句。
+- **會議日期更正（操作員 2026-12-28「12/30才開會」）**：會議是 2026-12-30（三），不是 12-31；12-22 到 12-28 的文件裡寫「12-31 會議／展示」的都指這一場。彩排仍是 12-29。
+- [x] 真主機驗 Neon 的修正 2026-12-28 14:35–14:49（操作員「現在就驗證吧」；候選版 `sys-neon13` `25fdfbc` = master＋N1＋N3，筆電先跑 444 過；主機 14 分鐘，約 US$0.8，`stopped` 已確認；紀錄 `gpu_job/sys1/demo/records-20261228-144816`；`host-commit` 仍是 `6f4875d`）。claude_2 用 `demo1`、`demo2` 自動問 17 段：
+  - **N1 不通過**：待答的句子還有別的錯字時（「Dve過鴨報警是幾福特」「DVE 過鴨報警是幾福特」），按 DEV 後模型回 `understood: false`、`question: ""`（seq 56、87、89、101、105、109；操作員自己試的 seq 115、117 也是），系統重問同一句型號反問，連按三次、打「對 是 DEV」都一樣。N1 之前同一步走規則，回「手冊沒有找到」。原因：`turn.take()` 在 understood=false、有反問在等、other=same 時不給 why，`_read()` 沒有 question 就 `server.asked_again()`。句子其他字是對的時正常（「DVE 過壓報警是幾伏」→ 85 VDC；「BPV 190A…」按 BVP → 95 Arms）。
+  - claude_2 12-28 上午判 N1「審查 PASS」判早了：審查者驗的是模型呼叫失敗時退回規則，沒涵蓋「模型有回、說不懂」。補修單 `docs/briefs/2026-12-28/neon-task1b.md`（真主機的模型回覆在 `C:\data\tmp\dx\neon-base\n1b\real-replies.jsonl`）。
+  - N3 通過：「DEV 的鮑率怎麼設」不再被問成效率，回「手冊沒有找到」（檢索缺口，照舊）。
+  - 展示 7 題全部正常（追問 95 Arms → 25 A、橘燈、紅燈 7 下、SDO 0602 0000、OMS2E、防水）。這次開機的紀錄裡沒有 `psutil.NoSuchProcess`（N2）。
+- [ ] Neon N1b（型號反問被回答後不可以再問第二次）：等 Neon。修完筆電驗重放；真主機那一步併到下一次開機。
 - 操作員 2026-12-28 晚「就不用codex了 我覺得neon挺不錯的」：不再等 Codex 的意見；會議後實驗量哪幾種由 claude_2 定，開不開主機等操作員會議後決定。
 - [x] Neon N6（離線工具 `eval/sys1/arms.py`：把服務送給模型的請求做成幾種變化版、數回覆）2026-12-28：分支 `sys-neon6` `00da67d`，會議後才併。第一輪審查要小修四點（`docs/briefs/2026-12-28/neon-task6b.md`），第二輪 claude_2 重跑 14 過，並用自己的資料驗過：JSON 後面有字、巢狀物件、思考文字在前、含中文與 U+2028 的請求、key 和主機上 `ask.py` 的算法一致、對照版逐位元不變、空的 BASE 報錯；把 key 改成 `ensure_ascii=False` 測試會失敗。沒對真的模型跑過。開不開主機做實驗等操作員會議後決定。
 - [x] Neon N7（開機腳本兩個小尾巴）2026-12-28：分支 `sys-neon7` `d7612db`，審查 PASS，會議後才併。往上找祖先改成一層一層走、祖先結束就停；假 pid 全改奇數。claude_2 重跑整組 31 過（837 秒，`test_gpu_up_exit_codes` 140 秒）。報告 `docs/briefs/2026-12-28/neon7-report.md`（裡面 4.5 寫「338 秒仍通過」是錯的，那次是超時失敗；行號 139／182 應為 173／215）。
