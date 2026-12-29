@@ -1,0 +1,48 @@
+{
+ "conversation": [
+  "（客人）DEV 過壓報警是幾伏特",
+  "（服務）回答了 DEV 的過壓報警電壓 85 VDC",
+  "（客人）OMS2E 是走 CAN"
+ ],
+ "note": "turn_said 是理解步驟那一次模型實際回的 JSON，原樣。兩次都把上一題的「過壓報警」寫進 question。",
+ "runs": [
+  {
+   "setup": "2026-12-28 深夜，真主機，候選版 d47f89f，只開展示版 14 個開關（理解步驟用 turn_system.txt）。客人看到：手冊沒有找到。",
+   "turn_said": {
+    "message_is": "says what is or will be done to the machine",
+    "other": "new",
+    "about": [
+     "OMS2E"
+    ],
+    "holds": [
+     {
+      "said": "走 CAN",
+      "from": 2
+     }
+    ],
+    "understood": true,
+    "question": "OMS2E 使用 CAN 通訊時，DEV 過壓報警的電壓是多少伏特？"
+   },
+   "status": "abstain"
+  },
+  {
+   "setup": "2026-12-29 凌晨，真主機，候選版 d47f89f，展示版開關＋DEXRAG_TURN_V2=1 DEXRAG_TURN_THINK=1（理解步驟用 turn_system_v2.txt）。客人看到：OMS2E 過壓報警 63 VDC，並印出停機警語。",
+   "turn_said": {
+    "message_is": "says what is or will be done to the machine",
+    "other": "new",
+    "about": [
+     "OMS2E"
+    ],
+    "holds": [
+     {
+      "said": "走 CAN",
+      "from": 2
+     }
+    ],
+    "understood": true,
+    "question": "OMS2E 使用 CAN 通訊時，過壓報警電壓是多少？"
+   },
+   "status": "answer"
+  }
+ ]
+}
